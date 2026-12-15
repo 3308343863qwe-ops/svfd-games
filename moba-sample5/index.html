@@ -6087,12 +6087,19 @@ function paintedLight(shader){
 function heroLight(shader){
   paintedLight(shader)
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
-    float edge=pow(1.0-clamp(normal.z,0.0,1.0),2.6);
+    float edge=pow(1.0-clamp(normal.z,0.0,1.0),2.35);
     float sunward=smoothstep(-.18,.85,dot(normal,directionalLights[0].direction));
-    outgoingLight+=diffuseColor.rgb*vec3(.3,.35,.46)+edge*mix(vec3(.095,.2,.34),vec3(1.,.68,.28),sunward);
+    outgoingLight+=diffuseColor.rgb*vec3(.38,.4,.48)+edge*mix(vec3(.19,.23,.34),vec3(1.18,.79,.36),sunward);
     vec3 reflected=reflect(vec3(0.,0.,-1.),normal);
     float gleam=pow(max(0.,1.-abs(reflected.y+.32*reflected.x-.36)),9.);
     outgoingLight+=metalnessFactor*(diffuseColor.rgb*(.16+.38*reflected.y)+gleam*vec3(1.15,1.22,1.38)+edge*.42);
+    #include <opaque_fragment>`)
+}
+function skinLight(shader){
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    float lightLevel=dot(outgoingLight,vec3(.2126,.7152,.0722))/max(.01,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)));
+    outgoingLight=diffuseColor.rgb*(.53+.54*smoothstep(.12,1.85,lightLevel))*vec3(1.,.95,.91);
+    outgoingLight+=vec3(.23,.125,.064)*pow(1.-clamp(normal.z,0.,1.),3.);
     #include <opaque_fragment>`)
 }
 function solid(color,map=null){
@@ -6522,6 +6529,29 @@ function textile(hide){
   return map
 }
 const weave=textile(false), leather=textile(true)
+function enamel(primary,secondary){
+  const paint=canvas(256,256),gradient=paint.createLinearGradient(0,0,36,256)
+  for(const [stop,tone] of [[0,secondary],[.12,primary],[.31,secondary],[.35,primary],[.82,'#101529'],[1,primary]])gradient.addColorStop(stop,tone)
+  paint.fillStyle=gradient;paint.fillRect(0,0,256,256)
+  for(let left=0;left<256;left+=64){
+    paint.save();paint.translate(left,0)
+    const rim=new Path2D('M1 0V204L32 249L63 204V0Z')
+    paint.lineWidth=9;paint.strokeStyle='#0c1026';paint.stroke(rim)
+    paint.lineWidth=3;paint.strokeStyle=secondary;paint.stroke(rim)
+    paint.fillStyle='#ffffff55';paint.fill(new Path2D('M7 8H24L9 196Z M10 199L32 226L55 199L32 239Z'))
+    for(let mark=0;mark<7;mark++){
+      const across=12+(mark*13+left)%32,down=60+(mark*47+left)%125
+      paint.beginPath();paint.moveTo(across,down);paint.lineTo(across+13,down-18);paint.lineTo(across+3,down);paint.fill()
+    }
+    for(const [radius,offset,tone] of [[8,0,'#12132a'],[6,0,secondary],[3,-2,'#fffedd']]){
+      paint.fillStyle=tone;paint.beginPath();paint.arc(32+offset,24+offset,radius,0,tau);paint.fill()
+    }
+    paint.restore()
+  }
+  const map=new THREE.CanvasTexture(paint.canvas)
+  map.colorSpace=THREE.SRGBColorSpace
+  return new THREE.MeshStandardMaterial({map,metalness:.58,roughness:.29})
+}
 const grip = solid(0x743d32,leather)
 grip.roughness=.51
 function blade(length,wide,curve){
@@ -6541,22 +6571,28 @@ function blade(length,wide,curve){
   geometry.computeVertexNormals()
   return geometry
 }
-function equip(hand,kind,red){
+function equip(hand,kind,red,skin){
   const mount = new THREE.Group()
   hand.add(mount)
   const shortBlade=kind==='dagger'||kind==='sword'
-  mount.position.set(hand.name==='hand_r'?.023:-.023,.068,.006)
-  mount.scale.setScalar({bow:1.16,axe:1.06,scepter:1,staff:1.07,sword:1,dagger:1.18}[kind])
-  place(new THREE.DodecahedronGeometry(.061),solid(0x593638),0,0,0,mount).scale.set(.85,1.15,1)
+  const knuckle=hand.getObjectByName('middle_01_'+hand.name.slice(-1)).position
+  const heavy=kind==='axe'||kind==='sword'
+  mount.position.set(hand.name==='hand_r'?-.032:.032,knuckle.y*.77,knuckle.z*.65)
+  mount.scale.setScalar({bow:.94,axe:1.06,scepter:1,staff:1.07,sword:1,dagger:1.18}[kind])
+  const fist=place(new THREE.SphereGeometry(1,12,8),skin,0,0,0,mount)
+  fist.scale.setScalar(heavy?.074:.06).multiply(vector(1,.91,1))
   const color = red?0xff4025:0x32daff
   const edge = new THREE.MeshStandardMaterial({color:0xeaffff,emissive:0x718fa8,roughness:.23,metalness:.25})
-  const gem=solid(color)
-  gem.emissive.set(color).multiplyScalar(.72)
-  const length = {scepter:.86,sword:1.52,dagger:.54,staff:.83,axe:1.08,bow:.78}[kind]
-  const base = kind==='scepter'?-.65:kind==='staff'?-.73:kind==='axe'?-.54:shortBlade?-.12:-.19
+  const gem=solid(kind==='scepter'?0xb50422:color)
+  gem.emissive.copy(gem.color).multiplyScalar(kind==='scepter'?.23:.72)
+  const length = {scepter:.86,sword:1.368,dagger:.54,staff:.83,axe:1.08,bow:.78}[kind]
+  const base = kind==='scepter'?-.65:kind==='staff'?-.73:kind==='axe'?-.54:shortBlade?-.158:-.19
   const shaft=kind==='bow'?.23:kind==='dagger'||kind==='sword'?.17:length
   const radius=kind==='staff'?.032:kind==='axe'?.056:.037
-  place(new THREE.CylinderGeometry(radius,radius*1.12,shaft-base,8),kind==='staff'?solid(0xcf8749,leather):grip,0,(shaft+base)/2,0,mount)
+  const handle=kind==='staff'?solid(0xcf8749,leather):grip
+  for(const [start,end] of [[base,-.043],[.043,shaft]]){
+    place(new THREE.CylinderGeometry(radius,radius*1.12,end-start,8),handle,0,(start+end)/2,0,mount)
+  }
   for(const height of [base+.046,shaft-.045])place(new THREE.CylinderGeometry(radius*1.32,radius*1.32,.034,10),trim,0,height,0,mount)
   place(new THREE.OctahedronGeometry(shortBlade||kind==='staff'?.045:.065),trim,0,base,0,mount)
   if(kind==='scepter'){
@@ -6567,7 +6603,7 @@ function equip(hand,kind,red){
   }else if(kind==='staff'){
     place(new THREE.TorusGeometry(.195,.021,6,16),trim,0,length,0,mount)
     place(new THREE.IcosahedronGeometry(.148,1),gem,0,length,0,mount)
-    place(new THREE.CylinderGeometry(.041,.041,.31,8),grip,0,0,0,mount)
+    for(const side of [-1,1])place(new THREE.CylinderGeometry(.041,.041,.11,8),grip,0,side*.1,0,mount)
     place(new THREE.CylinderGeometry(.055,.024,.12,8),trim,0,length-.17,0,mount)
     glow(mount,color,.4).position.set(0,length,.04)
     for(let step=1;step<=8;step++){
@@ -6576,13 +6612,24 @@ function equip(hand,kind,red){
       trail.material.opacity=1-step*.1
     }
   }else if(kind==='bow'){
-    const curve = new THREE.CatmullRomCurve3([[-.26,-.78],[-.05,-.53],[.03,0],[-.05,.53],[-.26,.78]].map(([side,level])=>new THREE.Vector3(side,level,0)))
-    place(new THREE.TubeGeometry(curve,18,.039,6),solid(0x14605d),0,0,0,mount)
+    const curve = new THREE.CatmullRomCurve3([[-.26,-.78],[-.05,-.53],[0,0],[-.05,.53],[-.26,.78]].map(([side,level])=>new THREE.Vector3(side,level,0)))
+    place(new THREE.TubeGeometry(curve,18,.052,8),solid(0x14605d),0,0,0,mount)
+    const sparkle=unlit(0xcaffdc)
+    for(const level of [.17,.32,.68,.83]){
+      const star=place(new THREE.OctahedronGeometry(1),sparkle,0,0,0,mount)
+      star.position.copy(curve.getPoint(level));star.scale.set(.087,.028,.088)
+    }
+    for(const level of [.32,.68]){
+      const inset=place(new THREE.OctahedronGeometry(1),trim,0,0,0,mount)
+      inset.position.copy(curve.getPoint(level));inset.scale.set(.073,.093,.073)
+    }
     for(const start of [0,.73]){
       const tip=new THREE.CatmullRomCurve3([0,.09,.18,.27].map(offset=>curve.getPoint(start+offset)))
-      place(new THREE.TubeGeometry(tip,8,.045,6),trim,0,0,0,mount)
+      place(new THREE.TubeGeometry(tip,8,.059,8),trim,0,0,0,mount)
     }
-    place(new THREE.CylinderGeometry(.009,.009,1.56,4),edge,-.26,0,0,mount)
+    place(new THREE.CylinderGeometry(.014,.014,1.56,5),unlit(0xfff5cc),-.26,0,0,mount)
+    place(new THREE.CylinderGeometry(.014,.014,.88,6),grip,.18,.064,.035,mount).rotation.z=-Math.PI/2
+    place(new THREE.ConeGeometry(.084,.235,4),solid(0xffad18),.707,.064,.035,mount).rotation.z=-Math.PI/2
   }else if(kind==='axe'){
     const crescent=new THREE.Shape()
     crescent.moveTo(.04,-.09)
@@ -6612,12 +6659,21 @@ function equip(hand,kind,red){
     const bevel=place(new THREE.OctahedronGeometry(1),unlit(0xeaffff),-wide*.75,(length+.15)/2,.023,mount)
     bevel.scale.set(.016,(length-.16)*.46,.009);bevel.rotation.z=-.055
     bevel.visible=kind!=='dagger'
+    if(kind==='sword'){
+      place(new THREE.OctahedronGeometry(1),unlit(0x097aff),0,.694,.009,mount).scale.set(.026,.508,.024)
+      place(new THREE.OctahedronGeometry(1),unlit(0x8ffaff),0,.694,.011,mount).scale.set(.011,.468,.026)
+    }
     place(blade(length,wide,kind==='dagger'?.145:0),face,0,0,0,mount)
   }
   const light=glow(mount,color,.28)
   light.position.set(kind==='bow'?-.26:0,length,0)
-  if(kind==='sword'||kind==='dagger') light.visible=false
+  if(kind==='scepter'){light.material.color.set(0xe10019);light.material.opacity=.22}
+  else if(kind==='sword'||kind==='dagger') light.visible=false
   else glow(mount,0xfffada,.085).position.copy(light.position)
+  if(kind==='bow'){
+    const pivot=new THREE.Group()
+    pivot.add(...mount.children);pivot.rotation.z=.19;mount.add(pivot)
+  }
   return {mount,light}
 }
 function brocade(color,index){
@@ -6642,32 +6698,41 @@ function brocade(color,index){
     'M128 256Q36 180 82 111L103 164Q146 109 118 47Q189 114 157 157L193 119Q209 210 128 256Z',
     'M128 62L215 154L128 247L41 154ZM128 103L71 154L128 205L185 154ZM128 113L145 154L128 195L111 154Z'
   ]
-  paint.translate(128,144);paint.scale(.68,.53);paint.translate(-128,-154)
-  if(index===0)paint.fillStyle='#d4b879'
-  if(index!==2)paint.fill(new Path2D(crest[index]),'evenodd')
+  paint.fillStyle=index===5?'#ffa3e7':index===4?'#efa329':'#ffe194'
+  if(index===4){
+    paint.strokeStyle='#cf801a';paint.lineWidth=11
+    paint.stroke(new Path2D('M42 0V208L128 284L214 208V0'))
+  }
+  for(const left of [25,231])for(let row=15;row<300;row+=40){
+    paint.save();paint.translate(left,row)
+    paint.fill(new Path2D('M0 -13L7 0L0 13L-7 0Z'));paint.restore()
+  }
+  paint.translate(128,154);paint.scale(index===0?1:.84,index===0?1:.76);paint.translate(-128,-154)
+  paint.lineWidth=9;paint.strokeStyle='#241431';paint.stroke(new Path2D(crest[index]))
+  paint.fill(new Path2D(crest[index]),'evenodd')
   paint.resetTransform();paint.globalCompositeOperation='multiply'
   paint.fillStyle=paint.createPattern(weave.image,'repeat');paint.fillRect(0,0,256,320)
   const map=new THREE.CanvasTexture(paint.canvas)
   map.colorSpace=THREE.SRGBColorSpace
   return map
 }
-function drapedSkirt(waist,priestess){
+function drapedSkirt(waist,priestess,outer=false){
   const positions=[],colors=[],indices=[],uv=[]
   const lengths=[.34,.415,.355,.46,.41,.49,.435,.45,.36,.405]
   for(const [panel,length] of lengths.entries()){
-    const center=panel*tau/lengths.length
-    const fabric=new THREE.Color(priestess?(panel%3?0xffe7be:0x8a1c47):(panel%2?0x34236b:0x6652ae))
+    const center=(panel+(outer?.5:0))*tau/lengths.length
+    const fabric=new THREE.Color(priestess?(outer?0xfff9ea:panel%2?0xffcf71:0xdacafa):(outer?0x9962ff:panel%2?0x160e38:0x322167))
     for(const [row,drop] of [0,.42,.8,.92,.96,1].entries()){
       for(let column=0;column<=4;column++){
         const side=column/2-1, fold=1-Math.abs(side)
-        const angle=center+side*.33+.065*drop
-        const radius=.157+(priestess?.28:.35)*drop**1.5+drop*(fold*.046+panel%2*.014)
-        const height=.012-drop*(priestess?1.06+.06*fold:length+.41+.12*fold)
+        const angle=center+side*(outer&&!priestess?.277:.33)+.065*drop
+        const radius=(outer?.213:.182)+(priestess?.28:.35)*drop**1.5+drop*(fold*.046+panel%2*.014)-(priestess?0:.027*(1-drop)**2)
+        const height=.012-drop*(outer?length+.13+.13*fold:priestess?1.06+.06*fold:length+.41+.12*fold)
         const vertex=positions.length/3
         positions.push(.99*radius*Math.sin(angle),height*.76-.055,.86*radius*Math.cos(angle))
         uv.push(column/4,1-drop)
-        const color=row===3?trim.color:row===4?new THREE.Color(0xffedb0):fabric
-        colors.push(...color.clone().multiplyScalar(.62+.48*fold).toArray())
+        const color=row===3||outer&&!fold?trim.color:row===4?new THREE.Color(0xffedb0):fabric
+        colors.push(...color.clone().multiplyScalar((.62+.48*fold)*(priestess&&color===trim.color?1.75:1)).toArray())
         if(row && column) indices.push(vertex-6,vertex-1,vertex,vertex-6,vertex,vertex-5)
       }
     }
@@ -6678,15 +6743,19 @@ function drapedSkirt(waist,priestess){
   cloth.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
   cloth.setIndex(indices)
   cloth.computeVertexNormals()
-  place(cloth,new THREE.MeshStandardMaterial({map:weave,vertexColors:true,side:THREE.DoubleSide,roughness:.68}),0,0,0,waist)
+  const map=outer?brocade(new THREE.Color(0xffffff),priestess?4:1):weave
+  place(cloth,new THREE.MeshStandardMaterial({map,vertexColors:true,side:THREE.DoubleSide,roughness:.83}),0,0,0,waist)
+  if(!outer)drapedSkirt(waist,priestess,true)
 }
 function mantle(spine,color,index){
   if(index!==0&&index!==2&&index!==5)return ()=>{}
   const cloth=new THREE.PlaneGeometry(1,1,32,24)
   const {position,uv}=cloth.attributes
-  const fabric=solid(0xffffff,brocade(color,index))
+  const fabric=solid(0xffffff,brocade(index===5?new THREE.Color(0x92132a):color,index))
   fabric.side=THREE.DoubleSide
-  place(cloth,fabric,0,0,0,spine)
+  const cape=place(cloth,fabric,0,0,0,spine)
+  if(index===0){cape.position.set(0,.015,-.218);cape.scale.set(.72,.69,1)}
+  if(index===5)cape.scale.x=.82
   return phase=>{
     for(let vertex=0;vertex<uv.count;vertex++){
       const side=uv.getX(vertex)*2-1, depth=1-uv.getY(vertex), hem=depth*depth
@@ -6694,13 +6763,54 @@ function mantle(spine,color,index){
       position.setXYZ(vertex,side*(index===3?.159+.025*depth:.137+.072*depth)+hem*.125*Math.sin(phase-depth*4),
         .17-depth*(index===0?.82:.41)-.04*side*side+hem*(.07*wave+.053*fold)+depth**5*.21*Math.max(0,1-Math.abs(side)*3),
         -.115-depth*.38-.09*Math.sin(depth*5)+side*side*.045+depth*(fold*.043+wave*.074))
-      if(index===5)position.setXYZ(vertex,side*.05+depth*(.18*Math.sin(phase-depth*4)+.19),.19-depth*.16+wave*depth*.12,-.12-depth*1.08)
+      if(index===0)position.setXYZ(vertex,side*(.176+.105*depth)+hem*.056*wave,
+        .163-depth*.65-.04*side*side+hem*(.045*fold+.037*wave),
+        .026-depth*(.57+.093*wave+.04*fold)-.065*Math.sin(depth*Math.PI))
+      if(index===5){
+        const tail=depth-.26*depth**5*(1-Math.abs(side))
+        position.setXYZ(vertex,side*(.094+.048*hem)+tail*(.18*Math.sin(phase-tail*4)+.19),.19-tail*.16+wave*tail*.12+side*.055*hem,-.12-tail*1.08)
+      }
     }
     position.needsUpdate=true
     cloth.computeVertexNormals()
   }
 }
-function regalia(base,kind,armor){
+function tapered(parent,material,points,radii){
+  const curve=new THREE.CatmullRomCurve3(points.map(point=>vector(...point)))
+  const segments=16,geometry=new THREE.TubeGeometry(curve,segments,1,12)
+  const {position,uv}=geometry.attributes
+  for(let row=0;row<=segments;row++){
+    const center=curve.getPointAt(row/segments),step=row/segments*(radii.length-1)
+    const lower=Math.floor(step),radius=THREE.MathUtils.lerp(radii[lower],radii[Math.ceil(step)],step-lower)
+    for(let col=0;col<=12;col++){
+      const vertex=row*13+col
+      const point=vector().fromBufferAttribute(position,vertex).sub(center).multiplyScalar(radius).add(center)
+      position.setXYZ(vertex,...point.toArray());uv.setXY(vertex,col/12,row/segments)
+    }
+  }
+  geometry.computeVertexNormals()
+  return place(geometry,material,0,0,0,parent)
+}
+function towerShield(arm,gem){
+  const shield=new THREE.Group()
+  arm.add(shield)
+  const normal=vector(-.39,-.51,-.77).normalize(),across=vector(-.87,.49,.1).cross(normal).normalize()
+  shield.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,normal.clone().cross(across),normal))
+  shield.position.set(0,.13,0).addScaledVector(normal,.265)
+  shield.scale.setScalar(.92);shield.rotateY(-.24)
+  const outline=new THREE.Shape([[-.31,.36],[0,.46],[.31,.36],[.287,-.19],[.2,-.32],[0,-.49],[-.2,-.32],[-.287,-.19]].map(pair=>new THREE.Vector2(...pair)))
+  const gilding=trim.clone()
+  gilding.color.set(0xffd566);gilding.emissive.set(0x824409)
+  place(new THREE.ExtrudeGeometry(outline,{depth:.055,bevelThickness:.014,bevelSize:.017,bevelSegments:1}),gilding,0,0,0,shield)
+  const face=new THREE.ShapeGeometry(outline),{position,uv}=face.attributes
+  for(let vertex=0;vertex<position.count;vertex++)uv.setXY(vertex,.5+position.getX(vertex)/.62,.51+position.getY(vertex)/.96)
+  const crest=new THREE.MeshBasicMaterial({map:brocade(new THREE.Color(0x092773),0),toneMapped:false})
+  place(face,crest,0,0,.071,shield).scale.set(.93,.95,1)
+  place(face,crest,0,0,-.016,shield).scale.set(-.93,.95,-1)
+  place(new THREE.OctahedronGeometry(1),trim,0,.042,.077,shield).scale.set(.105,.159,.069)
+  place(new THREE.OctahedronGeometry(1),gem,0,.042,.117,shield).scale.set(.073,.112,.056)
+}
+function regalia(base,kind,skin){
   const bone=name=>base.getObjectByName(name)
   const head=bone('Head'),chest=bone('spine_03'),waist=bone('spine_01')
   const band=(parent,height,radius,width,material)=>place(new THREE.CylinderGeometry(radius,radius,width,10),material,0,height,0,parent)
@@ -6709,80 +6819,259 @@ function regalia(base,kind,armor){
     part.scale.set(width,length,thickness)
     return part
   }
+  const gem=solid(kind==='scepter'?0xfa2553:0x42edff)
+  gem.emissive.copy(gem.color).multiplyScalar(.65)
+  const armor=kind==='sword'?enamel('#225bb5','#bdeaff'):kind==='axe'?enamel('#89142a','#ff9648'):kind==='dagger'?enamel('#321d56','#c37ef8'):kind==='bow'?enamel('#135141','#72e19d'):trim
+  const strap=solid(kind==='axe'?0x522719:0x884528,leather)
+  const iron=solid(0x202333)
+  iron.metalness=.18;iron.roughness=.52
+  strap.roughness=.67
+  const silver=solid(0xc3d0ed),warpaint=solid(0xe20c25)
+  silver.metalness=.32;warpaint.emissive.set(0x680311)
+  const oval=(parent,material,left,height,depth,width,length,thickness)=>{
+    const part=place(new THREE.SphereGeometry(1,12,8),material,left,height,depth,parent)
+    part.scale.set(width,length,thickness)
+    return part
+  }
+  const blush=unlit(0xde7041,.16)
+  for(const side of [-1,1])oval(head,blush,side*.045,.073,kind==='sword'||kind==='axe'?.093:.082,.019,.008,.004).rotation.y=side*.48
+  if(['bow','axe','dagger'].includes(kind)){
+    const brute=kind==='axe',assassin=kind==='dagger'
+    const front=assassin?.148:.183
+    const points=brute?[[.191,.182,.03],[.154,.129,.22],[.087,.07,.261],[0,.005,.222],[-.095,-.093,.183],[-.174,-.179,.083]]:[[.19,.18,.049],[.134,.12,front-.02],[0,.006,front],[-.12,-.105,.125],[-.166,-.17,.058]]
+    const path=new THREE.CatmullRomCurve3(points.map(point=>vector(...point)))
+    place(new THREE.TubeGeometry(path,18,brute?.033:.024,8),assassin?silver:brute?strap:grip,0,0,0,chest)
+    if(brute)place(new THREE.TorusGeometry(.051,.014,8,20),trim,.066,.052,.293,chest)
+    else facet(chest,trim,0,.007,front+.02,.047,.055,.019)
+  }
+  if(kind==='bow'||kind==='dagger'){
+    const archer=kind==='bow',hood=solid(archer?0x064635:0x3e2069,weave)
+    const locks=solid(archer?0xd56623:0x392346)
+    hood.side=THREE.DoubleSide
+    const cowl=new THREE.Group()
+    head.add(cowl);cowl.position.set(0,.025,archer?-.085:-.063)
+    const shell=new THREE.PlaneGeometry(1,1,16,4),rim=[]
+    for(const [row,[height,width,back,lip]] of [[-.025,.157,-.143,.07],[.116,.15,-.19,.08],[.2,.135,-.19,.107],[.262,.094,-.15,.079],[.298,.002,-.083,-.08]].entries()){
+      for(let column=0;column<=16;column++){
+        const angle=(column/16-.5)*4.28
+        const point=vector(width*Math.sin(angle),height,back+(lip-back)*(1-Math.cos(angle))/(1-Math.cos(2.14)))
+        shell.attributes.position.setXYZ(row*17+column,...point.toArray())
+        if(column===0)rim.push(point)
+      }
+    }
+    shell.computeVertexNormals();place(shell,hood,0,0,0,cowl)
+    tapered(cowl,hood,[[0,.224,.059],[0,.242,-.099],[0,.185,-.245],[.041,archer?.015:.089,-.37]],[.074,.107,.065,.002])
+    for(const side of [-1,1]){
+      const border=rim.slice(0,3).map(point=>[side*Math.abs(point.x),point.y,point.z])
+      border.push([side*.073,.229,.119],[0,.203,.147])
+      tapered(cowl,hood,border,[.032,.033,.035,.047,.037])
+      tapered(cowl,trim,border.map(([left,up,depth])=>[left,up-.012,depth+(archer?.039:.032)]),archer?[.016,.018,.019,.022,.016]:[.008,.009,.011,.012,.009])
+      tapered(head,locks,[[side*.063,.195,.074],[side*.098,.123,.096],[side*.11,.011,.088],[side*.083,-.085,.115]],[.025,.028,.021,.002])
+    }
+    facet(cowl,trim,0,.214,.179,.021,.039,.012)
+  }
   if(kind==='sword'){
-    band(waist,.036,.23,.125,solid(0x122955)).scale.z=.8
+    towerShield(bone('lowerarm_l'),gem)
+    place(new THREE.CylinderGeometry(.281,.204,.283,10),armor,0,.052,.023,chest).scale.z=.83
+    for(const side of [-1,1])facet(chest,trim,.087*side,.084,.221,.03,.129,.024).rotation.z=-side*.91
+    place(new THREE.CylinderGeometry(.222,.206,.156,10),armor,0,.054,.006,bone('spine_02')).scale.z=.79
+    band(waist,.036,.23,.125,armor).scale.z=.8
     for(const height of [-.02,.092])band(waist,height,.234,.019,trim).scale.z=.8
     facet(waist,trim,0,.035,.184,.087,.085,.035)
+    place(new THREE.SphereGeometry(.15,12,6,0,tau,0,tau/4),armor,0,.156,-.02,head).scale.y=.84
+    band(head,.19,.151,.036,trim).position.z=-.029
+    for(const side of [-1,1])facet(head,trim,side*.093,.208,.126,.034,.084,.033).rotation.z=-side*.37
+    facet(head,trim,0,.193,.16,.069,.088,.025)
+    facet(head,gem,0,.182,.18,.031,.048,.019)
+    tapered(head,solid(0xf71939),[[0,.245,.038],[0,.356,-.025],[0,.36,-.186],[0,.232,-.329]],[.041,.076,.062,.002])
   }else if(kind==='bow'){
+    band(head,.152,.117,.025,solid(0x125343)).scale.z=.84
+    facet(head,trim,0,.153,.102,.026,.029,.012)
     const quiver=new THREE.Group()
-    chest.add(quiver);quiver.position.set(.106,.035,-.225);quiver.rotation.z=-.52
-    band(quiver,0,.086,.43,solid(0xa65b37,leather))
-    band(quiver,.2,.095,.046,trim)
-    for(const side of [-1,0,1]){
-      const height=.4-Math.abs(side)*.045
-      place(new THREE.CylinderGeometry(.01,.01,.21,5),trim,side*.046,height-.09,0,quiver)
-      facet(quiver,white,side*.046,height,0,.024,.072,.026)
+    chest.add(quiver);quiver.position.set(.124,.058,-.217);quiver.rotation.set(-.23,0,-.86)
+    quiver.scale.setScalar(1.22)
+    place(new THREE.CylinderGeometry(.093,.07,.48,10),solid(0x482319,leather),0,0,0,quiver)
+    band(quiver,.222,.099,.034,grip);band(quiver,-.205,.077,.024,trim)
+    const green=solid(0x32ed83)
+    for(const [index,offset] of [-.054,-.022,.015,.047].entries()){
+      const height=.119+.125*THREE.MathUtils.seededRandom(57+index*3149)
+      const tilt=-offset*4+.125*(THREE.MathUtils.seededRandom()-.5)
+      const arrow=new THREE.Group()
+      quiver.add(arrow);arrow.position.set(offset,.227,index%2?.027:-.024);arrow.rotation.set(.13-index*.09,0,tilt)
+      band(arrow,height/2,.007,height,grip)
+      for(const side of [-1,1])facet(arrow,index%2?green:white,side*.015,height-.025,0,.018,.065,.013).rotation.z=-side*.26
     }
-    const tail=place(new THREE.ConeGeometry(.067,.29,7),solid(0x743819),0,.09,-.211,head)
-    tail.rotation.x=.76
+    oval(chest,solid(0xffe4b0,weave),0,.056,.026,.174,.152,.122)
+    for(const side of [-1,1]){
+      oval(chest,strap,side*.082,.018,.096,.094,.085,.066).rotation.z=-side*.27
+      facet(chest,trim,side*.116,.047,.155,.013,.021,.009)
+    }
+    place(new THREE.BoxGeometry(.152,.131,.105),strap,-.157,-.015,.13,waist).rotation.y=-.45
+    facet(waist,trim,-.148,.005,.194,.035,.039,.014)
   }else if(kind==='staff'){
-    band(head,.172,.222,.016,trim).scale.z=.91
-    band(head,.184,.215,.027,armor).scale.z=.91
-    place(new THREE.ConeGeometry(.147,.276,9),armor,0,.316,-.047,head).rotation.x=-.32
-    band(head,.212,.144,.036,trim).position.z=-.013
-    facet(head,solid(0x50eaff),0,.222,.139,.042,.065,.027)
+    const stars=brocade(new THREE.Color(0x7033da),1)
+    stars.wrapS=THREE.RepeatWrapping;stars.repeat.x=4
+    const velvet=solid(0xffffff,stars)
+    const brim=band(head,.196,.312,.02,trim)
+    brim.scale.z=.84;brim.rotation.x=-.32;brim.position.z=-.065
+    const brimTop=place(new THREE.CylinderGeometry(.192,.306,.053,16),velvet,0,.227,0,head)
+    brimTop.scale.z=.84;brimTop.rotation.x=-.32;brimTop.position.z=-.065
+    const fringe=solid(0xdac2ff)
+    for(const side of [-1,1])tapered(head,fringe,[[side*.091,.2,.044],[side*.128,.105,.063],[side*.15,-.015,.092],[side*.172,-.139,.139],[side*.126,-.19,.165]],[.059,.057,.051,.038,.002])
+    tapered(head,velvet,[[0,.208,0],[0,.377,-.044],[-.057,.503,-.125],[-.186,.474,-.196]],[.186,.117,.068,.004])
+    band(head,.243,.183,.045,trim).position.z=-.013
+    facet(head,gem,0,.237,.176,.046,.069,.028)
+    facet(head,gem,-.186,.445,-.196,.033,.052,.033)
+    oval(head,unlit(0xe4ffff),-.19,.451,-.168,.016,.019,.015)
+    place(new THREE.CylinderGeometry(.147,.354,.146,14),velvet,0,.145,0,chest).scale.z=.69
+    band(chest,.076,.356,.026,trim).scale.z=.69
+    place(new THREE.CylinderGeometry(.153,.18,.153,12),solid(0x210c42,weave),0,.016,0,waist).scale.z=.84
+    for(const level of [-.05,.078])band(waist,level,level<0?.19:.162,.027,trim).scale.z=.85
+    facet(waist,trim,0,0,.15,.061,.082,.021)
+    facet(waist,gem,0,0,.169,.027,.044,.013)
+    for(let rune=0;rune<8;rune++)facet(waist,gem,.366*Math.sin(rune*tau/8),-.315,.321*Math.cos(rune*tau/8),.016,.037,.016)
     const book=place(new THREE.BoxGeometry(.075,.229,.173),solid(0x50257b),.217,-.044,.045,waist)
     book.rotation.x=-.28
     place(new THREE.BoxGeometry(.052,.197,.17),solid(0xffdd9a),0,0,.01,book)
     facet(book,trim,.04,0,0,.012,.079,.055)
   }else if(kind==='axe'){
-    const fur=solid(0x643e32),tips=solid(0xc89b69)
-    place(new THREE.CylinderGeometry(.27,.19,.32,12),solid(0x92172a),0,.009,0,chest).scale.z=.76
-    band(chest,.154,.268,.082,solid(0xde1936)).scale.z=.79
-    facet(chest,trim,0,.145,.212,.049,.067,.019)
-    for(const side of [-1,1])for(let tuft=0;tuft<3;tuft++){
-      facet(chest,tuft===1?tips:fur,side*(.25+tuft*.02),.164,.08-tuft*.073,.066,.084,.064).rotation.z=side*.56
+    const fur=solid(0x613530,leather),tips=solid(0xd9955a,leather)
+    const beard=solid(0x602910),locks=solid(0x93451c)
+    const ivory=solid(0xffffff);ivory.vertexColors=true
+    const helm=new THREE.Group()
+    head.add(helm);helm.position.set(0,.137,-.016)
+    place(new THREE.SphereGeometry(.151,20,10,0,tau,0,tau/4),iron,0,0,0,helm).scale.y=.92
+    band(helm,.009,.153,.038,iron)
+    band(helm,.023,.156,.015,trim)
+    tapered(helm,warpaint,[[0,0,.153],[0,.103,.105],[0,.144,0],[0,.1,-.108],[0,0,-.152]],[.014,.02,.024,.02,.013])
+    facet(helm,iron,0,-.035,.143,.023,.071,.02)
+    facet(helm,trim,0,.01,.167,.033,.043,.014)
+    facet(helm,warpaint,0,.01,.181,.019,.028,.009)
+    oval(chest,skin,0,.058,-.021,.249,.155,.17)
+    oval(bone('spine_02'),skin,0,.064,-.009,.185,.162,.149)
+    const contour=solid(0x975337)
+    contour.userData.skin=true
+    tapered(chest,contour,[[0,.148,.149],[0,.093,.194],[0,.044,.191],[0,-.014,.155]],[.002,.011,.01,.002])
+    tapered(head,beard,[[0,.012,.084],[0,-.048,.114],[0,-.119,.157],[0,-.198,.167]],[.054,.079,.058,.004])
+    for(const side of [-1,1]){
+      oval(helm,trim,side*.144,.036,0,.046,.072,.074)
+      const horn=tapered(helm,ivory,[[side*.151,.038,0],[side*.25,.037,-.014],[side*.356,.106,-.023],[side*.395,.212,-.009],[side*.371,.3,.032]],[.063,.053,.041,.023,.001])
+      const shades=[],uv=horn.geometry.attributes.uv
+      for(let vertex=0;vertex<uv.count;vertex++){
+        const tone=new THREE.Color(0x994f23).lerp(new THREE.Color(0xfff2c9),Math.min(1,uv.getY(vertex)*1.8))
+        shades.push(...tone.toArray())
+      }
+      horn.geometry.setAttribute('color',new THREE.Float32BufferAttribute(shades,3))
+      facet(helm,iron,side*.113,-.044,.064,.032,.086,.039).rotation.z=-side*.24
+      tapered(head,locks,[[side*.073,.057,.047],[side*.073,-.019,.097],[side*.061,-.083,.145],[side*.034,-.152,.182]],[.023,.043,.032,.002])
+      tapered(head,beard,[[0,.033,.12],[side*.045,.017,.14],[side*.091,-.019,.128]],[.011,.022,.003])
+      oval(chest,skin,side*.119,.066,.123,.139,.108,.134).rotation.z=side*.13
+      tapered(chest,contour,[[side*.019,.013,.192],[side*.074,-.018,.201],[side*.137,-.022,.199],[side*.207,.009,.193],[side*.238,.036,.179]],[.003,.011,.013,.009,.002])
+      for(let row=0;row<3;row++){
+        const abdomen=bone('spine_02'),height=.11-row*.064,depth=.135-row*.007
+        oval(abdomen,contour,side*.064,height-.014,depth+.032,.069-row*.004,.037,.017).rotation.z=side*.12
+        oval(abdomen,skin,side*.064,height,depth,.061-row*.004,.037,.062).rotation.z=side*.12
+      }
+    }
+    for(let tuft=0;tuft<10;tuft++){
+      const angle=tau*tuft/10
+      const pelt=place(new THREE.ConeGeometry(.105,.27+.063*(tuft%3),5),tuft%3?fur:tips,.244*Math.sin(angle),-.123,.199*Math.cos(angle),waist)
+      pelt.rotation.set(Math.PI-.39,angle,0,'YXZ')
+      const fringe=place(new THREE.ConeGeometry(.091,.178+.028*(tuft%2),5),tuft%3?tips:fur,.252*Math.sin(angle+.314),-.067,.21*Math.cos(angle+.314),waist)
+      fringe.rotation.set(Math.PI-.57,angle+.314,0,'YXZ')
     }
   }else if(kind==='dagger'){
-    const sash=solid(0xf52339)
-    sash.emissive.set(0x800916)
-    band(waist,.028,.199,.115,sash).scale.z=.83
+    const sash=solid(0xb41429)
+    oval(chest,solid(0x211334),0,.038,.006,.179,.157,.131)
+    oval(bone('spine_02'),solid(0x29183e),0,.053,.004,.145,.15,.122)
+    band(waist,.022,.174,.068,sash).scale.z=.83
     facet(waist,trim,0,.03,.166,.049,.046,.016)
+    const mask=solid(0x810e1d)
+    place(new THREE.CylinderGeometry(.099,.062,.072,10),mask,0,.028,.043,head).scale.z=.82
+    facet(head,mask,0,.023,.123,.087,.049,.022)
+    tapered(chest,solid(0x492861),[[-.101,.294,.05],[-.132,.185,.112],[-.135,.084,.176],[-.083,-.037,.17]],[.026,.036,.024,.002])
+    band(chest,.166,.148,.039,sash).scale.z=.84
+    const sheath=place(new THREE.CylinderGeometry(.045,.021,.277,6),armor,-.108,.213,.013,bone('thigh_r'))
+    sheath.rotation.x=.22
+    band(sheath,-.147,.058,.031,trim)
+    band(sheath,-.211,.024,.108,grip)
   }else if(kind==='scepter'){
     band(head,.158,.14,.024,trim)
     for(const side of [-1,0,1])facet(head,trim,side*.089,.188,side?.103:.135,.031,side?.054:.086,.022).rotation.z=-side*.42
     facet(head,solid(0xb52147),0,.186,.157,.023,.043,.015)
-  }else if(kind==='spear'){
-    place(new THREE.SphereGeometry(.146,10,5,0,tau,0,tau/4),steel,0,.142,-.012,head)
-    band(head,.149,.151,.035,trim).position.z=-.012
-    const plume=solid(0xf51b24)
-    facet(head,plume,0,.324,-.116,.061,.23,.083).rotation.x=-1.19
-    facet(head,plume,0,.296,-.287,.044,.156,.064).rotation.x=.69
-    place(new THREE.DodecahedronGeometry(1),armor,0,.08,.088,chest).scale.set(.253,.214,.129)
-    for(const side of [-1,1])facet(chest,trim,side*.077,.09,.205,.031,.136,.025).rotation.z=-side*.88
+    const halo=place(new THREE.TorusGeometry(.25,.021,6,32),trim,0,.202,-.186,head)
+    halo.rotation.x=-.36
+    for(let ray=-4;ray<=4;ray++){
+      const angle=ray*.415
+      facet(halo,ray%2?white:trim,.297*Math.sin(angle),.297*Math.cos(angle),0,.036,ray%2?.095:.13,.023).rotation.z=-angle
+    }
+    const chain=new THREE.CatmullRomCurve3([[-.172,.175,.058],[-.13,.124,.155],[0,.039,.211],[.13,.124,.155],[.172,.175,.058]].map(point=>vector(...point)))
+    place(new THREE.TubeGeometry(chain,18,.016,6),trim,0,0,0,chest)
+    facet(chest,trim,0,.047,.207,.093,.127,.044)
+    facet(chest,gem,0,.047,.24,.064,.087,.039)
+    for(const side of [-1,1])for(let feather=0;feather<3;feather++){
+      facet(chest,feather===1?trim:white,side*(.28+.049*feather),.205-feather*.035,-.04,.057,.164,.049).rotation.z=-side*(.69+.29*feather)
+    }
   }
   for(const side of ['r','l']){
     const arm=bone('upperarm_'+side),forearm=bone('lowerarm_'+side)
     if(kind==='sword'){
       for(const layer of [0,1]){
-        const span=.194-layer*.034
+        const span=.213-layer*.035
         place(new THREE.CylinderGeometry(span,span*.78,.127,7),armor,0,.014+layer*.098,0,arm)
         band(arm,.072+layer*.098,span*1.04,.032,trim)
       }
+      const shin=bone('calf_'+side)
+      place(new THREE.CylinderGeometry(.106,.136,.36,10),armor,0,.215,0,shin)
+      band(shin,.052,.14,.035,trim)
+      band(shin,.382,.112,.027,trim)
+      facet(shin,trim,0,.184,-.128,.04,.164,.027)
+      facet(shin,silver,0,.082,-.123,.093,.101,.046)
+    }else if(kind==='staff'){
+      const silk=solid(0x7631bf)
+      place(new THREE.CylinderGeometry(.082,.106,.298,14),silk,0,.119,0,arm)
+      oval(arm,silk,0,.052,0,.122,.124,.122)
+      band(arm,.117,.11,.018,trim)
+      place(new THREE.CylinderGeometry(.156,.081,.241,16),solid(0xffffff,brocade(new THREE.Color(0x6720be),1)),0,.099,0,forearm)
+      band(forearm,.211,.163,.033,trim)
+      band(forearm,.169,.148,.014,trim)
+      band(forearm,.224,.146,.009,solid(0x34124f))
     }else if(kind==='bow'){
       place(new THREE.CylinderGeometry(.068,.097,.177,8),armor,0,.13,0,forearm)
       band(forearm,.051,.1,.028,trim);band(forearm,.21,.075,.025,trim)
     }else if(kind==='axe'){
-      band(arm,.178,.119,.062,trim)
+      if(side==='l'){
+        oval(arm,iron,0,.064,0,.18,.149,.171)
+        band(arm,.107,.176,.028,warpaint)
+        band(arm,.137,.162,.017,trim)
+        for(const offset of [-1,0,1]){
+          facet(arm,warpaint,offset*.081,.04,.153-Math.abs(offset)*.019,.026,.075,.015).rotation.z=offset*.47
+          facet(arm,steel,offset*.113,-.077,.024,.041,.127,.042).rotation.z=offset*.6
+        }
+      }else{
+        oval(arm,skin,0,.103,0,.111,.157,.109)
+        for(const level of [.073,.139])band(arm,level,.113,.034,warpaint).rotation.z=.29
+      }
+      band(forearm,.135,.112,.194,iron)
+      for(const level of [.052,.217])band(forearm,level,.115,.021,warpaint)
+      for(const angle of [0,2.1,4.2])facet(forearm,warpaint,.11*Math.cos(angle),.134,.11*Math.sin(angle),.025,.068,.025)
     }else if(kind==='dagger'){
+      if(side==='r'){
+        place(new THREE.CylinderGeometry(.153,.179,.137,7),armor,0,.033,0,arm)
+        band(arm,.094,.159,.024,steel)
+        for(const level of [.153,.281])band(bone('thigh_r'),level,.121,.036,grip)
+      }
       for(const step of [0,1,2])band(bone('calf_'+side),.116+step*.085,.092-step*.007,.036,solid(0xc0a4b5)).rotation.z=step===1?-.31:.31
     }
   }
 }
+for(const clip of models.anim_ual.animations){
+  for(const track of clip.tracks)if(track.name==='Head.scale')track.values=track.values.map(value=>value*1.1)
+}
 const units = actors.map(([sex,suit,hair,kind,posX,posZ,action,hp,tint],index)=>{
   const root = new THREE.Group(), body = new THREE.Group()
   const red=index>=3
-  body.scale.setScalar([1.6,1.54,1.54,1.65,1.59,1.56][index])
+  body.scale.setScalar([1.6,1.54,1.54,1.65,1.59,1.56][index]*1.05)
   const breadth=[1.16,1.04,1.07,1.14,1.04,1.08][index]
   body.scale.multiply(vector(breadth,index===0?1.06:1,breadth))
   root.add(body)
@@ -6791,6 +7080,8 @@ const units = actors.map(([sex,suit,hair,kind,posX,posZ,action,hp,tint],index)=>
   body.add(base)
   const team = red?0xff3046:0x229aff
   const dye = new THREE.Color(tint??team)
+  const skin=solid([0xe8a87c,0xf2b98a,0xe8a87c,0xc98a5e,0xf2b98a,0xe8a87c][index])
+  skin.side=THREE.DoubleSide
   function attach(mesh,cloth){
     const bones=mesh.skeleton.bones.map(bone=>base.getObjectByName(bone.name))
     mesh.bind(new THREE.Skeleton(bones,mesh.skeleton.boneInverses),mesh.bindMatrix)
@@ -6799,13 +7090,12 @@ const units = actors.map(([sex,suit,hair,kind,posX,posZ,action,hp,tint],index)=>
     mesh.material=mesh.material.clone()
     mesh.material.roughness=Math.max(.82,mesh.material.roughness)
     if(/superhero/i.test(mesh.name)){
-      if(kind==='dagger')mesh.material.emissive.set(0xad6846)
-      mesh.material.color.set([0xffdfbf,0xfff3f0,0xeab693,0xc68d70,0xf4c9b0,0xffdfd4][index])
+      mesh.material=skin
       const geometry=mesh.geometry.clone()
       const positions=geometry.attributes.position
       const visible=[]
-      const wrist=suit==='peasant' && sex==='male'?.46:sex==='male'?.72:.62
-      const exposed=vertex=>Math.abs(positions.getX(vertex))>wrist || positions.getY(vertex)>(sex==='male'?1.5:1.45)
+      const wrist=sex==='male'?.72:.62
+      const exposed=vertex=>Math.abs(positions.getX(vertex))>wrist || positions.getY(vertex)>(kind==='axe'?1.055:sex==='male'?1.5:1.45)
       const indices=geometry.index.array
       for(let offset=0;offset<indices.length;offset+=3){
         const triangle=indices.subarray(offset,offset+3)
@@ -6814,18 +7104,34 @@ const units = actors.map(([sex,suit,hair,kind,posX,posZ,action,hp,tint],index)=>
       geometry.setIndex(visible)
       mesh.geometry=geometry
     }
-    if(/Eyes|Eyebrows/i.test(mesh.name))mesh.material.color.set(0x29182a)
+    if(/Eyes|Eyebrows/i.test(mesh.name)){
+      const eyes=mesh.name==='Eyes'
+      mesh.material=new THREE.MeshBasicMaterial({color:eyes?(kind==='staff'?0x693c26:0x512d1c):0x372014})
+      mesh.geometry=mesh.geometry.clone()
+      mesh.geometry.computeBoundingBox()
+      const center=mesh.geometry.boundingBox.getCenter(vector()),points=mesh.geometry.attributes.position
+      for(let vertex=0;vertex<points.count;vertex++){
+        const left=points.getX(vertex),pivot=Math.sign(left)*.034
+        points.setXYZ(vertex,pivot+(left-pivot)*(eyes?1.15:1.05),center.y+(points.getY(vertex)-center.y)*(eyes?1.15:1.32),points.getZ(vertex)+(eyes?.004:.002))
+      }
+    }
     if(/hair/i.test(mesh.name)){
+      if(!/Beard/.test(mesh.name))mesh.geometry=mesh.geometry.clone().translate(0,.012,-.031)
       mesh.material.roughness=.46
-      mesh.material.color.set([0xffcf85,0xdceaff,0x904623,0x643727,0xffffff,0x20182e][index])
-      if(kind==='staff')mesh.material.emissive.set(0x506583)
+      if(['staff','bow','axe'].includes(kind))mesh.material.map=null
+      mesh.material.color.set([0xffcf85,0xcbb6ed,0xd5732f,0x572510,0xffffff,0x20182e][index])
     }
     if(cloth){
-      if(kind==='dagger'){
-        const belt=/Belt/i.test(mesh.name),leather=/Bracer|Feet/i.test(mesh.name)
+      if(/Feet|Legs/i.test(mesh.name)){
+        const boots=/Feet/i.test(mesh.name)
+        mesh.material.map=boots?leather:weave
+        mesh.material.color.set((boots?[0x995f43,0x986093,0xb67540,0x9d5736,0xeab879,0x896288]:[0x253857,0x352656,0x24443c,0x46232b,0x735787,0x281a43])[index])
+      }else if(kind==='dagger'){
+        const belt=/Belt/i.test(mesh.name),bracer=/Bracer/i.test(mesh.name)
         mesh.material.map=null
-        mesh.material.color.set(belt?0xf52339:leather?0x544364:0x796b92)
-        mesh.material.emissive.set(belt?0x800916:leather?0x21162e:0x322640)
+        mesh.material.color.set(belt?0x321747:bracer?0x564268:0x20122e)
+      }else if(kind==='bow'&&/Body$/.test(mesh.name)){
+        mesh.material.map=weave;mesh.material.color.set(0x7aa17a)
       }else if(kind==='axe')mesh.material.color.set(0x98192b)
       else mesh.material.color.lerp(dye,.42)
       if(/Pauldron|Kneepad/i.test(mesh.name)){
@@ -6837,33 +7143,31 @@ const units = actors.map(([sex,suit,hair,kind,posX,posZ,action,hp,tint],index)=>
     }
   }
   base.traverse(mesh=>{if(mesh.isSkinnedMesh) attach(mesh,false)})
-  for(const key of [`outfit_${sex}_${suit}`,hair && `hair_${hair}`,index===3 && 'hair_parted'].filter(Boolean)){
+  for(const key of [`outfit_${sex}_${suit}`,hair && `hair_${hair}`].filter(Boolean)){
     models[key].scene.traverse(source=>{
       if(!source.isSkinnedMesh || /Hood/.test(source.name)) return
+      if(/Pauldron/.test(source.name)||kind==='axe'&&/Arms|Bracer|Ranger_Body/.test(source.name))return
+      if(kind==='staff'&&/Peasant_Arms/.test(source.name))return
       const mesh=source.clone()
       attach(mesh,key.startsWith('outfit'))
       body.add(mesh)
     })
   }
   const head=base.getObjectByName('Head')
-  const armor=solid(red?0xbd263c:0x205da9)
-  armor.color.lerp(dye,.59)
-  if(kind==='staff')armor.map=weave
-  else {armor.metalness=.46;armor.roughness=.31}
+  head.scale.multiplyScalar(1.1)
   const spine=base.getObjectByName('spine_03')
-  const flutter=mantle(spine,armor.color,index)
+  const flutter=mantle(spine,dye,index)
   if(kind==='axe'){
     const waist=base.getObjectByName('spine_01')
     place(new THREE.CylinderGeometry(.232,.24,.107,12),solid(0x392328),0,.024,0,waist).scale.z=.78
     place(new THREE.BoxGeometry(.103,.078,.037),trim,0,.024,.18,waist)
-    armor.color.set(0x483642)
   }
   if(kind==='staff'||kind==='scepter')drapedSkirt(base.getObjectByName('spine_01'),kind==='scepter')
-  regalia(base,kind,armor)
-  const weapons=[equip(base.getObjectByName('hand_r'),kind,red)]
-  if(kind==='dagger')weapons.push(equip(base.getObjectByName('hand_l'),kind,red))
+  regalia(base,kind,skin)
+  const weapons=[equip(base.getObjectByName('hand_r'),kind,red,skin)]
+  if(kind==='dagger')weapons.push(equip(base.getObjectByName('hand_l'),kind,red,skin))
   body.traverse(mesh=>{
-    if(mesh.material?.isMeshStandardMaterial)mesh.material.onBeforeCompile=heroLight
+    if(mesh.material?.isMeshStandardMaterial)mesh.material.onBeforeCompile=mesh.material===skin||mesh.material.userData.skin?skinLight:heroLight
   })
   const mixer=new THREE.AnimationMixer(body)
   const clip=THREE.AnimationClip.findByName(models.anim_ual.animations,action)
@@ -6883,9 +7187,10 @@ const units = actors.map(([sex,suit,hair,kind,posX,posZ,action,hp,tint],index)=>
     for(let count=0;count<3;count++)ripples.push(ring(root,.72,.033,0xcaffff,.9,.03))
     for(let count=0;count<19;count++)spray.push(place(new THREE.OctahedronGeometry(1),unlit(0xdfffff,.91),0,0,0,root))
   }
-  const adjustments=[[head,[-.29,-.31,-.24,-.26,-.22,-.54][index]]]
+  const adjustments=[[head,[-.58,-.64,-.51,-.29,-.57,-.92][index],[-1.48,-.79,-1.52,.13,1.19,.11][index]]]
+  if(kind==='axe')adjustments.push([base.getObjectByName('spine_01'),-.29,.89])
   if(kind==='staff')adjustments.push([base.getObjectByName('spine_02'),-.21])
-  const pose=adjustments.map(([bone,angle])=>({bone,angle,rotation:bone.quaternion.clone()}))
+  const pose=adjustments.map(([bone,angle,turn=0])=>({bone,angle,turn,rotation:bone.quaternion.clone()}))
   return {root,body,head,mixer,weapons,flutter,posX,posZ,hp,red,ripples,spray,pose,duration:clip.duration}
 })
 const tower=new THREE.Group()
@@ -7143,8 +7448,9 @@ function animate(time,live){
     unit.flutter(time*4+index)
     for(const {bone,rotation} of unit.pose)bone.quaternion.copy(rotation)
     unit.mixer.setTime(index===0 && running?time%sprint.getClip().duration:THREE.MathUtils.euclideanModulo((time-1.6)*[.72,.61,.81,.68,.54,.89][index]+peak,unit.duration))
-    for(const {bone,rotation,angle} of unit.pose){
+    for(const {bone,rotation,angle,turn} of unit.pose){
       rotation.copy(bone.quaternion)
+      if(turn)bone.rotateY(turn)
       bone.rotateX(angle+.036*Math.sin(phase-.45))
     }
     unit.weapons.forEach(({mount})=>{
@@ -7334,8 +7640,10 @@ function overlay(time,live){
   const unitScale=height/(camera.top-camera.bottom)
   for(const [index,unit] of units.entries()){
     const head=unit.head.getWorldPosition(vector()).project(camera)
-    const left=Math.round((head.x+1)*width/2),top=Math.round((1-head.y)*height/2-unitScale*[.61,.87,.62,.61,.72,.72][index]-3)
+    const clearance=portrait?[.86,.97,.75,1.06,1.15,.72]:[.97,1.08,.81,1.15,1.28,.81]
+    const headY=(1-head.y)*height/2,left=Math.round((head.x+1)*width/2)
     const span=Math.round(.62*unitScale),thick=Math.max(2,Math.round(unitScale*.052)),radius=Math.max(6,unitScale*.1)
+    const top=Math.floor(headY-unitScale*clearance[index]*unit.root.scale.y-radius-thick*.5-2)
     const start=left-Math.floor(span/2)
     hud.fillStyle='#09101b';hud.fillRect(start-1,top-1,span+2,thick+2)
     hud.fillStyle=unit.red?'#ff354d':'#41eb7c';hud.fillRect(start,top,span*unit.hp,thick)
@@ -7351,7 +7659,8 @@ function overlay(time,live){
       const phase=(time*.91+delay)%1
       hud.globalAlpha=Math.min(1,(1-phase)*4)
       hud.lineJoin='round'
-      label(text,left+unitScale*offset,top-unitScale*(phase*.84+lift),unitScale*size,color,index>=3?Math.max(4,unitScale*size*.17):3)
+      const textTop=Math.round(headY-unitScale*[.61,.87,.62,.61,.72,.72][index]-3)
+      label(text,left+unitScale*offset,textTop-unitScale*(phase*.84+lift),unitScale*size,color,index>=3?Math.max(4,unitScale*size*.17):3)
       hud.globalAlpha=1
     }
   }
