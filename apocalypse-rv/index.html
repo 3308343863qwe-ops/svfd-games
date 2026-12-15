@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>末世房车：一路向南</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#101f23;color:#fff1ce;font:bold 14px 'Noto Sans CJK SC',sans-serif;user-select:none;touch-action:manipulation}main{height:100dvh;width:min(100%,59dvh,520px);margin:auto;position:relative;isolation:isolate;overflow:hidden;background:#efaf69;container-type:inline-size;box-shadow:0 0 90px #0008}button{font:inherit;color:inherit;border:none;cursor:pointer;padding:0;background:none}button:active{filter:brightness(1.35);scale:.96}button:disabled{opacity:.55;cursor:auto}canvas,#shade,#world,#veil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#shade{background:linear-gradient(#09282fcc,transparent 23%,transparent 71%,#122827ed 98%)}svg,img{vertical-align:middle;object-fit:contain}svg{width:1.45em;height:1.45em}header,footer{position:absolute;left:3%;width:94%}header{top:max(1.5%,env(safe-area-inset-top));font-size:3.25cqw}#stocks,.line,nav,.row,.head{display:flex;align-items:center;justify-content:space-between;gap:1.4cqw}#stocks button,.glass,#goal,#gear{background:linear-gradient(#243e40f5,#132b30f5);border:1px solid #bfa878;border-radius:2.5cqw;box-shadow:0 2px 0 #10232899,inset 0 1px #fff2;text-shadow:0 1px 2px #000}#stocks button{display:flex;align-items:center;justify-content:space-evenly;flex:1;height:7cqw;border-radius:5cqw;font:bold 3cqw Arial;color:#fff6d8}#stocks img,#stocks span{width:5cqw;height:5cqw;line-height:5cqw;font-size:3.6cqw;filter:drop-shadow(0 1px 1px #0007)}header>.line{margin-top:2cqw}#goal,#gear{height:8.6cqw;display:flex;align-items:center;justify-content:center}#goal{flex:1;gap:2cqw;padding:0 2.5cqw}#goal strong{margin-right:auto}#gear{width:9cqw;border-radius:50%;font-size:4cqw}b,.gold{color:#ffce72}#trip{position:absolute;top:14%;left:5%;right:5%;color:#fff6da;text-shadow:0 2px 3px #38231798;font-size:3.4cqw}#clock{display:inline-flex;align-items:center;gap:1.5cqw;background:#183136b8;border-radius:6cqw;padding:.7cqw 2.5cqw}#distance{font:italic 1000 12.5cqw/1.15 Arial;letter-spacing:-.65cqw;filter:drop-shadow(1px 2px #2c3532);-webkit-text-stroke:1px #fff8db}#distance small{font-size:5cqw;letter-spacing:0;-webkit-text-stroke:0}#route{margin-top:1.4cqw;position:relative;height:2.2cqw;border:1px solid #ffebac;border-radius:20px;background:#1a393a;box-shadow:0 2px 3px #37262066}#progress{height:100%;background:linear-gradient(90deg,#ed8c32,#ffdd76);border-radius:10px;position:relative}#progress:after{content:'';width:2.6cqw;height:2.6cqw;position:absolute;right:-1.6cqw;top:50%;transform:translateY(-50%) rotate(45deg);background:#ffcf53;border:2px solid #fff6cf;box-shadow:0 0 8px orange}#next{display:flex;align-items:center;text-align:right;line-height:1.6;font-size:3.7cqw;background:#183136c9;padding:1cqw 2cqw;border-radius:2cqw;gap:2cqw}#next svg{font-size:5cqw}#next small{font-size:3cqw;color:#ffe6a9}
+footer{bottom:max(2.3%,env(safe-area-inset-bottom));font-size:3.3cqw}#condition{padding:1.5cqw 3cqw;margin:0 auto 3cqw;width:96%;gap:2cqw;border-radius:5cqw}meter{width:24%;height:3cqw;appearance:none}meter::-webkit-meter-bar{background:#0c2325;border:none}meter::-webkit-meter-optimum-value{background:repeating-linear-gradient(90deg,#8edab1 0 9%,#376059 9% 10%)}nav{gap:2.4cqw}nav button{flex:1;border-radius:3.5cqw;background:linear-gradient(#426766,#224448 65%,#1b383d);border:1.5px solid #e0c395;box-shadow:inset 0 0 0 3px #142f35,inset 0 5px #89a096,0 4px #0c2025,0 6px 8px #0006;height:20cqw;font-size:4cqw;text-shadow:0 2px #112427;letter-spacing:.4cqw;position:relative}nav button:last-child,.primary{background:linear-gradient(#ffdf8d,#f9ae49 62%,#de8335);color:#482d1a;border-color:#ffeaab;text-shadow:0 1px #ffe498;box-shadow:inset 0 0 0 3px #9d5428,inset 0 5px #fff3bc,0 4px #5a341f,0 6px 8px #0005}nav svg{display:block;width:13cqw;height:12cqw;margin:-1.4cqw auto 0;filter:drop-shadow(0 2px 1px #12262988)}
+#veil{background:#061b2080;pointer-events:auto;display:flex;align-items:end}#veil:empty,#battle:empty,#toast:empty{display:none}.panel{width:100%;padding:4.5cqw 4.5cqw max(5cqw,env(safe-area-inset-bottom));border-radius:6cqw 6cqw 0 0;border-top:2px solid #f5cd84;background:linear-gradient(145deg,#29494a,#122c32 75%);box-shadow:0 -6px 35px #07151766;max-height:86%;overflow:auto;animation:slide .26s ease-out;font-size:3.65cqw}.head{font-size:5cqw;margin-bottom:3cqw;color:#ffdb93}.head button{width:8cqw;height:8cqw;border-radius:50%;background:#10292d;font-size:5cqw}.row,.card{padding:2.7cqw;margin:2cqw 0;background:#0a23299c;border:1px solid #b5c6a32b;border-radius:2.7cqw}.row div{flex:1}.panel small{display:block;color:#bed1c7;font-size:3.1cqw;margin-top:.7cqw}.btn{display:block;width:100%;padding:3cqw;margin-top:2.4cqw;border:1px solid #9fb9a7;border-radius:2.7cqw;background-color:#345758}.row .btn{width:auto;margin:0;padding:2.4cqw;font-size:3.35cqw}.ad{border-color:#d6ac63;color:#ffda8c;background:#493f31}.portrait{width:13cqw;height:15cqw;object-fit:cover;object-position:top;background:#ba905c;border-radius:2cqw}.hero{width:100%;height:29cqw;display:block;text-align:center;font-size:14cqw}.bar{height:2cqw;background:#102326;border-radius:5px;overflow:hidden;margin:2cqw 0}.bar div{height:100%;background:#ffb646}#toast,#battle{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;top:32%;padding:2.5cqw 4cqw;border-radius:3cqw;color:#ffdc92;background:#11282ff5;pointer-events:none;text-align:center;font-size:3.6cqw}#battle{top:auto;bottom:5%;pointer-events:auto;width:90%}.fx{position:absolute;pointer-events:none;color:#ffe090;font-size:5cqw;text-shadow:0 2px 3px #000;z-index:5}.fx img{width:9cqw;height:9cqw}@keyframes slide{from{transform:translateY(100%)}}@media(max-aspect-ratio:42/90){#trip{top:12%}}
+.mini{width:7cqw;height:7cqw}.crew{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqw}.panel{line-height:1.55}.line .hero{width:48%}.btn.primary{background:linear-gradient(#ffdd88,#eda044)}.panel .head button{line-height:1}.panel .hero{margin-bottom:2cqw}#stocks button{min-width:0;gap:0}#stocks span[id]{letter-spacing:-.15cqw}#battle .btn{margin-bottom:1cqw}
+#distance{letter-spacing:.05cqw;font-weight:900}#goal strong{white-space:nowrap}#goal{font-size:3.1cqw}#stocks button:last-child{flex:1.17}
+</style></head><body><main id="game"><canvas id="scene"></canvas><div id="shade"></div>
+<header><div id="stocks"></div><div class="line"><button id="goal" onclick="openPanel('goals')"></button><button id="gear" aria-label="设置" onclick="openPanel('settings')"></button></div></header>
+<section id="trip"><div id="clock"></div><div class="line"><div id="distance"></div><button id="next" onclick="openPanel('loot')"></button></div><div id="route"><div id="progress"></div></div></section>
+<footer><button class="glass line" id="condition" onclick="openPanel('upgrade')"></button><nav></nav></footer><div id="battle"></div><div id="veil"></div><div id="toast"></div></main>
+<script>
+'use strict';
+const $=key=>document.getElementById(key), params=new URLSearchParams(location.search),key='south-road-v1';
+const previewEvent=new Map([['zombie','night'],['raider','raid'],['recruit','join']]).get(params.get('event'));
+const previewPanel=new Map([['upgrade','upgrade'],['scavenge','loot'],['members','team']]).get(params.get('panel'));
+const demo=params.get('demo')==='1'||!!previewEvent||!!previewPanel;
+const resources=['食物','水','燃料','零件','药品','金币'],icons='food water fuel parts meds coin'.split(' '),roles='leader doctor mechanic shooter cook scout kid elder'.split(' '),names=['领队','医生','技工','射手','厨师','侦察员','小孩','老人'],skills=['带领车队向南旅行','夜袭后恢复 25 耐久','省油 25%，维修量翻倍','夜袭与交战火力 +6','每日节省 30% 食物','搜刮收获 +35%','每日全员好感 +2','交易额外获得 4 金币'],places=['加油站','废弃超市','旧医院','废车场'],sites=['gas','market','hospital','wreck'];
+const art={},fallback=['🥫','💧','⛽','⚙️','🧰','🪙'];
+for(const file of ['bg-road','bg-camp',...icons.map(item=>'icon-'+item),...roles.map(item=>'char-'+item),...sites.map(item=>'poi-'+item),...['rv-1','rv-2','rv-3','rv-4','zombie-1','zombie-2','raider-1','raider-2']]){const image=new Image();image.onload=()=>{art[file]=image;document.querySelectorAll(`[data-img="${file}"]`).forEach(node=>node.outerHTML=pic(file,node.className))};image.src=`assets/${file}.webp`}
+function pic(file,style='',alt=''){return art[file]?`<img class="${style}" src="${art[file].src}" alt="${alt}">`:`<span class="${style}" data-img="${file}">${alt}</span>`}
+const shapes={
+loot:`<path fill="#b36935" d="M7 20L14 10H48L56 20V47L7 50Z"/><path fill="#ebaa56" d="M7 20H56V29H7ZM8 42H55V48H8ZM14 10H48L56 20H7Z"/><path fill="#67928b" d="M13 20L19 10H24L19 20V49H13ZM42 10L48 20V48H42V20L37 10Z"/><path fill="#ffe493" d="M26 25H36V35H26Z"/><path stroke="#263436" stroke-width="9" d="M47 40L58 52"/><circle cx="43" cy="35" r="12" fill="#9fcfca"/><circle cx="43" cy="35" r="9" fill="#40656b" stroke="#fff2c6"/><path stroke="white" d="M38 34L42 30"/>`,
+upgrade:`<path fill="#d98c40" d="M8 49L43 12L51 21L17 57Z"/><path fill="#c9d9cb" d="M30 11L40 4L58 22L49 31L42 22L37 24L26 14L18 15Z"/><path fill="#afc7c6" d="M7 8L16 18L23 12L16 4Q34 3 31 23L55 45Q60 55 48 56L23 31Q4 33 7 8Z"/><path stroke="#faffdf" d="M28 27L48 46"/><circle cx="50" cy="50" r="2"/>`,
+team:[14,49,32].map((pos,num)=>`<g transform="translate(${pos} ${num===2?0:6})"><path fill="${['#86b8ac','#d48746','#f1bb60'][num]}" d="M-15 48Q-17 29 0 29Q17 29 15 48Z"/><circle cy="22" r="10" fill="#ffda9d"/><path fill="${num===2?'#784631':'#395959'}" d="M-11 23Q-13 8 0 9Q13 8 11 23L5 17L-6 21Z"/></g>`).join(''),
+camp:`<path fill="#387168" d="M12 5L1 25H7L0 38H24L17 25H23ZM50 10L40 27H45L37 40H63L56 27H61Z"/><path fill="#f1a246" d="M4 49L27 12L45 16L61 48Z"/><path fill="#ffdf8d" d="M4 49L27 12L48 50Z"/><path fill="#683f28" d="M18 49L28 26L36 50Z"/><path stroke="#67432c" d="M23 6L30 17M31 6L24 17"/>`,
+go:`<path fill="#fff2b2" d="M8 15L32 31L8 47ZM30 15L54 31L30 47Z"/>`,
+flag:`<path stroke="#ffe8bc" stroke-width="5" d="M13 57V6"/><path fill="#ffb445" d="M15 7Q26 2 38 9L57 8L48 21L56 33Q41 36 31 31L15 32Z"/>`,
+gear:`<path stroke="#ffedc5" stroke-width="11" d="M32 4V60M4 32H60M12 12L52 52M12 52L52 12"/><circle cx="32" cy="32" r="21" fill="#ffedc5"/><circle cx="32" cy="32" r="11" fill="#203638"/>`,
+shield:`<path fill="#85cabc" d="M32 3L57 13Q57 47 32 60Q7 47 7 13Z"/><path fill="#ffefc8" d="M32 10V52Q13 40 14 18Z"/>`,
+pin:`<path fill="#ffbf56" d="M32 60Q8 35 10 23A22 22 0 1 1 54 23Q56 36 32 60Z"/><circle cx="32" cy="24" r="9" fill="#263f40"/>`,
+sun:`<g stroke="#ffd477" stroke-width="4"><path d="M32 3V11M32 53V61M3 32H11M53 32H61M12 12L18 18M46 46L52 52M12 52L18 46M46 18L52 12"/><circle cx="32" cy="32" r="13" fill="#ffbc45"/></g>`,moon:`<path fill="#fff0be" d="M45 5A26 26 0 1 0 60 44A26 26 0 0 1 45 5Z"/>`};
+const svg=name=>`<svg viewBox="0 0 64 64" fill="none" stroke="#202e30" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">${shapes[name]}</svg>`;
+function fresh(mid){return {km:mid?850:0,time:mid?8*180+125:54,stock:mid?[168,142,96,128,36,680]:[40,42,55,22,6,80],members:mid?[0,1,2,3,4]:[0],bond:Array(8).fill(mid?35:0),levels:mid?[3,3,2,2,3,2]:[0,0,0,0,0,0],hp:mid?155:100,mode:'road',stop:mid?8:0,next:mid?900:100,searches:0,total:mid?18:0,wins:mid?2:0,goal:mid?3:0,night:-1,eventAt:mid?925:45,event:'',sound:true,vibe:true,guide:mid||params.get('guide')==='0'?3:0,saved:Date.now()}}
+let state=fresh(demo);try{if(!demo)state=JSON.parse(localStorage.getItem(key))||state}catch{}
+if(params.get('guide')==='0')state.guide=3;
+const has=role=>state.members.includes(role),level=index=>state.levels[index],maxHP=()=>100+level(0)*25,beds=()=>Math.min(8,3+level(1)),capacity=()=>200+level(5)*100,stage=()=>1+Math.min(3,Math.floor(state.levels.reduce((sum,num)=>sum+num,0)/7)),power=()=>4+state.members.length+level(4)*3+6*has(3),hour=()=>state.time%180/7.5,night=()=>hour()>=19||hour()<5,day=()=>Math.floor(state.time/180)+1;
+let panel='',busy=false,fight=null,offline=null,travel=0,selected=0;
+function save(){if(demo)return;state.saved=Date.now();try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+const goals=[['向南行驶',100,()=>state.km,'km'],['招募幸存者',3,()=>state.members.length-1],['房车达到阶段',2,stage],['守住夜袭',3,()=>state.wins],['完成搜刮',15,()=>state.total],['向南行驶',1000,()=>state.km,'km'],['房车达到阶段',3,stage],['队伍人数',6,()=>state.members.length],['守住夜袭',5,()=>state.wins],['向南行驶',2000,()=>state.km,'km'],['房车达到阶段',4,stage],['抵达南方海岸',3000,()=>state.km,'km']];
+function goalText(index){const [title,target,value,unit='']=goals[index];return `${title} ${target}${unit}　<b>${Math.min(target,Math.floor(value()))}/${target}</b>`}
+function ready(){const goal=goals[state.goal];return goal&&goal[2]()>=goal[1]}
+$('gear').innerHTML=svg('gear');$('stocks').innerHTML=icons.map((item,index)=>`<button title="${resources[index]}" onclick="openPanel('stock')">${pic('icon-'+item,'',fallback[index])}<span id="res${index}" style="font-size:inherit;width:auto"></span></button>`).join('');
+function html(node,text){if(node._last!==text){node.innerHTML=text;node._last=text}}
+function hud(){state.stock.forEach((num,index)=>$('res'+index).textContent=num>=10000?Math.floor(num/1000)+'k':Math.floor(num));html($('goal'),svg('flag')+`<strong>${goals[state.goal]?goalText(state.goal):'南方海岸 · 继续探索'}</strong><b>${ready()?'领奖':'目标 ›'}</b>`);const minutes=Math.floor(hour()*60);html($('clock'),svg(night()?'moon':'sun')+`第 ${day()} 天　${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')} · ${night()?'夜晚':hour()>16?'黄昏':hour()<8?'清晨':'白昼'}`);html($('distance'),`${Math.floor(state.km)} <small>km</small>`);html($('next'),`<div><small>${state.mode==='stop'?'已抵达':'下一站'}</small><br>${places[state.stop%4]} · ${Math.ceil(state.next-state.km)}km</div>`+svg('pin'));$('progress').style.width=Math.max(0,100+state.km-state.next)+'%';html($('condition'),`${svg('shield')}房车 ${['Ⅰ','Ⅱ','Ⅲ','Ⅳ'][stage()-1]} 阶 <meter max="${maxHP()}" value="${state.hp}"></meter>${state.hp}/${maxHP()}　${svg('team')}${state.members.length}/${beds()}人`);const moving=state.mode==='road';html(document.querySelector('nav'),['搜刮','升级','成员',moving?'营地':'出发'].map((title,index)=>`<button onclick="openPanel('${['loot','upgrade','team',moving?'camp':'go'][index]}')">${svg(['loot','upgrade','team',moving?'camp':'go'][index])}${title}</button>`).join(''));document.querySelector('footer').hidden=!!fight}
+const canvas=$('scene'),ctx=canvas.getContext('2d');
+function resize(){canvas.width=Math.round(canvas.offsetWidth*2);canvas.height=Math.round(canvas.offsetHeight*2);ctx.setTransform(canvas.width/420,0,0,canvas.height/860,0,0)}resize();window.addEventListener('resize',resize);
+function rect(left,top,width,height,color){ctx.fillStyle=color;ctx.fillRect(left,top,width,height)}
+function oval(left,top,width,height,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(left,top,width,height,0,0,Math.PI*2);ctx.fill()}
+function glow(left,top,size,color){let light=ctx.createRadialGradient(left,top,0,left,top,size);light.addColorStop(0,color);light.addColorStop(1,'transparent');rect(left-size,top-size,size*2,size*2,light)}
+function sprite(file,left,base,height,flip=false){const image=art[file];ctx.save();ctx.translate(left,base);if(flip)ctx.scale(-1,1);if(image){const width=height*image.width/image.height;ctx.drawImage(image,-width/2,-height,width,height)}else if(file.startsWith('rv')){rect(-130,-125,250,105,'#eec389');rect(-130,-65,250,40,'#3c7978');for(const pos of [-88,75]){rect(pos-23,-110,48,34,'#243c47');oval(pos,-20,21,21,'#352e2c')}rect(-90,-133-level(0)*4,100,12+level(0)*4,'#6b5140')}else{oval(0,-height*.5,height*.2,height*.41,'#476660');oval(0,-height*.83,height*.16,height*.16,'#ffcb87')}ctx.restore()}
+function layer(image,offset,top,bottom,width=530){ctx.save();ctx.beginPath();ctx.rect(0,top,420,bottom-top);ctx.clip();const start=Math.floor(offset/width);for(let tile=start;tile<=start+1;tile++){ctx.save();ctx.translate(tile*width-offset,0);if(tile%2){ctx.translate(width,0);ctx.scale(-1,1)}ctx.drawImage(image,0,-55,width+1,817);ctx.restore()}ctx.restore()}
+function draw(now){const road=art['bg-road'],camp=state.mode==='camp',rolling=driving(),phase=hour(),dark=Math.min(1,Math.max(0,(Math.abs(phase-12)-5.6)/2.2));
+if(camp&&art['bg-camp'])ctx.drawImage(art['bg-camp'],0,0,420,860);else{
+if(road){layer(road,48+travel*.013,0,547);layer(road,travel*.11,547,633);layer(road,travel*.18,633,762);rect(0,761,420,100,'#574939')}else{const sky=ctx.createLinearGradient(0,0,0,600);sky.addColorStop(0,'#df8f57');sky.addColorStop(.57,'#ffdc8d');sky.addColorStop(1,'#3e6666');rect(0,0,420,860,sky);for(let num=0;num<28;num++)rect(num*17,420+50*Math.sin(num*32),18,180,'#446064');rect(0,550,420,85,'#63584c')}
+rect(0,0,420,860,`rgba(6,27,54,${dark*.84})`);if(dark>.1){ctx.globalAlpha=dark;for(let num=0;num<65;num++)oval(num*73%420,num*107%255,1,1,'#ffefce');const moonPos=(phase+5)%24*34;glow(moonPos,285,66,'#ddeefa88');oval(moonPos,285,19,19,'#fff4cb');ctx.globalAlpha=1}else{glow(326-travel*.013%530,273,95,'#fff17a55');if(!road)oval(phase*19,280,30,30,'#fff4be')}
+for(let num=0;num<5;num++){const pos=440-(now*11+num*19)%520,alt=300+Math.sin(num)*13+Math.sin(now)*4;ctx.strokeStyle='#5c473b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pos-5,alt-2);ctx.lineTo(pos,alt+Math.sin(now*4+num)*2);ctx.lineTo(pos+5,alt-2);ctx.stroke()}
+const post=425-(travel*.105+45)%880;ctx.save();ctx.translate(post,532);ctx.rotate(.09);rect(-3,-68,6,68,'#503e2e');rect(-28,-71,55,29,'#e5cb91');rect(-26,-69,51,25,'#315657');ctx.fillStyle='#ffecb2';ctx.font='bold 15px sans-serif';ctx.fillText('南 ➜',-19,-51);ctx.restore()}
+if(state.mode==='stop')sprite('poi-'+sites[state.stop%4],315,506,150);
+const base=608+(rolling?Math.sin(now*13)*1.5+Math.sin(now*22)*.7:0),height=fight?151:204+stage()*8;
+oval(202,base-5,height*.68,13,'#221b17a8');if(rolling){for(let num=0;num<36;num++){const age=(now*1.4+num*.127)%1;oval(98-age*135,594-age*(12+num%7*6),3+age*17,2+age*11,`rgba(246,205,141,${.28*(1-age)})`)}}
+sprite('rv-'+stage(),204,base,height,true);const centers=[[.24,.80],[.21,.75],[.32,.8],[.23,.65,.81]][stage()-1];if(rolling)for(const center of centers){const pos=204+(center-.5)*height*[1.45,1.44,1.4,1.33][stage()-1];ctx.save();ctx.translate(pos,base-height*.133);ctx.rotate(now*10);ctx.strokeStyle='#ffe6a477';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,11,0,2);ctx.arc(0,0,11,3,5);ctx.stroke();ctx.restore()}
+if(dark||camp){rect(0,345,420,330,`rgba(9,29,42,${camp?.16:dark*.24})`);glow(144,base-height*.46,65,'#ffb83e99');glow(350,base-55,52,'#fffabeaa')}
+const spots=[210,81,326,36,384,145,270,115];state.members.forEach((role,index)=>{const pos=spots[index]+Math.sin(now*.9+index*5)*6,feet=638+Math.cos(index*2)*14,high=(role===6?61:85)+Math.sin(now*4+role)*1.6;oval(pos,feet-2,20,4,'#321d1688');sprite('char-'+roles[role],pos,feet,high,index>1&&index%2===0)});
+if(camp){glow(160,655,76,'#ffac3bbd');for(let num=0;num<9;num++)oval(148+num*3,658,5,10+7*Math.sin(now*9+num),'#ffcb58')}
+if(fight)drawFight(now);requestAnimationFrame(stamp=>draw(stamp/1000))}
+function driving(){return state.mode==='road'&&!panel&&!fight&&state.stock[2]>0&&state.hp>0}
+let audio,engineGain,toastTimer;
+function sound(freq=540,duration=.08,end=300,type='sine'){
+ if(!audio||!state.sound)return;
+ const tone=audio.createOscillator(),volume=audio.createGain(),start=audio.currentTime;
+ tone.type=type;tone.frequency.value=freq;tone.frequency.exponentialRampToValueAtTime(end,start+duration);
+ volume.gain.value=.075;volume.gain.exponentialRampToValueAtTime(.0001,start+duration);
+ tone.connect(volume).connect(audio.destination);tone.start();tone.stop(start+duration);
+}
+function buzz(ms){if(state.vibe&&navigator.vibrate&&navigator.userActivation?.hasBeenActive)navigator.vibrate(ms)}
+function effect(content,left,top,dx,dy,size=1){
+ const node=document.createElement('div');node.className='fx';node.innerHTML=content;
+ node.style.left=left+'px';node.style.top=top+'px';$('game').append(node);
+ node.animate([{opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${size})`,opacity:.15}],{duration:760,easing:'ease-out'}).onfinish=()=>node.remove();
+}
+document.addEventListener('click',event=>{
+ if(!event.target.closest('button'))return;
+ if(!audio&&window.AudioContext){audio=new AudioContext();const motor=audio.createOscillator();motor.frequency.value=52;engineGain=audio.createGain();engineGain.gain.value=0;motor.connect(engineGain).connect(audio.destination);motor.start()}
+ audio?.resume();sound();buzz(9);
+ const box=$('game').getBoundingClientRect();for(let num=0;num<5;num++)effect('·',event.clientX-box.left,event.clientY-box.top,(Math.random()-.5)*95,-Math.random()*65,.3);
+},true);
+function notify(text){$('toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',2200)}
+function reward(items){
+ const summary=[];
+ for(const [id,amount] of Object.entries(items)){
+  const index=Number(id),gain=Math.min(amount,(index===5?Infinity:capacity())-state.stock[index]);
+  if(gain<=0)continue;
+  state.stock[index]+=gain;summary.push(resources[index]+' +'+gain);
+  const width=$('game').clientWidth,top=$('game').clientHeight*.55;
+  effect(pic('icon-'+icons[index],'',fallback[index]),width*.45,top,width*(index-2.5)*.157,30-top,.6);
+ }
+ notify(summary.join('　')||'仓库已满，请先扩容');hud();save();sound(520,.36,1250);
+}
+const button=(label,action,style='',enabled=true)=>`<button class="btn ${style}" onclick="${action}" ${enabled?'':'disabled'}>${label}</button>`;
+const advert=(label,action)=>button('▷ 模拟广告 · '+label,`ad(this,()=>{${action}})`,'ad');
+function ad(node,grant){
+ if(busy)return;busy=true;let left=3;
+ const controls=[...document.querySelectorAll('#veil button,#battle button')];controls.forEach(item=>item.disabled=true);
+ node.textContent='模拟广告 · 3 秒';const timer=setInterval(()=>{
+  node.textContent=`模拟广告 · ${--left} 秒`;
+  if(!left){clearInterval(timer);busy=false;grant();hud();save()}
+ },1000);
+}
+function sheet(id,title,body,locked=false){
+ const previous=panel===id?document.querySelector('.panel')?.scrollTop:undefined;
+ panel=id;$('veil').innerHTML=`<section class="panel"><div class="head">${title}${locked?'':`<button aria-label="关闭" onclick="dismiss()">×</button>`}</div>${body}</section>`;
+ if(previous!==undefined){const node=document.querySelector('.panel');node.style.animation='none';node.scrollTop=previous}
+ hud();save();
+}
+function dismiss(){if(busy)return;panel='';$('veil').innerHTML='';hud();save()}
+const costs=()=>[Math.ceil(state.members.length*3*(1-level(2)*.1)*(has(4)?.7:1)),Math.ceil(state.members.length*3*(1-level(3)*.12))];
+function depart(){
+ if(state.mode==='stop'){state.next+=100;state.stop++;state.searches=0;state.bonus=false}
+ state.mode='road';dismiss();if(!state.hp||state.stock[2]<=0)openPanel('stock');
+}
+function openPanel(id){
+ if(busy||fight)return;
+ switch(id){
+ case 'go':return depart();
+ case 'camp':state.mode='camp';return sheet(id,'篝火营地',`<div class="card">停车休整，暂停油耗。<small>关闭面板后时间继续流逝，夜间请保持警戒。</small></div>`+button('检查物资与维修',`openPanel('stock')`)+button('继续出发','depart()','primary'));
+ case 'stock':return sheet(id,'随车仓库 · 每类上限 '+capacity(),resources.map((name,index)=>`<div class="row">${pic('icon-'+icons[index],'mini',fallback[index])}<div>${name}　<b>${Math.floor(state.stock[index])}</b></div><small>${['每日 −'+costs()[0],'每日 −'+costs()[1],`每百公里 −${has(2)?6:8}`,'改装与维修','救助幸存者','交易 · 不限量'][index]}</small></div>`).join('')+button(`维修 +${has(2)?60:30} 耐久 · 5 零件`,'repair()', 'primary',state.hp<maxHP()&&state.stock[3]>=5)+button('购买 25 燃料 · 15 金币','exchange(5,15,2,25)', '',state.stock[5]>=15&&state.stock[2]+25<=capacity())+(!state.hp||state.stock[2]<=0?button('路边抢修 · 恢复基本行驶能力',`state.hp=Math.max(20,state.hp);state.stock[2]=Math.max(10,state.stock[2]);dismiss()`):'')+advert('补给 30 燃料、10 食物','reward({2:30,0:10});openPanel(\'stock\')'));
+ case 'loot':return lootPanel();
+ case 'upgrade':return upgrades();
+ case 'team':return sheet(id,`同行成员　${state.members.length}/${beds()}`,`防守火力 <b>${power()}</b>　每日消耗 ${costs()[0]} 食物、${costs()[1]} 水`+state.members.map(role=>profile(role)).join('')+'<small>派遣搜刮提升好感，每 20 点提升一级，搜刮收益增加 5%。</small>');
+ case 'goals':return sheet(id,'一路向南 · 旅途目标',goals.map((goal,index)=>`<div class="row"><div>${goalText(index)}<small>奖励 ${10+index*2} 零件、${30+index*5} 金币</small></div>${index<state.goal?'已领取':index===state.goal?button('领取','claim()','primary',ready()):'待解锁'}</div>`).join(''));
+ case 'settings':return sheet(id,'旅行设置',[['sound','音效'],['motor','引擎低鸣'],['vibe','震动']].map(([prop,name])=>button(name+'　'+(state[prop]===false?'关':'开'),`state.${prop}=state.${prop}===false;openPanel('settings')`)).join('')+button('重置存档',`openPanel('reset')`)+`<small>${demo?'演示模式 · 不影响正式存档':'本机自动存档 · 离线收益最多 8 小时'}</small>`);
+ case 'reset':return sheet(id,'确定重新开始？','本次旅程的全部进度将被清除。'+button('确认重置',`state=fresh(demo);selected=0;dismiss();resumeGame()`,'primary'));
+ }
+}
+function repair(){state.stock[3]-=5;state.hp=Math.min(maxHP(),state.hp+(has(2)?60:30));openPanel('stock')}
+function claim(){if(ready()){const index=state.goal++;reward({3:10+index*2,5:30+index*5});openPanel('goals')}}
+function profile(role){return `<div class="row">${pic('char-'+roles[role],'portrait',names[role])}<div>${names[role]}　<b>好感 ${1+Math.floor(state.bond[role]/20)} 级</b><small>${skills[role]}</small></div></div>`}
+const lines=['装甲','床位','厨房','水箱','炮塔','扩容'],effects=['耐久 +25','成员上限 +1','每日食耗 −10%','每日水耗 −12%','防守火力 +3','各类仓储 +100'];
+function upgrades(){
+ const sum=state.levels.reduce((total,num)=>total+num,0);
+ sheet('upgrade',`房车改装 · ${stage()} 阶`, `<small>${stage()<4?`再升级 ${stage()*7-sum} 次解锁下一阶段外观`:'已解锁最终外观'}　零件 ${state.stock[3]} · 金币 ${state.stock[5]}</small>`+lines.map((name,index)=>{
+  const rank=level(index);return `<div class="row"><div>${name}　<b>${rank}/5</b><small>${effects[index]}</small></div>${rank===5?'已满级':button(`升级 · ${8+rank*5} 零件 ${12+rank*8} 金币`,`upgrade(${index})`,'primary',state.stock[3]>=8+rank*5&&state.stock[5]>=12+rank*8)}</div>`
+ }).join('')+button('前往仓库维修',`openPanel('stock')`));
+}
+function upgrade(index){
+ const rank=level(index),before=stage();if(rank>=5||state.stock[3]<8+rank*5||state.stock[5]<12+rank*8)return;
+ state.stock[3]-=8+rank*5;state.stock[5]-=12+rank*8;state.levels[index]++;if(!index)state.hp+=25;
+ sound(300,.5,1450,'triangle');buzz(35);notify(before!==stage()?`房车焕新 · ${stage()} 阶`:lines[index]+'升级成功');if(before!==stage())dismiss();else upgrades();
+}
+function lootPanel(){
+ const site=state.stop%4;
+ if(state.mode!=='stop')return sheet('loot','下一站 · '+places[site],pic('poi-'+sites[site],'hero','⌂')+`<div class="card">还需行驶 ${Math.ceil(state.next-state.km)} km，抵达后自动停车。<small>主要物资 · ${['燃料','食物与水','药品','零件'][site]}</small></div>`+button('继续行驶','depart()','primary'));
+ const rate=[100,65,35,0][state.searches];
+ sheet('loot',`抵达 · ${places[site]}`,pic('poi-'+sites[site],'hero','⌂')+`<div class="line">派遣成员 <b>剩余 ${3-state.searches} 次 · 收益 ${rate}%</b></div><div class="crew">`+state.members.map(role=>button(names[role],`selected=${role};lootPanel()`,selected===role?'primary':'')).join('')+`</div><div class="bar"><div id="load" style="width:0"></div></div>`+button(rate?`派${names[selected]}搜刮 · 3 秒`:'已搜刮完毕','searchSite()','primary',!!rate)+(!state.bonus?advert('本站额外获得 18 零件',`state.bonus=true;reward({3:18});lootPanel()`):'')+button('继续出发','depart()'));
+}
+function searchSite(){
+ if(busy||state.searches>=3)return;busy=true;document.querySelectorAll('.panel button').forEach(node=>node.disabled=true);sound(200,.4,680,'triangle');
+ $('load').animate([{width:0},{width:'100%'}],{duration:3000,fill:'forwards'});
+ setTimeout(()=>{
+  const factor=[1,.65,.35][state.searches++]*(has(5)?1.35:1)*(1+Math.floor(state.bond[selected]/20)*.05);
+  const items=[[4,5,28,9,0,10],[22,24,4,6,1,12],[5,7,3,6,12,16],[0,3,9,26,0,20]][state.stop%4];
+  state.total++;state.bond[selected]+=5;busy=false;reward(items.map(num=>Math.round(num*factor*(.8+Math.random()*.5))));lootPanel();
+ },3000);
+}
+function encounter(){
+ const candidates=roles.map((role,index)=>index).filter(index=>!has(index));
+ if(!state.event){
+  state.guest=candidates[Math.floor(Math.random()*candidates.length)]??0;
+  state.event=state.km<100?'join':['raid','shop','help',candidates.length?'join':'shop','join'][Math.floor(Math.random()*5)];
+  if(!state.guest&&state.event==='join')state.event='help';
+ }
+ const role=state.guest,stock=state.stock,odds=Math.min(96,30+power()*3);
+ const choice=(title,action,ok=true,style='')=>button(title,`resolveEvent('${action}')`,style,ok);
+ const pass=choice('挥手告别','pass');
+ if(state.event==='shop'){
+  const trades=[[5,12,0,16],[5,10,1,20],[0,8,2,20],[4,3,3,16],[3,8,5,15]];
+  return sheet('event','公路商队',`<div class="card">以物易物 · 可多次交易${has(7)?'<small>老人议价，每单另得 4 金币</small>':''}</div>`+trades.map(([give,count,get,amount])=>button(`${resources[give]} ×${count}　→　${resources[get]} ×${amount}`,`exchange(${give},${count},${get},${amount})`,'',stock[give]>=count&&(get===5||stock[get]+amount<=capacity()))).join('')+pass,true);
+ }
+ if(state.event==='raid')return sheet('event','劫掠者拦路',`<div class="line">${pic('raider-1','hero','!')}${pic('raider-2','hero','!')}</div><div class="card">前方路障封锁了公路。<small>失败损失 20 耐久与最多 10 食物</small></div>`+choice(`打 · 火力 ${power()}，胜率 ${odds}%`,'fight',true,'primary')+choice('谈 · 交出 8 食物','pay',stock[0]>=8)+choice('逃 · 消耗 6 燃料','escape',stock[2]>=6),true);
+ const help=state.event==='help',room=state.members.length<beds();
+ sheet('event',help?'路边的求救声':'遇见幸存者',profile(role)+(help?'受伤的旅人需要帮助，愿意用随身物资答谢。':'“能带我一起去南方吗？”')+
+ (role?choice(room?`招募${names[role]} · 10 食物`:'床位已满 · 请先升级床位','join',room&&stock[0]>=10,'primary'):'')+
+ (help?choice('赠送 2 药品 · 获得 20 零件','meds',stock[4]>=2):'')+choice('赠送 4 食物 · 好感 +5、金币 +15','gift',stock[0]>=4)+pass,true);
+}
+function exchange(give,count,get,amount){
+ if(state.stock[give]<count||get!==5&&state.stock[get]+amount>capacity())return;
+ state.stock[give]-=count;const items={[get]:amount};if(has(7)&&state.event==='shop')items[5]=(items[5]||0)+4;
+ reward(items);if(state.event==='shop')encounter();else openPanel('stock');
+}
+function resolveEvent(action){
+ const role=state.guest,stock=state.stock;state.event='';state.eventAt=state.km+55+Math.random()*65;
+ switch(action){
+ case 'join':stock[0]-=10;state.members.push(role);notify(names[role]+'加入了车队');break;
+ case 'gift':stock[0]-=4;state.bond[role]+=5;reward({5:15});break;
+ case 'meds':stock[4]-=2;reward({3:20});break;
+ case 'pay':stock[0]-=8;break;
+ case 'escape':stock[2]-=6;break;
+ case 'fight':if(Math.random()*100<Math.min(96,30+power()*3))reward({3:15,5:25});else{state.hp=Math.max(0,state.hp-20);stock[0]=Math.max(0,stock[0]-10);notify('突围受挫 · 损失耐久与食物')}break;
+ }
+ dismiss();
+}
+function startFight(){
+ state.event='night';const health=13+Math.min(35,Math.floor(state.km/75));
+ fight={time:0,shot:0,bite:0,hits:[],support:false,enemies:Array.from({length:8+Math.min(8,Math.floor(state.km/400))},(_,index)=>({side:index%2?1:-1,range:218+Math.floor(index/2)*56,feet:615+index*13%70,hp:health,max:health,type:1+index%2}))};
+ sound(850,1,160,'sawtooth');buzz([100,70,100]);hud();save();
+ $('battle').innerHTML='<div id="status"></div>'+advert('呼叫支援 · 火力 +30，耐久 +50',`fight.support=true;state.hp=Math.min(maxHP(),state.hp+50);this.remove()`);
+}
+function drawFight(now){
+ for(const enemy of fight.enemies){
+  const pos=210+enemy.side*enemy.range;
+  sprite('zombie-'+enemy.type,pos,enemy.feet+Math.sin(now*8+pos)*2,91,enemy.side===1);
+  rect(pos-18,enemy.feet-99,36,5,'#311920');rect(pos-18,enemy.feet-99,36*enemy.hp/enemy.max,4,'#fa6954');
+ }
+ for(const hit of fight.hits){
+  const age=fight.time-hit.time;
+  if(age<.11){ctx.beginPath();ctx.moveTo(hit.left,hit.top);ctx.lineTo(hit.pos,hit.alt);ctx.strokeStyle='#ffdf89';ctx.lineWidth=2;ctx.stroke()}
+  for(let num=0;num<8;num++)oval(hit.pos+age*65*Math.cos(num*4),hit.alt+age*78*Math.sin(num*4),2,2,'#ffad49');
+ }
+}
+function combat(delta){
+ const wave=fight;if(busy)return;wave.time+=delta;wave.shot-=delta;wave.bite-=delta;
+ for(const enemy of wave.enemies)enemy.range=Math.max(83,enemy.range-delta*39);
+ wave.enemies.sort((first,second)=>first.range-second.range);const target=wave.enemies[0];
+ wave.hits=wave.hits.filter(hit=>wave.time-hit.time<.35);
+ if(wave.shot<=0&&target.range<173){
+  wave.shot=.48;target.hp-=power()+(wave.support?30:0);
+  wave.hits.push({time:wave.time,left:210,top:584,pos:210+target.range*target.side,alt:target.feet-53});
+  if(level(4))wave.hits.push({...wave.hits.at(-1),left:192,top:481});
+  sound(175,.13,28,'sawtooth');if(target.hp<=0)wave.enemies.shift();
+ }
+ if(wave.bite<=0){const damage=wave.enemies.filter(enemy=>enemy.range<=84).length*6;if(damage){state.hp=Math.max(0,state.hp-damage);wave.bite=.85;buzz(55)}}
+ $('status').textContent=`丧尸夜袭 · 剩余 ${wave.enemies.length}　耐久 ${state.hp}/${maxHP()}`;
+ if(!wave.enemies.length||!state.hp){
+  const won=state.hp>0;fight=null;state.event='';$('battle').innerHTML='';
+  if(won){state.wins++;reward({3:18,5:36})}else{for(const index of [0,1,3])state.stock[index]=Math.floor(state.stock[index]*.8);state.hp=10}
+  if(has(1))state.hp=Math.min(maxHP(),state.hp+25);
+  sheet('result',won?'守住了房车':'艰难脱险',(won?'获得 18 零件、36 金币':'食物、水、零件损失 20%，紧急修复至 10 耐久')+(has(1)?'<p>医生救护 · 恢复 25 耐久</p>':'')+button('收整队伍','dismiss()','primary'),true);
+ }
+}
+function tick(delta){
+ if(fight)return combat(delta);
+ if(panel)return;
+ const yesterday=day();state.time+=delta;
+ if(day()!==yesterday){
+  const needs=costs();let shortage=false;
+  needs.forEach((amount,index)=>{if(state.stock[index]<amount)shortage=true;state.stock[index]=Math.max(0,state.stock[index]-amount)});
+  if(has(6))state.members.forEach(role=>state.bond[role]+=2);
+  if(shortage)state.hp=Math.max(0,state.hp-12);notify(shortage?'补给不足 · 耐久 −12':`每日消耗 ${needs[0]} 食物、${needs[1]} 水`);
+ }
+ const evening=day()-(hour()<5?1:0);
+ if(night()&&state.night!==evening&&state.hp){state.night=evening;if(Math.random()<.8||demo)return startFight()}
+ if(state.mode!=='road')return;
+ if(!driving()){state.mode='camp';return openPanel('stock')}
+ const rate=has(2)?.06:.08,dist=Math.min(delta*2.2,state.next-state.km,state.stock[2]/rate);
+ state.km+=dist;state.stock[2]=Math.max(0,state.stock[2]-dist*rate);
+ if(state.km>=state.next){state.mode='stop';lootPanel()}else if(state.km>=state.eventAt)encounter();
+}
+function resumeGame(){
+ hud();
+ if(state.guide<3){
+  const step=state.guide;
+  return sheet('guide',`${step+1} / 3　${['一路向南','沿途搜刮','改装房车'][step]}`,['带着幸存者驶向南方。行驶消耗燃料，点「营地」可随时停车。','每 100 公里自动停靠。派成员搜刮，每站最多三次，收获逐次减少。','用零件和金币升级六项设施。先增加床位接纳同伴，再加强防守迎接夜袭。'][step]+button(step===2?'出发':'下一步','state.guide++;dismiss();resumeGame()','primary')+button('跳过引导','state.guide=3;dismiss();resumeGame()'),true);
+ }
+ if(state.event==='night')return startFight();
+ if(state.event)return encounter();
+ if(state.mode==='stop')lootPanel();
+}
+function away(){
+ const minutes=Math.min(480,Math.floor((Date.now()-state.saved)/60000));
+ if(demo||minutes<1||busy||fight||state.guide<3)return false;
+ offline={km:Math.ceil(minutes*.65),items:{0:Math.ceil(minutes/8),1:Math.ceil(minutes/7),3:Math.ceil(minutes/6),5:Math.ceil(minutes/3)}};
+ sheet('offline','欢迎归队',`离线 ${minutes} 分钟 · 最多 8 小时<div class="card">里程 +${offline.km} km<br>${Object.entries(offline.items).map(([index,num])=>resources[index]+' +'+num).join('　')}</div>`+button('领取收益','collect(1)','primary')+advert('离线里程与物资双倍','collect(2)'),true);return true;
+}
+function collect(mult){
+ const distance=offline.km*mult;state.km+=distance;state.next+=distance;state.eventAt+=distance;
+ reward(Object.fromEntries(Object.entries(offline.items).map(([index,num])=>[index,num*mult])));offline=null;dismiss();resumeGame();
+}
+let last=performance.now();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{last=performance.now();if(!offline)away()}});
+window.addEventListener('pagehide',save);
+setInterval(()=>{if(!document.hidden)save()},4000);
+setInterval(()=>{
+ const now=performance.now(),delta=Math.min(.3,(now-last)/1000);last=now;
+ if(engineGain)engineGain.gain.setTargetAtTime(!document.hidden&&state.sound&&state.motor!==false&&driving()?.027:0,audio.currentTime,.1);
+ if(!document.hidden){tick(delta);hud()}
+},70);
+if(previewEvent){
+ state.event=previewEvent;state.guest=5;
+ if(previewEvent==='night'){state.time=8*180+158;state.night=day()}
+ resumeGame();
+ if(fight)fight.enemies.forEach(enemy=>enemy.range-=102);
+}else if(previewPanel){
+ if(previewPanel==='loot'){state.mode='stop';state.km=state.next}
+ hud();openPanel(previewPanel);
+}else if(!away())resumeGame();
+draw(0);
+</script></body></html>
