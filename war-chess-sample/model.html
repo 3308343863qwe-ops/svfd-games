@@ -1,67 +1,204 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>真3D棋子证明</title><style>
-html,body{margin:0;height:100%;background:#241a12;color:#f3e2bb;font-family:serif;overflow:hidden}
-#view{width:100%;height:100%;display:block;touch-action:none}
-header{position:fixed;top:10px;left:0;right:0;text-align:center;font-size:20px;letter-spacing:.2em;text-shadow:0 2px 8px #000;pointer-events:none}
-#bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-button{background:#3a2a1a;color:#f3e2bb;border:1px solid #c4934f;border-radius:8px;padding:9px 16px;font-size:15px}
-button:active{background:#6b4a22}#msg{position:fixed;top:48px;left:0;right:0;text-align:center;font-size:14px;color:#ffd98a}
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>真3D棋子 · 正在加载关羽模型…</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 43%,#354c49,#122525 58%,#081516);color:#ffe6b4;font-family:serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header,footer{position:fixed;inset-inline:0;text-align:center;pointer-events:none;text-shadow:0 2px 6px #000}
+header{top:0;padding:calc(22px + env(safe-area-inset-top)) 10px 32px;background:linear-gradient(#061414da,transparent)}
+h1{margin:0;font-size:clamp(18px,2.4vw,28px);line-height:1.45;letter-spacing:.045em;text-wrap:balance}
+#msg{margin-top:7px;color:#ffcf85;font:15px/1.5 sans-serif}
+header:after{content:'';display:block;margin:12px auto;width:170px;height:7px;background:linear-gradient(45deg,transparent 25%,#efbd72 25% 75%,transparent 75%) center/7px 7px no-repeat,linear-gradient(90deg,transparent,#b68b50,transparent) center/100% 1px no-repeat}
+footer{bottom:0;padding:38px 8px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#051011ec)}
+#bar{display:inline-flex;gap:4px;padding:5px;background:#0c1d1efa;border:1px solid #977441;border-radius:14px;box-shadow:0 6px 22px #0007;pointer-events:auto}
+button{font:16px serif;color:#ecd9b3;background:transparent;border:1px solid transparent;border-radius:9px;min-height:44px;padding:0 19px;cursor:pointer}
+button:hover{background:#354037}
+button[aria-pressed=true]{background:linear-gradient(#ffe0a1,#cc974c);color:#271a0e;border-color:#ffe1a0}
+#spin:before{content:'↻';margin-right:5px;font:20px sans-serif;vertical-align:middle}
+@media(max-width:560px){h1{font-size:clamp(15px,4.4vw,21px);letter-spacing:0}#msg{font-size:14px}#bar{width:100%;gap:1px}button{flex:1;padding:0;font-size:14px}#spin{flex:1.8}}
+@media(max-height:550px){header,footer{padding:4px}header:after{display:none}h1{font-size:16px}#msg{font-size:13px;margin:0}button{min-height:34px}}
 </style></head><body>
-<header>真3D棋子证明 · 骑士模型（关羽图生3D进行中）</header><div id="msg">加载模型中…</div>
-<canvas id="view"></canvas>
-<div id="bar"><button data-v="front">正面</button><button data-v="side">侧面</button><button data-v="back">背面</button><button data-v="top">俯视</button><button id="spin">自动旋转</button></div>
+<canvas id="view" aria-label="拖动旋转，滚轮或双指缩放"></canvas>
+<header><h1>真3D棋子 · 正在加载关羽模型…</h1><div id="msg" role="status">正在读取模型…</div></header>
+<footer><div id="bar">
+  <button data-v="front">正面</button><button data-v="side">侧面</button>
+  <button data-v="back">背面</button><button data-v="top">俯视</button>
+  <button id="spin" aria-pressed="false">自动旋转</button>
+</div></footer>
+<script>window.__modelState='loading-guanyu';window.__model=false</script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
-const canvas=document.querySelector('#view'),scene=new THREE.Scene();
-scene.background=new THREE.Color(0x2b2016);scene.fog=new THREE.Fog(0x2b2016,14,30);
-const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,60);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-const sun=new THREE.DirectionalLight(0xffe2ad,2.6);sun.position.set(-4,7,5);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);scene.add(sun,new THREE.HemisphereLight(0xfff2dd,0x5a4632,1.15));
-// 沙盘
-const wood=new THREE.MeshStandardMaterial({color:0x6e4525,roughness:.85});
-const grass=new THREE.MeshStandardMaterial({color:0x71803f,roughness:.95});
-const board=new THREE.Mesh(new THREE.BoxGeometry(4.6,.28,4.6),wood);board.position.y=-.14;board.receiveShadow=true;scene.add(board);
-const top=new THREE.Mesh(new THREE.BoxGeometry(4.2,.06,4.2),grass);top.position.y=.03;top.receiveShadow=true;scene.add(top);
-for(let i=-1;i<=1;i++){for(const [w,d,x,z] of [[4.2,.025,0,i*1.4],[.025,4.2,i*1.4,0]]){
-  const line=new THREE.Mesh(new THREE.BoxGeometry(w,.012,d),new THREE.MeshStandardMaterial({color:0x4c5a2c}));
-  line.position.set(x,.065,z);scene.add(line);}}
-// 底座
-const base=new THREE.Group();scene.add(base);
-const disc=(r,h,y,c,m=.1)=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,64),
-  new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:m}));d.position.y=y;d.castShadow=d.receiveShadow=true;base.add(d);return d};
-disc(.52,.07,.095,0x2a2320);disc(.535,.025,.14,0xffb421,.4);disc(.48,.03,.165,0x3d3630);
-const BASE_TOP=.18;
-let model=null;
-new GLTFLoader().load('./model3d/knight.glb',g=>{
-  model=g.scene;
-  const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
-  const s=1.55/size.y;model.scale.setScalar(s);
-  model.position.set(0,BASE_TOP-box.min.y*s,0);
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
-    if(o.material){o.material.side=THREE.DoubleSide}}});
-  scene.add(model);document.querySelector('#msg').textContent='真模型：可拖动旋转 · 滚轮缩放';
-  window.__model=true;
-},undefined,e=>{document.querySelector('#msg').textContent='模型加载失败：'+e.message});
-let yaw=0,pitch=.62,dist=5.2,spin=false;
-const views={front:[0,.5],side:[Math.PI/2,.5],back:[Math.PI,.5],top:[0,1.35]};
-function frame(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight,false);
-  camera.position.set(dist*Math.sin(yaw)*Math.cos(pitch),.85+dist*Math.sin(pitch),dist*Math.cos(yaw)*Math.cos(pitch));
-  camera.lookAt(0,.85,0)}
-addEventListener('resize',frame);
-document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{[yaw,pitch]=views[b.dataset.v];frame()});
-document.querySelector('#spin').onclick=e=>{spin=!spin;e.target.textContent=spin?'停止旋转':'自动旋转'};
-let drag=null;
-canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
-canvas.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.008;
-  pitch=Math.max(.08,Math.min(1.45,pitch+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];frame()};
-canvas.onpointerup=()=>drag=null;
-canvas.onwheel=e=>{e.preventDefault();dist=Math.max(2.6,Math.min(9,dist*Math.exp(e.deltaY*.001)));frame()};
-window.__setView=(y,p)=>{yaw=y;pitch=p;frame()};
-frame();
-(function loop(){requestAnimationFrame(loop);if(spin){yaw+=.012;frame()}renderer.render(scene,camera)})();
+
+const canvas=document.querySelector('#view'), scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,.05,60);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const sun=new THREE.DirectionalLight(0xffe2bb,2.7);
+sun.position.set(-4,7,5);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.normalBias=.008;
+const rim=new THREE.DirectionalLight(0xffe4b0,2);
+rim.position.set(2,4,-5);
+scene.add(sun,rim,new THREE.HemisphereLight(0xfff7eb,0x978477,1.65));
+
+function surface(geometry,height,color,metalness=.1){
+  const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,metalness,roughness:.55}));
+  mesh.position.y=height;
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+  return mesh;
+}
+surface(new THREE.BoxGeometry(4.6,.28,4.6),-.14,0x472c20);
+surface(new THREE.BoxGeometry(4.61,.025,4.61),-.05,0xb58243,.45);
+surface(new THREE.BoxGeometry(4.3,.04,4.3),.02,0xc49958,.5);
+surface(new THREE.BoxGeometry(4.24,.02,4.24),.05,0x30504a);
+for(const offset of [-1.4,0,1.4]){
+  for(const axis of ['x','z']){
+    const line=surface(new THREE.BoxGeometry(.009,.002,4.24),.061,0x947c4e,.4);
+    line.position[axis]=offset;
+    if(axis==='z')line.rotation.y=Math.PI/2;
+  }
+}
+let baseTop=.062;
+function disc(radius,height,color,metalness){
+  surface(new THREE.CylinderGeometry(radius,radius,height,96),baseTop+height/2,color,metalness).castShadow=true;
+  baseTop+=height;
+}
+disc(.55,.045,0x211a17);
+disc(.555,.025,0xe5ac49,.55);
+disc(.52,.045,0x382821);
+disc(.515,.018,0xf4bc5c,.5);
+disc(.48,.008,0x383331);
+
+let mixer, height=1.55, width=1.6, depth=1.2;
+function install({scene:model,animations}){
+  const player=animations.length?new THREE.AnimationMixer(model):null;
+  if(player){
+    const action=player.clipAction(animations[0]);
+    action.clampWhenFinished=true;
+    action.setLoop(THREE.LoopOnce,1).play();
+    player.update(0);
+    model.updateMatrixWorld(true);
+  }
+  const bounds=new THREE.Box3().setFromObject(model,true);
+  const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+  const scale=Math.min(1.55/size.y,1.85/size.x,1.85/size.z);
+  if(!(size.y>0 && scale>0 && Number.isFinite(scale)))throw new Error('无有效模型尺寸');
+  const piece=new THREE.Group();
+  piece.add(model);
+  piece.scale.setScalar(scale);
+  piece.position.set(-center.x*scale,baseTop-bounds.min.y*scale,-center.z*scale);
+  model.traverse(node=>{if(node.isMesh)node.castShadow=node.receiveShadow=true});
+  mixer=player;
+  width=size.x*scale;
+  depth=size.z*scale;
+  height=size.y*scale;
+  scene.add(piece);
+  frame();
+}
+function status(state,title,message){
+  document.title=document.querySelector('h1').textContent=title;
+  document.querySelector('#msg').textContent=message;
+  window.__modelState=state;
+  window.__model=state==='guanyu'||state==='fallback-knight';
+}
+async function load(){
+  const loader=new GLTFLoader();
+  try{
+    install(await loader.loadAsync('./model3d/guanyu.glb'));
+    status('guanyu','关羽真3D棋子','关羽真3D棋子（纹理投影版）· 拖动旋转，滚轮或双指缩放');
+  }catch{
+    status('loading-guanyu','真3D棋子 · 正在加载骑士占位模型…','关羽模型加载失败，正在回退…');
+    try{
+      install(await loader.loadAsync('./model3d/knight.glb'));
+      status('fallback-knight','骑士占位模型（关羽模型加载失败）','当前显示的是骑士回退模型，不是关羽');
+    }catch{
+      status('error','真3D棋子 · 加载失败','关羽模型与骑士占位模型均无法加载，请检查模型文件。');
+    }
+  }
+}
+
+const views={front:[0,.28],side:[Math.PI/2,.28],back:[Math.PI,.28],top:[0,1.42]};
+const buttons=document.querySelectorAll('[data-v]'),spinButton=document.querySelector('#spin');
+let [yaw,pitch]=views.front,zoom=1,spin=false;
+function frame(){
+  const span=Math.abs(width*Math.cos(yaw))+Math.abs(depth*Math.sin(yaw));
+  const vertical=Math.max((height+.2)*1.46,2.45,Math.max(span,1.12)*1.1/camera.aspect);
+  const distance=zoom*(vertical/(2*Math.tan(camera.fov*Math.PI/360))+.45);
+  const target=baseTop+height*.48;
+  camera.position.set(distance*Math.sin(yaw)*Math.cos(pitch),target+distance*Math.sin(pitch),distance*Math.cos(yaw)*Math.cos(pitch));
+  camera.lookAt(0,target,0);
+}
+function resize(){
+  camera.aspect=canvas.clientWidth/canvas.clientHeight;
+  camera.fov=camera.aspect<.7?26:32;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+  frame();
+}
+function select(name,rotate=false){
+  spin=rotate;
+  spinButton.textContent=spin?'停止旋转':'自动旋转';
+  spinButton.setAttribute('aria-pressed',spin);
+  buttons.forEach(button=>button.setAttribute('aria-pressed',button.dataset.v===name));
+}
+window.__setView=(angle,elevation,name)=>{
+  select(name);
+  yaw=angle;
+  pitch=THREE.MathUtils.clamp(elevation,.06,1.5);
+  zoom=1;
+  frame();
+};
+buttons.forEach(button=>button.onclick=()=>window.__setView(...views[button.dataset.v],button.dataset.v));
+spinButton.onclick=()=>select(null,!spin);
+function magnify(factor){
+  zoom=THREE.MathUtils.clamp(zoom*factor,.6,2.2);
+  frame();
+}
+const pointers=new Map();
+function separation(){
+  const [first,second]=pointers.values();
+  return Math.max(1,Math.hypot(first.clientX-second.clientX,first.clientY-second.clientY));
+}
+canvas.onpointerdown=event=>{
+  canvas.setPointerCapture(event.pointerId);
+  pointers.set(event.pointerId,event);
+};
+canvas.onpointermove=event=>{
+  const previous=pointers.get(event.pointerId);
+  if(!previous)return;
+  const gap=pointers.size===2?separation():0;
+  pointers.set(event.pointerId,event);
+  if(gap)magnify(gap/separation());
+  if(pointers.size===1){
+    select(null);
+    yaw-=(event.clientX-previous.clientX)*.008;
+    pitch=THREE.MathUtils.clamp(pitch+(event.clientY-previous.clientY)*.006,.06,1.5);
+    frame();
+  }
+};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=event=>pointers.delete(event.pointerId);
+canvas.onwheel=event=>{event.preventDefault();magnify(Math.exp(event.deltaY*.001))};
+addEventListener('resize',resize);
+resize();
+select('front');
+load();
+let last=performance.now();
+renderer.setAnimationLoop(now=>{
+  const delta=Math.max(0,(now-last)/1000);
+  last=now;
+  mixer?.update(delta);
+  if(spin){yaw+=.7*delta;frame()}
+  renderer.render(scene,camera);
+});
 </script></body></html>
