@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>真3D棋子证明</title><style>
+html,body{margin:0;height:100%;background:#241a12;color:#f3e2bb;font-family:serif;overflow:hidden}
+#view{width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;top:10px;left:0;right:0;text-align:center;font-size:20px;letter-spacing:.2em;text-shadow:0 2px 8px #000;pointer-events:none}
+#bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button{background:#3a2a1a;color:#f3e2bb;border:1px solid #c4934f;border-radius:8px;padding:9px 16px;font-size:15px}
+button:active{background:#6b4a22}#msg{position:fixed;top:48px;left:0;right:0;text-align:center;font-size:14px;color:#ffd98a}
+</style></head><body>
+<header>真3D棋子证明 · 骑士模型（关羽图生3D进行中）</header><div id="msg">加载模型中…</div>
+<canvas id="view"></canvas>
+<div id="bar"><button data-v="front">正面</button><button data-v="side">侧面</button><button data-v="back">背面</button><button data-v="top">俯视</button><button id="spin">自动旋转</button></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+const canvas=document.querySelector('#view'),scene=new THREE.Scene();
+scene.background=new THREE.Color(0x2b2016);scene.fog=new THREE.Fog(0x2b2016,14,30);
+const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,60);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const sun=new THREE.DirectionalLight(0xffe2ad,2.6);sun.position.set(-4,7,5);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);scene.add(sun,new THREE.HemisphereLight(0xfff2dd,0x5a4632,1.15));
+// 沙盘
+const wood=new THREE.MeshStandardMaterial({color:0x6e4525,roughness:.85});
+const grass=new THREE.MeshStandardMaterial({color:0x71803f,roughness:.95});
+const board=new THREE.Mesh(new THREE.BoxGeometry(4.6,.28,4.6),wood);board.position.y=-.14;board.receiveShadow=true;scene.add(board);
+const top=new THREE.Mesh(new THREE.BoxGeometry(4.2,.06,4.2),grass);top.position.y=.03;top.receiveShadow=true;scene.add(top);
+for(let i=-1;i<=1;i++){for(const [w,d,x,z] of [[4.2,.025,0,i*1.4],[.025,4.2,i*1.4,0]]){
+  const line=new THREE.Mesh(new THREE.BoxGeometry(w,.012,d),new THREE.MeshStandardMaterial({color:0x4c5a2c}));
+  line.position.set(x,.065,z);scene.add(line);}}
+// 底座
+const base=new THREE.Group();scene.add(base);
+const disc=(r,h,y,c,m=.1)=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,64),
+  new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:m}));d.position.y=y;d.castShadow=d.receiveShadow=true;base.add(d);return d};
+disc(.52,.07,.095,0x2a2320);disc(.535,.025,.14,0xffb421,.4);disc(.48,.03,.165,0x3d3630);
+const BASE_TOP=.18;
+let model=null;
+new GLTFLoader().load('./model3d/knight.glb',g=>{
+  model=g.scene;
+  const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+  const s=1.55/size.y;model.scale.setScalar(s);
+  model.position.set(0,BASE_TOP-box.min.y*s,0);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+    if(o.material){o.material.side=THREE.DoubleSide}}});
+  scene.add(model);document.querySelector('#msg').textContent='真模型：可拖动旋转 · 滚轮缩放';
+  window.__model=true;
+},undefined,e=>{document.querySelector('#msg').textContent='模型加载失败：'+e.message});
+let yaw=0,pitch=.62,dist=5.2,spin=false;
+const views={front:[0,.5],side:[Math.PI/2,.5],back:[Math.PI,.5],top:[0,1.35]};
+function frame(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight,false);
+  camera.position.set(dist*Math.sin(yaw)*Math.cos(pitch),.85+dist*Math.sin(pitch),dist*Math.cos(yaw)*Math.cos(pitch));
+  camera.lookAt(0,.85,0)}
+addEventListener('resize',frame);
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{[yaw,pitch]=views[b.dataset.v];frame()});
+document.querySelector('#spin').onclick=e=>{spin=!spin;e.target.textContent=spin?'停止旋转':'自动旋转'};
+let drag=null;
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.008;
+  pitch=Math.max(.08,Math.min(1.45,pitch+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];frame()};
+canvas.onpointerup=()=>drag=null;
+canvas.onwheel=e=>{e.preventDefault();dist=Math.max(2.6,Math.min(9,dist*Math.exp(e.deltaY*.001)));frame()};
+window.__setView=(y,p)=>{yaw=y;pitch=p;frame()};
+frame();
+(function loop(){requestAnimationFrame(loop);if(spin){yaw+=.012;frame()}renderer.render(scene,camera)})();
+</script></body></html>
