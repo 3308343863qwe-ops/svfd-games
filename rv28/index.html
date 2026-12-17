@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14232e">
+<title>末世房车：28夜向南</title>
+<style>
+:root{--orange:#e8a15c;--teal:#2a5a5e;--night:#14232e;--cream:#f3e6cf;--muted:#b7baa9;--line:#f3e6cf26;--green:#8cb894;--red:#e77969;--gray:#a5adb3}
+*{box-sizing:border-box}html{background:#0b171f;color-scheme:dark}body{margin:0;color:var(--cream);font:14px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(ellipse at top,#2a5a5e55,transparent 65%),#0b171f}
+button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,a:focus-visible{outline:2px solid var(--orange);outline-offset:3px}button{color:inherit}img{display:block;max-width:100%;object-fit:cover}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,"Songti SC",serif}h1{font-size:34px;line-height:1.2;letter-spacing:3px}h2{font-size:24px;line-height:1.3}h3{font-size:17px}small,.small{font-size:11px}.hide{display:none!important}
+#app{position:relative;isolation:isolate;width:100%;max-width:430px;min-height:100dvh;margin:auto;overflow:hidden;background:var(--night);box-shadow:0 0 70px #0008}
+#app:after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.6' d='M0 0h120v120H0z'/%3E%3C/svg%3E")}
+.page{padding:20px 18px calc(94px + env(safe-area-inset-bottom));animation:rise .25s ease}.stack{display:grid;gap:12px}.row{display:flex;align-items:center;gap:9px}.between{display:flex;align-items:center;justify-content:space-between;gap:10px}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}.center{text-align:center}.muted{color:var(--muted)}.accent{color:var(--orange)}.danger{color:var(--red)}.good{color:var(--green)}.mt{margin-top:16px}.mb{margin-bottom:14px}.eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--orange)}.section-title{margin:20px 0 10px;display:flex;align-items:center;gap:10px}.section-title:after{content:"";height:1px;flex:1;background:var(--line)}
+.hero{position:relative;min-height:410px;display:flex;align-items:flex-end;padding:28px 22px;background:#213b40;overflow:hidden}.hero>img{position:absolute;inset:0;width:100%;height:100%;object-position:center}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--night),#14232e15 75%)}.hero-copy{position:relative;z-index:1}.hero-copy p{max-width:300px;margin-top:12px;color:#e4d5bd}.hero h1{color:#fff0d4;text-shadow:0 3px 20px #0009}.hero .eyebrow{margin-bottom:13px}
+.panel{padding:15px;border:1px solid var(--line);border-radius:15px 11px 17px 10px;background:linear-gradient(130deg,#29454b80,#172b35);box-shadow:0 5px 16px #0002}.paper{background:#e7d6b8;color:#29383b;border-color:#bca784;box-shadow:inset 0 0 25px #8b693117}.paper .muted{color:#68716b}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 15px;border:1px solid #f1b27377;border-radius:10px 13px 9px 12px;background:linear-gradient(145deg,#f0b773,#d58c4b);color:#252e30;font-weight:700;box-shadow:0 3px 0 #8a522c55;transition:transform .15s,filter .15s}.btn:active{transform:translateY(2px);box-shadow:none}.btn:hover{filter:brightness(1.08)}.btn.secondary{background:#2a5a5e66;color:var(--cream);border-color:#73988a55;box-shadow:none}.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line);box-shadow:none}.btn.danger{background:#743d3c;color:#ffe0cc;border-color:#d47b6655}.btn.full{width:100%}.btn.sm{min-height:34px;padding:5px 10px;font-size:12px}.icon-btn{width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:#14232e99}.cost{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:600;background:#0b171f30;white-space:nowrap}.cost img{width:15px;height:15px;object-fit:contain}
+.diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.diff-card{text-align:left;position:relative;padding:14px 12px;min-height:108px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(135deg,#315b5966,#1a303b);transition:.18s}.diff-card:hover,.diff-card.selected{border-color:var(--orange);background:#714b2e55;transform:translateY(-2px)}.diff-card h3{margin:4px 0;font-size:16px}.diff-card p{font-size:11px;color:var(--muted)}.diff-num{font:italic 12px Georgia;color:var(--orange)}
+.topbar{padding:14px 18px 11px;border-bottom:1px solid var(--line);background:#14232ee8}.day{font:700 26px Georgia;color:var(--orange)}.day small{font:12px system-ui;color:var(--muted)}.route{height:4px;margin-top:9px;background:#ffffff10;border-radius:4px;overflow:hidden}.route>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--orange));border-radius:4px}.resources{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:11px 14px;background:#0c1d2555}.res{text-align:center;font-size:12px;font-weight:700}.res img{width:23px;height:23px;margin:0 auto 2px;object-fit:contain}.res small{display:block;color:var(--muted);font-size:9px;font-weight:400}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.meter-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;color:#cfceba}.meter{height:8px;padding:1px;border:1px solid #ffffff12;border-radius:9px;background:#09171f;overflow:hidden}.meter>i{display:block;height:100%;max-width:100%;border-radius:8px;transition:width .4s;background:linear-gradient(90deg,#659b80,#e8a15c)}.meter.panic>i{background:linear-gradient(90deg,#57868b,#b67575,#e77969)}
+.char-card{position:relative;min-height:345px;border:1px solid #f3e6cf32;border-radius:17px 11px 18px 12px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#54726b,#203b44 65%);box-shadow:0 10px 28px #0004}.char-bg{position:absolute;inset:0;width:100%;height:100%;opacity:.45}.char-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 14px #0006)}.char-card:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0d202a 0%,#14232e09 65%);pointer-events:none}.char-tags{position:absolute;top:13px;left:13px;right:13px;display:flex;gap:5px;z-index:2}.tag{display:inline-block;border:1px solid #f3e6cf30;border-radius:5px;padding:2px 7px;background:#14232ec9;color:#dfd7c4;font-size:10px}.tag.warm{color:#ffd4a1;border-color:#e8a15c66}.char-info{position:absolute;bottom:17px;left:17px;right:17px;z-index:2}.char-info h2{font-size:28px}.char-info p{font-size:12px;margin-top:7px;color:#e6dac6}.quote{border-left:2px solid var(--orange);padding-left:10px;font-style:italic}
+.clues{display:grid;gap:7px}.clue{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:7px;border-left:3px solid var(--gray);background:#a5adb310;font-size:12px}.clue:before{content:"";flex:none;width:6px;height:6px;margin-top:6px;border-radius:50%;background:var(--gray)}.clue.s0{border-color:var(--green);background:#8cb89412}.clue.s0:before{background:var(--green)}.clue.s1{border-color:var(--gray)}.clue.s2{border-color:var(--orange);background:#e8a15c12}.clue.s2:before{background:var(--orange)}.clue.s3{border-color:var(--red);background:#e7796914}.clue.s3:before{background:var(--red)}.clue-type{font-size:10px;color:var(--muted);margin-right:5px}
+.probes,.items{display:flex;gap:7px;flex-wrap:wrap}.action-list{display:grid;gap:8px}.action{width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;background:#29464a66}.action strong{font-size:13px}.action p{font-size:11px;color:var(--muted);margin:4px 0 7px}.risk{font-size:10px;padding:2px 6px;border-radius:4px;background:#ffffff0a}.risk.r0{color:var(--green)}.risk.r1{color:#bdc6b4}.risk.r2{color:var(--orange)}.risk.r3{color:var(--red)}.action:hover{border-color:#e8a15c88}.member{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line)}.avatar{width:39px;height:39px;border-radius:50%;background:#315457;border:1px solid #e8a15c66}.log{max-height:210px;overflow:auto;font-size:11px;color:var(--muted)}.log p{padding:7px 0;border-bottom:1px dashed var(--line)}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:30;display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:430px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#10232bf2;border-top:1px solid #b6ad8744;backdrop-filter:blur(14px)}.tab{border:0;background:transparent;color:#9ea99f;min-height:46px;font-size:11px;border-radius:9px}.tab span{display:block;font-size:18px;line-height:1.2}.tab.active{background:#e8a15c12;color:var(--orange)}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:100;max-width:360px;width:max-content;pointer-events:none;opacity:0;padding:10px 17px;background:#f3e6cf;color:#263b3f;border-radius:9px;box-shadow:0 5px 25px #0006;font-size:12px;transition:.2s}#toast.show{opacity:1;transform:translate(-50%,0)}
+#modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:22px;background:#061017c9;backdrop-filter:blur(6px);overflow:auto}.modal-box{width:100%;max-width:386px;max-height:85dvh;overflow:auto;padding:23px 20px;background:linear-gradient(145deg,#2c4c4e,#142a35);border:1px solid #e8a15c66;border-radius:17px 12px 20px 13px;box-shadow:0 20px 70px #0008;animation:rise .2s}.modal-box h2{color:#f4cf9e;margin-bottom:12px}.modal-box p{margin-bottom:14px;color:#d3d0bd}.modal-box .btn{margin-top:9px}.modal-art{width:100%;max-height:190px;border-radius:9px;margin-bottom:15px}
+.dex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.dex-card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:#213d46;text-align:center}.dex-card img{width:100%;height:118px;object-fit:cover;object-position:top}.dex-card strong{display:block;font-size:12px;margin-top:7px}.dex-card small{display:block;color:var(--muted);margin-bottom:8px}.dex-card.locked img{filter:grayscale(1) brightness(.25)}.dex-card.locked:after{content:"?";position:absolute;top:35px;left:0;right:0;font:32px Georgia;color:#ded3bb88}.filters{display:flex;gap:6px;overflow-x:auto;padding:0 0 12px}.filters .btn{flex:none}.ach{display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:11px;background:#ffffff04}.ach+.ach{margin-top:9px}.ach-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;background:#e8a15c15;border-radius:50%;font-size:21px}.ach.locked{opacity:.45}.ach p{font-size:11px;color:var(--muted)}
+.end{min-height:100dvh;padding:45px 22px;background:radial-gradient(ellipse at top,#b77c4144,transparent 60%),var(--night);text-align:center}.end-art{width:100%;height:210px;border-radius:50% 50% 12px 12px;margin-bottom:25px;mask-image:linear-gradient(#000 65%,transparent)}.end h1{font-size:31px;margin:12px 0}.end-story{font-size:13px;line-height:1.9;color:#d1c9b7;margin:18px 0 24px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin:20px 0}.stat{padding:15px 8px;border:1px solid var(--line);border-radius:10px;background:#ffffff04}.stat b{display:block;font:26px Georgia;color:var(--orange)}.stat small{color:var(--muted)}.help p{margin:10px 0;color:#d2cbb9}.divider{height:1px;background:var(--line);margin:18px 0}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* 块4类名约定：
+布局 page stack row between wrap grow center muted accent danger good mt mb small eyebrow section-title；
+首页 hero hero-copy diff-grid diff-card selected diff-num；
+容器 panel paper；按钮 btn secondary ghost danger full sm icon-btn cost；
+游戏 topbar day route(内i宽度%) resources res meters meter-label meter panic(内i宽度%)；
+人物 char-card char-bg char-art char-tags tag warm char-info quote；
+线索 clues clue s0/s1/s2/s3 clue-type；调查 probes items；
+行动 action-list action risk r0/r1/r2/r3；队员 member avatar；日志 log；
+底栏 tabs tab active(内span图标)；提示 #toast.show；
+弹窗 #modal.hide去除后显示，内容包modal-box，可用modal-art；
+图鉴 filters dex-grid dex-card locked；成就 ach ach-icon locked；
+结局 end end-art end-story stats stat；帮助 help divider。
+所有动态img写 onerror="this.onerror=null;this.src='assets/bg-road.webp'"；
+route与meter内部i用style设置width；按钮事件使用全局onclick。 */
+</style>
+<style>
+/* 名字与性格标签分行排列 */
+.char-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+}
+.char-info :is(h2, h3, h4, .char-name, .name) {
+  position: static !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+  line-height: 1.4 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+.char-info .char-tags {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  float: none !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  margin: 2px 0 0 !important;
+  max-width: 100% !important;
+}
+
+/* 底栏固定四列 */
+.tabs {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+}
+.tabs > * {
+  box-sizing: border-box !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding-inline: 4px !important;
+  font-size: clamp(10px, 3vw, 14px) !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+
+/* 资源图标统一占位，并补充符号字体回退 */
+.resources .res {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+}
+.resources .res :is(.icon, .res-icon, i, svg, img),
+.resources .res > span:first-child:not(:only-child) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+  object-fit: contain !important;
+}
+.resources .res :is(span.icon, span.res-icon),
+.resources .res > span:first-child:not(:only-child) {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji",
+    "Noto Color Emoji", "Segoe UI Symbol", sans-serif !important;
+  font-size: 16px !important;
+  font-style: normal !important;
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="hide" role="dialog" aria-modal="true" aria-label="旅途事件"></div>
+<script>
+const CHARS=[
+['沈禾','营地巡诊员','营地','克制','篝火旁整理药盒','先让我看看车上的伤员。',12,'char-doctor.webp','医生'],
+['唐铆','旧车修理工','营地','直爽','拖着半箱套筒','这发动机的声音可不对。',18,'char-mechanic.webp','技工'],
+['罗栗','公共灶厨娘','营地','爽朗','守着一锅稀汤','给我一点盐，我能喂饱全车。',9,'char-cook.webp','厨师'],
+['夏砚','屋顶瞭望员','营地','寡言','从水塔上爬下','南边的桥，今晚还能过。',26,'char-scout.webp','侦察'],
+['温绒','缝补摊主','营地','温和','晾着沾泥的袖套','破衣服能补，人也能缓过来。',43,'portrait-elder.webp',''],
+['郁灯','夜班广播员','营地','多疑','反复调试收音机','别关车灯，它们会认路。',64,'portrait-prophet.webp',''],
+['陆栖','高速护林员','公路','谨慎','站在倒伏路牌旁','前头有岔路，我认得。',21,'char-scout.webp','侦察'],
+['顾棘','护送队枪手','公路','冷淡','背靠废弃收费亭','留个靠窗的位置就行。',39,'char-shooter.webp','射手'],
+['闻舟','流动兽医','公路','耐心','用水洗净手指','我治过牲口，也救过人。',17,'portrait-doctor.webp','医生'],
+['苗钉','补胎学徒','公路','急躁','追着滚落的轮胎','带上我，爆胎不用推车。',32,'char-mechanic.webp','技工'],
+['许芽','背包学生','公路','倔强','举着褪色的地图','我妈说过，沿海会暖和。',55,'portrait-kid.webp',''],
+['柯渡','失散货车司机','公路','健谈','拖着锁死的冷藏箱','箱子别开，是托运的东西。',82,'portrait-merchant.webp',''],
+['秦芜','地下药房值班员','废墟','严谨','清点泡水的药板','药不能乱吃，尤其是这批。',28,'portrait-medic.webp','医生'],
+['裴响','电梯维修师','废墟','固执','敲开配电柜铁门','给我工具，你们等着通电。',35,'char-mechanic.webp','技工'],
+['杜苓','食堂掌勺人','废墟','泼辣','从瓦砾里刨出铁锅','锅还在，总有饭吃。',24,'char-cook.webp','厨师'],
+['江隼','楼群信使','废墟','机敏','踩着广告架落地','走楼顶比走街上安全。',48,'char-scout.webp','侦察'],
+['孟陶','陶艺老师','废墟','恍惚','抱着一只裂纹花瓶','别碰它，里面还有种子。',69,'portrait-elder.webp',''],
+['池穗','地下室幸存者','废墟','胆怯','攥着生锈的门钥匙','里面只剩我一个了。',91,'portrait-kid.webp',''],
+['桑秤','物资估价师','黑市','精明','摆弄缺角的铜秤','命不好估价，汽油可以。',31,'portrait-merchant.webp',''],
+['费针','无证外科师','黑市','自负','擦拭一把小剪刀','问我的手艺，别问来历。',57,'portrait-doctor.webp','医生'],
+['邵烬','退伙打手','黑市','暴躁','拆下枪上的旧布条','我只收路费，不收人命。',73,'portrait-raider.webp','射手'],
+['柳酵','罐头换客','黑市','圆滑','检查罐底的日期','这罐没胀，煮开就香。',46,'char-cook.webp','厨师'],
+['叶锁','锁匠兼掮客','黑市','警觉','把钥匙藏进靴筒','你们车门该换把锁了。',61,'char-mechanic.webp','技工'],
+['祝砂','防疫贴贩子','黑市','热络','兜售手绘护身符','贴上它，夜里就不做梦。',88,'portrait-prophet.webp',''],
+['韩岑','撤离队军医','军方','沉稳','为陌生人包扎膝盖','先排队，每个人都会轮到。',16,'portrait-medic.webp','医生'],
+['段霁','哨所观察手','军方','认真','收起开裂的望远镜','你们车后跟着三个人影。',33,'char-scout.webp','侦察'],
+['卫衡','弹药库守卫','军方','刻板','独守空荡的铁栅栏','口令过期了，人还得活。',42,'char-shooter.webp','射手'],
+['应朔','车队抢修兵','军方','务实','拆卸烧毁的装甲车','零件没死，就还能跑。',25,'char-mechanic.webp','技工'],
+['贺隅','封锁线传令员','军方','紧张','藏起撕破的通行证','今晚别回北边，求你了。',79,'char-leader.webp',''],
+['白葵','沿线采药人','流浪','温柔','给靴底倒出细沙','这叶子能退热，也会伤胃。',23,'char-doctor.webp','医生'],
+['莫屿','河岸摆渡人','流浪','豁达','肩扛断了一截的桨','河不肯放人，我走陆路。',37,'char-elder.webp',''],
+['宁斑','旧马戏枪手','流浪','轻佻','用空壳练习抛接','以前打气球，现在保命。',52,'char-shooter.webp','射手'],
+['程蒲','寻亲的哥哥','流浪','执拗','递来一张模糊照片','见过她吗，左眉有颗痣。',66,'char-leader.webp',''],
+['阿榆','拾荒小孩','流浪','敏感','蹲在车轮边数螺母','我吃得少，也能守夜。',44,'char-kid.webp',''],
+['苏澜','低温病研究员','变异','冷静','手握结霜的水杯','别急着判断我的体温。',76,'portrait-doctor.webp','医生'],
+['柏苔','孢尘区园丁','变异','迟缓','抖落肩头的灰绿粉末','它们长得快，烧不干净。',94,'char-elder.webp',''],
+['殷弦','隔离站逃生者','变异','戒备','用布遮住颈侧暗纹','我还记得自己的名字。',87,'portrait-shooter.webp','射手'],
+['迟穹','暗渠测绘员','变异','失眠','避开路灯摊开地图','黑里我反而看得清楚。',71,'char-scout.webp','侦察'],
+['汤萤','试药志愿者','变异','乐观','数着腕上的针孔','今天没发烧，算好消息。',63,'portrait-medic.webp',''],
+['乌弥','静默车厢乘客','变异','木讷','抱着不响的音乐盒','南边……有人等我。',98,'portrait-prophet.webp','']
+];
+const DIFFS=[
+{n:'郊野公路',m:1,risk:35,pack:{food:24,fuel:30,water:24,meds:6,parts:8,ammo:10}},
+{n:'废土常态',m:1.5,risk:45,pack:{food:20,fuel:25,water:20,meds:4,parts:6,ammo:8}},
+{n:'尸潮前线',m:2.2,risk:55,pack:{food:16,fuel:22,water:16,meds:3,parts:4,ammo:6}},
+{n:'无尽南下',m:1.8,risk:50,pack:{food:22,fuel:28,water:22,meds:5,parts:7,ammo:9},endless:true}
+];
+const CLUES=[
+['行为',0,'他先放下撬棍，掌心朝向炉火。'],
+['行为',0,'她把最后半块饼留给熟睡的孩子。'],
+['行为',0,'来客进门前，仔细刮净鞋底泥。'],
+['行为',0,'他始终保持三步距离，等你点头。'],
+['行为',1,'她数了三遍罐头，却没碰饮水。'],
+['行为',1,'男人说话时总摸空荡荡的枪套。'],
+['行为',1,'他避开你的目光，反复整理袖口。'],
+['行为',1,'孩子追问南方有海，却不肯报姓名。'],
+['行为',2,'她对引擎声猛然回头，牙关发紧。'],
+['行为',2,'他绕着房车走，专看门锁与油箱。'],
+['行为',2,'来客递来食物，自己却一口不尝。'],
+['行为',3,'他突然扑向水桶，连桶沿也咬住。'],
+['行为',3,'她背对篝火，朝黑暗打了三次手势。'],
+['行为',3,'男人盯着你的喉咙，舌尖舔过裂唇。'],
+['环境',0,'营火旁晾着洗净的绷带，带着皂香。'],
+['环境',0,'门前留了排水沟，雨水没有漫进帐篷。'],
+['环境',0,'锅底还温着，米汤里浮着细碎野菜。'],
+['环境',0,'货架标了日期，旧罐头摆在最外侧。'],
+['环境',1,'窗边积灰完整，只有一扇刚被擦过。'],
+['环境',1,'路牌挂着布条，箭头被风扯歪了。'],
+['环境',1,'地上的脚印来回重叠，看不清人数。'],
+['环境',1,'急救箱空了，剪刀却擦得雪亮。'],
+['环境',2,'油桶后拖着血痕，尽头压着一床毯。'],
+['环境',2,'营地外圈埋着罐头盖，细线藏在草里。'],
+['环境',2,'车底多了一串新脚印，朝刹车管延伸。'],
+['环境',3,'储水罐里漂着黑絮，桶沿留有齿印。'],
+['环境',3,'楼梯间堆满绑绳，墙后传来整齐撞击。'],
+['环境',3,'哨塔灯忽然熄灭，四周响起拉栓声。'],
+['症状',0,'旧伤已结浅痂，周围皮肤颜色正常。'],
+['症状',0,'她咳出沙尘，喝水后呼吸渐渐平稳。'],
+['症状',0,'脚踝轻肿，抬高后能缓慢活动。'],
+['症状',1,'嘴唇干裂发白，站起时身体晃了一下。'],
+['症状',1,'他额头发热，仍能清楚说出日期。'],
+['症状',1,'伤口边缘泛红，纱布渗出淡黄水迹。'],
+['症状',1,'她咳嗽时护住肋侧，像是有旧骨伤。'],
+['症状',2,'绷带下露出两排凹痕，边缘颜色发暗。'],
+['症状',2,'他的指尖微凉，腕上青筋像墨线蔓延。'],
+['症状',2,'她闻到生肉便干呕，瞳孔却猛然放大。'],
+['症状',2,'伤口渗出灰液，空气里有甜腥气。'],
+['症状',3,'颈侧黑纹随脉搏跳动，已越过衣领。'],
+['症状',3,'牙龈流着暗血，他似乎感觉不到疼。'],
+['症状',3,'她胸口几乎不动，喉间却挤出低吼。'],
+['自述',0,'“我会先烧开水，再碰你们的锅。”'],
+['自述',0,'“伤是铁丝划的，剪下的袖子还在。”'],
+['自述',0,'“粮食算我一份，守夜也算我一份。”'],
+['自述',0,'“你可以问前哨，我在那里修过泵。”'],
+['自述',1,'“名字不重要，天亮我就离开。”'],
+['自述',1,'“这件军服是捡的，我没见过原主。”'],
+['自述',1,'“我一个人来的……至少昨天是。”'],
+['自述',1,'“药盒别打开，那是我家人的东西。”'],
+['自述',2,'“别看伤口，医生说见风就会坏。”'],
+['自述',2,'“桥上绝对安全，带上全部物资。”'],
+['自述',2,'“我没被咬，只是记不起昨夜。”'],
+['自述',3,'“他们都睡了，我只是有一点饿。”'],
+['自述',3,'“把门打开，否则车底那个人会点火。”'],
+['自述',3,'“死人不会疼，你让我试一下就知道。”'],
+['全身',0,'衣服虽旧，领口和指缝都很干净。'],
+['全身',0,'背包重量均匀，外侧绑着补好的水壶。'],
+['全身',0,'她眼神疲倦，仍会追着飞蛾转头。'],
+['全身',0,'他的手掌满是修车茧，指甲留着机油。'],
+['全身',1,'宽大雨衣裹住身体，里面不时轻响。'],
+['全身',1,'裤脚沾着新泥，鞋面却覆着干灰。'],
+['全身',1,'他瘦得腰带打结，背包仍塞得鼓胀。'],
+['全身',1,'她戴着不合季节的围巾，汗湿了后背。'],
+['全身',2,'衣摆有大片喷溅血点，鞋底没有血。'],
+['全身',2,'左袖垂得僵直，肘部似乎藏着硬物。'],
+['全身',2,'他皮肤泛灰，胸前挂着别人的身份牌。'],
+['全身',3,'腹部隔着衣料起伏，像有什么在抓挠。'],
+['全身',3,'她脚跟磨穿见骨，却仍走得毫不迟疑。'],
+['全身',3,'雨水冲开粉底，露出半张青黑的脸。'],
+['约束',0,'松开的绳结旁，留着方便自解的活扣。'],
+['约束',0,'他主动交出刀具，把双手放在桌上。'],
+['约束',0,'隔离帘挂着值班表，每次送饭都有签名。'],
+['约束',0,'她同意留在灯下，让你查看双腕。'],
+['约束',1,'手腕有旧勒痕，已经长出淡粉色皮肤。'],
+['约束',1,'帐篷从外面上锁，里面的人仍在交谈。'],
+['约束',1,'他愿意解开外套，却坚持戴着手套。'],
+['约束',1,'看守将钥匙攥紧，说要等队长回来。'],
+['约束',2,'床架上的皮带新换过，旧带断在地上。'],
+['约束',2,'她每次挣动，守卫都会先看你的枪。'],
+['约束',2,'铁笼里没有餐具，食盆被咬出缺口。'],
+['约束',3,'封口胶下不断渗血，牙齿仍在磨响。'],
+['约束',3,'锁链绷得笔直，固定它的墙砖正在松动。'],
+['约束',3,'他被反绑在油桶旁，脚下连着引火绳。']
+];
+
+const ACTIONS=[
+['隔窗交谈',0,'通用',{panic:-3,score:5},'隔着车窗问清来意，先稳住彼此情绪。'],
+['分一碗热粥',0,'流浪',{food:-1,hunger:-8,panic:-5,score:12},'用一份口粮换取信任，也让自己吃口热的。'],
+['营地换水',0,'营地',{food:-1,water:3,score:5},'拿出罐头，向净水棚交换饮水。'],
+['购买口粮',0,'黑市',{parts:-2,food:4,score:8},'用零件结账，带走封口完好的干粮。'],
+['路旁小修',0,'公路',{parts:-1,fuel:2,score:8},'更换漏油垫圈，回收管路里的余油。'],
+['原地夜宿',0,'通用',{food:-1,water:-1,panic:-12,hunger:3},'拉好遮光帘休整，住宿仍要消耗补给。'],
+['核对军用路图',0,'军方',{km:8,score:10},'按检查站公布的路图，找到近路入口。'],
+['友善告别',0,'通用',{panic:-2,score:3},'留下礼貌的祝愿，结束这次接触。'],
+['招募同行',1,'通用',{food:-2,water:-1,recruit:1,score:25},'交付安家口粮，邀请当前来客加入车队。'],
+['包扎救人',1,'流浪',{meds:-1,panic:-6,score:28,infect:0.04},'靠近伤者止血，仍有接触污染的可能。'],
+['加油站抽油',1,'公路',{parts:-1,fuel:5,panic:3,infect:0.03},'接上手泵抽取底油，动静会传到路边。'],
+['搜索废屋',1,'废墟',{food:2,water:1,panic:4,infect:0.06},'翻找厨房与储物柜，留意门后的影子。'],
+['营地帮厨',1,'营地',{water:-1,food:3,hunger:-5,score:10},'洗锅生火，用半日劳作换一顿饱饭。'],
+['交换药品',1,'黑市',{ammo:-3,meds:2,score:8},'以弹药交换尚未开封的常用药。'],
+['绕行荒坡',1,'通用',{fuel:-2,km:14,panic:-4},'离开拥堵主路，从荒坡绕过可疑人群。'],
+['安抚异客',1,'变异',{water:-1,panic:-6,score:16,infect:0.05},'放下饮水缓慢后退，保持平静的声音。'],
+['拆解残车',2,'废墟',{parts:4,fuel:1,panic:6,infect:0.12},'钻进锈蚀车壳拆件，小心残留血污。'],
+['检查尸袋',2,'废墟',{meds:2,ammo:2,panic:10,infect:0.22},'翻查遗落装备，尸袋里未必已经安静。'],
+['武装对峙',2,'通用',{ammo:-2,panic:8,score:22,infect:0.1},'举枪迫使对方退让，局势可能骤然失控。'],
+['救出笼中人',2,'黑市',{parts:-2,food:-1,score:40,infect:0.15},'剪断锁扣并掩护撤离，承担近身风险。'],
+['军哨换补给',2,'军方',{ammo:-4,food:3,fuel:3,panic:4},'交出一部分弹药，换取通行补给包。'],
+['护送伤员',2,'公路',{fuel:-2,water:-1,meds:1,score:35,infect:0.14},'送伤员抵达临时医站，领取答谢药品。'],
+['深入菌棚',2,'变异',{food:4,panic:8,infect:0.2},'进入潮湿棚屋采集食物，避免吸入孢尘。'],
+['整修房车',2,'营地',{parts:-3,fuel:4,panic:-8,score:22},'拆开故障油路彻底修整，恢复燃油效率。'],
+['背后偷袭',3,'通用',{ammo:3,parts:2,panic:16,score:-15,infect:0.48},'近身突袭夺取装备，血液飞溅极其危险。'],
+['强闯路障',3,'军方',{fuel:-3,parts:-2,km:24,panic:15,infect:0.2},'撞开封锁继续南下，车身与乘员都承受冲击。'],
+['抢夺货箱',3,'黑市',{food:5,meds:2,ammo:-4,panic:18,infect:0.3},'在混战中拖走货箱，代价是枪火与血污。'],
+['尸群中救人',3,'流浪',{ammo:-5,meds:-1,score:65,panic:14,infect:0.4},'冲入包围拉出幸存者，必须贴身穿过尸群。'],
+['虹膜近检',3,'变异',{score:40,panic:12,infect:0.42},'靠近观察异常瞳孔，记录危险的变异细节。'],
+['隧道搜刮',3,'废墟',{fuel:4,parts:3,panic:18,infect:0.35},'摸进无灯隧道搬运物资，回声里有脚步。'],
+['夺车突围',3,'公路',{fuel:6,ammo:-5,parts:-2,km:16,infect:0.28},'夺取拦路者的油料，顶着追击冲出包围。'],
+['燃烧隔离带',3,'营地',{fuel:-4,ammo:-2,panic:12,score:50,infect:0.25},'点燃尸群逼近的外围，为营地争取撤离时间。']
+];
+
+const EVENTS=[
+['雨夜收音机','车载电台忽然传出求救声，坐标就在身后三公里。','掉头接应',{fuel:-2,meds:-1,score:35,panic:5,infect:0.1},'记录坐标继续走',{km:8,panic:4}],
+['桥头收费站','废桥前亮着一盏煤油灯，拦路者用铁链拖住桥面。','交粮过桥',{food:-2,km:15,panic:-2},'沿河绕行',{fuel:-3,km:9,panic:4}],
+['玻璃温室','荒村温室里还挂着青果，棚门上全是指甲留下的白痕。','进去采摘',{food:4,water:1,infect:0.2,panic:7},'只收集檐下雨水',{water:2,score:5}],
+['轮胎裂口','右后轮陷进碎玻璃，橡胶裂口正缓慢吐气。','用零件修补',{parts:-2,score:12,panic:-3},'低速撑到前站',{fuel:-2,km:4,panic:8}],
+['路边生日','一个孩子守着熄灭的蜡烛，纸帽被雨淋得贴在额头上。','分出生日晚餐',{food:-2,water:-1,panic:-12,score:30},'留下一瓶水',{water:-1,panic:-3,score:10}],
+['废弃救护车','救护车斜靠护栏，后门里有药箱碰撞的轻响。','打开后门',{meds:3,panic:9,infect:0.24},'拆走外侧工具',{parts:2,panic:3}],
+['沙尘来袭','橙色尘墙吞没远山，路面只剩一条模糊白线。','停车封窗',{food:-1,water:-1,panic:-4},'赶在尘墙前加速',{fuel:-3,km:22,parts:-1,panic:10}],
+['军方照明弹','绿色照明弹升起，扩音器要求所有车辆卸下弹药。','配合检查',{ammo:-4,food:2,water:2,score:15},'熄灯撤离',{fuel:-2,km:6,panic:9}],
+['引擎里的猫','引擎盖下传来细叫，一只瘦猫缩在温热的管线之间。','喂食引它出来',{food:-1,panic:-10,score:15},'拆开护板救它',{parts:-1,panic:-6,score:20}],
+['黑水井','井旁摆着干净水桶，井壁深处却泛着油彩般的光。','过滤后取水',{meds:-1,water:4,infect:0.08},'放弃水井赶路',{fuel:-1,km:8,hunger:3}],
+['隧道回声','隧道口停着满载油桶的小车，深处响起拖行声。','迅速搬走油桶',{fuel:5,panic:12,infect:0.25},'封住入口绕路',{parts:-1,fuel:-2,km:6,score:12}],
+['旧日全家福','座椅夹缝掉出旧照片，照片背面写着一座南方小城。','停下来讲讲往事',{food:-1,panic:-15,score:12},'把照片夹进路图',{km:5,panic:-5}],
+['雪地篝火','风雪里有人挥舞红布，身旁倒着两名看不清面孔的同伴。','停车救助',{meds:-2,food:-1,score:45,infect:0.18},'远远留下补给',{food:-2,water:-1,score:18,panic:-3}],
+['海风的味道','破碎公路尽头飘来咸味，一条沿海便道从崖下延伸。','走便道追赶晨光',{fuel:-3,parts:-1,km:28,panic:5},'扎营等待退潮',{food:-1,water:-1,panic:-12,score:15}]
+];
+
+const ACHS=[
+['first_run','点火','开始第一次南下旅程。'],
+['first_dawn','天亮了','生存至第2天。'],
+['day_7','第一周','生存至第7天。'],
+['day_14','半程灯火','生存至第14天。'],
+['day_21','长夜将尽','生存至第21天。'],
+['win_28','二十八夜向南','完成一次28夜旅程。'],
+['km_100','离城百里','单局累计行驶100公里。'],
+['km_300','旧地图之外','单局累计行驶300公里。'],
+['km_600','一路向南','单局累计行驶600公里。'],
+['score_500','公路传闻','单局得分达到500。'],
+['score_1000','荒原传奇','单局得分达到1000。'],
+['first_recruit','多一双筷子','首次成功招募一位同行者。'],
+['team_4','移动的家','同行成员达到4人。'],
+['dex_10','十张面孔','图鉴累计收录10名角色。'],
+['dex_40','众生相','图鉴收齐40名角色。'],
+['low_5','谨慎的手','连续5次选择极低或低风险行动。'],
+['streak_10','稳住方向','单局行动连胜达到10次。'],
+['infect_known','暗处的伤口','首次确认自身感染。'],
+['serum_used','最后一针','首次使用血清。'],
+['hard_win','穿过尸潮','在尸潮前线难度完成28夜。'],
+['endless_40','没有终点','在无尽南下中生存至第40天。'],
+['runs_10','再次发动','累计开始10次旅程。']
+];
+var META,S=null;
+var RV28_META_KEY='rv28_meta',RV28_SAVE_KEY='rv28_save',rv28Audio=null,rv28ToastTimer=0;
+function loadMeta(){
+  var base={runs:0,wins:0,bestKm:0,bestScore:0,dex:[],achs:[],sound:true};
+  try{var m=JSON.parse(localStorage.getItem(RV28_META_KEY)||'null');if(m&&typeof m==='object')Object.assign(base,m);}catch(e){}
+  base.dex=Array.isArray(base.dex)?base.dex:[];
+  base.achs=Array.isArray(base.achs)?base.achs:[];
+  ['runs','wins','bestKm','bestScore'].forEach(function(k){base[k]=Math.max(0,Number(base[k])||0);});
+  META=base;return META;
+}
+function saveMeta(){if(!META)loadMeta();try{localStorage.setItem(RV28_META_KEY,JSON.stringify(META));return true;}catch(e){return false;}}
+function save(){
+  if(!S)return false;
+  if(!META)loadMeta();
+  META.bestKm=Math.max(META.bestKm,S.km||0);
+  META.bestScore=Math.max(META.bestScore,S.score||0);
+  saveMeta();
+  try{localStorage.setItem(RV28_SAVE_KEY,JSON.stringify(S));return true;}catch(e){return false;}
+}
+function loadSave(){
+  try{
+    var s=JSON.parse(localStorage.getItem(RV28_SAVE_KEY)||'null');
+    if(!s||typeof s!=='object'||!s.res||!s.items||!Array.isArray(s.members))return false;
+    S=Object.assign({diff:0,day:1,km:0,score:0,streak:0,hunger:0,panic:0,
+      charIdx:0,probes:0,clues:[],lowStreak:0,infect:null,ill:null,log:[],
+      over:false,seenToday:false,blind:false,event:null,acted:false,
+      seenPool:[],starve:0,dry:0,stats:{}},s);
+    ['food','fuel','water','meds','parts','ammo'].forEach(function(k){S.res[k]=Math.max(0,Number(S.res[k])||0);});
+    ['test','lamp','sedative','serum'].forEach(function(k){S.items[k]=Math.max(0,Number(S.items[k])||0);});
+    S.stats=S.stats||{};S.seenPool=S.seenPool||[];S.clues=S.clues||[];S.log=S.log||[];
+    S.blind=S.hunger>=100;if(!META)loadMeta();return S;
+  }catch(e){return false;}
+}
+function rvDiff(){
+  return S&&typeof S.diff==='object'?S.diff:
+    DIFFS[Math.max(0,Math.min(DIFFS.length-1,Number(S&&S.diff)||0))];
+}
+function rvMult(){var d=rvDiff();return (Number(d.m)||1)+(d.endless?Math.floor(Math.max(0,S.day-1)/7)*0.3:0);}
+function rvJob(job){
+  var names={doctor:/医生|医师|医疗|doctor|medic/i,mechanic:/技工|机械|维修|mechanic/i,
+    shooter:/射手|枪手|狙击|shooter/i,cook:/厨师|炊事|cook/i,scout:/侦察|斥候|scout/i};
+  return S.members.some(function(m){
+    var v=typeof m==='string'?m:Array.isArray(m)?(m[8]||m[1]||''):(m.job||m.role||m.n||'');
+    return (names[job]||new RegExp(job,'i')).test(v);
+  });
+}
+function rvLog(t){
+  S.log.unshift('第'+S.day+'夜 · '+t);
+  if(S.log.length>120)S.log.length=120;
+}
+function rvStat(k,n){S.stats=S.stats||{};S.stats[k]=(S.stats[k]||0)+(n===undefined?1:n);}
+function rvRefresh(){save();if(typeof render==='function')render();}
+function curChar(){return S&&CHARS[S.charIdx]||null;}
+function fmtRes(){
+  if(!S)return '';
+  return [['food','食物'],['fuel','燃油'],['water','饮水'],['meds','药品'],['parts','零件'],['ammo','弹药']]
+    .map(function(p){return p[1]+' '+Math.floor(S.res[p[0]]||0);}).join(' · ');
+}
+function toast(msg){
+  var el=document.getElementById('toast');if(!el)return;
+  clearTimeout(rv28ToastTimer);el.textContent=String(msg);
+  el.classList.remove('hide');el.classList.add('show');
+  el.style.opacity='1';el.style.visibility='visible';
+  rv28ToastTimer=setTimeout(function(){el.classList.remove('show');el.style.opacity='0';el.style.visibility='hidden';},2600);
+}
+function sfx(type){
+  if(!META)loadMeta();if(!META.sound)return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    rv28Audio=rv28Audio||new AC();
+    if(rv28Audio.state==='suspended')rv28Audio.resume().catch(function(){});
+    var o=rv28Audio.createOscillator(),g=rv28Audio.createGain(),t=rv28Audio.currentTime;
+    var f={click:440,probe:620,good:784,bad:130,infect:90,win:880,end:160,ach:1046}[type]||440;
+    o.type=/bad|infect|end/.test(type)?'triangle':'sine';
+    o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(40,f*0.65),t+0.16);
+    g.gain.setValueAtTime(0.045,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
+    o.connect(g);g.connect(rv28Audio.destination);o.start(t);o.stop(t+0.21);
+  }catch(e){}
+}
+function unlockAch(id){
+  if(id===undefined||id===null)return;if(!META)loadMeta();
+  if(META.achs.indexOf(id)>=0)return;
+  var a=ACHS.find(function(x){return x[0]===id;});if(!a)return;
+  META.achs.push(id);saveMeta();toast('成就解锁：'+a[1]);sfx('ach');
+}
+function rvAchAt(i){if(ACHS[i])unlockAch(ACHS[i][0]);}
+function rvAchievements(){
+  if(!S)return;var st=S.stats||{};
+  var tests=[
+    META.runs>=1,S.day>=7,S.day>=14,S.day>=28,S.km>=100,S.km>=500,
+    S.km>=1000,S.members.length>=1,S.members.length>=4,
+    (st.probes||0)>=3,(st.probes||0)>=30,(st.tests||0)>=1,
+    (st.cures||0)>=1,(st.events||0)>=5,(st.high||0)>=5,
+    (st.low||0)>=10,(st.backfires||0)>=1,(st.heals||0)>=1,
+    META.dex.length>=20,META.dex.length>=CHARS.length,
+    !!(S.ending&&S.ending.win),!!(S.ending&&S.ending.win&&!st.infections)
+  ];
+  tests.forEach(function(ok,i){if(ok)rvAchAt(i);});
+}
+function rvClamp(){
+  S.hunger=Math.max(0,Math.min(100,Number(S.hunger)||0));
+  S.panic=Math.max(0,Math.min(100,Number(S.panic)||0));
+  S.km=Math.max(0,Number(S.km)||0);S.score=Math.max(0,Number(S.score)||0);
+  Object.keys(S.res).forEach(function(k){S.res[k]=Math.max(0,Number(S.res[k])||0);});
+  S.blind=S.hunger>=100;
+}
+function rvInfect(p){
+  if(S.infect||S.over||!(p>0))return;
+  var c=curChar(),risk=c?Math.max(0,Math.min(100,Number(c[6])||0)):50;
+  var chance=Math.min(1,p*(0.3+risk/100)*rvMult()*(rvJob('doctor')?0.65:1));
+  if(Math.random()<chance){
+    S.infect={day:S.day,incub:2+Math.floor(Math.random()*6),known:false};
+    rvStat('infections');
+  }
+}
+function applyFx(fx){
+  if(!S||!fx||S.over)return;
+  Object.keys(fx).forEach(function(k){
+    var v=Number(fx[k]);if(!Number.isFinite(v))return;
+    if(Object.prototype.hasOwnProperty.call(S.res,k))S.res[k]+=v;
+    else if(['km','hunger','panic','score'].indexOf(k)>=0)S[k]+=v;
+    else if(k==='infect')rvInfect(Math.max(0,Math.min(1,v)));
+    else if(k==='recruit'&&v===1){
+      var c=curChar();if(!c||!c[8])return;
+      var exists=S.members.some(function(m){return (typeof m==='string'?m:Array.isArray(m)?m[0]:m.n||m.name)===c[0];});
+      if(!exists){
+        S.members.push({n:c[0],name:c[0],job:c[8],portrait:c[7]});
+        S.score+=25;rvStat('recruits');rvLog(c[0]+'加入了房车，负责'+c[8]+'。');
+      }
+    }
+  });
+  rvClamp();rvAchievements();
+}
+function availActions(){
+  if(!S||S.over||S.event||S.acted)return [];
+  var c=curChar();if(!c)return [];
+  return ACTIONS.map(function(a,i){return {a:a,i:i};}).filter(function(o){
+    return !o.a[2]||o.a[2]==='通用'||o.a[2]===c[2];
+  });
+}
+function newGame(diffIdx){
+  if(!META)loadMeta();
+  diffIdx=Math.max(0,Math.min(DIFFS.length-1,Math.floor(Number(diffIdx)||0)));
+  var d=DIFFS[diffIdx],pack=d.pack||{};
+  S={diff:diffIdx,day:0,km:0,score:0,streak:0,hunger:0,panic:0,
+    res:{food:50,fuel:60,water:50,meds:6,parts:8,ammo:12},
+    items:{test:2,lamp:2,sedative:1,serum:1},members:[],charIdx:-1,
+    probes:0,clues:[],lowStreak:0,infect:null,ill:null,log:[],over:false,
+    seenToday:false,blind:false,event:null,acted:false,seenPool:[],
+    starve:0,dry:0,stats:{},recorded:false};
+  var rp=pack.res||pack;
+  Object.keys(S.res).forEach(function(k){if(Number.isFinite(Number(rp[k])))S.res[k]=Math.max(0,Number(rp[k]));});
+  var ip=pack.items||pack;
+  Object.keys(S.items).forEach(function(k){if(Number.isFinite(Number(ip[k])))S.items[k]=Math.max(0,Math.floor(Number(ip[k])));});
+  META.runs++;saveMeta();rvLog('引擎点燃。沿着公路向南，撑过28夜。');nextDay();
+}
+function rvDrawClue(kind){
+  var c=curChar(),risk=Math.max(0,Math.min(100,Number(c&&c[6])||0));
+  var pool=CLUES.filter(function(a){return !S.clues.some(function(b){return b[0]===a[0]&&b[2]===a[2];});});
+  if(!pool.length)return false;
+  var target=risk/100*3,weights=pool.map(function(a){
+    var severity=Math.max(0,Math.min(3,Number(a[1])||0));
+    var w=1/(0.22+Math.pow(severity-target,2));
+    if(kind==='talk'&&(a[0]==='自述'||a[0]==='行为'))w*=3;
+    if(kind==='scope'&&(a[0]==='环境'||a[0]==='全身'))w*=3;
+    if(kind==='lamp'&&(a[0]==='症状'||a[0]==='约束'||a[0]==='全身'))w*=4;
+    return w;
+  });
+  var r=Math.random()*weights.reduce(function(a,b){return a+b;},0),idx=pool.length-1;
+  for(var j=0;j<weights.length;j++){r-=weights[j];if(r<=0){idx=j;break;}}
+  S.clues.push(pool[idx].slice());return true;
+}
+function probe(kind){
+  if(!S||S.over||S.event||S.acted)return;
+  if(['talk','scope','lamp'].indexOf(kind)<0)return;
+  if(S.probes>=3){toast('今天已经试探三次了');return;}
+  if(kind==='lamp'){
+    if(S.items.lamp<=0){toast('没有可用的照明电池');return;}
+    S.items.lamp--;rvStat('lamps');
+  }
+  S.probes++;S.hunger+=7;S.panic+=2;rvStat('probes');
+  rvDrawClue(kind);if(rvJob('scout'))rvDrawClue(kind);
+  rvClamp();rvAchievements();
+  if(S.blind)toast('你饿得眼前发黑，线索已被遮蔽');
+  else toast('获得'+(rvJob('scout')?'额外观察与':'')+'一条线索');
+  sfx('probe');checkEnd();rvRefresh();
+}
+function rvFinishTurn(){
+  S.acted=true;rvClamp();rvAchievements();
+  if(checkEnd()){rvRefresh();return;}
+  if(Math.random()<Math.min(0.85,0.4*rvMult())&&EVENTS.length){
+    S.event=Math.floor(Math.random()*EVENTS.length);rvLog('途中事件：'+EVENTS[S.event][0]);
+    rvRefresh();return;
+  }
+  nextDay();
+}
+function doAction(i){
+  if(!S||S.over||S.event!==null&&S.event!==undefined||S.acted)return;
+  i=Number(i);var entry=availActions().find(function(o){return o.i===i;});
+  if(!entry){toast('当前场景无法执行这个行动');return;}
+  var a=entry.a,tier=Number(a[1])||0,fx=a[3]||{};
+  var shortage=Object.keys(fx).find(function(k){
+    return Object.prototype.hasOwnProperty.call(S.res,k)&&Number(fx[k])<0&&S.res[k]+Number(fx[k])<0;
+  });
+  if(shortage){toast('物资不足，无法执行');return;}
+  rvLog('面对'+curChar()[0]+'，你选择：'+a[0]+'。');
+  applyFx(fx);S.score+=3+tier*3;S.streak++;
+  if(tier<=1){S.lowStreak++;rvStat('low');}else{S.lowStreak=0;rvStat('high');}
+  if(S.lowStreak>=3){
+    S.lowStreak=0;rvStat('backfires');S.panic+=12;
+    var loss=Math.min(S.res.food,5+Math.floor(Math.random()*6));S.res.food-=loss;
+    rvInfect(0.12);rvLog('连续保守应对让尾随者摸清了规律：物资被盗，营地陷入恐慌。');
+    toast('连续三次低风险行动引发反噬');sfx('bad');
+  }else sfx(tier>=2?'bad':'good');
+  rvFinishTurn();
+}
+function skipDay(){
+  if(!S||S.over||S.event!==null&&S.event!==undefined||S.acted)return;
+  S.lowStreak=0;S.streak=0;S.panic+=5;S.score=Math.max(0,S.score-3);
+  rvStat('skips');rvLog('你锁紧车门，放弃了今天的接触。');rvFinishTurn();
+}
+function useItem(k){
+  if(!S||S.over||S.event!==null&&S.event!==undefined||S.acted)return;
+  if(k==='lamp'){probe('lamp');return;}
+  if(['test','sedative','serum','doctor'].indexOf(k)<0)return;
+  if(k==='doctor'){
+    if(!rvJob('doctor')){toast('队伍中没有医生');return;}
+    if(S.infect){
+      S.infect.known=true;rvLog('医生完成全检：确认感染，感染至今'+(S.day-S.infect.day)+'天。');
+      toast('全检阳性：已经确认感染');
+    }else{rvLog('医生完成全检：未发现感染。');toast('全检阴性：当前未感染');}
+    rvStat('checks');sfx(S.infect?'bad':'good');
+    S.lowStreak=0;rvFinishTurn();return;
+  }
+  if(!(S.items[k]>0)){toast('这件物品已经用完了');return;}
+  if(k==='serum'&&!S.infect){toast('没有需要清除的感染');return;}
+  S.items[k]--;
+  if(k==='test'){
+    rvStat('tests');
+    if(S.infect&&S.day-S.infect.day>=2){
+      S.infect.known=true;rvLog('试纸出现两道线：确认感染。');toast('检测阳性');sfx('bad');
+    }else{
+      rvLog('试纸呈阴性；感染最初两天仍可能检测不出。');
+      toast('检测阴性，不能排除早期感染');sfx('probe');
+    }
+  }
+  if(k==='sedative'){S.panic-=30;rvLog('服下镇静剂，呼吸逐渐平稳。');toast('恐慌降低30');sfx('good');}
+  if(k==='serum'){
+    if(S.day-S.infect.day<=3){
+      S.infect=null;S.score+=35;rvStat('cures');rvLog('及时注入血清，感染被清除。');toast('感染已清除');sfx('good');
+    }else{rvLog('血清注入过晚，感染仍在扩散。');toast('超过三天，血清已经失效');sfx('bad');}
+  }
+  rvClamp();rvAchievements();checkEnd();rvRefresh();
+}
+function resolveEvent(choice){
+  if(!S||S.over||S.event===null||S.event===undefined)return;
+  var event=EVENTS[S.event];if(!event)return;
+  var n=choice===0||choice==='A'||choice==='a'?0:
+    choice===1||choice==='B'||choice==='b'?1:-1;
+  if(n<0)return;
+  var fx=event[n===0?3:5]||{};
+  var shortage=Object.keys(fx).some(function(k){
+    return Object.prototype.hasOwnProperty.call(S.res,k)&&Number(fx[k])<0&&S.res[k]+Number(fx[k])<0;
+  });
+  if(shortage){toast('物资不足，请选择另一条路');return;}
+  rvLog(event[0]+'：'+event[n===0?2:4]);S.event=null;
+  applyFx(fx);rvStat('events');sfx('click');
+  if(checkEnd()){rvRefresh();return;}nextDay();
+}
+function nextDay(){
+  if(!S||S.over)return;
+  if(S.event!==null&&S.event!==undefined){toast('请先处理途中事件');return;}
+  if(S.day>=28&&!rvDiff().endless){rvFinalEnding();rvRefresh();return;}
+  S.day++;S.probes=0;S.clues=[];S.acted=false;S.seenToday=false;
+  if(S.day>1){
+    var people=1+S.members.length;
+    var food=Math.max(1,Math.ceil((2+people)*(rvJob('cook')?0.7:1)));
+    var water=Math.max(1,Math.ceil(1+people*0.8));
+    var fuel=Math.max(1,Math.ceil((4+people*0.35)*(rvJob('mechanic')?0.7:1)));
+    var missingFood=Math.max(0,food-S.res.food),missingWater=Math.max(0,water-S.res.water);
+    S.hunger+=8+missingFood*4+missingWater*6;
+    S.panic+=rvJob('shooter')?1:3;
+    S.res.food=Math.max(0,S.res.food-food);S.res.water=Math.max(0,S.res.water-water);
+    if(!missingFood&&!missingWater)S.hunger-=5;
+    var drive=Math.min(1,S.res.fuel/fuel);
+    S.res.fuel=Math.max(0,S.res.fuel-fuel);
+    var distance=Math.floor((23+Math.random()*13)*drive*(S.ill?0.75:1));
+    S.km+=distance;S.score+=Math.floor(distance/3)+5;
+    if(drive<1)rvLog('燃油不足，今天只前进了'+distance+'公里。');
+    S.dry=drive===0?(S.dry||0)+1:0;
+    if(S.infect){
+      var age=S.day-S.infect.day;
+      if(age>=2){
+        S.panic+=S.infect.known?5:3;
+        rvLog(age>=S.infect.incub-1?'感染警报：高热与黑色血丝正在加重。':'身体警报：畏寒、低烧与不明疲惫。');
+        if(age>=S.infect.incub-1){toast('高热警报：感染即将发作');sfx('infect');}
+      }
+    }
+    if(S.ill){
+      if(S.res.meds>0){
+        S.res.meds--;S.ill=null;rvStat('heals');rvLog('消耗1份药品，伤病已经缓解。');
+      }else{
+        S.hunger+=5;S.panic+=4;rvLog(S.ill.n+'仍在恶化，需要药品。');
+      }
+    }else if(Math.random()<Math.min(0.3,0.055*rvMult())){
+      S.ill={n:['伤口感染','脱水发热','扭伤','肠胃炎'][Math.floor(Math.random()*4)],day:S.day};
+      rvLog('伤病：'+S.ill.n+'。');
+    }
+    rvClamp();S.starve=S.hunger>=100?(S.starve||0)+1:0;
+    if(rvDiff().endless&&(S.day-1)%7===0)rvLog('又一周过去，南方的危险继续上升。');
+  }
+  rvClamp();
+  if(checkEnd()){rvRefresh();return;}
+  var pool=CHARS.map(function(_,i){return i;}).filter(function(i){return S.seenPool.indexOf(i)<0;});
+  if(!pool.length){S.seenPool=[];pool=CHARS.map(function(_,i){return i;}).filter(function(i){return i!==S.charIdx;});}
+  if(!pool.length)pool=[0];
+  S.charIdx=pool[Math.floor(Math.random()*pool.length)];S.seenPool.push(S.charIdx);S.seenToday=true;
+  if(META.dex.indexOf(S.charIdx)<0){META.dex.push(S.charIdx);saveMeta();}
+  rvLog('遇见'+curChar()[0]+'：'+curChar()[5]);
+  if(rvJob('scout'))rvDrawClue('scope');
+  rvAchievements();rvRefresh();
+}
+function rvEnd(title,text,win){
+  if(S.over)return true;
+  S.over=true;S.event=null;S.ending={title:title,text:text,win:!!win};
+  if(win)S.score+=200+S.members.length*30;
+  rvLog(title+'：'+text);
+  if(!S.recorded){
+    S.recorded=true;if(win)META.wins++;
+    META.bestKm=Math.max(META.bestKm,S.km);META.bestScore=Math.max(META.bestScore,S.score);
+  }
+  rvAchievements();saveMeta();save();sfx(win?'win':'end');return true;
+}
+function rvFinalEnding(){
+  if(S.infect)return rvEnd('第28夜·未过检疫','终检发现感染。南方的灯火近在眼前，你却只能留在隔离线外。',false);
+  if(S.hunger>=75||S.res.food+S.res.water<8)
+    return rvEnd('第28夜·余烬营地','你们抵达南方，却已耗尽补给，只能在外围营地等待下一次救援。',false);
+  if(S.panic>=70||S.km<450)
+    return rvEnd('第28夜·迟来的黎明','终检通过，队伍在南方边缘找到容身之地。生活艰难，但明天仍属于你们。',true);
+  return rvEnd('第28夜·向南的家','终检通过。房车驶入温暖的海岸，你们带着余粮与希望，终于把流亡走成了归途。',true);
+}
+function checkEnd(){
+  if(!S)return false;if(S.over)return true;
+  rvClamp();
+  if(S.infect&&S.day-S.infect.day>=S.infect.incub)
+    return rvEnd('潜伏终点','感染终于发作。方向盘从颤抖的手中滑落，南下的路停在这一夜。',false);
+  if((S.starve||0)>=3)
+    return rvEnd('无声熄火','连续三天在饥渴中昏厥，身体再也无法支撑下一段路。',false);
+  if(S.panic>=100)
+    return rvEnd('夜色崩塌','恐慌压垮了最后的信任。争吵与惊叫引来黑暗中的影子，车门没能撑到天亮。',false);
+  if(S.ill&&S.day-S.ill.day>=4&&S.res.meds<=0)
+    return rvEnd('病榻上的公路','没有药品，伤病持续恶化。窗外的公路还在向南，房车却再也无法出发。',false);
+  if((S.dry||0)>=3&&S.res.fuel<=0)
+    return rvEnd('第28夜·余烬营地','连续三天等不到燃油，你在荒野建起求援营地。南方依然遥远，旅程被迫中止。',false);
+  if(!rvDiff().endless&&S.day>=28&&S.acted&&S.event===null)return rvFinalEnding();
+  rvAchievements();return false;
+}
+loadMeta();
+const UI={page:'home',diff:0,tab:'action',filter:'全部',esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}};
+function gameState(){return S}
+function art(file,cls='',alt=''){
+ return `<img src="assets/${UI.esc(file||'bg-road.webp')}" class="${UI.esc(cls)}" alt="${UI.esc(alt)}" onerror="this.onerror=null;this.src='assets/bg-road.webp'">`;
+}
+function modal(html){
+ const el=document.getElementById('modal');
+ el.innerHTML=`<div class="modal-box" tabindex="-1">${html}</div>`;
+ el.classList.remove('hide');
+ el.querySelector('.modal-box').focus();
+}
+function closeModal(){
+ const el=document.getElementById('modal');
+ el.classList.add('hide');el.innerHTML='';
+}
+function setDiff(i){UI.diff=Math.max(0,Math.min(DIFFS.length-1,Number(i)||0));render()}
+function setTab(t){UI.tab=t;render()}
+function toggleSound(){
+ META.sound=!META.sound;
+ try{localStorage.setItem('rv28_meta',JSON.stringify(META))}catch(e){}
+ render();
+}
+function startGame(){
+ closeModal();UI.page='game';UI.tab='action';
+ newGame(UI.diff);render();
+}
+function continueGame(){
+ try{
+  const raw=localStorage.getItem('rv28_save');
+  if(!raw){toast('还没有可继续的旅途');return}
+  const data=JSON.parse(raw),state=data.S||data.state||data;
+  if(!state||!state.res||!Array.isArray(state.members)||!Number.isFinite(state.day))throw Error();
+  S=state;UI.page=S.over?'end':'game';UI.tab='action';closeModal();render();
+ }catch(e){toast('存档无法读取，请开始新的旅途')}
+}
+function confirmAction(i){
+ const a=ACTIONS[i];if(!a||!S||S.over||S.event!=null)return;
+ const risk=['极低风险','低风险','中风险','高风险'][a[1]]||'未知风险';
+ modal(`<div class="eyebrow">行动确认 · ${risk}</div><h2>${UI.esc(a[0])}</h2><p>${UI.esc(a[4])}</p><p class="small muted">选择后将结算本次接触，请留意线索与补给。</p><div class="row mt"><button class="btn secondary grow" onclick="closeModal()">再想一想</button><button class="btn grow" onclick="closeModal();doAction(${i});render()">确认行动</button></div>`);
+}
+function render(){
+ const app=document.getElementById('app');
+ if(UI.page==='game'&&S&&S.over)UI.page='end';
+ if(UI.page==='game'&&!S)UI.page='home';
+ const views={home:showHome,game:showGame,dex:showDex,achs:showAchs,help:showHelp,end:showEnd};
+ const view=views[UI.page]||showHome,html=view();
+ if(typeof html==='string')app.innerHTML=html;
+ if(UI.page==='game'&&S&&S.event!=null&&!S.over){
+  const ref=S.event;
+  let ev=Array.isArray(ref)?ref:typeof ref==='number'?EVENTS[ref]:
+   ref&&Array.isArray(ref.data)?ref.data:EVENTS[ref?.idx??ref?.index??ref?.id];
+  if(!ev&&ref&&typeof ref==='object'&&ref.title)
+   ev=[ref.title,ref.text,ref.a||'接受',ref.effectA,ref.b||'离开',ref.effectB];
+  if(ev)modal(`<div class="eyebrow">旅途突发事件</div><h2>${UI.esc(ev[0])}</h2><p>${UI.esc(ev[1])}</p><div class="stack mt"><button class="btn full" onclick="closeModal();resolveEvent(0);render()">${UI.esc(ev[2])}</button><button class="btn secondary full" onclick="closeModal();resolveEvent(1);render()">${UI.esc(ev[4])}</button></div>`);
+ }else if(!document.getElementById('modal').classList.contains('hide')){
+  closeModal();
+ }
+}
+function showHome(){
+ let hasSave=false;
+ try{hasSave=!!localStorage.getItem('rv28_save')}catch(e){}
+ return `<main class="page stack">
+ <section class="hero">${art('keyart.webp','','末世公路上的南行房车')}
+ <div class="hero-copy"><div class="eyebrow">一辆房车 · 二十八个长夜</div><h1>末世房车<br><span class="accent">28夜向南</span></h1><p>灯火之外，有人求救。<br>带上谁，留下什么，由你决定。</p></div></section>
+ <section class="panel"><div class="row between"><h2 class="section-title">选择南行路线</h2><button class="icon-btn" aria-label="切换声音" onclick="toggleSound()">${META.sound?'♫':'♩'}</button></div>
+ <div class="diff-grid">${DIFFS.map((d,i)=>`<button class="diff-card ${UI.diff===i?'selected':''}" aria-pressed="${UI.diff===i}" onclick="setDiff(${i})"><span class="diff-num">0${i+1}</span><strong>${UI.esc(d.n)}</strong><span class="small muted">${d.endless?'无尽旅程':'28夜生存'} · 消耗 ×${d.m}</span></button>`).join('')}</div>
+ <button class="btn full mt" onclick="startGame()">发动房车，向南出发</button>
+ ${hasSave?'<button class="btn secondary full mt" onclick="continueGame()">继续上次旅途</button>':''}
+ </section>
+ <div class="row wrap center small muted"><span>出发 ${META.runs||0} 次</span><span>抵达 ${META.wins||0} 次</span><span>最远 ${Math.floor(META.bestKm||0)} km</span></div>
+ <nav class="row wrap center"><button class="btn ghost sm" onclick="UI.page='dex';render()">旅人图鉴</button><button class="btn ghost sm" onclick="UI.page='achs';render()">旅途成就</button><button class="btn ghost sm" onclick="UI.page='help';render()">生存手册</button></nav>
+ <p class="small muted center">不要只相信一句开场白。观察、询问，再做决定。</p></main>`;
+}
+function showGame(){
+ const s=gameState(),e=UI.esc;
+ if(!s)return showHome();
+ const d=DIFFS[s.diff]||DIFFS[0],c=CHARS[s.charIdx];
+ const clamp=n=>Math.max(0,Math.min(100,Number(n)||0));
+ const r=s.res||{},it=s.items||{},members=s.members||[];
+ const res=[['food','食物'],['fuel','燃油'],['water','饮水'],['meds','药品'],['parts','零件'],['ammo','弹药']];
+ const tabs=[['action','✦','接触'],['team','♙','队员'],['log','≡','日志']];
+ let body='';
+ if(UI.tab==='team'){
+  body=`<section class="panel"><div class="row between"><h2 class="section-title">同车的人</h2><span class="small muted">${members.length} 位队员</span></div>${members.length?members.map(m=>{
+   const data=typeof m==='number'?CHARS[m]:Array.isArray(m)?m:null;
+   const name=data?data[0]:typeof m==='string'?m:m.name||m.n||'同行者';
+   const job=data?data[8]||data[1]:typeof m==='object'?m.job||m.role||'同行者':'同行者';
+   const file=data?data[7]:typeof m==='object'?m.art||m.file||'char-leader.webp':'char-leader.webp';
+   return `<div class="member row">${art(file,'avatar',name)}<div class="grow"><strong>${e(name)}</strong><div class="small muted">${e(job)}</div></div><span class="tag">同行</span></div>`;
+  }).join(''):'<p class="muted">座位还空着。每次招募，都要认真判断。</p>'}</section>
+  <section class="paper"><h3>车厢状况</h3><p class="${s.infect?.known?'danger':'muted'}">${s.infect?.known?'已发现感染，请及时处理。':'保持通风，留意每个人的变化。'}</p>${s.ill?`<p class="danger">身体不适：${e(s.ill.n||'未知病症')}</p>`:''}<p class="small muted">职业与身体状况会影响南行。可用物品见下方物资袋。</p></section>`;
+ }else if(UI.tab==='log'){
+  body=`<section class="panel"><h2 class="section-title">南行日志</h2><div class="log">${(s.log||[]).length?(s.log||[]).slice(-40).reverse().map(l=>`<p>${e(typeof l==='string'?l:Array.isArray(l)?l.join(' · '):l.text||l.msg||l.n||'旅途继续。')}</p>`).join(''):'<p class="muted">引擎刚刚响起，故事等你写下。</p>'}</div></section>`;
+ }else{
+  const clues=s.clues||[];
+  body=`${c?`<section class="char-card"><div class="char-bg">${art('bg-road.webp','','南行公路')}</div>${art(c[7],'char-art',c[0])}<div class="char-info"><div class="char-tags"><span class="tag warm">${e(c[2])}</span><span class="tag">${e(c[3])}</span></div><h2>${e(c[0])}<span class="small muted"> · ${e(c[1])}</span></h2><p class="small">${e(c[4])}</p><p class="quote">“${e(c[5])}”</p></div></section>`:'<section class="paper"><h2>公路暂时安静</h2><p class="muted">检查补给，准备下一段旅程。</p></section>'}
+  <section class="panel"><div class="row between"><h2 class="section-title">接触线索</h2><span class="small muted">已调查 ${Number(s.probes)||0} 次</span></div><div class="clues">${clues.length?clues.map(v=>{
+   const q=typeof v==='number'?CLUES[v]:Array.isArray(v)?v:v&&typeof v==='object'?[v.type||v.cat||'观察',v.severity??v.level??1,v.text||'']:['观察',1,String(v)];
+   if(!q)return '';
+   return `<div class="clue s${Math.max(0,Math.min(3,Number(q[1])||0))}"><span class="clue-type">${e(q[0])}</span><span>${e(q[2])}</span></div>`;
+  }).join(''):'<p class="small muted">还没有线索。先看看对方的举止，再听听解释。</p>'}</div>
+  <div class="probes row wrap mt"><button class="btn secondary sm" ${!c?'disabled':''} onclick="probe('look');render()">观察全身</button><button class="btn secondary sm" ${!c?'disabled':''} onclick="probe('ask');render()">询问来历</button><button class="btn secondary sm" ${!c?'disabled':''} onclick="probe('test');render()">试纸检测 · ${it.test||0}</button></div></section>
+  <section><div class="row between"><h2 class="section-title">你的决定</h2><span class="small muted">风险不等于真相</span></div><div class="action-list">${ACTIONS.map((a,i)=>({a,i})).filter(({a})=>c&&(a[2]==='通用'||!a[2]||a[2]===c[2])).map(({a,i})=>`<button class="action row" onclick="confirmAction(${i})"><div class="grow"><strong>${e(a[0])}</strong><p class="small muted">${e(a[4])}</p></div><span class="risk r${a[1]}">${['极低','低','中','高'][a[1]]||'未知'}</span></button>`).join('')}</div></section>
+  <div class="row"><button class="btn secondary grow" onclick="skipDay();render()">不接触，继续赶路</button><button class="btn grow" onclick="nextDay();render()">驶入下一夜 →</button></div>`;
+ }
+ return `<main class="page stack">
+ <header class="topbar row between"><button class="icon-btn" aria-label="保存并返回首页" onclick="save();UI.page='home';render()">⌂</button><div class="day"><strong>第 ${s.day} 夜</strong><span class="small muted"> · ${e(d.n)}</span></div><button class="icon-btn" aria-label="保存旅途" onclick="save();toast('旅途已保存')">存</button></header>
+ <section class="panel"><div class="row between"><span class="eyebrow">一路向南</span><strong class="accent">${Math.floor(s.km||0)} <span class="small">km</span></strong></div><div class="route"><i style="width:${d.endless?100:clamp((s.day-1)/28*100)}%"></i></div><div class="row between small muted"><span>${d.endless?'无尽南下':'第 '+s.day+' / 28 夜'}</span><span>积分 ${Math.floor(s.score||0)} · 连续 ${s.streak||0}</span></div></section>
+ <section class="resources">${res.map(([k,n])=>`<div class="res">${k==='ammo'?'<span aria-hidden="true">▥</span>':art('icon-'+k+'.webp','',n)}<span class="small">${n}</span><strong class="${Number(r[k])<=2?'danger':''}">${Math.floor(Number(r[k])||0)}</strong></div>`).join('')}</section>
+ <div class="meters"><div><div class="meter-label row between"><span>饥饿</span><span>${Math.round(s.hunger||0)} / 100</span></div><div class="meter"><i style="width:${clamp(s.hunger)}%"></i></div></div><div><div class="meter-label row between"><span>恐慌</span><span>${Math.round(s.panic||0)} / 100</span></div><div class="meter panic"><i style="width:${clamp(s.panic)}%"></i></div></div></div>
+ ${body}
+ <section class="panel"><h3 class="section-title">随车物资袋</h3><div class="items row wrap">${[['test','检测试纸'],['lamp','检查灯'],['sedative','镇静剂'],['serum','血清']].map(([k,n])=>`<button class="btn secondary sm" ${!it[k]?'disabled':''} onclick="useItem('${k}');render()">${n} <span class="cost">×${it[k]||0}</span></button>`).join('')}</div></section>
+ <nav class="tabs">${tabs.map(([t,icon,n])=>`<button class="tab ${UI.tab===t?'active':''}" onclick="setTab('${t}')" aria-pressed="${UI.tab===t}"><span aria-hidden="true">${icon}</span>${n}</button>`).join('')}<button class="tab" onclick="save();UI.page='help';render()"><span aria-hidden="true">?</span>手册</button></nav>
+ </main>`;
+}
+function rvText(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function rvTabs(active){
+return `<nav class="tabs" aria-label="主导航">${[['home','⌂','启程'],['game','▰','旅途'],['dex','▤','图鉴'],['achs','✦','成就'],['help','？','指南']].map(([p,i,n])=>`<button class="tab ${active===p?'active':''}" onclick="${p==='home'?'goHome()':p==='game'?"if(typeof S!=='undefined'&&S){UI.page=S.over?'end':'game';render()}else{toast('先选择一条公路启程')}":`UI.page='${p}';render()`}"><span aria-hidden="true">${i}</span>${n}</button>`).join('')}</nav>`;
+}
+function setFilter(f){UI.filter=f;render();}
+function showDex(){
+const types=['全部','营地','公路','废墟','黑市','军方','流浪','变异'];
+const f=types.includes(UI.filter)?UI.filter:'全部';
+const unlocked=new Set((META.dex||[]).map(Number));
+return `<main class="page stack">
+<header class="row between"><div><div class="eyebrow">ROAD ARCHIVE · 公路档案</div><h1>路上遇见的人</h1></div><span class="tag warm">${CHARS.reduce((n,_,i)=>n+Number(unlocked.has(i)),0)} / ${CHARS.length}</span></header>
+<p class="muted small">有些名字留在车上，有些只在后视镜里出现过。</p>
+<div class="filters row wrap" role="group" aria-label="按角色类别筛选">${types.map(t=>`<button class="btn sm ${f===t?'':'ghost'}" aria-pressed="${f===t}" onclick="setFilter('${t}')">${t}</button>`).join('')}</div>
+<section class="dex-grid">${CHARS.map((c,i)=>({c,i})).filter(({c})=>f==='全部'||c[2]===f).map(({c,i})=>unlocked.has(i)?`<article class="dex-card panel">
+<img src="assets/${rvText(c[7])}" alt="${rvText(c[0])}" loading="lazy" onerror="this.onerror=null;this.src='assets/bg-road.webp'">
+<div class="stack"><div class="row between wrap"><strong>${rvText(c[0])}</strong><span class="tag">${rvText(c[2])}</span></div><div class="small accent">${rvText(c[1])}</div><div class="char-tags row wrap"><span class="tag">${rvText(c[3])}</span>${c[8]?`<span class="tag warm">可招募 · ${rvText(c[8])}</span>`:''}</div><p class="muted small">${rvText(c[4])}</p><p class="quote small">“${rvText(c[5])}”</p></div>
+</article>`:`<article class="dex-card panel locked" aria-label="尚未遇见的${rvText(c[2])}角色"><div class="center muted" style="min-height:120px;font-size:36px" aria-hidden="true">？</div><strong>未曾谋面</strong><div class="small muted">${rvText(c[2])} · 等待相遇</div></article>`).join('')||'<div class="panel muted">这里还没有档案。</div>'}</section>
+${rvTabs('dex')}</main>`;
+}
+function showAchs(){
+const got=new Set(META.achs||[]);
+const count=ACHS.reduce((n,a)=>n+Number(got.has(a[0])),0);
+return `<main class="page stack">
+<header class="row between"><div><div class="eyebrow">MILESTONES · 旅途印记</div><h1>留给明天的证明</h1></div><span class="tag warm">${count} / ${ACHS.length}</span></header>
+<div class="panel paper"><p>每一次坚持，都在这条公路上留下痕迹。</p><div class="meter" role="progressbar" aria-label="成就解锁进度" aria-valuemin="0" aria-valuemax="${ACHS.length}" aria-valuenow="${count}"><i style="width:${ACHS.length?count/ACHS.length*100:0}%"></i></div></div>
+<section class="stack">${ACHS.map(a=>`<article class="ach panel row ${got.has(a[0])?'':'locked'}"><div class="ach-icon center ${got.has(a[0])?'accent':'muted'}" aria-hidden="true">${got.has(a[0])?'✦':'◇'}</div><div class="grow"><div class="row between wrap"><strong>${rvText(a[1])}</strong><span class="small ${got.has(a[0])?'good':'muted'}">${got.has(a[0])?'已达成':'未达成'}</span></div><p class="small muted">${rvText(a[2])}</p></div></article>`).join('')}</section>
+${rvTabs('achs')}</main>`;
+}
+function showHelp(){
+return `<main class="page stack help">
+<header><div class="eyebrow">SURVIVAL NOTES · 随车手册</div><h1>把车开向有光的地方</h1><p class="muted small">《末世房车：28夜向南》</p></header>
+<section class="panel paper"><h2 class="section-title">01 / 每天的选择</h2><p>先查看当天遇见的人、车内资源和队员状态，再调查线索、选择行动或继续赶路。行动会影响物资、里程、饥饿、恐慌与感染风险。</p><p class="small muted">选择前阅读行动说明和消耗。赶路也需要代价，别等到油箱见底才找补给。</p></section>
+<section class="panel"><h2 class="section-title">02 / 观察，再决定</h2><p>线索来自行为、环境、症状、自述、全身与约束。绿色、灰色、橙色、红色表示不同严重度；把多条线索放在一起判断。</p><div class="clues stack"><div class="clue s0"><span class="clue-type">绿</span>相对安心的迹象</div><div class="clue s1"><span class="clue-type">灰</span>仍需结合其他信息</div><div class="clue s2"><span class="clue-type">橙</span>值得警惕的异常</div><div class="clue s3"><span class="clue-type">红</span>危险信号</div></div><p class="small muted">感染可能潜伏。一次平静的见面，无法说明往后的每一夜。</p></section>
+<section class="panel"><h2 class="section-title">03 / 照看整辆车</h2><p>食物与饮水维持生活，燃油支持行驶，药品处理健康问题，零件用于维修，弹药帮助应对威胁。也要留意饥饿、恐慌和疾病提示。</p><p>调查道具各有用途，使用前查看说明。招募不同职业的同伴，会改变旅途中的选择与生存机会。</p></section>
+<section class="panel"><h2 class="section-title">04 / 路上的意外</h2><p>突发事件需要当场抉择。阅读两个选项，结合当前最紧缺的物资决定。稳妥的选择也可能有成本。</p></section>
+<section class="panel"><h2 class="section-title">05 / 二十八夜之后</h2><p>普通旅程以二十八夜为目标；无尽南下继续考验你的补给与判断。每次结局都可以回看里程、得分与日志。</p><p class="small muted">图鉴记录遇见的人，成就记录旅途印记。存档与记录保存在当前浏览器，清除站点数据会移除它们。</p></section>
+<button class="btn secondary full" onclick="goHome()">回到出发地</button>
+${rvTabs('help')}</main>`;
+}
+function showEnd(){
+if(typeof S==='undefined'||!S)return showHome();
+const e=S.ending;
+const obj=e&&typeof e==='object'?e:{};
+const st=S.stats&&typeof S.stats==='object'?S.stats:{};
+const won=typeof obj.win==='boolean'?obj.win:typeof st.win==='boolean'?st.win:typeof S.win==='boolean'?S.win:typeof S.won==='boolean'?S.won:false;
+const title=obj.title||obj.name||obj.n||(typeof e==='string'?e:'这段旅途，暂时停靠');
+const story=obj.story||obj.text||obj.desc||(won?'车窗外终于有了新的光。一路带来的伤痕与名字，都将成为明天的开始。':'引擎声渐渐散去。记住沿途的选择，下一次启程时，把希望再带远一点。');
+const num=v=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
+const km=num(st.km??S.km),day=num(st.day??S.day),score=num(st.score??S.score);
+const members=Array.isArray(S.members)?S.members:[];
+const logs=(Array.isArray(S.log)?S.log:[]).slice(-8);
+const memberName=m=>{
+if(typeof m==='number')return CHARS[m]?.[0]||'同行者';
+if(typeof m==='string')return m;
+if(Array.isArray(m))return m[0]||'同行者';
+return m&&(m.name||m.n||CHARS[m.charIdx??m.idx]?.[0])||'同行者';
+};
+const logText=l=>typeof l==='string'?l:Array.isArray(l)?l.join(' · '):l&&typeof l==='object'?`${l.day!=null?'第'+l.day+'夜 · ':''}${l.text||l.msg||l.message||l.t||l.content||''}`:'';
+return `<main class="page stack end">
+<div class="end-art"><img src="assets/${won?'bg-coast.webp':'bg-camp.webp'}" alt="${won?'南方海岸的晨光':'夜色中的公路营地'}" style="width:100%;display:block;border-radius:18px" onerror="this.onerror=null;this.src='assets/bg-road.webp'"></div>
+<header class="center"><div class="eyebrow">END OF THIS ROAD · 本次旅程结束</div><h1>${rvText(title)}</h1><p class="end-story muted">${rvText(story)}</p></header>
+<section class="stats">${[['度过夜晚',day+' 夜'],['南下里程',km+' km'],['旅途得分',score],['同行人数',members.length]].map(([n,v])=>`<div class="stat panel center"><strong>${rvText(v)}</strong><div class="small muted">${n}</div></div>`).join('')}</section>
+${members.length?`<section class="panel"><h2 class="section-title">和你走到这里的人</h2><div class="row wrap">${members.map(m=>`<span class="tag warm">${rvText(memberName(m))}</span>`).join('')}</div></section>`:''}
+<section class="panel"><h2 class="section-title">后视镜里的片段</h2><div class="log">${logs.length?logs.map(l=>`<p class="small">${rvText(logText(l))}</p>`).join(''):'<p class="small muted">公路安静下来，故事留在心里。</p>'}</div></section>
+<div class="stack"><button class="btn full" onclick="copyShare()">分享这段旅途</button><button class="btn secondary full" onclick="goHome()">回到首页 · 再次启程</button><button class="btn ghost full" onclick="UI.page='achs';render()">查看旅途成就</button></div>
+${rvTabs('end')}</main>`;
+}
+async function copyShare(){
+if(typeof S==='undefined'||!S){toast('启程后再来记录旅途');return;}
+const st=S.stats&&typeof S.stats==='object'?S.stats:{};
+const e=S.ending;
+const title=typeof e==='string'?e:e&&(e.title||e.name||e.n)||'一路向南';
+const n=v=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
+const text=`《末世房车：28夜向南》\n${title}\n我走过了 ${n(st.day??S.day)} 夜，向南行驶 ${n(st.km??S.km)} km，获得 ${n(st.score??S.score)} 分。\n车上还有 ${Array.isArray(S.members)?S.members.length:0} 位同行者。\n下一夜，继续向有光的地方开。`;
+try{
+if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error('clipboard');
+await navigator.clipboard.writeText(text);
+toast('旅途文案已复制');
+}catch(err){
+modal(`<div class="modal-box"><h2>带走这段旅途</h2><p class="small muted">暂时无法自动复制，请长按或选中文案复制。</p><textarea readonly aria-label="旅途分享文案" style="width:100%;min-height:180px;box-sizing:border-box;background:#14232e;color:#f3e6cf;border:1px solid #e8a15c;border-radius:10px;padding:12px;font:inherit" onclick="this.select()">${rvText(text)}</textarea><button class="btn full mt" onclick="document.getElementById('modal').classList.add('hide')">收好，继续</button></div>`);
+}
+}
+function goHome(){
+document.getElementById('modal').classList.add('hide');
+UI.page='home';
+render();
+}
+/* balance patch: hunger relief by risk */
+ACTIONS.forEach(a=>{const fx=a[3],rel=[-6,-10,-14,-18][a[1]]||-6;fx.hunger=Math.min(fx.hunger||0,rel);if((fx.food||0)>0||(fx.water||0)>0)fx.hunger-=6;const pr=[0,-2,-4,-6][a[1]]||0;fx.panic=Math.min(fx.panic||0,pr);if(fx.infect)fx.infect*=0.35;});
+EVENTS.forEach(e=>{[3,5].forEach(i=>{if(e[i]&&e[i].hunger>0)e[i].hunger=Math.ceil(e[i].hunger/2);});});
+loadMeta();
+render();
+</script>
+</body>
+</html>
