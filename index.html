@@ -1,33 +1,84 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>svfd 游戏</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>关羽兵人</title>
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#101820;color:#f2f5f7}
-main{max-width:640px;margin:0 auto;padding:32px 20px}
-h1{font-size:28px;margin:0 0 8px}
-p{color:#aeb9c2;margin:0 0 24px}
-a{display:block;padding:18px 20px;margin:12px 0;background:#1b2833;border:1px solid #2c3e4d;border-radius:12px;color:#fff;text-decoration:none;font-size:18px}
-a small{display:block;color:#aeb9c2;font-size:14px;margin-top:4px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 38%,#faf9f4,#e7e5dc);color:#163c32;font-family:system-ui,sans-serif}
+main{position:fixed;inset:0;display:grid;place-items:center}canvas{display:block;cursor:grab}canvas:active{cursor:grabbing}
+header,footer,nav{position:fixed;z-index:1}header{top:5%;left:5%;pointer-events:none}h1{font:600 clamp(24px,3vw,46px)/1.2 serif;letter-spacing:.16em;margin:.24em 0}
+small{color:#956631;font-size:11px;letter-spacing:.23em}footer{bottom:4%;left:4%;color:#52635e;font-size:12px;letter-spacing:.06em;pointer-events:none}
+nav{right:4%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid #b9a68088;background:#fffcf6bc;border-radius:9px}
+button{background:none;border:0;border-radius:5px;font:15px serif;padding:12px 17px;color:inherit;cursor:pointer}button:hover{background:#eadecb}button[aria-pressed=true]{background:#164636;color:#fff6e1}
+#poster{position:absolute;width:100%;height:100%;object-fit:contain;pointer-events:none}#status{position:fixed;bottom:4%;right:4%;font-size:13px;background:#fbf8efdf;padding:.6em 1em;border-radius:6px}
+@media(max-width:720px){header{top:2%}nav{flex-direction:row;top:auto;bottom:2%;right:50%;transform:translateX(50%);white-space:nowrap}button{padding:10px 11px}footer{display:none}#status{bottom:11%}main{inset:9% 0 11%}}
 </style>
-</head>
-<body>
-<main>
-<h1>svfd 游戏</h1>
-<p>点开直接玩</p>
-<a href="rv28/">末世房车：28夜向南<small>28天生存博弈 · 试探线索推理隐藏尸毒，招人搜刮活到南方</small></a>
-<a href="apocalypse-rv/">末世房车：一路向南<small>旅行搜刮 · 招募幸存者，升级房车，夜袭守车</small></a>
-<a href="convenience-store/">深夜便利店<small>放置经营 · 从一家小店干到连锁帝国</small></a>
-<a href="merge-bakery/">猫猫合成面包房<small>合成经营 · 拖拽合成交订单（原型探索）</small></a>
-<a href="cat-tower/">猫咪炮塔守鱼干<small>塔防守波 · 猫塔打老鼠乌鸦（原型探索）</small></a>
-<a href="slime-devour/">吞噬进化：史莱姆大胃王<small>吞噬跑酷 · 过数字门打Boss（原型探索）</small></a>
-<a href="moba/">英雄联盟式 MOBA<small>团战样板</small></a>
-<a href="civ/">文明六式战棋<small>帝国战棋</small></a>
-<a href="mecha/">机甲打怪兽<small>黄昏港口</small></a>
-<a href="mecha-empire/">开局一台破机甲<small>放置经营 · 废品站干到机甲帝国</small></a>
-<a href="pelican/">鹈鹕骑单车<small>胶片动画</small></a>
-</main>
-</body>
+<header><small>三国 · 蜀汉　/　01</small><h1>关羽兵人</h1><small>GUAN YU</small></header>
+<main><img id="poster" src="shots/hero.png" alt="关羽持青龙偃月刀"></main>
+<nav aria-label="选择视角"><button data-view="hero" aria-pressed="true">全景</button><button data-view="front">正面</button><button data-view="side">侧面</button><button data-view="back">背面</button><button data-view="face">特写</button></nav>
+<footer>拖动旋转　·　滚轮缩放　·　右键平移</footer>
+<div id="status" role="status">正在载入模型…</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+<script type="module">
+const stage = document.querySelector('main');
+const poster = document.querySelector('#poster');
+const notice = document.querySelector('#status');
+const buttons = document.querySelectorAll('button');
+let active = 'hero', applyView;
+for (const button of buttons) button.onclick = () => {
+  active = button.dataset.view;
+  for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+  if (applyView) applyView();
+  else poster.src = `shots/${active}.png`;
+};
+try {
+  const [THREE, {OrbitControls}, {GLTFLoader}, {RoomEnvironment}] = await Promise.all([
+    import('three'), import('three/addons/controls/OrbitControls.js'),
+    import('three/addons/loaders/GLTFLoader.js'), import('three/addons/environments/RoomEnvironment.js')
+  ]);
+  const renderer = new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(28,1,.005,40);
+  const controls = new OrbitControls(camera,renderer.domElement);
+  controls.minDistance = .22;
+  controls.maxDistance = 18;
+  const generator = new THREE.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  scene.environment = generator.fromScene(room,.04).texture;
+  room.dispose(); generator.dispose();
+  scene.environmentIntensity = .72;
+  for (const [color,power,position] of [[0xffe6bf,2.3,[-3,5,4]],[0xcddfff,1.2,[3,2,4]],[0xffefce,2,[1,3,-3]]]) {
+    const lamp = new THREE.DirectionalLight(color,power);
+    lamp.position.set(...position);scene.add(lamp);
+  }
+  const model = await new GLTFLoader().loadAsync('./guanyu.glb');
+  scene.add(model.scene);
+  stage.append(renderer.domElement);
+  const draw = () => renderer.render(scene,camera);
+  controls.addEventListener('change',draw);
+  applyView = () => {
+    const close = active === 'face';
+    const yaw = {hero:31,front:0,side:90,back:180,face:6}[active]*Math.PI/180;
+    const pitch = close ? .015 : active === 'hero' ? .17 : .085;
+    const distance = close ? Math.max(.86,.64/camera.aspect) : Math.max(5.98,3.5/camera.aspect);
+    controls.target.set(...(close ? [0,1.813,.092] : [-.04,1.08,0]));
+    camera.position.setFromSphericalCoords(distance,Math.PI/2-pitch,yaw).add(controls.target);
+    controls.update();draw();
+  };
+  function resize(){
+    camera.aspect = stage.clientWidth/stage.clientHeight;
+    camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight);
+    applyView();
+  }
+  window.addEventListener('resize',resize);resize();
+  poster.hidden = notice.hidden = true;
+} catch(error) {
+  console.error(error);
+  notice.textContent = '静态预览 · 请通过 HTTP 打开并检查 CDN 和 WebGL';
+}
+</script>
 </html>
