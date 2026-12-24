@@ -40,7 +40,7 @@ header button{pointer-events:auto}
 .level{font:900 14px/1.6 Arial,sans-serif;color:#fff6ce;background:#ae5038;padding:0 8px;border-radius:9px}
 .details .icon{font-size:21px;vertical-align:-4px}.details em{color:#217963;font-style:normal;margin-left:7px}
 nav{display:flex;justify-content:space-around;margin:0 -8px;align-self:stretch;align-items:center}
-nav button{flex-direction:column;gap:0;font-size:16px;width:32%;height:78px}
+nav button{flex-direction:column;gap:0;font-size:16px;width:calc(25% - 3px);height:78px}
 nav .icon{font-size:50px;filter:drop-shadow(0 2px #c4714545);transition:transform .2s}
 nav button:hover .icon{transform:translateY(-3px) rotate(-5deg)}
 nav button+button:before{content:'';position:absolute;left:0;width:2px;height:42px;background:#e7be8b}
@@ -67,7 +67,7 @@ nav button+button:before{content:'';position:absolute;left:0;width:2px;height:42
 [hidden]{display:none!important}
 #veil{position:absolute;inset:0;z-index:4;background:#28162e94;display:grid;place-items:center;padding:14px}
 #panel{width:min(100%,490px);max-height:min(86dvh,690px);min-width:0;display:flex;flex-direction:column;padding:0 15px 16px;overflow:hidden;animation:arrive .18s ease-out}
-@keyframes arrive{from{transform:translateY(10px) scale(.96);opacity:.3}}
+@keyframes arrive{from{transform:translateY(10px);opacity:.3}}
 #panelTop{display:flex;align-items:center;gap:8px;padding:14px 0 11px;border-bottom:2px dashed #ecca9c}
 #panelTop .icon{font-size:34px}h2,h3,p{margin:0}h2{font-size:22px;flex:1}h3{font-size:17px}p{font-size:14px;line-height:1.65;color:#89604a;font-weight:600}
 #inside{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#dca96e transparent;padding:12px 2px 5px;display:grid;gap:10px;overscroll-behavior:contain;touch-action:pan-y}
@@ -138,10 +138,33 @@ nav button+button:before{content:'';position:absolute;left:0;width:2px;height:42
   #mission{padding:4px 7px 6px}#mission>.icon{display:none}#mission small{margin-top:2px}
   #gift .icon{font-size:39px}#gift{min-width:44px}
 }
+nav .empty:after{content:'!';position:absolute;top:1px;right:3px;background:#b53223;border:2px solid #ffe69a;border-radius:50%;color:white;font:900 14px/18px Arial;width:18px}
+.details em.warning,.stockCard .warning{color:#aa3027}
+.stockCard .bins{height:12px;display:flex;border-radius:8px;background:#edd5ad;overflow:hidden}
+.bins i{background:#2f9a7a}.bins b{background:repeating-linear-gradient(115deg,#ef8d39 0 5px,#ffb24a 5px 9px)}
+.lots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#inside .lots button{padding:4px;gap:2px;flex-direction:column;line-height:1.2;font-size:14px}
+.lots button span{font-size:12px}.stockCard .spread small{font-size:12px}
+.stockCard .deal{color:#176651}.stockCard h3{display:flex;align-items:center;gap:4px}
+.stockCard h3 .icon{font-size:25px}.stockCard [hidden]{display:none}
+#clock span{color:#ffde83}#clock b{letter-spacing:0}
+.trafficBars{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;align-items:end;padding:10px 5px;background:#502c41;border-radius:12px;color:#ffe9bb;font:700 12px/1.6 Arial;text-align:center}
+.trafficBars i{display:block;width:65%;margin:3px auto;background:linear-gradient(#93e0cb,#329987);border-radius:5px 5px 1px 1px}
+.trafficBars .now{color:#ffce58}.trafficBars .now i{background:linear-gradient(#ffea94,#ff8129)}
+.guestGrid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;align-items:center;font-size:14px;text-align:center}
+.guestGrid>*{border-top:1px dashed #dfb982;padding:6px 0}.guestGrid small{border:0;padding:0 0 5px}
+.guestGrid b{color:#156b59}.guestGrid :nth-child(4n+1){text-align:left}
+.guestGrid :nth-child(4n){text-align:right}.forecast p{font-size:13px}
+.storeActions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.storeActions button:last-child{grid-column:1/-1}
+.fitMarks{display:flex;gap:4px}.fitMarks i{height:11px;width:22px;background:#f0d5a8;border-radius:6px}.fitMarks .lit{background:#ef852e;box-shadow:inset 0 2px #ffc443}
+@media(max-width:389px){nav button{font-size:14px;gap:2px}nav .icon{font-size:30px}#clock{padding:0 7px;font-size:13px}}
+@media(max-width:349px){#clock span{font-size:12px}#clock b{font-size:14px;padding-left:5px}}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
   <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff9460"/><stop offset="1" stop-color="#f23c2f"/></linearGradient>
+  <symbol id="i-basket" viewBox="0 0 48 48" stroke="#572738" stroke-width="2.6"><path fill="#9cc74c" d="M20 24Q2 23 7 6q15 0 13 18Zm3 0Q15 3 26 3q9 6-3 21Z"/><path fill="#f87734" d="M23 29Q29 3 41 12q7 6-18 17Z"/><path fill="url(#gold)" d="M6 21h36l-4 18q-1 4-6 4H16q-5 0-6-4Z"/><rect x="3" y="18" width="42" height="8" rx="4" fill="#ffb950"/><path d="M16 31l1 6m7-6v6m8-6-1 6" stroke="#ae4d2b" stroke-width="3"/><path d="M8 21h18" stroke="#ffe99a" stroke-width="2"/></symbol>
   <symbol id="i-coin" viewBox="0 0 48 48"><circle cx="24" cy="25" r="20" fill="#de7022" stroke="#552338" stroke-width="3"/><circle cx="24" cy="22" r="19" fill="url(#gold)" stroke="#763325" stroke-width="2"/><circle cx="24" cy="22" r="13" stroke="#ea791b" stroke-width="2.5" fill="none"/><path d="M24 12l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#fff98a"/><path d="M9 14q3-6 10-7" stroke="#fffbd6" stroke-width="4" fill="none"/></symbol>
   <symbol id="i-lamp" viewBox="0 0 48 48"><g stroke="#421c32" stroke-width="2.8"><path d="M21 37v9h6v-9M16 4h16v34H16z" fill="#ffb12d"/><rect x="6" y="7" width="36" height="29" rx="12" fill="url(#red)"/><path d="M14 9q-6 12 0 25M34 9q6 12 0 25" fill="none" stroke="#ac292b" stroke-width="1.8"/></g><path d="M24 11l3 7 6 3-6 3-3 7-3-7-6-3 6-3Z" fill="#fff49a"/><path d="M11 16l3-4" stroke="#fff6b3" stroke-width="3"/></symbol>
   <symbol id="i-moon" viewBox="0 0 48 48"><path d="M29 5A20 20 0 1 0 44 30Q16 39 29 5" fill="url(#gold)"/><path d="M37 3l2 8 7 2-7 3-2 7-3-7-6-3 6-2Z" fill="#fff5b0"/></symbol>
@@ -157,7 +180,7 @@ nav button+button:before{content:'';position:absolute;left:0;width:2px;height:42
 <main id="market">
   <canvas id="street" aria-label="灯火下的巷口夜市"></canvas>
   <header>
-    <div class="row"><div class="brand"><svg class="icon"><use href="#i-lamp"/></svg>巷口夜市</div><div id="clock" class="capsule"><svg class="icon"><use href="#i-moon"/></svg><span>第 1 夜</span><b>18:00</b></div></div>
+    <div class="row"><div class="brand"><svg class="icon"><use href="#i-lamp"/></svg>巷口夜市</div><button id="clock" class="capsule" data-open="traffic" aria-label="天气与客流预报"><svg class="icon"><use href="#i-moon"/></svg><span>晴 · 放学</span><b>18:00</b></button></div>
     <div class="row"><button id="wallet" class="capsule" data-open="gift" aria-label="金币与福利"><svg class="icon"><use href="#i-coin"/></svg><b>120</b><span class="plus">+</span></button>
     <button class="capsule" id="auto" aria-pressed="false">托管<span class="switch"></span></button>
     <button class="round" id="sound" data-do="mute" aria-pressed="false" aria-label="音效"><svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 11H9L17 4V28L9 21H3Z" fill="currentColor"/><path class="silent" d="M22 12L30 20M30 12L22 20"/><path class="audible" d="M22 10Q28 16 22 22M26 6Q36 16 26 26"/></svg></button>
@@ -169,7 +192,7 @@ nav button+button:before{content:'';position:absolute;left:0;width:2px;height:42
   <section class="paper" id="dock">
     <button id="stall" data-open="price" aria-label="调整当前摊位售价"><span class="tile"><svg class="icon"><use href="#i-stick"/></svg></span><span class="details"><strong><span id="stallName">烤串车</span><span class="level">Lv.1</span></strong><span><svg class="icon"><use href="#i-coin"/></svg> <span id="rate">12 / 份</span><em id="chance">购买率 90%</em></span></span></button>
     <button class="primary" id="serve"><span><svg class="icon"><use href="#i-hand"/></svg><span id="serveText">点击出餐</span></span><div class="meter"><div class="sweet"></div><div id="pin"></div></div></button>
-    <nav><button data-open="shops"><svg class="icon"><use href="#i-shop"/></svg>摊位</button><button data-open="crew"><svg class="icon"><use href="#i-team"/></svg>伙计</button><button data-open="ledger"><svg class="icon"><use href="#i-book"/></svg>账本</button></nav>
+    <nav><button data-open="shops"><svg class="icon"><use href="#i-shop"/></svg>摊位</button><button data-open="stock"><svg class="icon"><use href="#i-basket"/></svg>进货</button><button data-open="crew"><svg class="icon"><use href="#i-team"/></svg>伙计</button><button data-open="ledger"><svg class="icon"><use href="#i-book"/></svg>账本</button></nav>
   </section>
   <div id="veil" hidden><section id="panel" class="paper" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1">
     <div id="panelTop"><span id="emblem"></span><h2 id="heading"></h2><span id="balance" class="cash"></span><button data-do="close" class="round" aria-label="关闭">×</button></div>
@@ -185,15 +208,76 @@ const Market=(()=>{
   ];
   const workers=[['帮厨','阿栗',245],['跑堂','小满',640],['账房','林叔',1500]];
   const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
-  function stall(index){return {level:index?0:1,price:0,queue:index?[]:[2,1,1,2],tickets:index?[]:[0,1,2,3].map(position=>ticket(12,position)),progress:0,wait:0,sales:0,lost:0,turned:0,full:0}}
-  function ticket(quote,position){const limit=22+position*2;return {quote,limit,left:limit}}
-  function enqueue(game,index,amount){
+  const ingredients=[['鲜肉串',3],['红豆',6],['鲜面',11],['卤豆腐',20],['海鲜',38]];
+  const capacity=100,openingStock=28;
+  const supplies=open=>({stock:open?openingStock:0,restock:true,spent:0,bought:0,shortage:0,decor:0,sign:0});
+  function stall(index){return {level:index?0:1,price:0,queue:index?[]:[2,1,1,2],tickets:index?[]:[0,1,2,3].map(position=>ticket(12,position)),progress:0,wait:0,sales:0,lost:0,turned:0,full:0,...supplies(!index)}}
+  const reserved=shop=>shop.queue.reduce((sum,amount)=>sum+amount,0);
+  const available=shop=>shop.stock-reserved(shop);
+  const marketPeriod=45;
+  function wholesale(game,index,delivery=false){
+    const cycle=[1,.72,1.18,.88,1.35,.62,1.12,1.42,.83,1.23,.7];
+    const rate=cycle[(Math.floor(game.seconds/marketPeriod)+index*3)%cycle.length];
+    const factor=has(game,'团购')?.65:has(game,'食材涨价')?1.4:1;
+    const unit=Math.max(1,Math.round(ingredients[index][1]*rate*factor));
+    return delivery?Math.ceil(unit*1.2):unit
+  }
+  function buy(game,index,amount,delivery=false){
     const shop=game.shops[index];
-    shop.tickets.push(ticket(price(game,index),shop.queue.length));shop.queue.push(amount)
+    if(!shop?.level||!Number.isSafeInteger(amount)||amount<=0||shop.stock+amount>capacity)return false;
+    const bill=amount*wholesale(game,index,delivery);
+    if(game.coins<bill)return false;
+    game.coins-=bill;shop.spent+=bill;shop.bought+=amount;shop.stock+=amount;return true
+  }
+  function emergency(game,index){
+    const shop=game.shops[index];
+    if(!shop?.level||shop.stock||game.coins>=wholesale(game,index))return false;
+    shop.stock=2;return true
+  }
+  const guests=[
+    {name:'学生',taste:[95,98,86,89,72],slope:12,patience:22,pair:.17,tip:1},
+    {name:'上班族',taste:[86,82,98,80,93],slope:9,patience:14,pair:.3,tip:1},
+    {name:'游客',taste:[85,94,80,99,88],slope:6,patience:29,pair:.43,tip:1},
+    {name:'贵客',taste:[92,86,91,79,100],slope:3,patience:19,pair:.6,tip:1.4}
+  ];
+  const periods=['放学','晚饭','逛街','夜宵'];
+  const crowds=[[40,30,20,10],[16,49,23,12],[12,21,52,15],[8,34,32,26]];
+  const curve=[1,1.24,1.46,1.11,.82,1.09,1.32,.94,.62];
+  const skies=[['晴',1],['晚风',1.14],['细雨',.72],['闷热',.85]];
+  const fronts=[0,1,0,2,3,1,0,2,1,0,3,0,2];
+  const hour=game=>Math.floor(game.seconds/90);
+  const period=game=>Math.floor(hour(game)%8/2);
+  const gatherings={'放学潮':[70,12,12,6],'花灯客':[10,12,70,8],'包厢客':[8,22,25,45],'夜班客':[10,60,20,10]};
+  const mix=game=>game.until>game.seconds&&Object.hasOwn(gatherings,game.buff)?gatherings[game.buff]:crowds[period(game)];
+  function climate(game,index){
+    const slot=hour(game)%8,part=game.seconds%90/90;
+    const flow=curve[slot]+(curve[slot+1]-curve[slot])*part;
+    const sky=fronts[hour(game)%fronts.length];
+    const weather=sky===3&&index===1?1.35:skies[sky][1];
+    return {sky,weather,flow,rate:flow*weather}
+  }
+  function drawGuest(game,random){
+    let roll=random()*100;
+    return mix(game).findIndex(weight=>(roll-=weight)<0)
+  }
+  function chance(index,tier,kind){
+    const guest=guests[kind];
+    return tier===-2?100:clamp(guest.taste[index]-tier*guest.slope,8,100)
+  }
+  function ticket(quote,position,kind=position%2?2:0){
+    const limit=guests[kind].patience+position*2;
+    return {quote,limit,left:limit,kind}
+  }
+  function enqueue(game,index,amount,kind){
+    const shop=game.shops[index];
+    if(amount>available(shop)){shop.shortage++;return}
+    const order=ticket(price(game,index),shop.queue.length,kind);
+    order.limit+=shop.decor*3+(has(game,'歇脚')?4:0);order.left=order.limit;
+    shop.tickets.push(order);shop.queue.push(amount)
   }
   function fresh(){return {coins:80,earned:0,sold:0,perfect:0,manual:0,seconds:0,shops:shops.map((_,index)=>stall(index)),crew:[0,0,0],branch:0,auto:false,active:0,goal:0,events:0,nextEvent:64,buff:'',until:0,double:0,adFree:false,muted:true,adjusted:false}}
   const openCount=game=>game.shops.filter(item=>item.level).length;
-  const purchase=(game,index,tier=game.shops[index].price)=>clamp(90-tier*9,18,100);
+  const purchase=(game,index,tier=game.shops[index].price)=>Math.round(mix(game).reduce((sum,weight,kind)=>sum+weight*chance(index,tier,kind),0)/100);
   const price=(game,index,tier=game.shops[index].price)=>Math.round(shops[index][2]*(1+tier*.12)*(1+(game.shops[index].level-1)*.23));
   function adjust(game,index,change){
     const shop=game.shops[index];if(!shop.level||![-1,1].includes(change))return;
@@ -207,12 +291,28 @@ const Market=(()=>{
     const shop=game.shops[index],bill=cost(game,index);
     if(index>openCount(game)||shop.level>=12||game.coins<bill)return false;
     game.coins-=bill;shop.level++;
-    if(shop.level===1){for(const amount of [1,2,1])enqueue(game,index,amount);game.active=index}
+    if(shop.level===1){shop.stock=openingStock;for(const amount of [1,2,1])enqueue(game,index,amount);game.active=index}
     return true
   }
-  const duration=(game,index)=>shops[index][3]/(1+.135*(game.shops[index].level-1)+.21*game.crew[0]);
+  const duration=(game,index)=>shops[index][3]*(has(game,'双灶')?.7:has(game,'快手')?.9:1)/(1+.135*(game.shops[index].level-1)+.21*game.crew[0]);
   const has=(game,buff)=>game.buff===buff&&game.until>game.seconds;
-  const interval=(game,index)=>shops[index][4]/(1+.085*(game.shops[index].level-1)+.16*game.crew[1])*(has(game,'雨巷')?1.7:has(game,'打卡潮')?.46:has(game,'借伞')?.75:1);
+  const fitCost=(game,index,part)=>Math.round(shops[index][2]*(part==='decor'?10:8)*2.6**game.shops[index][part]);
+  function fit(game,index,part){
+    const shop=game.shops[index];
+    if(!shop?.level||!['decor','sign'].includes(part)||shop[part]>=3)return false;
+    const bill=fitCost(game,index,part);
+    if(game.coins<bill)return false;
+    shop[part]++;game.coins-=bill;return true
+  }
+  function appeal(game,index){
+    const shop=game.shops[index];
+    return 1+shop.decor*.07+shop.sign*(period(game)>=2?.2:.13)
+  }
+  function interval(game,index){
+    const reach=1+.085*(game.shops[index].level-1)+.16*game.crew[1];
+    const event=has(game,'雨巷')?1.7:has(game,'打卡潮')?.46:has(game,'借伞')?.75:has(game,'放学潮')?1/1.4:has(game,'花灯客')?.8:1;
+    return shops[index][4]*event/(reach*appeal(game,index)*climate(game,index).rate)
+  }
   const hireCost=(game,index)=>Math.round(workers[index][2]*2.25**game.crew[index]);
   function hire(game,index){
     const bill=hireCost(game,index);if(game.coins<bill||game.crew[index]>=6)return false;
@@ -235,17 +335,27 @@ const Market=(()=>{
   const automatic=game=>game.auto;
   const timing=game=>(game.seconds%1.8)/1.8;
   const perfectTime=game=>timing(game)>=.68&&timing(game)<=.88;
-  const boost=game=>(1+.3*game.branch)*(1+.1*game.crew[2])*(game.double>game.seconds?2:1)*(has(game,'食材涨价')?.72:has(game,'宴席')?1.55:has(game,'热搜')?1.25:1);
+  const boost=game=>(1+.3*game.branch)*(1+.1*game.crew[2])*(game.double>game.seconds?2:1)*(has(game,'赏灯')?1.1:has(game,'宴席')?1.55:has(game,'热搜')?1.25:1);
   function forecast(game,index,tier=game.shops[index].price){
     const arrival=interval(game,index)*100/purchase(game,index,tier),cook=duration(game,index)/(game.crew[0]?1:.79);
-    const income=price(game,index,tier)*1.29*boost(game)*60/Math.max(arrival,cook);
-    return {arrival,cook,income}
+    let orders=0,portions=0,value=0;
+    mix(game).forEach((weight,kind)=>{
+      const count=weight*chance(index,tier,kind),amount=count*(1+guests[kind].pair);
+      orders+=count;portions+=amount;value+=amount*guests[kind].tip
+    });
+    const unit=price(game,index,tier)*boost(game)*value/portions;
+    const income=unit*portions/orders*60/Math.max(arrival,cook);
+    return {arrival,cook,income,unit}
   }
   const stories=[
     ['网红来打卡','探店博主想拍下第一炉。送他一份招牌菜吗？','请他尝鲜 · 来客间隔 −54%','拍张合影 · 收入 +25%','打卡潮','热搜'],
     ['屋檐落雨','雨点赶散了人群。借几把伞，把客人引进巷子？','支起雨棚 · 客流 +33%','等雨停 · 来客间隔 +70%','借伞','雨巷'],
     ['贵客订大单','隔壁戏班刚刚散场，想临时加一桌夜宵。','备料接单 · 收入 +55%','先卖现货 · 收定金','宴席','定金'],
-    ['食材涨价','批发市场辣椒涨价了。今夜要不要提前囤货？','提前囤货 · 维持原价','随用随买 · 收入 −28%','囤货','食材涨价']
+    ['早市抢鲜','菜行要涨价，邻摊邀你拼一车货。趁便宜给各摊多备几箱？','拼车 · 进价 −35%','单买 · 进价 +40%','团购','食材涨价'],
+    ['晚自习散场','学生们沿河回家。发一叠传单，还是腾几个位子给客人歇脚？','发传单 · 学生占七成','摆凳 · 耐心 +4 秒','放学潮','歇脚','发传单另增客流 40%；摆凳只影响新客。'],
+    ['花灯巡巷','灯队在岔口停下了。请引路人带队进巷，还是卖一碗赏灯特餐？','引路 · 游客占七成','特餐 · 收入 +10%','花灯客','赏灯','引路另增客流 25%，游客常点双份。'],
+    ['邻摊借灶','隔壁提前打烊，空出一个炉位。添炭并锅，还是借把快刀？','并锅 · 耗时 −30%','快刀 · 耗时 −10%','双灶','快手','仅影响托管出餐耗时。'],
+    ['末班车进站','巷口同时停下戏院专车和夜班车。把菜单递给哪一队？','包厢 · 贵客占 45%','夜班 · 上班族占六成','包厢客','夜班客','贵客另付 40% 小费；上班族偏爱炒面。']
   ];
   const eventCost=game=>openCount(game)*32;
   function choose(game,option,random=Math.random,automatic=false){
@@ -261,17 +371,17 @@ const Market=(()=>{
   function credit(game,coins){game.earned+=coins;game.coins+=coins}
   function sell(game,index,perfect,manual){
     const shop=game.shops[index],amount=shop.queue.shift();
-    const quote=shop.tickets.shift().quote;
-    const coins=Math.round(quote*amount*boost(game)*(perfect?1.6:1));
-    shop.progress=0;shop.sales+=amount;game.sold+=amount;
+    const {quote,kind}=shop.tickets.shift();
+    const coins=Math.round(quote*amount*guests[kind].tip*boost(game)*(perfect?1.6:1));
+    shop.progress=0;shop.stock-=amount;shop.sales+=amount;game.sold+=amount;
     if(perfect)game.perfect++;
     if(manual)game.manual++;
-    credit(game,coins);return {index,coins,perfect,amount,manual}
+    credit(game,coins);return {index,coins,perfect,amount,manual,kind}
   }
   function tap(game){
     const index=game.active,shop=game.shops[index];
     if(!shop.queue.length){
-      if(game.seconds-(game.lastCall??-1)>.28){shop.wait+=.6;game.lastCall=game.seconds}
+      if(available(shop)>0&&game.seconds-(game.lastCall??-1)>.28){shop.wait+=.6;game.lastCall=game.seconds}
       return null
     }
     const delay=game.seconds-(game.lastTap??-1);
@@ -308,9 +418,17 @@ const Market=(()=>{
       const gap=interval(game,index);
       if(shop.wait>=gap){
         shop.wait%=gap;
+        if(shop.restock&&available(shop)<=3){
+          const amount=Math.min(10,Math.floor(game.coins/wholesale(game,index,true)));
+          if(amount)buy(game,index,amount,true)
+        }
         if(shop.queue.length>=5)shop.full++;
-        else if(random()*100<purchase(game,index))enqueue(game,index,random()<.29?2:1);
-        else shop.turned++
+        else if(!available(shop))shop.shortage++;
+        else{
+          const kind=drawGuest(game,random);
+          if(random()*100<chance(index,shop.price,kind))enqueue(game,index,random()<guests[kind].pair?2:1,kind);
+          else shop.turned++
+        }
       }
       if(shop.queue.length&&automatic(game)){
         shop.progress+=elapsed/duration(game,index)*(game.crew[0]?1:.79);
@@ -325,13 +443,20 @@ const Market=(()=>{
   function offline(game,absence){
     const time=clamp(Math.floor(absence),0,14400);
     if(time<30)return {time:0,coins:0};
-    const base={...game,until:0,double:0};
-    const rate=game.shops.reduce((total,shop,index)=>{
-      if(!shop.level)return total;
-      return total+forecast(base,index).income/60
-    },0);
-    const coins=Math.floor(rate*time*(game.auto?.62:.18));
-    credit(game,coins);return {time,coins}
+    const base={...game,seconds:0,until:0,double:0};
+    let gross=0,expense=0,portions=0;
+    game.shops.forEach((shop,index)=>{
+      if(!shop.level)return;
+      const {unit,income}=forecast(base,index),cost=Math.ceil(ingredients[index][1]*1.2);
+      const demand=Math.floor(income*time*(game.auto?.62:.18)/(60*unit));
+      const held=Math.min(demand,available(shop));
+      const supply=shop.restock&&unit>cost&&game.coins+held*unit>=cost?demand-held:0;
+      const sold=held+supply;
+      shop.stock-=held;shop.spent+=cost*supply;shop.bought+=supply;
+      shop.sales+=sold;portions+=sold;gross+=Math.floor(sold*unit);expense+=cost*supply
+    });
+    game.sold+=portions;credit(game,gross);game.coins-=expense;
+    return {time,coins:gross-expense,expense,portions}
   }
   const integer=(value,low,high)=>Number.isSafeInteger(value)&&value>=low&&value<=high;
   const nonnegative=value=>Number.isFinite(value)&&value>=0;
@@ -344,7 +469,11 @@ const Market=(()=>{
     if(!Array.isArray(game.shops)||game.shops.length!==5||!game.shops[game.active]?.level)return false;
     return game.shops.every((shop,index)=>integer(shop.level,index?0:1,12)&&integer(shop.price,-2,6)&&
       (!shop.level||!index||game.shops[index-1].level)&&[shop.sales,shop.progress,shop.wait,shop.lost??0,shop.turned??0,shop.full??0].every(nonnegative)&&
-      Array.isArray(shop.queue)&&shop.queue.length<=5&&shop.queue.every(amount=>amount===1||amount===2))
+      Array.isArray(shop.queue)&&shop.queue.length<=5&&shop.queue.every(amount=>amount===1||amount===2)&&
+      (shop.stock===undefined||integer(shop.stock,reserved(shop),shop.level?capacity:0))&&
+      (shop.restock===undefined||typeof shop.restock==='boolean')&&
+      [shop.decor,shop.sign].every(value=>value===undefined||integer(value,0,shop.level?3:0))&&
+      [shop.spent,shop.bought,shop.shortage].every(value=>value===undefined||integer(value,0,Number.MAX_SAFE_INTEGER)))
   }
   function load(storage,now=Date.now()){
     const empty={game:fresh(),time:0,coins:0};
@@ -353,10 +482,15 @@ const Market=(()=>{
       const game={...fresh(),...data.game};
       if(!Number.isFinite(data.stamp)||!validGame(game))return empty;
       game.shops.forEach((shop,index)=>{
+        for(const [key,value] of Object.entries(supplies(shop.level)))shop[key]??=value;
         shop.lost??=0;shop.turned??=0;shop.full??=0;
         shop.tickets=shop.queue.map((_,position)=>{
           const order=shop.tickets?.[position];
-          return order&&Number.isFinite(order.left)&&order.left>0&&order.left<=order.limit&&integer(order.limit,22,30)&&integer(order.quote,1,2000)?order:ticket(price(game,index),position)
+          if(order&&Number.isFinite(order.left)&&order.left>0&&order.left<=order.limit&&integer(order.limit,14,50)&&integer(order.quote,1,2000)){
+            if(!integer(order.kind,0,3))order.kind=0;
+            return order
+          }
+          return ticket(price(game,index),position)
         })
       });
       const result=offline(game,(now-data.stamp)/1000);save(game,storage,now);
@@ -369,7 +503,7 @@ const Market=(()=>{
     const keep={branch:game.branch+1,adFree:game.adFree,auto:game.auto,muted:game.muted};
     Object.assign(game,fresh(),keep,{lastTap:-1,lastCall:-1,chain:0,cooldown:0,pending:0,lastStory:0,outcome:null});return true
   }
-  return {fresh,shops,workers,openCount,purchase,price,adjust,cost,upgrade,duration,interval,forecast,automatic,timing,perfectTime,tap,tick,boost,credit,hire,hireCost,goals,claim,save,load,offline,branch,branchTarget,stories,eventCost,choose,has}
+  return {fresh,shops,workers,guests,mix,chance,climate,periods,period,skies,hour,ingredients,capacity,marketPeriod,reserved,available,wholesale,buy,emergency,fit,fitCost,appeal,openCount,purchase,price,adjust,cost,upgrade,duration,interval,forecast,automatic,timing,perfectTime,tap,tick,boost,credit,hire,hireCost,goals,claim,save,load,offline,branch,branchTarget,stories,eventCost,choose,has}
 })();
 </script>
 <script>
@@ -681,19 +815,28 @@ function menuTile(){
 }
 function marquee(){
   const [base,deep,label]=schemes[active];
+  const rank=game.shops[active].sign;
   move(portrait?448:410,portrait?142:180);
   glow(0,0,228,'#ff9e4954');
   rect(-161,-38,322,83,'#7b3023',18,ink,6);
   rect(-161,-43,322,81,base,17,ink,5);
-  rect(-154,-37,308,69,'#ffae49',13,'#ffdd83',3);
-  rect(-147,-31,294,57,gradient(-27,28,'#fff5bb','#ffdf85'),9,deep,3);
+  rect(-154,-37,308,69,rank?'#255263':'#ffae49',13,'#ffdd83',3);
+  rect(-147,-31,294,57,rank===3?gradient(-27,28,'#136367','#27354e'):gradient(-27,28,'#fff5bb','#ffdf85'),9,deep,3);
+  if(rank)for(const side of [-1,1])for(let slot=-rank*2;slot<=rank*2;slot++){
+    const start=slot*22,level=side*34-3;
+    glow(start,level,17,'#ffde638c');oval(start,level,3.6,3.6,slot%2?'#fffbc7':'#74ffe0')
+  }
   for(const side of [-1,1]){
-    star(side*126,-4,12,deep);for(const level of [-31,25])oval(side*147,level,3,3,'#fff7c2')
+    star(side*126,-4,12,rank===3?'#ffe075':deep);for(const level of [-31,25])oval(side*147,level,3,3,'#fff7c2');
+    if(rank>=2){
+      move(side*165,-5,1,side*.17);rect(-10,-23,20,48,'#ffba46',8,ink,3);
+      for(const level of [-13,1,15])oval(0,level,5,5,'#fff6ae');back()
+    }
   }
   const size=label.length===4?46:38;
   Array.from(label).forEach((letter,index)=>{
     move((index-(label.length-1)/2)*(size+4),-3,1,(index%2?1:-1)*.038);
-    text(letter,0,0,size,'#96271e','#96271e','900','serif');back()
+    text(letter,0,0,size,rank===3?'#ffed9d':'#96271e',rank===3?'#ffcc55':'#96271e','900','serif');back()
   });back()
 }
 function cartBack(){
@@ -743,6 +886,28 @@ function cartFace(){
   }
   for(const start of [298,519]){rect(start,441,12,71,'#d36c31',3,'#783229');oval(start+6,451,3,3,'#ffe19c')}
   rect(206,510,403,10,'#e47931',3,ink,3)
+}
+function flowerBoxes(rank){
+  for(const center of [260,558]){
+    move(center,481);
+    if(rank>=2){
+      rect(-38,-38,76,55,'#914c37',7,ink,3);
+      for(const offset of [-28,-14,0,14,28])line([offset,-34,offset,10],'#e69855',5)
+    }
+    rect(-37,-4,74,24,'#b84c30',8,ink,3);rect(-41,-7,82,11,'#ffac58',4,ink,3);
+    for(let slot=0;slot<7;slot++){
+      const offset=slot*11-33,level=-9-(slot%2?6:1)*rank;
+      oval(offset,level,9,15,slot%2?'#21876c':'#80b84f','#314238',2,offset*.026);
+      if(slot%2||rank===3){
+        move(offset,level-7,slot%2?1:.78);
+        for(let petal=0;petal<5;petal++){
+          move(0,0,1,tau*petal/5);oval(0,-5,4,5,slot%2?'#ff7390':'#fff4bf');back()
+        }
+        oval(0,0,4,4,'#ffd246');back()
+      }
+    }
+    back()
+  }
 }
 const looks=[
   ['#582838','#f34c36','#ffdb9e','#283650'],['#572736','#ffb430','#ffdbab','#7a3e50'],
@@ -803,6 +968,9 @@ function guest(horizontal,foot,kind,zoom,phase=0,step=0,happy=false){
   rect(-25,-72,51,50,shirt,14,ink,4);
   rect(-22,-31,45,6,'#8b274447',3);rect(-12,-61,3,20,'#ffffff80',2);
   if(kind%2){line([17,-61,-11,-28],ink,6);line([17,-61,-11,-28],'#bf6831',3);rect(-26,-40,26,19,'#b85831',6,ink,2.6);rect(-23,-37,20,6,'#f39144',3)}
+  if(kind===4){line([-14,-60,-5,-40,4,-60],'#fff4dd',3);rect(-12,-43,15,11,'#fff4dd',2,ink,2);line([-9,-38,-2,-38],'#426e9a',2)}
+  if(kind===5){rect(-25,-49,26,19,'#453148',5,ink,2);oval(-12,-40,7,7,'#74cfcd','#ffe6a5',2)}
+  if(kind===3){curve([-18,-59,-4,-34,11,-58],'#ffe685',3);star(-4,-46,7,'#fff5ac')}
   rect(13,-59,16,28,shirt,9,ink,3);oval(19,-31,8,8,skin,ink,3);
   oval(-26,-45,9,8,skin,ink,3);
   move(-3,-96+wave(2.1,phase),1,step*.04);face(kind,wave(1.75,phase)>.991,happy);back();
@@ -913,9 +1081,8 @@ function cat(){
 function bubble(amount,progress){
   const shop=game.shops[active],order=shop.tickets[0],urgent=order.left<=6;
   move(724,329+wave(3)*4,portrait?1.17:1);
-  rect(-73,-86,146,34,urgent?'#af302b':'#502939',16,urgent?'#ffbf55':'#ffdc96',2);
-  text('排队 '+shop.queue.length+'  ·  '+Math.ceil(order.left)+' 秒',0,-69,18,urgent?'#ffeb89':cream);
-  if(urgent)star(-60,-69,6+wave(10)*2);
+  rect(-83,-86,166,34,urgent?'#af302b':order.kind===3?'#724343':'#502939',16,urgent?'#ffbf55':'#ffdc96',2);
+  text(`${Market.guests[order.kind].name} · ${shop.queue.length}人 · ${Math.ceil(order.left)}秒`,0,-69,18,urgent||order.kind===3?'#ffeb89':cream);
   rect(-65,-45,130,80,'#723438',22,ink,4);rect(-65,-50,130,80,'#fff6da',22,ink,4);
   path([-12,31,-1,47,15,31],'#fff6da',ink,4);line([-12,30,15,30],'#fff6da',5);
   rect(-58,-43,116,66,null,16,'#ffd583',2);
@@ -926,7 +1093,7 @@ function bubble(amount,progress){
 const scenery=document.createElement('canvas');
 let cachedKey='';
 function backgroundLayer(){
-  const key=active+':'+Math.round(night*32);
+  const shop=game.shops[active],key=[active,Math.round(night*32),shop.sign].join(':');
   if(cachedKey!==key){
     scenery.width=canvas.width;scenery.height=canvas.height;
     brush=scenery.getContext('2d');brush.setTransform(pen.getTransform());brush.lineJoin=brush.lineCap='round';
@@ -934,7 +1101,8 @@ function backgroundLayer(){
   }
   pen.save();pen.resetTransform();pen.drawImage(scenery,0,0);pen.restore()
 }
-let smileAt=-2,hitAt=-2,people=[],leaving=[],profits=[],nextKind=1,openedAt=-4;
+let smileAt=-2,hitAt=-2,people=[],leaving=[],profits=[],openedAt=-4;
+const guestLook=order=>[1,4,5,3][order.kind];
 function walkout(index,position){
   if(index!==active)return;
   const [person]=people.splice(position,1);
@@ -943,10 +1111,9 @@ function walkout(index,position){
 const queueX=index=>730+index*126;
 function selectShop(index){
   if(!game.shops[index]?.level)return;
-  active=game.active=index;people=[];leaving=[];profits=[];nextKind=1;openedAt=-4;
+  active=game.active=index;people=[];leaving=[];profits=[];openedAt=-4;
   find('#effects').style.visibility='';
-  game.shops[index].queue.forEach((_,position)=>people.push({start:queueX(position),kind:nextKind++}));
-  nextKind=(nextKind-1)%5+1;
+  game.shops[index].tickets.forEach((order,position)=>people.push({start:queueX(position),kind:guestLook(order)}));
   menuTile();refresh()
 }
 function sale(order){
@@ -1016,7 +1183,7 @@ function opening(){
 function customers(elapsed){
   const shop=game.shops[active];
   while(people.length<shop.queue.length){
-    people.push({start:Math.max(Math.min(rightEdge+40,1370),queueX(people.length)+90),kind:nextKind});nextKind=nextKind%5+1
+    people.push({start:Math.max(Math.min(rightEdge+40,1370),queueX(people.length)+90),kind:guestLook(shop.tickets[people.length])})
   }
   for(let idx=people.length-1;idx>=0;idx--){
     const person=people[idx],gap=person.start-queueX(idx);
@@ -1043,7 +1210,7 @@ function refresh(){
   find('#auto').setAttribute('aria-pressed',Market.automatic(game));
   find('#wallet b').textContent=short(game.coins);
   find('#stallName').textContent=Market.shops[active][0];find('.level').textContent='Lv.'+shop.level;
-  find('#rate').textContent=Market.price(game,active)+' / 份';find('#chance').textContent='购买率 '+Market.purchase(game,active)+'%';
+  find('#rate').textContent=Market.price(game,active)+' / 份';stockStatus();
   find('#balance').innerHTML=icon('coin')+' '+short(game.coins);
   const goal=Market.goals[game.goal],count=goal?Math.min(goal[1],goal[3](game)):1,limit=goal?goal[1]:1;
   find('#target').textContent=goal?goal[0]:'目标全完成 · 开分店';find('#done').textContent=!goal?'达成':count===limit?'可领取':short(count)+'/'+short(limit);
@@ -1057,17 +1224,99 @@ const button=(label,action,index=0,disabled=false,kind='primary')=>`<button clas
 const note=content=>`<div class="note">${content}</div>`;
 const cash=amount=>icon('coin')+short(amount);
 let panel='',focusIndex=0,returnFocus;
+function stockStatus(){
+  const free=Market.available(game.shops[active]);
+  find('#chance').textContent=free?'余料 '+free+' 份':'缺料停售';
+  find('#chance').classList.toggle('warning',free<=3);
+  find('[data-open="stock"]').classList.toggle('empty',game.shops.some(shop=>shop.level&&!Market.available(shop)))
+}
+titles.stock=['食材进货','basket'];
+function stockPage(){
+  const stalls=game.shops.map((shop,index)=>index).filter(index=>game.shops[index].level);
+  stalls.unshift(...stalls.splice(stalls.indexOf(focusIndex),1));
+  return `<div class="note spread"><b>批市 · 每 ${Market.marketPeriod} 秒换价</b><span id="quoteTime"></span></div>`+stalls.map(index=>{
+    const shop=game.shops[index];
+    return `<section class="entry stockCard" data-stock="${index}">
+      <div class="spread"><h3>${icon('basket')}${Market.shops[index][0]}</h3><b class="free"></b></div>
+      <div class="bins"><i></i><b></b></div><div class="spread"><small class="held"></small><small>容量 ${Market.capacity} 份</small></div>
+      <div class="spread"><strong>${Market.ingredients[index][0]}</strong><b class="spot"></b></div>
+      <div class="lots">${[1,10,30].map(amount=>button(`+${amount} 份<span></span>`,'buy'+amount,index)).join('')}</div>
+      <div class="spread"><p class="courier"></p>${button('自动补货 '+(shop.restock?'开':'关'),'restock',index,false,'soft')}</div>
+      ${button('邻摊救急 · 免费领 2 份','emergency',index,false,'soft')}
+    </section>`
+  }).join('')+note('绿条是余料，橙条是排队锁料。每份餐用一份，超时解锁；余料不足整单就停售。来客时余料 ≤3 份，自动补货最多 10 份，配送加收 20% 向上取整。关掉可自行囤货。')
+}
+function updateStock(){
+  find('#quoteTime').textContent=Math.ceil(Market.marketPeriod-game.seconds%Market.marketPeriod)+' 秒后换价';
+  for(const card of document.querySelectorAll('[data-stock]')){
+    const index=+card.dataset.stock,shop=game.shops[index],free=Market.available(shop),held=Market.reserved(shop);
+    const price=Market.wholesale(game,index),base=Market.ingredients[index][1];
+    const field=selector=>card.querySelector(selector);
+    field('.free').textContent=free?`余 ${free} 份`:'缺料停售';field('.free').classList.toggle('warning',free<=3);
+    field('.held').textContent=`在库 ${shop.stock} · 锁料 ${held}`;
+    field('.bins i').style.width=free/Market.capacity*100+'%';field('.bins b').style.width=held/Market.capacity*100+'%';
+    field('.spot').textContent=`${price} 金/份 · ${price===base?'平价':price<base?'低于':'高于'}${price===base?'':'常价 '+Math.abs(base-price)+' 金'}`;
+    field('.spot').className='spot '+(price>base?'warning':price<base?'deal':'');
+    field('.courier').textContent=`配送 ${Market.wholesale(game,index,true)} 金/份`;
+    for(const control of card.querySelectorAll('.lots button')){
+      const amount=Number(control.dataset.do.slice(3)),bill=amount*price;
+      control.disabled=shop.stock+amount>Market.capacity||game.coins<bill;
+      control.dataset.quote=price;control.querySelector('span').textContent=bill+' 金'
+    }
+    field('[data-do="emergency"]').hidden=shop.stock>0||game.coins>=price
+  }
+}
+titles.traffic=['客流预报','moon'];
+const percent=value=>Math.round(value*100)+'%';
+function guestTable(index){
+  const shop=game.shops[index],mix=Market.mix(game);
+  return `<div class="guestGrid"><small>客群</small><small>占比</small><small>购买率</small><small>耐心</small>`+Market.guests.map((guest,kind)=>
+    `<span>${guest.name}</span><span>${mix[kind]}%</span><b>${Market.chance(index,shop.price,kind)}%</b><span>${guest.patience+shop.decor*3+(Market.has(game,'歇脚')?4:0)} 秒</span>`
+  ).join('')+'</div>'
+}
+function flowReport(index){
+  const now=Market.hour(game),start=now-now%8,local=Market.climate(game,index);
+  const bars=Array.from({length:8},(_,slot)=>{
+    const hour=start+slot,weather=Market.climate({...game,seconds:hour*90},index);
+    return `<div class="${hour===now?'now':''}">${Market.skies[weather.sky][0]}<i style="height:${Math.round(weather.rate*48)}px"></i>${String((18+slot)%24).padStart(2,'0')}</div>`
+  }).join('');
+  return `<div class="spread"><h3>第 ${1+start/8} 夜 · ${Market.periods[Market.period(game)]}</h3><b class="badge">客流 ${percent(local.rate)}</b></div>
+    <p>时段 ${percent(local.flow)} × ${Market.skies[local.sky][0]} ${percent(local.weather)} · ${Math.ceil(90-game.seconds%90)} 秒后换时</p>
+    <div class="trafficBars">${bars}</div><small>各整点自然客流 · 金色为当前小时</small>`
+}
+function trafficPage(){
+  const index=focusIndex;
+  return `<section class="entry" id="flowReport">${flowReport(index)}</section>`+guestSection(index)+
+    button('去调价 · '+Market.shops[index][0],'price',index)+note('每夜 18:00 至次日 02:00。晚风增客，细雨减客；闷热时糖水铺客流 ×135%，其他摊 ×85%。招牌、伙计和事件另外计算。')
+}
+function guestSection(index){
+  return `<section class="entry"><div class="spread"><h3>${Market.shops[index][0]} · 新客</h3><b>${Market.price(game,index)} 金/份</b></div><div id="guests">${guestTable(index)}</div><p>学生爱糖水，最在意价钱；上班族偏爱炒面，赶时间。游客好奇臭豆腐，常点双份；贵客爱大排档，另付 40% 小费。每多排一位，耐心 +2 秒。</p></section>`
+}
+titles.fit=['装修招牌','lamp'];
+function fitPage(){
+  const index=focusIndex,shop=game.shops[index];
+  const upgrades=[['decor','庭前花架','每级客流 +7%，新客多等 3 秒。'],['sign','琉璃灯牌','每级客流 +13%，22 点后改为 +20%。']];
+  return note(`<div class="spread"><b>${Market.shops[index][0]} · 装修客流</b><b id="appeal"></b></div><span id="fitFlow"></span>`)+upgrades.map(([part,title,info])=>{
+    const level=shop[part],full=level===3;
+    return `<section class="entry"><div class="spread"><h3>${title} · ${level}/3</h3><div class="fitMarks">${[1,2,3].map(rank=>`<i class="${rank<=level?'lit':''}"></i>`).join('')}</div></div><p>${info}</p>`+button(full?'已满级':(level?'升级 ':'添置 ')+cash(Market.fitCost(game,index,part)),part,index,full)+'</section>'
+  }).join('')+button('返回摊位','shops',index,false,'soft')
+}
+function updateFit(){
+  const index=focusIndex,forecast=Market.forecast(game,index);
+  find('#appeal').textContent='+'+percent(Market.appeal(game,index)-1);
+  find('#fitFlow').textContent=`平均 ${forecast.arrival.toFixed(1)} 秒来一单 · 托管 ${forecast.cook.toFixed(1)} 秒出一单`
+}
 function shopPage(){
   return Market.shops.map(([name],index)=>{
     const shop=game.shops[index],open=shop.level>0,locked=index>Market.openCount(game);
     const tag=open?`Lv.${shop.level}`:locked?'未开放':'待开张';
-    const description=open?`${Market.price(game,index)} 金 / 份 · 购买率 ${Market.purchase(game,index)}% · <span data-line="${index}">${queueLabel(index)}</span>`:locked?'先开张'+Market.shops[index-1][0]:'开张后独立排队，托管可同时出餐';
-    return `<section class="entry ${index===active?'chosen':''}"><div class="spread"><div><h3>${name} <small>${tag}</small></h3><p>${description}</p></div>${!open&&!locked?button('开张 '+cash(Market.cost(game,index)),'upgrade',index):''}</div>${open?`<div class="spread">${button(index===active?'经营中':'切换','select',index,index===active,'soft')}${button('调价','price',index,false,'soft')}${button(shop.level>=12?'满级':'升级 '+cash(Market.cost(game,index)),'upgrade',index,shop.level>=12)}</div>`:''}</section>`
+    const description=open?`${Market.price(game,index)} 金/份 · <span data-line="${index}">${queueLabel(index)}</span>`:locked?'先开张'+Market.shops[index-1][0]:'开张送 28 份原料，独立排队';
+    return `<section class="entry ${index===active?'chosen':''}"><div class="spread"><div><h3>${name} <small>${tag}</small></h3><p>${description}</p></div>${!open&&!locked?button('开张 '+cash(Market.cost(game,index)),'upgrade',index):''}</div>${open?`<div class="storeActions">${button(index===active?'经营中':'切换','select',index,index===active,'soft')}${button('调价','price',index,false,'soft')}${button('装修','fit',index,false,'soft')}${button(shop.level>=12?'满级':'升级摊位 '+cash(Market.cost(game,index)),'upgrade',index,shop.level>=12)}</div>`:''}</section>`
   }).join('')+note('升级同时提高基础售价、出餐速度和客流。点击底栏摊位名也能直接调价。')
 }
 function queueLabel(index){
   const shop=game.shops[index],order=shop.tickets[0];
-  return order?`排队 ${shop.queue.length} 人 · 余 ${Math.ceil(order.left)} 秒`:'等待客人'
+  return order?`${Market.guests[order.kind].name} ${Math.ceil(order.left)} 秒 · ${shop.queue.length} 人`:shop.stock?'等待客人':'缺料停售'
 }
 function estimate(index){
   const {arrival,cook,income}=Market.forecast(game,index);
@@ -1080,9 +1329,9 @@ function pricePage(){
   const index=focusIndex,shop=game.shops[index],chance=Market.purchase(game,index);
   return `<section class="entry"><div class="spread"><h3>${Market.shops[index][0]} · Lv.${shop.level}</h3><small data-line="${index}">${queueLabel(index)}</small></div>
     <div class="stepper">${button('−','minus',index,shop.price<=-2,'round')}<b>${cash(Market.price(game,index))} / 份</b>${button('+','plus',index,shop.price>=6,'round')}</div>
-    <div class="spread"><b class="${chance<60?'warning':''}">购买率 ${chance}%</b><small>原价 ${Market.price(game,index,0)} 金 · 90%</small></div>
-    <div class="track"><i style="width:${chance}%"></i></div>
-    <div class="forecast">${estimate(index)}</div><p>按当前客流与托管速度估算，不含手动小费。</p></section>`+note('调价只影响新订单。队首倒计时结束，客人会空手离开。')+button('完成','close')
+    <div class="spread"><b id="odds" class="${chance<60?'warning':''}">购买率 ${chance}%</b><small id="baseOdds">原价 ${Market.price(game,index,0)} 金 · ${Market.purchase(game,index,0)}%</small></div>
+    <div class="track"><i id="chanceBar" style="width:${chance}%"></i></div>
+    <div class="forecast">${estimate(index)}</div><p>按余料充足估算营业额，未扣进货费，不含手动小费。调价只影响新单。</p></section>`+guestSection(index)+button('查看整夜客流','traffic',index,false,'soft')+button('完成','close')
 }
 function crewPage(){
   return Market.workers.map(([job,name],index)=>{
@@ -1123,38 +1372,53 @@ function goalsPage(){
     return `<section class="entry ${current?'chosen':done?'done':''}"><div class="spread"><div><h3>${index+1}. ${label}</h3><small>${done?'已领取':short(count)+' / '+short(limit)}</small></div>${action}</div>${current&&!ready?`<p>${routes[index][3]} 奖励 ${short(reward)} 金。</p>`:''}</section>`
   }).join('')
 }
-function salesLine(shop){return `等太久 ${shop.lost} · 嫌贵 ${shop.turned} · 满队 ${shop.full}`}
+function salesLine(shop){return `等太久 ${shop.lost} · 嫌贵 ${shop.turned} · 满队 ${shop.full} · 缺料 ${shop.shortage}<br>余料 ${Market.available(shop)} · 购入 ${short(shop.bought)} 份 · 花费 ${short(shop.spent)} 金`}
+function ledgerStats(){
+  const spent=game.shops.reduce((sum,shop)=>sum+shop.spent,0);
+  return [['本店营业额',game.earned],['已售份数',game.sold],['进货支出',spent],['扣进货后',game.earned-spent],['完美出餐',game.perfect],['手动订单',game.manual]]
+}
 function ledgerPage(){
-  const stats=[['本店营业额',game.earned],['已售份数',game.sold],['完美出餐',game.perfect],['手动订单',game.manual]];
+  const stats=ledgerStats();
   return `<section class="entry" id="stats">${stats.map(([label,value])=>`<div><p>${label}</p><b>${short(value)}</b></div>`).join('')}</section>`+game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button('开分店 · 下家永久收益 +'+((game.branch+1)*30)+'%','branch',0,false,'soft')
 }
 function livePanel(){
+  if(panel==='fit')updateFit();
+  if(panel==='stock')updateStock();
   if(panel==='event')find('[data-do="choose"]').disabled=game.coins<Market.eventCost(game);
   if(panel==='goals'&&Market.goals[game.goal]){
     const [,limit,,get]=Market.goals[game.goal],count=Math.min(limit,get(game));
     if(count===limit&&find('[data-do="guide"]'))show('goals');
     else find('#inside .chosen small').textContent=short(count)+' / '+short(limit)
   }
-  if(panel==='price'&&find('.forecast').dataset.state!==forecastKey())updateForecast();
+  if(panel==='traffic'||panel==='price'){
+    const guests=find('#guests');
+    if(guests.dataset.state!==forecastKey()){
+      guests.innerHTML=guestTable(focusIndex);guests.dataset.state=forecastKey();
+      if(panel==='price')updateForecast();else find('#flowReport').innerHTML=flowReport(focusIndex)
+    }
+  }
   for(const item of document.querySelectorAll('[data-line]')){
     const label=queueLabel(+item.dataset.line);
     if(item.textContent!==label)item.textContent=label
   }
   if(panel==='ledger'){
-    const values=[game.earned,game.sold,game.perfect,game.manual];
-    document.querySelectorAll('#stats b').forEach((item,index)=>item.textContent=short(values[index]));
+    const values=ledgerStats();
+    document.querySelectorAll('#stats b').forEach((item,index)=>item.textContent=short(values[index][1]));
     document.querySelectorAll('[data-loss]').forEach(item=>{
-      const index=+item.dataset.loss,shop=game.shops[index];item.textContent=salesLine(shop);
+      const index=+item.dataset.loss,shop=game.shops[index];item.innerHTML=salesLine(shop);
       item.parentNode.querySelector('strong').textContent=Market.shops[index][0]+' · '+short(shop.sales)+' 份'
     })
   }
 }
-const forecastKey=()=>`${game.until>game.seconds}:${game.double>game.seconds}`;
+const forecastKey=()=>`${Math.floor(game.seconds)}:${game.until>game.seconds}:${game.double>game.seconds}`;
 function updateForecast(){
-  const field=find('.forecast');field.innerHTML=estimate(focusIndex);field.dataset.state=forecastKey()
+  const chance=Market.purchase(game,focusIndex);
+  find('#odds').textContent='购买率 '+chance+'%';find('#odds').classList.toggle('warning',chance<60);
+  find('#baseOdds').textContent=`原价 ${Market.price(game,focusIndex,0)} 金 · ${Market.purchase(game,focusIndex,0)}%`;
+  find('#chanceBar').style.width=chance+'%';find('.forecast').innerHTML=estimate(focusIndex)
 }
 function settingsPage(){
-  return `<section class="entry"><div class="spread"><h3>夜市音效</h3><button class="soft" data-do="mute" aria-pressed="${!game.muted}" ${AudioEngine?'':'disabled'}>${!AudioEngine?'设备不支持':game.muted?'已静音':'已开启'}<span class="switch"></span></button></div></section>`+note('点击摊位或出餐按钮。连点加快进度，白针落在金色区时点一下，立即出餐并多赚 60% 小费。')+note('开启托管后，所有已开张的摊位都会自动做菜。托管中也能手动帮忙。点左上目标领取奖励。')+button('保存进度','save')
+  return `<section class="entry"><div class="spread"><h3>夜市音效</h3><button class="soft" data-do="mute" aria-pressed="${!game.muted}" ${AudioEngine?'':'disabled'}>${!AudioEngine?'设备不支持':game.muted?'已静音':'已开启'}<span class="switch"></span></button></div></section>`+note('连点出餐，白针落在金色区时点一下，立即出餐并多赚 60% 小费。点左上目标领奖。托管负责全街做菜，也能手动帮忙。')+note('点时钟看天气与客群，点底栏摊名调价。进货页可趁低价囤货；自动补货独立于托管，开张时默认开启。摊位页可添置花架和灯牌。')+button('保存进度','save')
 }
 Object.assign(titles,{branch:['开分店','shop'],offline:['欢迎回巷','moon'],event:['巷口新鲜事','lamp']});
 let adRemaining=0;
@@ -1172,9 +1436,9 @@ function reward(){
   sound('perfect');show('');persist()
 }
 function eventPage(){
-  const [name,story,accept,decline]=Market.stories[game.pending-1];
+  const [name,story,accept,decline,,,extra]=Market.stories[game.pending-1];
   const cost=Market.eventCost(game);
-  return `<section class="entry"><h3>${name}</h3><p>${story}</p><small>效果持续 45 秒${game.pending===3?'，定金即时到账':''}</small><div class="track"><i id="timerFill" style="width:100%"></i></div><p><span id="countdown">${Math.ceil(game.deadline-game.seconds)}</span> 秒后自动选第二项</p></section>`+button(`${accept}　−${cost} 金`,'choose',0,game.coins<cost)+button(decline+(game.pending===3?`　+${cost*2} 金`:' · 免费'),'choose',1,false,'soft')
+  return `<section class="entry"><h3>${name}</h3><p>${story}</p><small>效果持续 45 秒${game.pending===3?'，定金即时到账':''}。${extra||''}</small><div class="track"><i id="timerFill" style="width:100%"></i></div><p><span id="countdown">${Math.ceil(game.deadline-game.seconds)}</span> 秒后自动选第二项</p></section>`+button(`${accept}　−${cost} 金`,'choose',0,game.coins<cost)+button(decline+(game.pending===3?`　+${cost*2} 金`:' · 免费'),'choose',1,false,'soft')
 }
 function outcomeLabel(){
   const {story,option,automatic,delta}=game.outcome;
@@ -1185,11 +1449,11 @@ function finishEvent(){
 }
 function branchPage(){
   const target=Market.branchTarget(game),ready=game.earned>=target&&Market.openCount(game)===5;
-  return `<section class="entry"><h3>第 ${game.branch+2} 家店 · 永久加成 +${(game.branch+1)*30}%</h3><p>营业额 ${pretty(game.earned)} / ${pretty(target)} 金币<br>已开张 ${Market.openCount(game)} / 5 个摊位</p></section>`+note('确认后从烤串车重新起步。金币、摊位、伙计、目标与临时加成重置，保留分店加成和演示礼包。')+button(ready?'确认开分店':'营业额或摊位数未达标','restart',0,!ready)+button('返回账本','ledger',0,false,'soft')
+  return `<section class="entry"><h3>第 ${game.branch+2} 家店 · 永久加成 +${(game.branch+1)*30}%</h3><p>营业额 ${pretty(game.earned)} / ${pretty(target)} 金币<br>已开张 ${Market.openCount(game)} / 5 个摊位</p></section>`+note('确认后从烤串车重新起步。金币、库存、摊位装修、伙计、目标与临时加成重置，保留分店加成和演示礼包。')+button(ready?'确认开分店':'营业额或摊位数未达标','restart',0,!ready)+button('返回账本','ledger',0,false,'soft')
 }
 function offlinePage(){
   const label=adRemaining?`演示播放中 · ${Math.ceil(adRemaining)} 秒`:game.adFree?'直接翻倍 · 演示':'看 5 秒视频翻倍 · 演示';
-  return `<section class="entry receipt"><h3>留灯 ${Math.floor(away.time/60)} 分 ${away.time%60} 秒</h3><b class="cash">+ ${cash(away.coins)}</b><small>金币已入账 · ${game.auto?'托管 62%':'未托管 18%'}</small></section>`+note('按常态客流与出餐能力估算，最多结算 4 小时，临时效果暂停。翻倍仅为本地演示，关闭即取消。')+button('继续营业','close')+button(label,'watch',0,adRemaining>0,'soft')
+  return `<section class="entry receipt"><h3>留灯 ${Math.floor(away.time/60)} 分 ${away.time%60} 秒</h3><b class="cash">+ ${cash(away.coins)}</b><p>售出 ${short(away.portions)} 份 · 已扣配送 ${short(away.expense)} 金</p><small>金币已入账 · ${game.auto?'托管 62%':'未托管 18%'}</small></section>`+note('按晴天开市估算，最多 4 小时。先用余料，自动补货按常价配送；关闭补货的摊位售完即停。排队和临时效果暂停。翻倍仅为本地演示，关闭即取消。')+button('继续营业','close')+button(label,'watch',0,adRemaining>0,'soft')
 }
 function show(name,index=active){
   if(name!==panel)adRemaining=0;
@@ -1201,10 +1465,12 @@ function show(name,index=active){
   find('#panelTop button').hidden=name==='event';
   if(!name){returnFocus?.focus({preventScroll:true});returnFocus=null;return}
   const [title,art]=titles[name];find('#heading').textContent=title;find('#emblem').innerHTML=icon(art);
-  const pages={shops:shopPage,price:pricePage,crew:crewPage,goals:goalsPage,ledger:ledgerPage,settings:settingsPage,offline:offlinePage,branch:branchPage,event:eventPage,gift:giftPage};
+  const pages={fit:fitPage,traffic:trafficPage,stock:stockPage,shops:shopPage,price:pricePage,crew:crewPage,goals:goalsPage,ledger:ledgerPage,settings:settingsPage,offline:offlinePage,branch:branchPage,event:eventPage,gift:giftPage};
   find('#inside').innerHTML=pages[name]?.()||'';
+  if(name==='stock')updateStock();
+  if(name==='fit')updateFit();
   if(name==='crew')teamPortraits();
-  if(name==='price')find('.forecast').dataset.state=forecastKey();
+  if(name==='price'||name==='traffic')find('#guests').dataset.state=forecastKey();
   if(name==='ledger'&&game.outcome)find('#stats').insertAdjacentHTML('afterend',note('上次事件 · '+outcomeLabel()));
   const target=find('#inside .chosen');find('#inside').scrollTop=name==='goals'&&target?target.offsetTop-find('#inside').offsetTop:keep;
   const replacement=Array.from(document.querySelectorAll('#inside button:enabled')).find(item=>item.dataset.do===previousFocus?.dataset.do&&item.dataset.index===previousFocus.dataset.index);
@@ -1245,7 +1511,20 @@ function act(action,index){
     const reward=Market.claim(game);if(reward){sound('coin');toast('目标完成！金币 +'+reward)}
     if(!Market.goals[game.goal]){refresh();return show('branch')}
   }
-  if(action==='price')return show('price',index);
+  if(['traffic','price','fit','shops'].includes(action))return show(action,index);
+  if(action==='decor'||action==='sign'){
+    if(!Market.fit(game,index,action))return toast('还差 '+pretty(Market.fitCost(game,index,action)-game.coins)+' 金币');
+    sound('open');toast((action==='decor'?'花架':'灯牌')+'已升级 · 客流提升')
+  }
+  if(action==='restock')game.shops[index].restock=!game.shops[index].restock;
+  if(action==='emergency'&&Market.emergency(game,index))toast('邻摊送来 2 份食材');
+  if(action.startsWith('buy')){
+    const amount=Number(action.slice(3)),unit=Market.wholesale(game,index);
+    const control=find(`[data-do="${action}"][data-index="${index}"]`);
+    if(+control.dataset.quote!==unit){updateStock();return toast('批市刚换价，请确认新价格')}
+    if(!Market.buy(game,index,amount))return toast('余额或仓位不足');
+    sound('coin');toast(`${Market.ingredients[index][0]} +${amount} 份 · −${unit*amount} 金`)
+  }
   if(action==='select'){selectShop(index);return show('')}
   if(action==='upgrade'){
     const opening=!game.shops[index].level;
@@ -1280,6 +1559,7 @@ function toast(label){
 }
 function cook(){
   if(panel)return;
+  if(!game.shops[active].stock)return show('stock');
   hitAt=seconds;const order=Market.tap(game);if(!order)sound('tap');sale(order);
   find('#serve').animate([{transform:'translateY(3px) scale(.965)'},{transform:'none'}],{duration:140})
 }
@@ -1290,15 +1570,22 @@ function frame(elapsed=0){
   if(game.crew[0])coworker(0,307,327,.83);
   if(game.crew[2])coworker(2,534,317,.76);
   move(0,Math.max(0,1-(seconds-hitAt)*6)*9);chef();back();cartFace();foodCounter();steam();cat();
+  if(game.shops[active].decor)flowerBoxes(game.shops[active].decor);
   if(game.crew[1])coworker(1,portrait?263:144,447,.89);
   customers(elapsed);
-  if(Market.has(game,'雨巷')||Market.has(game,'借伞')||game.pending===2){
+  const sky=Market.climate(game,active).sky;
+  if(sky===2||Market.has(game,'雨巷')||Market.has(game,'借伞')||game.pending===2){
     rect(leftEdge,skyTop,rightEdge-leftEdge,height/scale,'#34396836');
     for(let idx=0;idx<126;idx++){
       const vertical=skyTop+(seconds*476+idx*81)%(610-skyTop),horizontal=leftEdge+((idx*151-vertical*.26+1760)%(rightEdge-leftEdge));
       line([horizontal,vertical,horizontal-5,vertical+19],'#b8eafb88',1.5)
     }
-  }
+  }else if(sky===1){
+    for(let idx=0;idx<20;idx++){
+      const horizontal=leftEdge+(seconds*96+idx*233)%(rightEdge-leftEdge),vertical=90+idx*83%440+wave(2,idx)*22;
+      oval(horizontal,vertical,7,3,idx%2?'#ffcca8ca':'#ffc854cc',null,0,wave(3,idx))
+    }
+  }else if(sky===3)rect(leftEdge,skyTop,rightEdge-leftEdge,height/scale,'#ff6c2517');
   for(let idx=0;idx<26;idx++){
     const vertical=558-((seconds*13+idx*97)%390);
     star(105+(idx*137)%1100+wave(1,idx)*9,vertical,(1+wave(2,idx))*2.6,'#ffef97cf')
@@ -1322,7 +1609,10 @@ function update(now){
   const elapsed=Math.min(.5,(now-previous)/1000);previous=now;seconds+=elapsed;
   Market.tick(game,elapsed,Math.random,sale,walkout,!panel||panel==='event');
   if(!game.pending&&panel==='event')finishEvent();
-  if(panel&&Math.floor(game.seconds*4)!==Math.floor((game.seconds-elapsed)*4))livePanel();
+  if(Math.floor(game.seconds*4)!==Math.floor((game.seconds-elapsed)*4)){
+    stockStatus();find('#wallet b').textContent=short(game.coins);
+    if(panel){find('#balance').innerHTML=icon('coin')+' '+short(game.coins);livePanel()}
+  }
   if(panel==='gift'||panel==='offline'){
     const before=Math.ceil(adRemaining),clock=Math.ceil(game.double-game.seconds);
     if(adRemaining>0){
@@ -1344,12 +1634,12 @@ function update(now){
     find('#effects').classList.toggle('guide',guide);find('#effects').hidden=!effects.length&&!guide;
     find('#effects').textContent=guide?'白针到金色区时出餐 · 小费 +60%':effects.join(' · ');
     lastMinute=minute;night=Math.min(1,minute%480/210);
-    find('#clock span').textContent='第 '+(Math.floor(minute/480)+1)+' 夜';
+    find('#clock span').textContent=Market.skies[Market.climate(game,active).sky][0]+' · '+Market.periods[Market.period(game)];
     find('#clock b').textContent=String((18+Math.floor(minute%480/60))%24).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')
   }
   frame(elapsed);
   find('#pin').style.left=Market.timing(game)*100+'%';
-  const label=!game.shops[active].queue.length?'吆喝揽客':game.chain>1&&seconds-hitAt<.62?'连击 ×'+game.chain:'点击出餐';
+  const label=!game.shops[active].stock?'进货复售':!game.shops[active].queue.length?'吆喝揽客':game.chain>1&&seconds-hitAt<.62?'连击 ×'+game.chain:'点击出餐';
   if(find('#serveText').textContent!==label)find('#serveText').textContent=label
 }
 let hiddenAt=0;
