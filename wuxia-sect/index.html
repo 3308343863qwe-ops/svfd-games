@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f1e6">
+<title>青冥山门 · 武侠门派经营</title>
+<style>
+:root{--paper:#f5f1e6;--ink:#252f2b;--sub:#746e5f;--jade:#265b51;--gold:#a07942;--red:#a23a29;--rule:#c8bca2;--header:clamp(76px,9.4svh,96px);--desk:clamp(324px,41.2svh,450px);--side:clamp(24px,3.55vw,84px);--row:calc((var(--desk) - var(--bar) - 46px) / 4);--bar:clamp(60px,7.8svh,82px);--serif:'STKaiti','KaiTi','Kaiti SC','Songti SC','Noto Serif CJK SC','Source Han Serif SC','SimSun',serif;--num:Georgia,'Times New Roman',var(--serif)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--serif);-webkit-font-smoothing:antialiased}
+body:after,.paper:after{content:'';position:absolute;inset:0;background-image:var(--texture);pointer-events:none;opacity:.53;mix-blend-mode:multiply}
+body:after{position:fixed;z-index:8}
+button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{padding:0;border:0;background:none;transition:filter .18s,background-color .18s,color .18s,transform .18s}
+button:focus-visible,select:focus-visible{outline:3px solid #ba8c48;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.53}button:hover:not(:disabled){filter:brightness(1.11)}button:active:not(:disabled){transform:translateY(1px)}
+svg{display:block;flex-shrink:0;overflow:visible}h1,h2,h3,p{margin:0}b,strong,h1,h2,h3{font-weight:700}small{font-size:13px}em{font-style:normal}small,.muted{color:var(--sub)}.up{color:var(--jade)}.down{color:var(--red)}.gold{color:#8f642c}.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.header{display:flex;align-items:center;justify-content:space-between;height:var(--header);padding:0 var(--side);position:relative;z-index:2;background:linear-gradient(105deg,#f8f5ec,#f4f0e4 50%,#f8f4e8);border-bottom:1px solid #ab987567;box-shadow:0 3px 11px #46422415}
+.brand{width:clamp(208px,17.6vw,306px);display:flex;align-items:center;gap:5px}.brand svg{width:100%}
+.stores{display:flex;justify-content:space-around;width:min(61%,1060px);align-items:center}
+.store{display:flex;align-items:center;justify-content:center;gap:clamp(7px,.85vw,17px);position:relative;flex:1;text-align:left;line-height:1.16}
+.store+.store:before,.tools:before{content:'';height:38px;width:1px;position:absolute;left:0;background:linear-gradient(transparent,#bcac8c 48%,transparent)}
+.res-icon{width:clamp(38px,3.25vw,58px);height:auto;filter:drop-shadow(0 2px 1px #76593719)}.store span{display:block;white-space:nowrap}
+.store .label{color:#5c5849;font-weight:600;font-size:clamp(13px,1.05vw,17px);letter-spacing:.13em;margin-bottom:4px}
+.store strong{font-family:var(--num);font-size:clamp(21px,1.78vw,32px);font-weight:600;letter-spacing:.025em}
+.store em{font:600 clamp(13px,1.05vw,17px) var(--num);margin-left:.48em;vertical-align:2px}
+.tools{position:relative;display:flex;gap:clamp(16px,1.8vw,34px);align-items:center;padding-left:clamp(22px,2.6vw,50px)}
+.icon{width:1.24em;height:1.24em;display:inline-block;vertical-align:middle}.tools button{color:#34443d;position:relative;width:32px;height:40px;display:grid;place-content:center}.tools .icon{width:29px;height:29px}.tools button:hover{color:var(--gold)}
+.view{height:clamp(340px,calc(100svh - var(--header) - var(--desk)),max(430px,37.8vw));position:relative;isolation:isolate;overflow:hidden;background:#ebecdf}
+.mountains{position:absolute;inset:0}.mountains canvas{display:block;height:100%;width:100%}
+.view:after{content:'';position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(0deg,#eae7d4a1,#ffffff00 7%),radial-gradient(ellipse 23% 44% at 6% 3%,#faf7ebbf,#fffdf000)}
+.date{position:absolute;top:clamp(20px,3.65svh,45px);left:var(--side);z-index:2;text-shadow:0 1px 4px #fffefa,0 0 18px #fffef1}
+.date h2{display:flex;align-items:center;font-size:clamp(25px,2vw,38px);line-height:1.2;letter-spacing:.1em;color:#232c26;gap:.38em}
+.stamp{display:inline-grid;place-items:center;color:#fff8dd;background:var(--red);box-shadow:inset 0 0 0 2px #a43b28,inset 0 0 0 3px #f3d1ad;border-radius:3px 5px 3px 5px;font-weight:600;font-size:.61em;letter-spacing:0;width:1.59em;height:1.76em;text-shadow:none;transform:rotate(-3deg)}
+.date .dot{font-size:.65em;color:#926a3c;letter-spacing:0;margin:0 -.25em}
+.rank{display:flex;gap:7px;align-items:center;margin-top:12px;font-weight:600;font-size:clamp(14px,1.12vw,19px);color:#595547;text-shadow:inherit}
+.rank strong{color:#825728;font-size:1.14em}.rank .icon:first-child{color:#98733c;font-size:1.16em}.rank .icon:last-child{width:1em}.rank:hover{color:#8e3a22}
+.site{position:absolute;translate:-50% -100%;z-index:3;display:flex;justify-content:center;align-items:center;filter:drop-shadow(0 2px 2px #25291e52);white-space:nowrap;transition:transform .18s,opacity .25s}
+.site span{background:linear-gradient(165deg,#36483eeb,#172c29f2);color:#fff9e7;display:flex;align-items:center;gap:.55em;font-size:clamp(15px,1.17vw,21px);font-weight:600;letter-spacing:.06em;padding:.39em .88em .43em;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);line-height:1.48}
+.site span:before{content:'';position:absolute;inset:3px;border:1px solid #cfb377a6;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px)}
+.site:after{content:'';position:absolute;bottom:-4px;width:7px;height:7px;background:#d3b16c;rotate:45deg;border:2px solid #26362f;box-shadow:0 0 0 1px #deb776}
+.site em{font-weight:500;color:#e9cd91;font-size:.8em;letter-spacing:0}.site .icon{color:#f1cc80;width:.84em;margin-left:-.35em;stroke-width:2.2}
+.site:hover:not(:disabled),.site:focus-visible{filter:brightness(1.17) drop-shadow(0 4px 3px #3035275e);transform:translateY(-3px)}
+.spot{position:absolute;translate:-50% 0;z-index:2;cursor:pointer}.spot:focus{outline:0}.spot:hover+.site{transform:translateY(-3px);filter:brightness(1.2) drop-shadow(0 4px 3px #3035275e)}
+.next{position:absolute;z-index:4;right:var(--side);bottom:clamp(19px,3.1svh,44px);color:#ffefc9;min-width:clamp(191px,15.3vw,286px);height:clamp(56px,4.28vw,80px);font-size:clamp(21px,1.66vw,30px);font-weight:700;letter-spacing:.16em;display:flex;gap:.6em;align-items:center;justify-content:center;text-shadow:0 1px 1px #531909;filter:drop-shadow(0 3px 3px #44231966)}
+.next .plate{position:absolute;z-index:-1;width:100%;height:100%;inset:0}.next:hover:not(:disabled){filter:brightness(1.12) drop-shadow(0 3px 6px #44231977);transform:translateY(-2px)}.next .icon{width:1.07em;color:#f5d59c}
+.scenic{position:absolute;z-index:4;bottom:22px;left:var(--side);display:flex;align-items:center;gap:7px;color:#fffdf1;font-weight:600;font-size:14px;background:#202e29a8;border:1px solid #f0e3c197;box-shadow:0 1px 4px #1e271f30;border-radius:30px;padding:5px 15px;letter-spacing:.1em}.scenic .icon{width:19px}.quiet :is(.site,.date,.next,.spot){visibility:hidden;opacity:0;pointer-events:none}
+.desk{isolation:isolate;display:grid;grid-template-columns:65.5% 1fr;min-height:max(var(--desk),calc(100svh - var(--header) - max(430px,37.8vw)));padding:0 var(--side);background:linear-gradient(104deg,#f7f4eb,#f3efe2 85%);position:relative;border-top:1px solid #b5a681;box-shadow:0 -2px 8px #342c1410}
+.desk:before{content:'';height:1px;position:absolute;left:0;right:0;top:3px;background:#c8bb9c91}
+.roster{padding-right:clamp(24px,2.55vw,56px);min-width:0}.journal{position:relative;padding-left:clamp(24px,2.55vw,56px);min-width:0}
+.journal:before{position:absolute;content:'';top:21px;left:0;bottom:15px;width:1px;background:linear-gradient(#b1a38435,#b1a384 14%,#b1a384 86%,#b1a38435)}
+.journal .bamboo{position:absolute;pointer-events:none;bottom:0;right:calc(0px - var(--side));width:61%;opacity:.14;z-index:-1}
+.section-head{display:flex;align-items:center;justify-content:space-between;height:var(--bar);padding-top:4px}
+.section-head h2,.dialog-head{display:flex;align-items:center;gap:10px;font-size:clamp(20px,1.55vw,28px);letter-spacing:.11em;font-weight:700;line-height:1.2}
+.section-head h2 .icon{color:var(--jade);width:1.27em;height:1.27em}.capacity{font:500 .79em var(--num);letter-spacing:.03em;padding-left:4px;align-self:flex-end;color:#716e5c}.capacity b{color:var(--jade);font-size:1.18em}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(155deg,#336658,#204d45);color:#fff7de;gap:.45em;border:1px solid #25483d;border-radius:4px;box-shadow:inset 0 0 0 2px #ffffff0d,0 1px 2px #2c26141c;padding:.45em 1.04em;font-weight:600;letter-spacing:.08em;font-size:clamp(14px,1.08vw,18px);line-height:1.42}
+.btn .icon{width:1.04em;height:1.04em}.btn.light{background:#f8f5eb;border-color:#c7b99c;color:#4a4d40}.btn.light:hover{background:#efe9db;filter:none}.btn.danger{background:var(--red);border-color:#862f1d}.btn.full{width:100%}
+.recruit{color:#285b50;background:#e7ecdf70;border-color:#52766a;box-shadow:none}.recruit:hover:not(:disabled){background:#dce8dd;filter:none}
+.table-row{display:grid;grid-template-columns:25% 17% 10% 10% 10% 12% 16%;align-items:center;text-align:center;position:relative}
+.thead{height:34px;color:#6c6757;background:linear-gradient(90deg,#eae5d6a1,#e8e2d3,#eae5d68c);border-top:1px solid #dbd1bc;border-bottom:1px solid #d9d0ba;font-size:clamp(13px,1vw,17px);font-weight:500;letter-spacing:.1em}
+.table-row>*:first-child{text-align:left}.thead span:first-child{padding-left:1.4em}
+.person{height:var(--row);font-size:clamp(14px,1.1vw,19px);border-bottom:1px solid #c1b59a69}.person:last-child{border:0}
+.person:hover{background:#b2af7a0b}.name{display:flex;align-items:center;gap:clamp(8px,1.04vw,22px);font-weight:700;font-size:1.08em;letter-spacing:.08em;white-space:nowrap;padding-left:.18em}.name:hover{color:var(--jade)}
+.avatar{width:calc(var(--row) - 7px);height:calc(var(--row) - 7px);max-width:5.2vw;flex-shrink:0;overflow:visible}.person .num{font-size:1.18em}
+.realm{display:grid;gap:4px;justify-items:center;font-size:.96em;letter-spacing:.06em}.meter{height:4px;background:#d7d2bf;width:clamp(65px,5.4vw,110px);border-radius:4px;overflow:hidden;display:block}.meter i{display:block;height:100%;background:#478275;border-radius:4px}
+.grade{color:#a47833;border:1px solid currentColor;display:inline-grid;place-items:center;width:1.67em;height:1.72em;line-height:1;font-weight:700;font-size:.9em;border-radius:4px;margin:auto;background:#bd8c3210}.grade.g1{color:#426f64;background:#5586730c}.grade.g2{color:#737282;background:#85719809}
+.duty{justify-self:center;position:relative;display:flex;align-items:center;justify-content:center;gap:.5em;color:#266359;border:1px solid #93ac98;background:#e2ebe1;border-radius:4px;font-size:.95em;font-weight:600;width:90%;max-width:136px;height:2.38em;letter-spacing:.05em}
+.duty.job1{background:#f1e9d5;color:#88622b;border-color:#c8ac79}.duty.job2{background:#f1e2d7;color:#984b35;border-color:#cda28b}
+.duty:focus-within,.duty:hover{box-shadow:0 0 0 2px #927c4f26}.duty .icon:last-of-type{width:.87em;margin-left:.05em}.duty select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;background:var(--paper);color:var(--ink)}
+.link{display:inline-flex;align-items:center;gap:.26em;font-size:clamp(13px,1.01vw,17px);color:#75674e;font-weight:500;letter-spacing:.08em}.link .icon{width:.98em}.link:hover{color:var(--jade)}
+.day{display:flex;gap:12px;align-items:center;color:#8a6b3d;margin-bottom:10px;font-size:clamp(13px,1vw,17px);height:34px;letter-spacing:.1em;font-weight:600}.day:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#b3a384a8,#b3a38432)}
+.entries{list-style:none;margin:0;padding:0;position:relative;font-size:clamp(14px,1.075vw,19px);line-height:1.75;letter-spacing:.035em}
+.entries li{position:relative;display:flex;align-items:flex-start;gap:.84em;padding:.47em 0}.entries .icon{color:var(--jade);margin-top:.24em;width:1.25em;height:1.25em}.entries .ico-flag{color:#a24430}.entries .ico-coin{color:#a17a3d}.entries b{font-weight:600;color:#35675a}
+.journal .entries li{padding:clamp(6px,1.12svh,15px) 0}.journal .entries li:first-child{padding-top:3px}
+dialog{color:var(--ink);padding:0;width:min(510px,93vw);max-width:none;max-height:91svh;overflow:auto;background:var(--paper);border:1px solid #987d4f;border-radius:5px;box-shadow:0 15px 60px #1825215c,0 0 0 3px #f5eddbb8}
+dialog.wide{width:min(690px,94vw)}dialog::backdrop{background:#18242077;backdrop-filter:blur(3px)}body:has(dialog[open]){overflow:hidden}.paper{position:relative;background:radial-gradient(ellipse at 90% 0,#e0e6d99e,transparent 50%),linear-gradient(115deg,#faf7ed,#f2eddf);padding:25px 29px 28px;min-height:150px}
+.dialog-head{font-size:23px;color:#263d34;justify-content:space-between;border-bottom:1px solid #c8baa0;padding-bottom:16px;margin-bottom:16px}.close{width:32px;height:32px;display:grid;place-items:center;font-size:18px;color:#766e5a}.close:hover{color:var(--red)}
+.paper .intro{color:#635d4f;line-height:1.85;font-size:15px}.paper h3{font-size:17px;letter-spacing:.07em;margin:16px 0 7px}.paper p+p{margin-top:8px}.paper footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}.paper .btn{font-size:15px;padding:.55em 1.1em}.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 4px}.fact{display:flex;align-items:center;gap:7px;background:#b6a88017;border:1px solid #caba982b;padding:8px 12px;border-radius:3px;font-size:14px;white-space:nowrap}.fact .res-icon{width:29px}.fact b{margin-left:auto;font-size:18px}.sep{border-top:1px solid #d9cfb8;margin:15px 0}.choice{display:flex;width:100%;align-items:center;justify-content:space-between;border-radius:4px;border:1px solid #bfaf8e;background:#fffaf061;padding:12px;text-align:left;gap:8px;font-size:15px;margin-top:9px}.choice:hover:not(:disabled){background:#e4eadf;filter:none;border-color:#6c8974}.choice small{text-align:right;font-weight:600}.choice.selected{border-color:#487a64;background:#e4eadf}.bodytext{font-size:15px;line-height:1.8;color:#574f41}.goal{display:flex;flex-direction:column;gap:6px;margin-top:16px}.goal div{display:flex;justify-content:space-between}.goal .meter{width:100%;height:6px}.notice{padding:10px 12px;border-left:3px solid #b58e50;background:#decda532;color:#685334;font-size:14px;margin-top:14px;line-height:1.8}.notice.down{color:#9a3624;border-color:var(--red)}
+.candidate{display:flex;align-items:center;gap:16px;border-bottom:1px solid #c6b89d8a;padding:14px 0}.candidate .avatar{width:72px;height:72px;max-width:none}.candidate h3{margin:0 0 4px}.candidate .grade{font-size:13px;margin-left:6px}.candidate .bio{font-size:14px;flex:1;line-height:1.9}.candidate .btn{font-size:14px}.candidate .meter{width:100%;margin-top:5px}.job-list .choice b{display:inline-flex;align-items:center;gap:7px}.event{border-top:1px solid #c8baa0;margin-top:18px;padding-top:1px}.event .stamp{font-size:13px;margin-right:8px}.paper .day{margin:18px 0 0}.paper .entries{font-size:15px}.paper .entries li{padding:.29em 0}.check{display:flex;gap:8px;align-items:center;font-size:15px;margin:18px 0;cursor:pointer}.check input{accent-color:var(--jade);width:18px;height:18px}.toast{position:fixed;bottom:6%;left:50%;translate:-50% 0;background:#1d3933f5;color:#fff6dd;border:1px solid #c7ad78;padding:12px 24px;z-index:9;box-shadow:0 3px 12px #2533263d;border-radius:4px;text-align:center;max-width:94%;width:max-content;pointer-events:none;transition:opacity .3s}.toast:empty{opacity:0}
+@media(min-width:1650px){.thead{height:38px}.scenic{font-size:16px}.tools .icon{width:33px;height:33px}}
+@media(max-width:1130px){:root{--side:2.6vw}.tools{gap:12px;padding-left:14px}.store{gap:6px}.stores{width:62%}.store em{margin-left:.24em}.brand{width:193px}.roster{padding-right:20px}.journal{padding-left:20px}.name{gap:7px}.table-row{grid-template-columns:24% 16% 10% 10% 10% 12% 18%}.duty{gap:.25em}.entries{letter-spacing:0}.entries li{gap:.6em}.store .res-icon{width:34px}.journal .entries li{padding:7px 0}}
+@media(max-width:940px){:root{--header:69px;--side:22px;--row:64px;--bar:64px}.brand{width:168px}.tools button{width:26px}.tools .icon{width:25px}.tools{padding-left:9px;gap:9px}.store .res-icon{width:29px}.store{gap:4px}.store strong{font-size:18px}.store em{font-size:12px}.stores{width:64%}.desk{display:block}.roster{padding:0}.journal{padding:0 0 24px;border-top:1px solid var(--rule);margin-top:10px}.journal:before{display:none}.journal .bamboo{width:35%;max-height:96%}.view{height:clamp(315px,40vw,390px)}.site span{font-size:14px;gap:6px}.next{font-size:18px;height:49px;min-width:166px;bottom:15px}.date{top:16px}.date h2{font-size:22px}.rank{font-size:13px;margin-top:8px}.avatar{max-width:none}.name{gap:15px}.person{font-size:16px}.journal .entries li{padding:8px 0}.scenic{bottom:15px}}
+@media(max-width:760px){:root{--header:111px;--side:17px;--row:59px;--bar:59px}.header{flex-wrap:wrap;padding-top:2px}.brand{width:158px}.tools{gap:17px;padding:0}.tools:before{display:none}.stores{order:3;width:100%;height:57px;border-top:1px solid #cabda34a}.store+.store:before{height:30px}.store .label{font-size:11px;letter-spacing:.05em;margin-bottom:2px}.store strong{font-size:17px}.store .res-icon{width:clamp(25px,5vw,37px)}.view{height:310px}.mountains{width:112%;left:-6%}.site span{font-size:13px;gap:5px}.site .icon{display:none}.date h2{font-size:20px}.date{top:12px}.rank{font-size:12px;margin-top:7px;gap:4px}.next{font-size:17px;height:44px;min-width:146px;bottom:11px}.scenic{font-size:12px;bottom:13px;padding:4px 11px}.name{gap:7px}.avatar{width:48px;height:48px}.person{font-size:14px}.section-head h2{font-size:19px;gap:6px}.section-head{padding:1px 0 0}.thead{font-size:12px;height:29px}.duty{width:100%}.meter{width:55px}.journal .bamboo{width:54%}}
+@media(max-width:590px){:root{--side:13px;--row:62px}.store:first-child{justify-content:flex-start}.store:last-child{justify-content:flex-end}.store .res-icon{width:25px}.store strong{font-size:16px;letter-spacing:0}.store em{font-size:11px;margin-left:3px;vertical-align:1px}.store{gap:3px}.store+.store:before{display:none}.view{height:308px}.mountains{width:100%;left:0;right:auto;overflow:hidden}.mountains canvas{width:136%;margin-left:-18%;height:89%;position:absolute;bottom:0}.mountains:before{content:'';position:absolute;z-index:1;inset:0;background:linear-gradient(#f8f3e7 0%,#f4f2e7 11%,#f4f2e700 25%);pointer-events:none}.site span{padding:.47em .7em;font-size:12px;gap:.3em}.site em{font-size:10px}.spot{display:none}.date h2{font-size:18px}.date{top:10px}.rank{margin-top:5px}.scenic{padding:5px 8px;left:12px}.next{right:11px;min-width:134px;bottom:9px;height:40px;font-size:16px}.section-head h2{font-size:18px}.recruit{font-size:13px}.table-row{grid-template-columns:32% 21% 11% 14% 22%}.table-row>*:nth-child(4),.table-row>*:nth-child(5){display:none}.person{font-size:13px}.avatar{width:clamp(34px,10.2vw,48px);height:47px}.name{gap:3px;letter-spacing:0;padding:0;font-size:1.04em}.realm{letter-spacing:0}.duty{font-size:12px;height:2.65em;gap:.28em}.duty .icon{width:1.14em}.duty .icon:last-of-type{width:.76em}.paper{padding:18px 15px 20px}.candidate{gap:7px}.candidate .avatar{width:51px;height:51px}.candidate .bio{font-size:12px}.candidate .btn{padding:7px;font-size:13px}.candidate h3{font-size:16px}.dialog-head{font-size:20px;padding-bottom:11px}.paper .fact{gap:4px;padding:7px 5px}.fact .res-icon{width:23px}.fact b{font-size:16px}.choice{padding:10px 8px;font-size:14px}.choice small{font-size:12px}.job-list .choice b{flex-shrink:0}.day{margin-bottom:5px}.journal .bamboo{width:67%}}
+@media(max-width:390px){.store .res-icon{width:21px}.store{gap:2px}.store strong{font-size:15px}.store em{font-size:10px}.stores{margin:0 -4px;width:calc(100% + 8px)}.duty .icon:first-child{display:none}.site span{font-size:11px}.avatar{width:33px}.person{font-size:12px}.table-row{grid-template-columns:31% 21% 12% 14% 22%}.name{font-size:13px}.choice{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.person{cursor:pointer}.person:hover{background:#8773360d}.profile{display:flex;align-items:center;gap:24px;padding:4px 0 12px}.profile .avatar{max-width:none;width:129px;height:129px}.profile h3{margin:0 0 7px;display:flex;align-items:center;gap:12px;font-size:23px;letter-spacing:.12em}.profile .grade{font-size:14px;margin:0}.profile-info{flex:1}.profile p{font-size:14px;color:#716751}.profile .meter{width:100%;margin-top:8px;height:5px}.attrs{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;border-block:1px solid #cebfa1;padding:15px 0;margin-top:3px}.attrs .goal{margin:0;font-size:14px}.attrs .goal b{font:600 16px var(--num);color:var(--jade)}.attrs .goal:nth-child(3) i{background:#af583e}.attrs .goal:nth-child(4) i{background:#b08a49}.arts{display:flex;gap:8px;flex-wrap:wrap}.art{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:4px 10px;background:#ded8bd59;color:#5b503c;border:1px solid #d1c5a9;border-radius:3px}.art .icon{color:#816335}.assign{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.assign .choice{justify-content:center;gap:7px;margin-top:0;flex-direction:column;text-align:center;padding:12px 4px;position:relative}.assign b{display:flex;gap:5px;align-items:center}.assign small{text-align:center}.assign .selected{color:var(--jade)}.assign .selected:after{content:'✓';position:absolute;right:6px;top:0;font-size:14px;color:var(--jade)}.assign .choice:hover{transform:translateY(-1px)}.orders{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.orders small{font-size:13px}.season-info{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.summary-list{margin-top:12px;max-height:138px;overflow:auto}.summary-list p{font-size:14px}.summary-list p+p{margin-top:4px}.paper .portrait-note{font-size:14px;margin:8px 0;color:#735c37}.paper .msg{min-height:22px;margin-top:12px;font-size:14px;color:#326353;text-align:center}.paper .choice small{line-height:1.55}.journal .entries li{line-height:1.7}.statline{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:7px 0;border-bottom:1px solid #c6b89d55}.statline b{white-space:nowrap}.date .warn{background:#fff7dcde;border-left:2px solid var(--red);padding:5px 8px;margin-top:6px;font-size:13px;color:var(--red);text-shadow:none}.building-img{display:block;width:100%;height:132px;object-fit:cover;border:1px solid #c8b994;margin-bottom:14px}.journal .day{margin-bottom:6px}.desk{overflow:hidden}
+@media(max-width:590px){.profile{gap:13px}.profile .avatar{width:95px;height:95px}.profile h3{font-size:20px;gap:7px}.profile p,.paper .portrait-note{font-size:13px}.attrs{gap:11px 16px}.assign{gap:6px}.assign .choice{padding:11px 0}.assign .choice small{font-size:11px}.assign b .icon{width:15px}.assign .selected:after{right:3px}.paper .orders small{font-size:12px}.paper .msg{font-size:12px}.paper .art{font-size:13px}.statline{font-size:14px}}
+.roster-actions{display:flex;align-items:center;gap:18px}.roster-actions .link{color:var(--jade);font-size:clamp(14px,1.05vw,18px);font-weight:600}.roster-actions .link .icon{width:1.25em}.realm.ready{color:#9e421e;font-weight:700}.ready .meter i{background:#b16a2d}.resting{font-size:13px;color:var(--red);font-weight:600}.paper .study-link{margin:12px 0 0;display:flex;justify-content:space-between}.shelf-info{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;font-size:14px;color:#665738}.shelf-info strong{color:var(--jade)}.school-tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:17px 0 5px;gap:6px}.school-tabs button{color:var(--tone);background:#e8e3d4b3;padding:9px 2px;border:1px solid #cfc6ac;letter-spacing:.08em;border-radius:3px;font-weight:600}.school-tabs button[aria-pressed=true]{background:var(--tone);color:#fff6db;border-color:var(--tone)}.school-tabs small{margin-left:6px;color:inherit;font:14px var(--num);letter-spacing:0}.volume{display:flex;gap:16px;align-items:center;padding:13px 1px;border-bottom:1px solid #9582644a}.volume .bio{flex:1;min-width:0;line-height:1.6}.volume h3{font-size:17px;letter-spacing:.04em;margin:0}.volume p{font-size:14px;color:#625b48}.volume .btn{font-size:14px;min-width:6.3em;padding:.48em .7em}.cover{width:50px;height:64px;filter:drop-shadow(2px 2px 1px #44281731)}.volume .meter{width:95%;margin-top:5px}.volume.locked .cover{opacity:.58;filter:saturate(.5)}.volume .known{display:flex;align-items:center;justify-content:center;gap:4px;min-width:6.3em;color:var(--jade);font-size:14px}.shelf-note{margin-top:13px;font-size:14px;color:#766342;line-height:1.7}.training{display:flex;align-items:center;gap:13px;background:#e7e4d65e;border-block:1px solid #d9d0b8;padding:8px 11px}.training .cover{width:38px;height:49px}.training div{flex:1}.training b{font-size:15px}.training small{float:right;line-height:23px;color:#4c6757}.training .meter{width:100%;margin:4px 0 1px}.training .effect{color:#795d34;font-size:13px}.paper .break-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:14px}.break-line b{color:var(--jade)}.break-line .btn{padding:.34em .7em;font-size:14px}.chance-bar{display:flex;overflow:hidden;height:7px;border-radius:5px;background:#b34931;margin-top:8px}.chance-bar i{background:#447566}.chance-bar i+i{background:#c4ab78}.trial{padding:12px 0}.trial+.trial{border-top:1px solid #cabc9f}.trial .btn{font-size:14px}.trial-head,.chance-labels{display:flex;gap:4px;justify-content:space-between;align-items:center}.chance-labels{font-size:14px;margin:9px 0 0}.training .effect,.volume .bio small{display:block}.paper .trial-result{margin:0 0 9px}.paper .trial-result.down{color:#9a3624}.art-tag{font-size:12px;color:var(--jade);white-space:nowrap}.paper .training-title{font-size:14px;color:var(--jade)}
+@media(max-width:590px){.roster-actions{gap:11px}.roster-actions .link{font-size:13px}.roster-actions .recruit{padding:.45em .62em}.volume{gap:10px;padding:12px 0}.volume .cover{width:38px;height:53px}.volume h3{font-size:15px}.volume .bio small,.volume p{font-size:12px}.volume .btn,.volume .known{font-size:12px;min-width:5.5em;padding:.56em .35em}.school-tabs button{font-size:14px}.school-tabs small{font-size:12px;margin-left:3px}.training{gap:8px;padding:6px}.training b{font-size:14px}.training small,.training .effect,.break-line span{font-size:12px}.chance-labels,.trial-head,.shelf-info{font-size:13px}.resting{font-size:11px}.realm.ready{font-size:12px;letter-spacing:0}.shelf-note{font-size:13px}.paper .trial .btn{font-size:13px}.trial-head strong{font-size:14px}.profile-info{min-width:0}}
+@media(max-width:370px){.roster-actions{gap:6px}.roster-actions .link .icon,.recruit span,.training .cover{display:none}.roster-actions .link,.roster-actions .recruit{font-size:12px;letter-spacing:0}.section-head h2{letter-spacing:.04em}.school-tabs small{display:none}.volume .cover{width:30px}.volume{gap:7px}}
+</style>
+</head>
+<body>
+<header class="header">
+ <h1 class="brand" aria-label="青冥山门">
+  <svg viewBox="0 0 278 62" aria-hidden="true" fill="#202c28">
+   <circle cx="48" cy="17" r="9" fill="#b74a33"/>
+   <path d="M0 49l11-10 4-7 2 2L30 8l2 6 3-9 6 17 8 10 3-6 5 9 11 10-10-4 5 5-11-4 3 4-16-7 7 1-9-11-3-12-2 11-5 7 5-4-10 12 5-2-17 6 5-6-9 6 4-5zm9-3 10-9 9-18-9 22 5-3z" fill-rule="evenodd"/>
+   <path d="M10 52q27-11 57-2-15-2-27 1l12 2-36 3 10-4zM4 50l10-2-6 3zm36-19 5 4 4 5-6-4z"/>
+   <g transform="translate(74 6) skewX(-7)">
+    <path d="M6 9L38 4l4 3-3 2-30 4zm3 7 28-5 3 4-28 4zM2 23l41-7 6 4-4 1-39 5zM20 1l8 1-1 19-6 1zM12 27l6 1-2 20-3 3-3-6zM15 27l18-4 4 3-5 3-17 1zM30 26l7-1-2 19-2 5-3 2-8-6 7 1zM14 34l16-3-2 3-14 3zm0 6 15-3-1 3-15 3z"/>
+    <path transform="translate(48 0)" d="M6 6l5 2-1 8-5 4-2-5zm4 1L40 2l7 4-2 2-10 6 3-7-28 4zm3 8 6 1-1 14-5-2zm4-1 14-3 5 3-2 13-4 2-1-4-12 4v-3l12-3 1-8-13 2zm1 6 11-3-1 3-11 3zm3 9 7-1 1 6-5 1zM2 37l40-6 5 4-5 1-36 5zm13 3 7 1-9 7-11 3 8-6zm13-1 12 2 4 4-1 5-5-2z"/>
+    <path transform="translate(98)" d="M20 3l9 2-1 4-1 29-7 2 2-32zM5 20l6 3-1 16 28-5 2-17 7 4-2 6-3 15-5 3-1-6-23 5-6 4-4-6 2-6z"/>
+    <path transform="translate(148)" d="M6 1l10 3 3 6-5 2-5-4zM4 14l7 3-2 29-4 5-3-7 2-17zM19 8l19-5 7 4-2 4-1 31-2 6-4 3-11-9 10 2 1-35-14 3z"/>
+   </g>
+  </svg>
+ </h1>
+ <div class="stores" id="stores"></div>
+ <div class="tools"><button data-act="guide" aria-label="掌门手札" title="掌门手札" data-icon="book"></button><button data-act="settings" aria-label="游戏设置" title="游戏设置" data-icon="gear"></button></div>
+</header>
+<main>
+ <section class="view" aria-label="山门建筑">
+  <div class="mountains"><canvas id="scene" width="2880" height="900" aria-label="青冥山门全景"></canvas><div id="sites"></div></div>
+  <div class="date"><h2 id="calendar"></h2><button class="rank" data-act="goal" id="rank"></button></div>
+  <button class="scenic" data-act="scenic" id="scenic" aria-pressed="false"></button>
+  <button class="next" data-act="next" id="advance">
+   <svg class="plate" viewBox="0 0 230 64" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="cinnabar" x2=".3" y2="1"><stop stop-color="#b44731"/><stop offset="1" stop-color="#90281b"/></linearGradient></defs>
+    <path d="M12 1H218Q219 10 229 11V53Q219 54 218 63H12Q11 54 1 53V11Q11 10 12 1Z" fill="url(#cinnabar)" stroke="#743223" stroke-width="1.5"/>
+    <path d="M15 4H215Q217 12 226 14V50Q217 52 215 60H15Q13 52 4 50V14Q13 12 15 4Z" fill="none" stroke="#ecc381" stroke-width="1.2"/>
+    <path d="M5 38q15-1 14 6t-10 0q0-4 6-2M225 26q-15 1-14-6t10 0q0 4-6 2M8 34q15-1 15 9t-10 7m209-20q-15 1-15-9t10-7" stroke="#e0a96c" fill="none" opacity=".6"/>
+   </svg>
+   <span>推进一月</span><svg class="icon" viewBox="0 0 26 26" fill="#f2d09b" aria-hidden="true"><path d="M1 3l14 10L1 23l7-10zm10 0 14 10-14 10 7-10z"/></svg>
+  </button>
+ </section>
+ <div class="desk">
+  <section class="roster" aria-label="门下弟子">
+   <div class="section-head"><h2><span data-icon="people"></span>门下弟子<span id="count" class="capacity"></span></h2><div class="roster-actions"><button class="link" data-act="library"><span data-icon="book"></span>功法</button><button class="btn recruit" data-act="recruit"><span data-icon="plus"></span>招募弟子</button></div></div>
+   <div class="table-row thead"><span>弟子</span><span>境界</span><span>资质</span><span>根骨</span><span>悟性</span><span>性格</span><span>差事</span></div>
+   <div id="roster"></div>
+  </section>
+  <section class="journal" aria-label="山门纪事">
+   <div class="section-head"><h2><span data-icon="scroll"></span>山门纪事</h2><button class="link" data-act="history">全部纪事<span data-icon="right"></span></button></div>
+   <div id="journal"></div>
+   <svg class="bamboo" viewBox="0 0 300 260" fill="#496453" aria-hidden="true">
+    <path d="M300 50Q270 132 229 185T104 234M284 92q-38 24-105 25m68 43q35-31 52-34m-99 81q-8-31-67-56m122-4q-12-29-43-31" fill="none" stroke="#385c4c" stroke-width="3"/>
+    <path d="M282 91Q251 42 194 35q38 9 88 56M275 98q-14-70-55-96 15 31 55 96M264 101q-65-31-97-9 36-5 97 9M223 111q-33-31-87-26 44 20 87 26m-28 5q-60 0-83 42 52-36 83-42m6 1q-27 13-35 55 20-23 35-55m18-1q10 36 4 53-13-20-4-53m-53 59q-20-42-86-49 24 13 86 49m-31-19q-35-11-76 8 21 5 76-8m39 27q-45-13-91 10 33 1 91-10m30 14q-50 8-63 32 36-11 63-32m47-47q-30 33-13 98 6-48 13-98m16-14q8 62 23 66l-1-44zm-13 8q9 33 3 76 25-38-3-76m28-45q-15-58 8-84v87zm-56 80q-41 20-47 71 23-24 47-71m-75 46q-47-18-91-1 40 8 91 1m-39 8q-39-7-97 19 47-3 97-19m159-58q-3 43 19 76v-37z"/>
+   </svg>
+  </section>
+ </div>
+</main>
+<dialog id="modal" aria-labelledby="panelTitle"></dialog>
+<div class="toast" role="status"></div>
+<script>
+'use strict';
+const one=selector=>document.querySelector(selector);
+const icons={
+ book:'M12 6C9 4 6 3 2 4v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1',
+ gear:'M9.6 2h4.8l.5 2.7 2.2 1.2 2.6-.8 2.3 4-2.1 1.8v2.4l2.1 1.9-2.3 4-2.7-.9-2.1 1.2-.5 2.5H9.6l-.5-2.5L7 18.3l-2.7.9-2.3-4 2.1-1.9v-2.4L2 9.1l2.3-4 2.6.8 2.2-1.2zM15.8 12a3.8 3.8 0 1 1-7.6 0 3.8 3.8 0 0 1 7.6 0z',
+ eye:'M1 12Q12-4 23 12 12 28 1 12ZM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ trophy:'M7 3h10v5q0 7-5 8-5-1-5-8zM7 5H2q0 7 6 7m9-7h5q0 7-6 7m-4 4v5m-5 0h10',
+ people:'M5 8a4 4 0 1 0 8 0 4 4 0 0 0-8 0M1 21c0-5 3-7 8-7s8 2 8 7zm15-16a3.6 3.6 0 1 1 0 7m2 3q5 1 5 6h-3',
+ scroll:'M6 3h14a2 2 0 0 1 2 2v2h-4m2-4a2 2 0 0 0-2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2h12v2a2 2 0 0 0 2 2M5 17V5q0-2 2-2m2 5h5m-5 4h5',
+ right:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',rise:'M5 12l7-7 7 7M5 19l7-7 7 7',plus:'M12 3v18M3 12h18',close:'M5 5l14 14M19 5L5 19',
+ sword:'M7 14L17 3l5-1-1 5L10 17M4 12l8 8M3 21l5-5m-6 3 3 3M17 7l-7 7',
+ work:'M4 21L18 5M9 3q10 0 13 11l-6-5zM2 18l5 4',
+ travel:'M2 19l7-12 5 8 3-5 6 9H2zm4-7 3 2 2-3M17 6a2 2 0 1 1 .01 0z',
+ temple:'M2 10q5 0 10-7 5 7 10 7l-2 2H4zm3 3v6m14-6v6m-10-6v6m6-6v6M2 20h20',
+ flag:'M5 22V3m0 1c5-5 9 5 16 0l-3 5 3 5q-4 3-8 0t-8 0',
+ coin:'M15 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM6 10h4v4H6zm6-5a8 8 0 1 1 1 14',
+ leaf:'M4 19C0 7 13 7 20 3q2 16-14 16m8-9L2 22',
+ check:'M3 12l6 6L21 6'
+};
+function icon(name){return `<svg class="icon ico-${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`}
+document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon));
+
+function randomStream(seed){
+ return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+}
+function paperGrain(){
+ const grain=document.createElement('canvas'),random=randomStream(100);
+ grain.width=grain.height=240;
+ const brush=grain.getContext('2d'),dots=brush.createImageData(240,240);
+ for(let index=0;index<dots.data.length;index+=4){
+  const shade=255-Math.pow(random(),3)*31;
+  dots.data.set([shade,shade,shade-1,205],index);
+ }
+ brush.putImageData(dots,0,0);brush.strokeStyle='#75653a16';
+ for(let index=0;index<340;index++){
+  const left=random()*240,top=random()*240;
+  brush.beginPath();brush.moveTo(left,top);brush.lineTo(left+random()*8-4,top+random()*6-3);brush.stroke();
+ }
+ document.documentElement.style.setProperty('--texture',`url(${grain.toDataURL()})`);
+}
+function landscape(season){
+ const canvas=one('#scene'),brush=canvas.getContext('2d',{alpha:false}),random=randomStream(85621);
+ const range=(low,high)=>low+(high-low)*random(),pick=list=>list[Math.floor(random()*list.length)];
+ const ink='#263c39',slate='#506461',cream='#f3eedb',pineInk=['#2e5147','#224941','#374f40','#445655'][season];
+ const leaves=[['#697d56','#9ca36d','#bac08c'],['#537b58','#739264','#9eaf6f'],['#b15d34','#d1843f','#e3af59'],['#71837c','#b4bbb0','#e4e5d9']][season];
+ const bloom=[['#bd6f6c','#e49b8c','#f1b2a5','#f7d0bb'],['#5e865b','#7d9f6a','#afbc83','#d2ce91'],['#9c432b','#bd552f','#d98249','#e8a255'],['#9caea9','#d5dfd9','#eceee5','#fffdf0']][season];
+ const save=()=>brush.save(),restore=()=>brush.restore();
+ function move(left,top,scale=1,vertical=scale){save();brush.translate(left,top);brush.scale(scale,vertical)}
+ function grad(left,top,right,bottom,...colors){const fill=brush.createLinearGradient(left,top,right,bottom);colors.forEach((color,index)=>fill.addColorStop(index/(colors.length-1),color));return fill}
+ const vertical=(top,bottom,...colors)=>grad(0,top,0,bottom,...colors);
+ function finish(fill,stroke,width=1){if(fill){brush.fillStyle=fill;brush.fill()}if(stroke){brush.strokeStyle=stroke;brush.lineWidth=width;brush.stroke()}}
+ function trace(points,fill,stroke,width){
+  brush.beginPath();brush.moveTo(points[0],points[1]);
+  for(let index=2;index<points.length;index+=2)brush.lineTo(points[index],points[index+1]);
+  finish(fill,stroke,width);
+ }
+ function line(points,color,width){trace(points,null,color,width)}
+ function path(data,fill,stroke,width=1){const shape=new Path2D(data);if(fill){brush.fillStyle=fill;brush.fill(shape)}if(stroke){brush.strokeStyle=stroke;brush.lineWidth=width;brush.stroke(shape)}}
+ function box(left,top,width,height,color){brush.fillStyle=color;brush.fillRect(left,top,width,height)}
+ function oval(left,top,width,height,color,angle=0){brush.beginPath();brush.ellipse(left,top,width,height,angle,0,Math.PI*2);finish(color)}
+ function haze(left,top,width,height,color){move(left,top,width,height);const tint=brush.createRadialGradient(0,0,0,0,0,1);tint.addColorStop(0,color);tint.addColorStop(1,color.slice(0,7)+'00');box(-1,-1,2,2,tint);restore()}
+ function broken(points,rough=1,depth=3){
+  const out=points.slice(0,2);
+  function split(left,top,right,bottom,steps){
+   if(!steps){out.push(right,bottom);return}
+   const amount=range(.32,.68),amp=Math.hypot(right-left,bottom-top)*.13*rough;
+   const middle=left+(right-left)*amount+range(-amp,amp),level=top+(bottom-top)*amount+range(-amp,amp);
+   split(left,top,middle,level,steps-1);split(middle,level,right,bottom,steps-1);
+  }
+  for(let index=2;index<points.length;index+=2)split(points[index-2],points[index-1],points[index],points[index+1],depth);
+  return out;
+ }
+ function rangeWash(points,base,tint,light,fade,trees){
+  const ridge=broken(points,.78,4),top=Math.min(...points.filter((value,index)=>index%2));
+  save();trace([...ridge,points.at(-2),base,points[0],base],vertical(top,base,tint,light,fade));brush.clip();
+  for(let index=0;index<ridge.length;index+=4){
+   const left=ridge[index],level=ridge[index+1],long=range(10,base-level),edge=range(4,42);
+   const stroke=broken([left,level-1,left+edge*.18,level+long*.3,left-edge,level+long],1,3);
+   trace([...stroke,left+range(-30,25),level+long*.53],pick(['#fdf7dc22','#213f3c12','#2746400e','#fffadb1a']),tint+'24',range(.2,1.4));
+   if(random()>.5)line(broken([left,level,left-8,level+8,left-11,level+35],1,3),tint+'3f',.65);
+  }
+  restore();line(ridge,tint+'60',.85);
+  if(trees)for(let index=0;index<ridge.length;index+=2){
+   const left=ridge[index],level=ridge[index+1],high=range(2,trees);
+   if(random()<.63)trace([left-high*.36,level+2,left-1,level-high,left+high*.32,level+2],tint+'a1');
+  }
+  box(0,top+20,1600,base-top,vertical(top+20,base,'#faf6e800',fade+'b4'));
+ }
+ function cluster(left,top,radius,colors,verticalScale=.65){
+  oval(left,top,radius*.89,radius*verticalScale*.8,colors[0]+'b0');
+  for(let index=0;index<34;index++){
+   const angle=random()*6.28,distance=Math.sqrt(random()),across=Math.cos(angle)*distance,up=Math.sin(angle)*distance;
+   const tone=colors[Math.max(0,Math.min(colors.length-1,Math.floor((.5-up*.36+range(-.3,.3))*colors.length)))];
+   oval(left+across*radius,top+up*radius*verticalScale,range(.085,.32)*radius,range(.06,.19)*radius,tone+pick(['b0','dc','95']),range(-.6,.6));
+  }
+ }
+ function forest(left,top,right,edge,count,high){
+  for(let index=0;index<count;index++){
+   const across=random(),base=top+(edge-top)*across+range(-13,12),center=left+(right-left)*across,height=range(high*.26,high);
+   const tone=pick(['#4f6d5f','#597768','#315c50','#436557','#58775d','#67846e']);
+   line([center,base,center,base-height],tone,1.2);
+   for(let tier=0;tier<9;tier++){
+    const level=base-height+tier*height*.1,wide=(.04+tier*.027)*height;
+    trace([center-wide*range(.6,1.3),level+height*.1,center,level-height*.08,center+wide*range(.6,1.2),level+height*.12,center,level+height*.07],tone+'d0');
+   }
+  }
+ }
+ function crag(left,top,width,height,dark=false){
+  const ridge=broken([left-width*.55,top+height*.6,left-width*.42,top+height*.15,left-width*.28,top,left+width*.14,top-3,left+width*.39,top+height*.09,left+width*.51,top+height*.42,left+width*.39,top+height,left-width*.57,top+height],.63,3);
+  const color=dark?['#666e58','#344940','#233831']:['#c7bea0','#8e937c','#596c5e'];
+  save();trace(ridge,vertical(top,top+height,...color),dark?'#263935ad':'#4953448f',1.2);brush.clip();
+  for(let index=0;index<25;index++){
+   const start=left+range(-.55,.48)*width,base=top+range(-.1,.29)*height,slope=range(-.2,.19)*width;
+   const stroke=broken([start,base-12,start+slope,base+height*.35,start+slope-width*.16,top+height],.77,2);
+   trace([...stroke,start+slope+width*.13,base+height*.45],pick(['#122e2b29','#fcf0c923','#18292715','#243d3528']),pick(['#172d2840','#feefce44']),range(.4,1.25));
+  }
+  restore();
+  for(let index=0;index<12;index++){
+   const across=range(-.45,.43),level=top+Math.pow(across,2)*height*.83;
+   oval(left+across*width,level+range(-2,8),range(1,5),range(.7,2.5),pick(['#263f35ab','#45614bba','#8e9757bb']));
+  }
+ }
+ function hill(left,top,width,height){
+  crag(left,top,width,height);
+  for(let index=0;index<13;index++){
+   const across=range(-.49,.49),level=top+height*(Math.pow(across,2)*.7+range(.01,.23));
+   crag(left+width*across,level,width*range(.12,.34),height*range(.39,1.05),random()>.8);
+  }
+ }
+ function pine(left,base,size,flip=1){
+  move(left,base,size*flip/100,size/100);
+  path('M-6 5Q4-21-4-39T4-70L-3-102 10-74Q10-66 1-48Q-1-41 5-30T6 4Z','#2b342d');
+  path('M-1 2Q4-17-2-35T6-69L2-86',null,'#879078',1.5);
+  for(const [across,level,wide] of [[-38,-53,23],[34,-66,26],[-22,-80,29],[24,-94,20],[-3,-103,21],[51,-62,13],[-51,-49,12]]){
+   const center=level>-60?0:5;
+   trace([center,level+21,across*.45,level+8,across,level,across*.5,level+12,center-1,level+26],'#29362e');
+   line([across*.45,level+10,across*.8,level-7],'#27362f',1.3);
+   for(let index=0;index<6;index++){
+    const start=across+range(-.84,.86)*wide,top=level+range(-7,5);
+    cluster(start,top,wide*range(.36,.68),['#192f2b',pineInk,'#53715c'],.44);
+    for(let twig=0;twig<11;twig++)line([start,top+4,start+range(-11,11),top+range(-8,1)],'#172e2a85',.75);
+   }
+  }
+  restore();
+ }
+ function blossom(left,base,size,flip=1){
+  move(left,base,size*flip/100,size/100);
+  path('M-7 3Q-3-15 8-32L-6-55 -2-71 0-54 11-42 17-66 49-78 21-62 18-40Q11-21 3 1Z','#4e3e33');
+  for(const [across,level] of [[-33,-53],[35,-49],[8,-70],[56,-74],[17,-88],[-17,-78],[-43,-68],[-12,-95],[41,-89]]){
+   line([4,-30,across*.52,level*.87,across,level],'#4a4436',2.2);
+   for(let index=0;index<5;index++){
+    const start=across+range(-14,14),top=level+range(-14,10);
+    line([across,level,start,top],'#493c34',.9);cluster(start,top,range(7,16),bloom,.76);
+   }
+  }
+  for(let index=0;index<50;index++)oval(range(-56,77),range(-105,-12),range(.6,2.1),1,pick(bloom),range(-2,2));
+  restore();
+ }
+ function bushes(left,top,right,bottom,count,wide){
+  for(let index=0;index<count;index++){
+   const along=random(),greens=random()>.52?['#29493c','#43664c',leaves[0],leaves[1]]:[pineInk,'#4e7057','#6d8961'];
+   cluster(left+(right-left)*along,top+(bottom-top)*along+range(-9,9),range(.36,1.14)*wide,greens);
+  }
+ }
+ function courtyard(center,base,width,depth){
+  move(center,base,width/200,depth/60);
+  trace([-89,-6,-90,5,39,14,101,-4,102,-15],vertical(-6,14,'#aaa88e','#5d6558'),'#56584d');
+  trace([-94,-7,-47,-39,103,-17,40,5,-94,-7],vertical(-40,5,'#b2a48c','#e1d3b2','#d9c9a6'),'#615d4e',1.1);
+  for(let index=0;index<70;index++){
+   const left=range(-65,50),top=range(-26,-8)+left*.1;
+   line([left,top,left+range(4,13),top+1],'#725e3d42',.65);
+  }
+  line([-91,-6,40,6,102,-16],'#f5e8c3',2.4);
+  restore();
+ }
+ function rails(left,top,right,bottom,count){
+  for(const shift of [0,-8])line([left,top+shift,right,bottom+shift],'#544d3e',2.4);
+  line([left,top-9,right,bottom-9],'#ebe3c4',1.4);
+  for(let index=0;index<=count;index++){
+   const start=left+(right-left)*index/count,level=top+(bottom-top)*index/count;
+   box(start-2,level-13,4,14,'#837862');box(start-2,level-13,2,13,'#e1d8b9');oval(start,level-14,2.8,2.7,'#cfc7ab');
+  }
+ }
+ function stairs(left,top,right,bottom,start,end){
+  const steps=Math.ceil((bottom-top)/4);
+  for(let index=0;index<=steps;index++){
+   const along=index/steps,center=left+along*(right-left),level=top+(bottom-top)*along,width=start+along*(end-start);
+   box(center-width/2,level,width,4.5,pick(['#686858','#757160','#91846c']));box(center-width/2,level,width,2.2,pick(['#d5caac','#c4bba2','#e1d5b5']));
+   for(let cut=0;cut<5;cut++)box(center+range(-.42,.4)*width,level,range(1,6),1,'#544a3f6b');
+  }
+  for(const side of [-1,1]){
+   const edge=[left+start*.5*side,top,right+end*.5*side,bottom];
+   line(edge,'#746e5e',8);line(edge,'#e7daba',4);rails(...edge,Math.max(2,Math.round(steps/5)));
+  }
+ }
+ function roof(width,level,high,style=0){
+  move(0,level,width/200,high/40);
+  const ridge=style===1?12:style===2?60:42;
+  const fall=style===2?13:23;
+  const eave=position=>-fall*Math.pow(Math.abs(position),3.8);
+  const edge=[];
+  for(let index=-50;index<=50;index++)edge.push(index*2,eave(index/50));
+  trace([...edge,83,0,66,6,4,10,-66,6,-84,0,-100,-fall],'#222e2b','#172a29',1.6);
+  for(let index=-18;index<=18;index++){
+   const start=index*4.45,top=eave(start/100);line([start,top+1,start*.93,top+6],'#b58a57',1.5);
+  }
+  const tile=style===2?['#866d43','#d2ac67','#ab824c']:['#213b3e','#607572','#304b4b','#223a3c'];
+  trace([...edge,95,-fall+2,ridge+15,-31,ridge,-40,-ridge,-40,-ridge-15,-31,-95,-fall+2,-100,-fall],vertical(-40,0,...tile),'#1f312d',1.8);
+  for(let index=-36;index<=36;index++){
+   const along=index/36,start=along*100,top=eave(along),from=ridge*along;
+   path(`M${from} -39 Q${from*1.14} ${top*.4-14} ${start} ${top}`,null,index%2?'#101f218c':'#e2d8b680',index%2?1.3:.85);
+   oval(start,top,1.25,1.4,'#b3a582');
+  }
+  line(edge,'#171f20',2.5);line(edge.map((value,index)=>index%2?value-1:value),'#b7a98a',1);
+  for(const side of [-1,1]){
+   move(0,0,side,1);
+   const rib=`M${ridge-2} -40 Q${ridge+29} -13 88 ${-fall+4} Q99 ${-fall+3} 105 ${-fall-9} Q102 ${-fall+1} 98 ${-fall+2}`;
+   path(rib,null,'#192e2e',4);path(rib,null,'#bca777',1.2);
+   path(`M${ridge-8} -40 q13 -2 17 -10l-3 11 -5 2Z`,'#283c38','#172820');
+   oval(ridge+8,-48,2.3,2,'#a98951');
+   for(let index=0;index<3;index++)oval(86+index*4,-fall+2-index,1.3,2.4,ink);
+   restore();
+  }
+  box(-ridge,-42,ridge*2,5,'#1e3332');box(-ridge,-42,ridge*2,1.4,'#bbac87');
+  if(style===1){trace([-5,-41,0,-64,5,-41],'#413d2c');oval(0,-52,3.4,4.5,'#b39351');oval(0,-45,6,2.7,'#6e5e3a')}
+  restore();
+ }
+ function lantern(left,top,scale){
+  move(left,top,scale);box(-.6,0,1.2,29,'#81321e');oval(0,12,6.2,8.6,'#842519');oval(-1,11,4.5,7.7,'#d74926');oval(-2,10,1.6,6.2,'#ef7443');box(-3,3,6,2,'#d6a04c');box(-3,19,6,2,'#d2a145');box(-1.4,23,2.8,5,'#bf3821');restore();
+ }
+ function hall(left,base,width,height,style=0,gate=false){
+  move(left,base,width/200,height/90);
+  if(!gate){
+   box(-71,-51,142,50,vertical(-51,0,'#383f34','#e2d4b2','#f2dfbf'));
+   for(let index=-3;index<3;index++){
+    const across=index*22;
+    box(across+3,-38,17,index===-1||index===0?38:25,'#43372c');
+    box(across+5,-35,13,20,'#242c27');
+    for(let column=0;column<4;column++)box(across+5+column*3.7,-33,1.7,16,index%2?'#a77b4b':'#c0915c');
+    box(across+4,-27,16,2,'#423729');box(across+4,-21,16,1,'#413426');
+   }
+  }
+  box(-76,-49,152,9,'#382e26');box(-74,-44,148,2,'#bd884e');
+  for(let index=-3;index<=3;index++){
+   if(gate&&Math.abs(index)!==2&&Math.abs(index)!==3)continue;
+   const start=index*23;
+   box(start-3,-47,6,47,'#482e22');box(start-2,-42,3.3,40,'#91472a');box(start-2,-41,.9,39,'#ca7850');box(start-4,-5,8,5,'#545044');box(start-4,-6,8,2,'#b5a689');
+   trace([start-9,-47,start,-35,start+9,-47],'#5a3727');box(start-6,-43,12,1.5,'#bc9052');
+  }
+  if(!gate){box(-76,-2,152,5,'#6e685a');box(-76,-2,152,1.6,'#e7d6b8')}
+  roof(200,-52,36,style);
+  if(style!==2){lantern(-62,-42,.74);lantern(62,-42,.74)}
+  if(gate){
+   box(-54,-20,108,4,'#4e3826');box(-54,-19,108,1,'#dfbc70');
+   box(-44,-46,88,26,'#bb945d');box(-42,-44,84,22,'#1e332e');
+   brush.fillStyle='#f4d899';brush.textAlign='center';brush.font='bold 18px serif';brush.fillText('青 冥 山 门',0,-27,78);
+  }else if(style!==2){box(-13,-43,26,11,'#b99651');box(-12,-42,24,9,'#25302d');for(let index=-1;index<=1;index++)box(index*6-2,-39,4,3,'#d4b371')}
+  restore();
+ }
+ function banner(left,base,height,flip=1){
+  move(left,base,height*flip/80,height/80);box(-1.3,-81,2.6,82,'#372f20');oval(0,-81,2.6,3.5,'#a07339');
+  path('M-1-75C10-82 19-68 34-73L28-63 32-53Q23-48 15-55L0-57Z','#ab3c25','#692919',.65);
+  path('M1-73Q12-76 19-70M1-59Q13-60 26-54',null,'#e8af5c',1.4);
+  trace([8,-61,14,-70,21,-60,15,-64],'#ffd27b');restore();
+ }
+ function figure(left,base,size,tint){
+  move(left,base,size);oval(0,0,6,1.5,'#43373147');line([-3,0,0,-7,4,0],'#242b26',1.8);trace([-6,-3,-2,-14,2,-13,5,-3],tint);line([-5,-11,1,-13,7,-10],tint,3);box(-3,-9,6,1.2,'#e4d1aa');oval(0,-15,2.5,3,ink);oval(0,-18,1.45,1.5,ink);restore();
+ }
+ brush.setTransform(canvas.width/1600,0,0,canvas.height/500,0,0);brush.lineCap='round';brush.lineJoin='round';
+ box(0,0,1600,500,vertical(0,475,'#f6f2e6','#eeecdd','#eceddc','#c9d3bd'));
+ for(let index=0;index<34;index++)haze(range(0,1600),range(0,200),range(80,340),range(14,96),pick(['#fffdf3af','#d7b98018','#bacaca37']));
+ haze(1276,71,190,155,'#f7c6985a');oval(1276,76,44,44,vertical(30,120,'#d66549','#e28a69','#efa380'));
+ for(let index=0;index<9;index++)haze(range(1160,1350),range(74,122),range(32,155),range(1,5),'#f8efda99');
+ rangeWash([-10,102,116,91,177,110,263,51,309,84,369,67,440,85,556,17,601,41,649,2,690,44,760,63,848,35,906,84,1035,26,1100,74,1189,51,1276,126,1355,76,1407,87,1529,7,1620,48],244,'#a8b6af','#d5dbcf','#f8f4e7',0);
+ rangeWash([-20,123,113,155,266,114,356,36,390,63,430,140,519,108,569,68,609,98,645,57,712,130,779,84,841,73,943,13,989,93,1030,75,1111,157,1195,100,1249,133,1321,110,1416,38,1461,91,1610,35],246,'#78948e','#b2c5b9','#f4f2e3',7);
+ for(let index=0;index<25;index++)haze(random()*1600,range(94,201),range(90,300),range(6,27),'#fffdf3a9');
+ rangeWash([-5,133,67,158,163,171,238,122,278,144,344,190,426,147,492,170,523,128,571,166,645,113,713,154,801,130,854,100,915,154,970,83,1001,127,1065,167,1174,139,1214,173,1310,165,1442,93,1475,114,1567,33,1615,56],323,'#486d6a','#8baaa1','#f3f0dc',12);
+ for(let index=0;index<23;index++)haze(range(0,1600),range(175,261),range(85,250),range(10,40),'#faf7e9de');
+ for(const [left,top,size,angle] of [[1066,53,10,.18],[1113,67,7,-.28],[1142,50,6,-.18],[1181,76,10,-.38],[1217,66,6,.3],[395,71,6,-.14],[426,78,4,.33],[447,66,4,.12]]){
+  move(left,top,size/10);brush.rotate(angle);path('M-12-5Q-6-6 0 0 6-8 14-6 5-5 0 3Q-5-3-12-5','#393d35');restore();
+ }
+ forest(0,259,388,273,150,67);forest(421,265,757,213,165,60);forest(803,219,1071,263,120,64);forest(1085,266,1600,195,195,59);
+ haze(260,258,510,55,'#f9f5e6e6');haze(1216,261,470,42,'#f9f5e6c7');
+ box(0,284,1600,216,vertical(284,500,'#9cb5a3','#7c9f93','#adc2ae','#cfdbca'));
+ for(let index=0;index<450;index++){
+  const left=range(0,1600),top=range(304,501);line([left,top,left+range(3,71),top+range(-.8,.8)],pick(['#fffde283','#496f603f','#fffae55e']),range(.35,1.4));
+ }
+ hill(695,229,541,199);hill(1164,250,343,166);hill(1507,217,362,217);
+ for(const [left,top,size] of [[1518,259,137],[1466,278,94],[1420,267,81],[1200,260,89],[1132,257,66],[921,244,69],[659,249,101],[606,254,74],[495,261,69]])pine(left,top,size,random()>.5?1:-1);
+ hill(827,256,272,187);hill(421,249,386,170);hill(52,252,312,201);
+ bushes(332,263,631,240,42,22);bushes(924,259,1272,276,47,24);bushes(1328,278,1605,221,35,20);
+ for(const [left,top,width,drop] of [[977,260,38,140],[1005,281,12,110],[1442,258,27,100],[613,301,21,107]]){
+  for(let index=0;index<width*2;index++){
+   const start=range(-.5,.5)*width,level=top+random()*6;
+   path(`M${left+start-7} ${level} q11 -3 10 31 t${start*.16+5} ${drop-31}`,null,vertical(level,level+drop,'#eeeeda81','#edfaf2c9','#fbfff3b2'),range(.4,2.5));
+  }
+  haze(left,top+drop,width*2.4,30,'#f8fff3df');
+ }
+ blossom(372,284,84,-1);pine(310,294,77);blossom(898,258,87);blossom(1180,288,70);pine(1220,296,74,-1);
+ courtyard(789,286,376,103);hall(661,249,119,65);hall(915,249,116,66);hall(788,272,276,114);
+ hall(788,202,199,95);hall(788,151,146,71,1);
+ stairs(788,272,788,312,92,110);rails(628,261,728,274,9);rails(848,278,956,252,9);
+ banner(694,279,67,-1);banner(881,277,68);figure(725,281,.92,ink);figure(847,281,.88,'#8c3020');
+ bushes(602,279,685,298,22,17);bushes(886,290,950,269,18,18);
+ courtyard(460,310,272,104);hall(458,262,205,105);stairs(457,260,457,275,61,74);
+ for(const [left,top] of [[371,289],[405,275],[517,281],[548,263]]){
+  box(left-2,top-27,4,27,'#4e3724');box(left-8,top-20,16,3,'#65432b');box(left-5,top-12,10,2,'#66452b');
+ }
+ banner(384,265,83,-1);banner(533,269,79);banner(350,295,68,-1);banner(564,296,69);
+ figure(431,288,.88,'#274944');figure(467,294,1,'#973524');figure(489,277,.87,ink);figure(497,301,.89,'#385e55');
+ rails(344,298,441,309,8);rails(498,313,589,285,8);
+ bushes(300,325,406,314,27,16);bushes(514,322,601,289,21,15);
+ courtyard(1116,294,231,86);hall(1111,275,196,103);hall(1108,218,116,59,1);
+ move(1060,286,.85);path('M-16-26Q-25-13-11-6L-10 0H-6L-3-5H6L9 0H12L11-6Q23-14 16-26Z','#705937','#2f392e',2);oval(0,-26,18,4,'#b19258');oval(0,-29,12,5,'#4c5443');box(-4,-37,8,9,'#706244');line([-14,-21,-24,-27,-25,-20,-14,-13],'#464a34',3);line([14,-21,24,-27,25,-20,14,-13],'#464a34',3);restore();
+ for(let strand=0;strand<4;strand++)path(`M1060 256 q${range(-25,-10)} -25 0 -41 t-8 -49`,null,'#fff7df7d',range(1,4));
+ rails(1096,296,1163,300,6);bushes(1126,306,1224,286,16,15);
+ hill(1333,314,303,144);courtyard(1333,357,305,98);
+ hall(1396,310,159,92);hall(1285,338,176,92);hall(1371,337,197,92);rails(1303,356,1412,347,9);banner(1274,348,57,-1);
+ bushes(1385,370,1570,286,32,23);blossom(1456,336,94);pine(1506,340,119,-1);
+ path('M25 354Q206 286 330 327T533 370L610 500H0Z',vertical(302,500,'#9ba169','#697a48','#384e36'));
+ for(let index=0;index<5;index++){
+  const level=342+index*31;
+  const field=season===3?'#d4d5c3':pick(['#c5ac5d','#c9b367','#d8c77a','#c6b35c']);
+  path(`M-20 ${level}q305 -46 446 6l-11 14Q288 ${level-24} -17 ${level+36}Z`,field,'#686e42',1.5);
+  for(let stalk=0;stalk<380;stalk++){
+   const start=range(-12,407),top=level+range(-6,12)-Math.sin(start/412*Math.PI)*23;
+   line([start,top,start+range(-5,3),top-range(3,11)],pick(['#6e763e9c','#ece1a4bb','#986b2a81']),range(.55,1.8));
+  }
+ }
+ hall(247,330,128,66,2);hall(177,345,123,65,2);rails(93,355,287,362,18);figure(304,359,1,'#825331');
+ bushes(298,334,390,369,24,16);bushes(115,380,260,385,11,14);
+ function bridge(left,top,scale){
+  move(left,top,scale);
+  path('M-110 1Q0-79 110 1L106 14Q0-44-106 14Z','#978e79','#514f40',1.5);
+  path('M-109 1Q0-77 109 1M-107-12Q0-89 107-12',null,'#ddd5b7',3.4);
+  for(let index=-8;index<=8;index++){
+   const start=index*13,level=-38+index*index*.56;
+   box(start-2,level-16,4,17,'#625a47');box(start-2,level-16,2,17,'#efe3c4');oval(start,level-17,3,3,'#bfaf8b');
+  }
+  restore();
+ }
+ bridge(1103,391,1.09);bridge(584,362,.73);
+ hill(786,337,437,189);hill(460,383,232,151);hill(1322,392,287,124);
+ bushes(354,388,477,383,29,22);bushes(505,399,699,361,23,19);bushes(841,376,949,357,30,20);bushes(1200,386,1477,427,52,21);
+ pine(524,391,93);pine(1197,388,86,-1);pine(946,373,91,-1);blossom(632,360,95,-1);blossom(343,392,87);blossom(1260,404,72,-1);
+ stairs(788,300,771,382,89,142);courtyard(773,416,332,84);
+ stairs(770,417,750,514,114,196);
+ hall(772,419,258,112,0,true);
+ for(const [left,top] of [[685,424],[859,424]]){box(left-11,top-9,22,12,'#575a4e');box(left-9,top-22,18,16,'#ada789');box(left-12,top-25,24,4,'#525849');box(left-8,top-38,16,13,'#635942');box(left-5,top-36,10,7,'#e5be79');trace([left-14,top-38,left,top-54,left+14,top-38],'#283e39');oval(left,top-53,2.8,4,'#6c714f')}
+ figure(739,430,1.23,ink);figure(799,452,1.32,'#82402b');
+ for(const [left,top,wide] of [[25,372,244],[263,446,234],[516,430,249],[1114,476,216],[1422,418,263],[1572,360,244],[626,455,124],[898,447,126]])crag(left,top,wide,172,true);
+ bushes(-22,385,135,474,43,33);bushes(102,490,621,454,59,34);bushes(603,451,662,494,24,24);bushes(879,484,966,415,26,22);bushes(1144,498,1578,364,61,32);
+ pine(68,428,249,-1);pine(26,371,171);pine(431,501,127,-1);pine(558,482,94);pine(1000,483,111,-1);pine(1565,444,250);pine(1481,454,132,-1);
+ blossom(271,517,103,-1);blossom(1494,503,117,-1);blossom(910,498,74);
+ for(let index=0;index<28;index++)haze(range(-50,1680),range(474,542),range(80,315),range(15,70),'#f8f2e493');
+ haze(134,132,268,143,'#fcf9ecad');haze(81,73,290,139,'#fbf8ecc9');
+ const wash=brush.getImageData(0,0,canvas.width,canvas.height),pixels=wash.data;
+ for(let pos=0;pos<pixels.length;pos+=4){
+  const grain=(random()+random()-1)*19;
+  pixels[pos]+=grain;pixels[pos+1]+=grain;pixels[pos+2]+=grain;
+ }
+ brush.putImageData(wash,0,0);
+}
+paperGrain();
+
+const resourceNames=['银两','粮草','声望','灵气'];
+const resourceArt=[
+ `<g stroke="#835125" stroke-width="1.5" stroke-linejoin="round"><path d="M3 18Q12 13 23 19T49 16Q46 23 43 33Q38 43 25 43Q11 42 9 34Z" fill="#cb8830"/><path d="M4 18Q12 16 22 20T49 16Q37 38 19 32Q9 30 4 18" fill="#ffdf84"/><path d="M7 20Q28 29 45 20Q36 35 21 31Q12 29 7 20Z" fill="#b77226"/><path d="M12 24Q13 10 25 10Q37 10 39 23Q28 32 12 24Z" fill="#e4a23b"/></g><path fill="#ffdf78" d="M14 22Q17 8 29 12Q37 14 36 20Q27 28 14 22M10 29Q22 39 40 32Q27 45 15 38Z"/><path d="M18 17q5-6 12-3m-16 20 9 3" stroke="#fff1b4" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ `<path d="M15 17Q6 9 11 7L21 10 27 4 31 10 42 7 36 18Q55 44 28 45Q0 46 10 26Z" fill="#c19650" stroke="#765027" stroke-width="1.7"/><path d="M16 19Q2 44 29 42Q47 38 32 17L22 16 13 9Z" fill="#e7be71"/><path d="M19 13l-2-5m7 6 4-7m2 8 7-5M15 16l21 1M16 18l20 1m-3 0 8 4m-9-5 1 8" stroke="#805331" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 22v16m-7-10h15m-13-5 2 3m8 0 2-3M24 29l-7 7m7-7 7 7" fill="none" stroke="#865728" stroke-width="1.7"/><path d="M12 29q0 7 3 8" stroke="#ffe5a5" stroke-width="2.8" fill="none"/>`,
+ `<path d="M12 9Q27 4 34 12L49 11 40 19 47 28Q38 31 28 25T12 27Z" fill="#af3926" stroke="#732c1c" stroke-width="1.4"/><path fill="#d55c3c" d="M12 11Q22 6 31 13L28 24Q24 20 12 24Z"/><path d="M13 12q9-5 18 1t14 0M13 23q9-4 18 2t12 1" stroke="#e5b369" fill="none"/><path d="M10 6L5 46" stroke="#5c4430" stroke-width="3.3"/><circle cx="10" cy="6" r="3" fill="#c8a05f" stroke="#74502b"/><path fill="#ffe3a0" d="M16 19l7-8 6 9-5-4-3 3 1-3z"/><path d="M10 10Q2 13 4 21" fill="none" stroke="#ae4630" stroke-width="2.3"/>`,
+ `<path d="M28 3Q25 9 38 19Q54 41 27 46Q3 46 9 24Q8 32 14 31Q9 17 28 3Z" fill="#71afa0" stroke="#2f6e66" stroke-width="1.6"/><path d="M28 8Q29 15 39 23Q47 39 29 43Q11 42 23 28Q16 32 18 25Z" fill="#bfe4cc"/><path d="M26 15Q25 24 20 29T27 41Q39 39 33 29Q42 36 32 42Q47 34 34 23Z" fill="#428d80"/><path d="M27 23Q21 34 27 37T32 31Z" fill="#e3f6dc"/><path d="M3 36Q9 44 31 35T47 21" stroke="#4e8a7f" stroke-width="1.7" fill="none"/><circle cx="41" cy="9" r="2.7" fill="#67a897"/>`
+];
+const resourceIcon=index=>`<svg viewBox="0 0 52 52" class="res-icon" aria-hidden="true">${resourceArt[index]}</svg>`;
+const jobs=['修炼','劳作','下山历练'],jobIcons=['sword','work','travel'];
+const traits=['沉稳','灵动','豪爽','清冷','勤勉','洒脱'];
+const robes=[['#35655e','#77a497','#d0dfcd'],['#a95851','#d08a7f','#f1d9c3'],['#995e2a','#c6995f','#e5d2aa'],['#485470','#818fa2','#d6dadd'],['#685243','#a77c52','#e4d4b4'],['#385673','#58929c','#cedfe3']];
+const stages=['后天','先天','宗师','大宗师','陆地神仙'],limits=[90,170,280,440,0];
+const schools=[
+ {name:'内功',mark:'气',color:'#325e54',effect:'修炼修为',books:['归岚心诀','听泉吐纳经','宿雨凝元功','万壑朝真录']},
+ {name:'剑法',mark:'剑',color:'#445975',effect:'历练声望',books:['照溪剑法','挑灯问雪剑','青冥折月式','断潮十三剑']},
+ {name:'拳掌',mark:'掌',color:'#984932',effect:'突破成功率',books:['撼松拳谱','寒汀叠浪掌','照壁开山拳','九岳回澜手']},
+ {name:'轻功',mark:'风',color:'#977038',effect:'历练修为',books:['逐云身法','栖鹤渡','折柳穿花步','一苇越沧溟']}
+];
+const manuals=schools.flatMap((school,branch)=>school.books.map((name,tier)=>({
+ name,branch,tier,cost:[-[0,120,230,360][tier],0,0,-[0,25,50,80][tier]]
+})));
+const mastered=person=>person.practice[person.manual]||0;
+const artPower=(index,points)=>2*(manuals[index].tier+1)+Math.floor(points/25);
+function artBonus(person,branch){return manuals[person.manual].branch===branch?artPower(person.manual,mastered(person)):0}
+function artEffect(index,points){
+ const branch=manuals[index].branch;
+ return `${schools[branch].effect} +${artPower(index,points)}${branch===2?'%':''}`;
+}
+const ready=person=>person.level<4&&person.exp>=limits[person.level]&&!person.rest;
+function initialArt(trait){
+ const manual=[0,4,8,12,0,12][trait];
+ return {manual,practice:{[manual]:0},rest:0};
+}
+const lifespans=[76,83,94,112,140];
+function portrait(person){
+ const {sex,trait,level}=person,[deep,mid,pale]=robes[trait],woman=sex==='女',bright=trait===1||trait===5,fierce=trait===2;
+ const hair=trait===4?'#49362c':trait===3?'#222434':'#202c2e',trim=['#c7a46b','#edc675','#e6c58b','#f3cb6e','#fff0b2'][level];
+ const hairStyle=woman?trait===3?'<path d="M21 37Q8 23 24 16Q36 12 39 26M70 25Q82 8 93 23Q99 34 84 42"/><path d="M17 23q8-9 17 1M75 22q8-7 15 2" fill="none" stroke="#83979e" stroke-width="3"/>':'<path d="M16 40Q4 31 17 15Q31 4 51 22Q30 55 25 69T3 87Q21 69 16 40"/><path d="M15 39Q7 13 31 19M24 46Q24 72 10 78" stroke="#697170" fill="none" stroke-width="2"/>':fierce?'<path d="M18 41L7 34 20 30 13 22 34 24 28 10 43 17 48 7 61 20 76 11 73 23 95 20 85 38Z"/>':'<path d="M20 43Q-4 27 12 12Q35 2 45 19L36 32Q27 19 26 31Q24 60 2 64Q13 56 14 39Z"/><path d="M11 32Q2 7 31 17M8 59Q20 49 19 29" fill="none" stroke="#55605f" stroke-width="2"/>';
+ const brows=fierce||trait===3?'M34 43l15 3-3 2-12-3zm29 3 13-5-2 3-10 4z':bright?'M34 45q7-6 15-1-9-1-15 1M63 44q6-5 13-1l-13 2z':'M33 43q9-1 16 3l-2 1-14-2zm29 2 14-3-2 2-11 3z';
+ const eyes=woman?'<path d="M33 49q8 4 16 1l-1 4-10 1zm29 1q7 2 14-2l-4 6-9 1z"/><circle cx="43" cy="53" r="3.8"/><circle cx="68" cy="52" r="3.8"/><path d="M41 51h2m24 0h2" stroke="white" stroke-width="1.6"/>':'<path d="M34 49l15 2-1 2-10-1zm28 2 13-3-3 4-9 1z"/><circle cx="44" cy="52" r="2.55"/><circle cx="67" cy="52" r="2.55"/>';
+ const fringe=woman?'<path d="M26 58Q14 23 44 18Q85 10 83 55L72 37 73 45Q59 39 53 28Q46 41 33 45Q43 36 42 31Q31 40 29 66L24 82Z"/><path d="M28 36Q31 19 55 23M64 25Q76 28 78 42" fill="none" stroke="#50565b" stroke-width="2"/>':'<path d="M25 65Q12 53 21 34T45 17Q75 7 84 39L76 36 75 46 65 30 66 39 57 29Q48 41 31 43L28 64 23 45Z"/><path d="M56 26Q42 38 43 59Q37 47 43 36L30 40Z"/><path d="M22 38Q32 22 55 22M62 22Q75 25 78 35" stroke="#4e5959" fill="none" stroke-width="2"/>';
+ const crown=level>1?`<path d="M36 20l-4-12 11 6 6-11 5 12 10-6-5 13Z" fill="${trim}" stroke="#9a753e"/><circle cx="48" cy="16" r="3" fill="${mid}"/>`:'';
+ return `<svg class="avatar" viewBox="0 0 110 110" role="img" aria-label="${person.name}，${sex}，${stages[level]}，${traits[trait]}">
+ <circle cx="55" cy="56" r="48" fill="${pale}"/><path d="M10 79Q4 47 18 26T66 9Q30 0 14 29T10 79M34 99Q83 117 101 68Q90 117 34 99" fill="${mid}"/>
+ ${level?`<circle cx="55" cy="56" r="50" stroke="${level>1?'#b9934a':mid}" stroke-width="${level*.6+1}" stroke-dasharray="${level*28} 6 3 4" fill="none"/>`:''}
+ <g transform="${trait%2?'translate(110 0) scale(-1 1)':'translate(0 0)'}" stroke-linejoin="round">
+ <g fill="${hair}">${hairStyle}<path d="M20 52Q12 17 55 16T83 57Q81 77 102 85L71 96 21 85 8 77Q21 76 20 52"/><path d="M29 24Q25 3 43 5T55 22Z"/><path d="M28 19l23-4 2 6-24 4Z" fill="${mid}"/><path d="M25 21l31-5" stroke="${trim}" stroke-width="2.7"/></g>
+ <path d="M39 60v15L20 84 53 102 86 81 68 73 64 60Z" fill="#d3946e" stroke="#553f30" stroke-width="1.5"/>
+ <path d="M30 45Q28 27 51 23T78 42L75 58Q74 66 58 74Q53 76 43 69L32 60Q23 63 22 52Q21 46 29 49Z" fill="#f8dbb7" stroke="#513d31" stroke-width="1.6"/>
+ <path d="M31 42l9-6-4 19 5 12-9-7-4-11-4 3 5 4zM50 69l7 3 8-4-7 6z" fill="#e8b693"/><path d="M40 52h9m14-1h9" stroke="#fff7df" stroke-width="6"/>
+ <g fill="${hair}"><path d="${brows}"/>${eyes}${fringe}</g>
+ <path d="M56 53l2 6-3 1" stroke="#b77a60" fill="none" stroke-width="1.3"/><path d="${bright||fierce?'M49 63q9 6 15-2':'M51 64l10-1'}" stroke="#994c3e" fill="none" stroke-width="1.9" stroke-linecap="round"/>
+ <path d="M37 68L55 84 69 68 91 81 101 92Q56 121 11 91L20 80Z" fill="${deep}" stroke="${hair}" stroke-width="2"/>
+ <path d="M37 69l22 20-7 8-24-22zm31 1 11 3-24 31-10-5Z" fill="#f9f0d8"/><path d="M24 76l22 24-23-7-12-3zm55-2L56 105l20-5 19-15z" fill="${mid}"/>
+ <path d="M30 74l19 21m24-24-23 32" stroke="${trim}" stroke-width="2.5"/>
+ ${woman?`<path d="M25 37q10 25-5 46 12-7 12-26l3-21zM74 33q1 29 20 46-18-2-20-30z" fill="${hair}"/><path d="M21 27L13 60" stroke="${trim}" stroke-width="1.8"/><circle cx="13" cy="62" r="3" fill="${mid}"/><path d="M24 27q-12-15-9 0-12-3-4 6-4 10 8 4 9 7 8-5 12-10-3-5" fill="${pale}"/><circle cx="21" cy="31" r="4" fill="#c8884b"/>`:fierce?`<path d="M20 33Q45 26 79 30L80 37Q45 34 21 40Z" fill="${deep}"/><path d="M21 36L3 27 12 40 2 48 23 42" fill="${mid}"/>`:''}
+ ${crown}${Array.from({length:level},(_,index)=>`<circle cx="${77-index*4}" cy="${86+index*4}" r="2.5" fill="${trim}"/>`).join('')}</g></svg>`;
+}
+const sites=[
+ ['演武场',28.6,28,16,29,'青石为台，松风为伴。弟子在此切磋，精进招式。',level=>`修炼每月额外获得 ${level*4} 点修为`],
+ ['藏经阁',49.25,13.8,18,42,'云阶之上，珍藏四系武学。研习后，全门弟子皆可选为主修。',level=>`每月汇聚 ${10+level*7} 点灵气，可研习至第${numerals[Math.min(4,level+1)]}卷`],
+ ['丹房',69.4,29,13,27,'以百草炼成丹药，助弟子闯荡江湖、平稳破境。',level=>`历练声望 +${level*2}，突破成功率 +${(level-1)*2}%，走火风险 −${level-1}%`],
+ ['农田',13.8,50,14,23,'引山泉灌溉梯田，供给全门上下的日常口粮。',level=>`每月收获 ${level*26} 份粮草`],
+ ['客舍',83.2,41,16,29,'山间客舍广迎八方侠士，也为新入门的弟子提供居所。',level=>`可容纳 ${4+level*2} 名弟子，每月收入 ${30+12*level} 两`]
+];
+const events=[
+ ['渡口求援','连日春水冲断了石汀渡的木桥。渡工携乡亲上山，恳请掌门相助。',['出银修桥',[-100,0,65,0],'新桥落成，沿岸百姓传颂青冥之名。'],['借出粮草',[0,-45,30,0],'乡民饱腹后合力搭起浮桥。'],['护送绕行',[0,0,10,0],'弟子护送行人绕过险滩。']],
+ ['松下残卷','行脚商人带来失传的引气残卷，愿以银两交换。',['购入残卷',[-125,0,0,95],'众弟子参悟残卷，灵台清明。'],['请他留宿',[36,0,6,0],'商人留下宿资，临行致谢。']],
+ ['白石擂台','山下举行武会，四方豪杰云集，邀我门弟子登台。',['运气迎战',[0,0,92,-60],'青冥弟子以轻灵剑法连胜三场。'],['以武会友',[0,0,18,12],'弟子与各路好手切磋，颇有收获。']],
+ ['行商来访','一队马帮借道山门，询问是否有余粮出售。',['售出余粮',[195,-90,0,0],'山中米香，马帮满载而去。'],['指引近路',[0,12,12,0],'马帮留下几袋干粮作为谢礼。']],
+ ['星泉夜涌','今夜后山泉眼泛起幽光，正是采集灵气的良机。',['封山聚气',[0,0,0,84],'泉中灵气汇入藏经阁。'],['与友派共赏',[0,0,43,16],'各派在溪畔论道，尽兴而归。']],
+ ['药谷寻踪','采药人发现一处隐秘山谷，谷底生有珍贵的青霜草。',['备粮寻药',[0,-60,20,105],'弟子带回一篮青霜草。'],['绘图售予药铺',[105,0,0,0],'药铺掌柜欣然买下谷中地图。']]
+];
+const numerals='〇一二三四五六七八九十',months=['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'];
+const yearText=month=>(month<12?'元':numerals[Math.floor(month/12)+1])+'年';
+const dateText=month=>`${yearText(month)} · ${months[month%12]}`;
+const format=value=>value.toLocaleString('en-US');
+const signed=value=>(value>0?'+':'')+format(value);
+const colored=value=>`<em class="${value<0?'down':'up'}">${signed(value)}</em>`;
+const changes=delta=>delta.map((value,index)=>value?`${resourceNames[index]} ${colored(value)}`:'').filter(Boolean).join('　');
+function disciple(name,sex,trait,grade,bone,mind,level,exp,job,age,loyalty){
+ return {name,sex,trait,grade,bone,mind,level,exp,job,age,loyalty,...initialArt(trait)};
+}
+function freshGame(){
+ return {month:0,stock:[1280,620,120,260],build:[1,1,1,1,1],study:[1,1,1,1],people:[
+  disciple('顾长岑','男',0,0,86,92,1,98,0,21,92),disciple('沈听澜','女',1,0,78,95,1,62,0,19,87),
+  disciple('陆惊弦','男',2,1,91,72,0,70,1,22,90),disciple('叶知微','女',3,1,75,88,0,37,2,18,84)
+ ],logs:[[0,'temple','青冥山门于栖云峰开宗立派。'],[0,'people','顾长岑等四人拜入山门。'],[0,'coin','乡亲送来贺礼，银两 +200，粮草 +80。'],[0,'flag','立下十年之约，誓成天下第一大派。']],hired:[],shortage:0,report:null,ending:'',quick:false};
+}
+const storageKey='qingming.mountain.v1';
+let canSave=true;
+function loadGame(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(storageKey));
+  if(saved?.people?.length&&saved.build?.length===5&&saved.stock?.length===4){
+   saved.study??=[1,1,1,1];
+   for(const person of saved.people)if(!person.practice)Object.assign(person,initialArt(person.trait));
+   return saved;
+  }
+ }catch{canSave=false}
+ return freshGame();
+}
+let game=loadGame();
+function saveGame(){try{localStorage.setItem(storageKey,JSON.stringify(game));canSave=true}catch{canSave=false}}
+function logEntry(kind,text,month=game.month){game.logs.unshift([month,kind,text])}
+const cap=()=>4+game.build[4]*2;
+const gradeText=person=>'甲乙丙'[person.grade];
+const gradeBadge=person=>`<span class="grade g${person.grade}">${gradeText(person)}</span>`;
+const price=person=>[240,160,90][person.grade];
+const meter=percent=>`<span class="meter"><i style="width:${Math.max(0,Math.min(percent,100))}%"></i></span>`;
+const progress=person=>meter(person.level===4?100:person.exp/limits[person.level]*100);
+const masters=()=>game.people.filter(person=>person.level>=2).length;
+const eligible=()=>masters()>=2&&game.build.every(level=>level>=3);
+const ranking=()=>Math.max(eligible()?1:2,1+Math.ceil((3000-game.stock[2])/30));
+const afford=delta=>delta.every((amount,index)=>game.stock[index]+amount>=0);
+function grant(delta){game.stock=game.stock.map((amount,index)=>Math.max(0,amount+delta[index]))}
+function candidates(){
+ const names=['温砚秋','白照野','柳疏桐','唐见川','闻人晴','贺归舟','凌溪月','谢停云','苏觅雪','祝星河','虞清弦','方砚书','林棠音','周延朔','季如珀','许怀澄','韩素问','宁孤岚'];
+ const random=randomStream(game.month*7411+161),applicants=[];
+ for(let turn=0;turn<names.length&&applicants.length<3;turn++){
+  const index=(game.month*3+turn)%names.length,name=names[index];
+  if(game.people.some(person=>person.name===name)&&!game.hired.includes(name))continue;
+  const trait=Math.floor(random()*traits.length),quality=(applicants.length+game.month+1)%3;
+  const roll=()=>Math.floor(75-10*quality+random()*24);
+  applicants.push(disciple(name,index%2?'男':'女',trait,quality,roll(),roll(),0,Math.floor(random()*49),0,16+Math.floor(random()*10),70+Math.floor(random()*16)));
+ }
+ return applicants;
+}
+function monthlyJob(person,job=person.job){
+ const {level,trait,grade,bone,mind,loyalty}=person;
+ const effort=loyalty>=60?1:.75;
+ const idle={delta:[0,0,0,0],xp:0,skill:0};
+ if(person.rest)return idle;
+ if(job===0){
+  if((level===4||ready(person))&&mastered(person)===100)return idle;
+  const xp=Math.round((Math.floor(mind/10)+6-grade*2+4*game.build[0]+(trait===0||trait===3?3:0))*effort);
+  return {delta:[0,0,0,-8],xp:xp+artBonus(person,0),skill:8+Math.floor(mind/15)};
+ }
+ if(job===1)return {delta:[Math.floor((16+bone/5+level*2)*effort),Math.floor((12+bone/6+(trait===4?8:0))*effort),0,0],xp:0,skill:0};
+ const fame=Math.floor((7+level*4+game.build[2]*2+([1,2,5].includes(trait)?3:0))*effort);
+ return {delta:[-12,-4,fame+artBonus(person,1),0],xp:5+artBonus(person,3),skill:4};
+}
+function gains(person,task,half){
+ const scale=half ? .5 : 1;
+ return {xp:Math.min(limits[person.level]-person.exp,Math.floor(task.xp*scale)),skill:Math.min(100-mastered(person),Math.floor(task.skill*scale))};
+}
+function forecast(){
+ const size=game.people.length;
+ const base=[30+game.build[4]*12-size*5,game.build[3]*26-size*9,0,10+game.build[1]*7];
+ const tasks=game.people.map(person=>monthlyJob(person));
+ const delta=base.map((value,index)=>value+tasks.reduce((sum,task)=>sum+task.delta[index],0));
+ const lowQi=game.stock[3]+delta[3]<0;
+ const short=game.stock[0]+delta[0]<0||game.stock[1]+delta[1]<0;
+ const results=tasks.map((task,index)=>gains(game.people[index],task,lowQi&&game.people[index].job===0));
+ return {base,delta,xp:results.map(result=>result.xp),skill:results.map(result=>result.skill),short,lowQi,tasks};
+}
+const wardCost=30;
+function odds(person,ward=false){
+ const {level,bone,mind,grade}=person,alchemy=game.build[2]-1;
+ const potential=Math.floor((bone+mind-120)/4)+(2-grade)*3+Math.floor(mastered(person)/20);
+ const success=Math.min(97,Math.max(25,[65,54,42,30][level]+potential+artBonus(person,2)+2*alchemy+(ward?10:0)));
+ const risk=Math.max(2,[4,7,11,15][level]-Math.floor(mastered(person)/40)-alchemy);
+ const deviation=Math.min(99-success,ward?Math.ceil(risk/3):risk);
+ return {success,deviation,failure:100-success-deviation};
+}
+function attempt(index,ward=false,roll=Math.random()){
+ const person=game.people[index];
+ if(!person||game.ending||game.report||!ready(person)||(ward&&game.stock[3]<wardCost))return;
+ const {success,deviation}=odds(person,ward),limit=limits[person.level];
+ if(ward)game.stock[3]-=wardCost;
+ let result;
+ if(roll<success/100){
+  person.level++;person.exp=0;game.stock[2]+=20;
+  result=`突破成功，踏入${stages[person.level]}，声望 +20。`;
+ }else if(roll>=(100-deviation)/100){
+  person.exp=Math.floor(limit*.55);person.rest=2;person.loyalty=Math.max(0,person.loyalty-8);
+  result=`走火入魔！修为 −${limit-person.exp}，忠诚 −8，需调息两个月。`;
+ }else{
+  person.exp=Math.floor(limit*.8);result=`突破未成，修为 −${limit-person.exp}，蓄满后可再试。`;
+ }
+ const text=person.name+result;
+ logEntry(person.rest?'flag':'sword',text);checkEnding();return text;
+}
+function checkEnding(){
+ if(game.shortage>=3)game.ending='collapse';
+ else if(ranking()===1)game.ending='win';
+ else if(game.month===120)game.ending='timeout';
+}
+function advance(){
+ if(game.ending)return showEnding();
+ if(game.report)return showReport();
+ const {delta,xp,skill,lowQi,short}=forecast(),before=game.stock.slice(),notes=[],month=game.month;
+ grant(delta);game.shortage=short?game.shortage+1:0;
+ if(lowQi)notes.push('灵气不足，本月修炼所得减半。');
+ if(short){grant([0,0,-30,0]);notes.push(`银粮短缺第 ${game.shortage} 个月，声望 −30，全员忠诚 −15。`)}
+ game.people.forEach((person,index)=>{
+  person.loyalty=Math.max(0,Math.min(100,person.loyalty+(short?-15:1)));
+  if((month+1)%12===0)person.age++;
+  const milestones=[];
+  if(person.rest){person.rest--;if(!person.rest)milestones.push('调息完毕，已恢复差事。')}
+  person.exp+=xp[index];person.practice[person.manual]+=skill[index];
+  if(xp[index]&&ready(person))milestones.push(`修为已满，可在弟子详情中突破至${stages[person.level+1]}。`);
+  if(skill[index]&&mastered(person)===100)milestones.push(`已练成《${manuals[person.manual].name}》。`);
+  for(const milestone of milestones){const text=person.name+milestone;notes.push(text);logEntry('sword',text)}
+ });
+ const actual=game.stock.map((amount,index)=>amount-before[index]);
+ logEntry(short?'flag':'scroll',short?`银粮短缺，门下弟子忠诚度下降。`:`月结：银两 ${signed(actual[0])}，粮草 ${signed(actual[1])}，声望 ${signed(actual[2])}。`);
+ game.month++;game.hired=[];
+ const event=month%3===0&&game.shortage<3?Math.floor(month/3)%events.length:-1;
+ game.report={month,actual,notes,event,xp,skill};
+ if(event<0)checkEnding();
+ if(game.quick&&event<0&&!game.ending&&!short&&!notes.length){game.report=null;notify(`${dateText(month)}结算　${resourceNames[2]} ${signed(actual[2])}　灵气 ${signed(actual[3])}`)}
+ refresh();if(game.report)showReport();
+}
+let drawnSeason=-1;
+const modal=one('#modal');
+let toastTimer;
+function notify(text){clearTimeout(toastTimer);one('.toast').textContent=text;toastTimer=setTimeout(()=>one('.toast').textContent='',2600)}
+function panel(title,body,wide=false,locked=false){
+ modal.classList.toggle('wide',wide);modal.dataset.locked=locked?'yes':'no';
+ modal.innerHTML=`<div class="paper"><h2 class="dialog-head" id="panelTitle">${title}${locked?'':`<button class="close" data-act="close" aria-label="关闭">${icon('close')}</button>`}</h2>${body}</div>`;
+ if(!modal.open)modal.showModal();modal.scrollTop=0;
+}
+function entries(logs){
+ let last=-1,html='';
+ for(const [month,kind,text] of logs){
+  if(month!==last){html+=`${last<0?'':'</ul>'}<div class="day">${dateText(month)}</div><ul class="entries">`;last=month}
+  html+=`<li>${icon(kind)}<span>${text.replace(/(银两|粮草|声望|灵气) (\+\d+)/g,'<b>$1 $2</b>')}</span></li>`;
+ }
+ return html+'</ul>';
+}
+function renderSites(){
+ const narrow=matchMedia('(max-width:590px)').matches;
+ one('#sites').innerHTML=sites.map(([name,left,top,width,height],index)=>{
+  const level=game.build[index],cost=upgradeCost(index);
+  const across=narrow?[24,50,76,13,87][index]:left,levelTop=narrow?[37,21,37,65,62][index]:top;
+  return `<div class="spot" data-act="build" data-id="${index}" style="left:${left}%;top:${top}%;width:${width}%;height:${height}%"></div><button class="site" style="left:${across}%;top:${levelTop}%" data-act="build" data-id="${index}" aria-label="${name} ${level}级，查看建筑"><span>${name}<em>${numerals[level]}级</em>${level<5&&afford(cost)?icon('rise'):''}</span></button>`;
+ }).join('');
+}
+function refresh(){
+ const date=Math.min(game.month,119),season=Math.floor(date%12/3);
+ if(season!==drawnSeason){landscape(season);drawnSeason=season}
+ const {delta,short}=forecast();
+ one('#stores').innerHTML=resourceNames.map((name,index)=>`<button class="store" data-act="budget" title="查看每月收支" aria-label="${name} ${game.stock[index]}，每月 ${signed(delta[index])}">${resourceIcon(index)}<span><span class="label">${name}</span><strong>${format(game.stock[index])}</strong>${colored(delta[index])}</span></button>`).join('');
+ one('#calendar').innerHTML=`${yearText(date)}<span class="dot">·</span>${months[date%12]}<span class="stamp">${'春夏秋冬'[season]}</span>`;
+ one('#rank').innerHTML=`${icon('trophy')}江湖排名 <strong>第 ${ranking()} 名</strong>${icon('right')}`;
+ one('.date .warn')?.remove();
+ if(game.shortage||short)one('.date').insertAdjacentHTML('beforeend',`<button class="warn" data-act="budget">${short?'银粮将尽，安排劳作':'本月收支已恢复'} · 短缺 ${game.shortage}/3</button>`);
+ one('#scenic').innerHTML=icon('eye')+(one('.view').classList.contains('quiet')?'返回':'赏景');
+ one('#advance span').textContent=game.ending?'查看结局':'推进一月';
+ renderSites();one('#count').innerHTML=`<b>${game.people.length}</b> / ${cap()}`;
+ one('#roster').innerHTML=game.people.map((person,index)=>`<div class="table-row person" data-act="person" data-id="${index}">
+  <button class="name" aria-label="查看${person.name}的弟子详情">${portrait(person)}${person.name}</button>
+  <div class="realm ${ready(person)?'ready':''}" title="${person.level===4?'修为圆满':`修为 ${person.exp} / ${limits[person.level]}`}">${stages[person.level]}${ready(person)?'<small class="down">可突破</small>':progress(person)}</div>
+  ${gradeBadge(person)}<span class="num">${person.bone}</span><span class="num">${person.mind}</span><span>${traits[person.trait]}</span>
+  ${person.rest?`<span class="resting">调息 ${person.rest} 月</span>`:`<label class="duty job${person.job}">${icon(jobIcons[person.job])}${person.job===2?'历练':jobs[person.job]}${icon('down')}<select aria-label="${person.name}的差事" data-person="${index}">${jobs.map((job,task)=>`<option value="${task}" ${task===person.job?'selected':''}>${job}</option>`).join('')}</select></label>`}
+ </div>`).join('');
+ let count=4;while(count>2&&game.logs.slice(0,count).filter((entry,index)=>!index||entry[0]!==game.logs[index-1][0]).length>2)count--;
+ one('#journal').innerHTML=entries(game.logs.slice(0,count));saveGame();
+}
+function bar(title,value,max=100,unit=''){
+ return `<div class="goal"><div>${title}<b>${value} / ${max}${unit}</b></div>${meter(value/max*100)}</div>`;
+}
+function bookCover(index){
+ const {branch,tier}=manuals[index],{mark,color}=schools[branch];
+ return `<svg class="cover" viewBox="0 0 54 70" aria-hidden="true"><path fill="#b7a780" stroke="#88754c" d="M3 4h48l1 60-4 4H2Z"/><path fill="#efe2bf" d="M3 61h48l-3 5H3z"/><path fill="${color}" d="M2 2h48v61H2z"/><path fill="none" stroke="#f3deaa" stroke-width=".7" d="M10 5h37v55H10zM7 2v61M2 10h5M2 25h5M2 40h5M2 55h5"/><path fill="#fff6d8" opacity=".28" d="M11 52l14-17 5 9 5-6 12 16-11-9-5 6-6-10zM12 55q11-6 32 0-16-2-26 2Z"/><path fill="#f7eac8" d="M28 8h16v30H28z"/><text x="36" y="23" font-size="13" font-family="serif" text-anchor="middle" fill="#252d26">${mark}</text><text x="36" y="34" font-size="10" text-anchor="middle" fill="#8d3827">${numerals[tier+1]}</text></svg>`;
+}
+function researchGate(index){
+ const {branch,tier,cost}=manuals[index];
+ if(game.study[branch]>tier)return '已研习';
+ if(game.build[1]<tier)return `需${numerals[tier]}级阁`;
+ if(game.study[branch]!==tier)return '先研前卷';
+ if(!afford(cost))return '资源不足';
+ return '';
+}
+function research(index){
+ if(!manuals[index]||game.ending||game.report||researchGate(index))return false;
+ const book=manuals[index];grant(book.cost);game.study[book.branch]++;
+ logEntry('book',`藏经阁研习《${book.name}》，门下弟子皆可修习。`);return true;
+}
+function showLibrary(branch=0,reader=-1,message=''){
+ const person=game.people[reader];
+ const tabs=schools.map((school,key)=>`<button data-act="shelf" data-id="${key}" data-reader="${reader}" aria-pressed="${branch===key}" style="--tone:${school.color}">${school.name}<small>${game.study[key]}/4</small></button>`).join('');
+ const books=schools[branch].books.map((name,tier)=>{
+  const index=branch*4+tier,{cost}=manuals[index];
+  const known=game.study[branch]>tier,gate=researchGate(index),points=person?.practice[index]||0;
+  const costLabel=`银两 ${-cost[0]} · 灵气 ${-cost[3]} · 藏经阁${numerals[tier]}级`;
+  const sub=known?(person?`熟练度 ${points} / 100`:`第${numerals[tier+1]}卷 · ${tier?'门派藏书':'入门功法'}`):costLabel;
+  let control=`<button class="btn" data-act="research" data-id="${index}" data-reader="${reader}" ${gate?'disabled':''}>${gate||'研习'}</button>`;
+  if(known){
+   control=person&&person.manual!==index?`<button class="btn light" data-act="equip" data-id="${index}" data-reader="${reader}">设为主修</button>`:`<b class="known">${icon('check')}${person?'主修中':'已研习'}</b>`;
+  }
+  return `<div class="volume ${known?'':'locked'}">${bookCover(index)}<div class="bio"><h3>${name}</h3><p>${artEffect(index,points)}${points<100?` · 练满 +${artPower(index,100)}${branch===2?'%':''}`:''}</p><small>${sub}</small>${known&&person?meter(points):''}</div>${control}</div>`;
+ }).join('');
+ panel(person?`${person.name} · 选择主修`:'藏经阁 · 研习功法',`<div class="shelf-info"><strong>藏经阁${numerals[game.build[1]]}级</strong><span>银两 ${format(game.stock[0])}　灵气 ${format(game.stock[3])}</span></div><div class="school-tabs">${tabs}</div>${books}
+ <div class="shelf-note" role="status">${message||(person?'仅主修功法生效，换修保留各卷熟练度。':'各系按卷研习，全门共享。点选弟子，在「所学功法」中选择主修。')}</div>
+ <footer>${person?`<button class="btn light" data-act="person" data-id="${reader}">返回弟子详情</button>`:'<button class="btn light" data-act="build" data-id="1">查看藏经阁</button><button class="btn" data-act="close">返回山门</button>'}</footer>`,true);
+}
+function equip(index,reader){
+ const person=game.people[reader],book=manuals[index];
+ if(!person||!book||game.study[book.branch]<=book.tier||game.report||game.ending)return;
+ person.manual=index;person.practice[index]??=0;
+ logEntry('book',`${person.name}改修《${book.name}》。`);refresh();showPerson(reader,`已将《${book.name}》设为主修。`);
+}
+function showTrial(index){
+ const person=game.people[index];if(!ready(person))return;
+ const choices=[false,true].map(ward=>{
+  const {success,failure,deviation}=odds(person,ward),short=ward&&game.stock[3]<wardCost;
+  return `<div class="trial"><div class="trial-head"><strong>${ward?`灵气护脉 · ${wardCost} 点`:'自行运功 · 无消耗'}</strong><button class="btn ${ward?'':'light'}" data-act="attempt" data-id="${index}" data-ward="${ward}" ${short?'disabled':''}>${short?'灵气不足':ward?'护脉突破':'自行突破'}</button></div>
+  <div class="chance-labels"><span class="up">成功 ${success}%</span><span class="gold">未成 ${failure}%</span><span class="down">走火入魔 ${deviation}%</span></div><div class="chance-bar"><i style="width:${success}%"></i><i style="width:${failure}%"></i></div></div>`;
+ }).join('');
+ panel(`${person.name} · 突破境界`,`<div class="shelf-info"><strong>${stages[person.level]} → ${stages[person.level+1]}</strong><span>灵气 ${format(game.stock[3])}</span></div>${choices}<p class="notice">成功：晋升一境，修为重新积累，声望 +20。<br>未成：保留 80% 修为。<br>走火入魔：保留 55% 修为，忠诚 −8，暂停差事两个月。修为保留值向下取整。</p><footer><button class="link" data-act="person" data-id="${index}">暂缓突破</button></footer>`);
+}
+function showPerson(index,message='',outcome=''){
+ const person=game.people[index],{name,sex,age,loyalty,bone,mind,level,exp,job,trait,manual,rest}=person;
+ const book=manuals[manual],points=mastered(person),chance=level<4?odds(person):null;
+ const availableQi=forecast().delta[3]+game.stock[3]-monthlyJob(person).delta[3];
+ const estimates=jobs.map((label,task)=>{
+  const item=monthlyJob(person,task),half=task===0&&availableQi+item.delta[3]<0;
+  const {xp,skill}=gains(person,item,half);
+  const tips=[xp?`修为 +${xp}`:'',skill?`熟练 +${skill}`:'',...item.delta.map((amount,key)=>amount?resourceNames[key]+' '+colored(amount):''),half?'灵气不足':''].filter(Boolean);
+  return `<button class="choice ${job===task?'selected':''}" data-act="assign" data-id="${index}" data-job="${task}" aria-pressed="${job===task}"><b>${icon(jobIcons[task])}${label}</b><small>${tips.join('<br>')||'已圆满'}</small></button>`;
+ }).join('');
+ panel('弟子详情',`${outcome?`<div role="status" class="notice trial-result ${rest?'down':''}">${outcome}</div>`:''}<div class="profile">${portrait(person)}<div class="profile-info"><h3>${name}${gradeBadge(person)}<small>资质</small></h3><p>${sex}　·　${traits[trait]}　·　${stages[level]}</p><p>${level===4?'修为圆满':`修为 ${exp} / ${limits[level]}　→ ${stages[level+1]}`}</p>${progress(person)}</div></div>
+ <div class="attrs">${bar('根骨',bone)}${bar('悟性',mind)}${bar('忠诚度',loyalty)}${bar('年龄 / 寿元',age,lifespans[level],' 岁')}</div>
+ ${chance&&!rest?`<div class="break-line"><span>突破成功率 <b>${chance.success}%</b> · 走火风险 <em class="down">${chance.deviation}%</em></span><button class="btn" data-act="trial" data-id="${index}" ${ready(person)?'':'disabled'}>${ready(person)?'突破境界':'修为未满'}</button></div>`:''}
+ <div class="orders"><h3>所学功法</h3><button class="link training-title" data-act="shelf" data-id="${book.branch}" data-reader="${index}">更换主修${icon('right')}</button></div>
+ <div class="training">${bookCover(manual)}<div><small>熟练度 ${points} / 100</small><b>${schools[book.branch].name} · ${book.name}</b>${meter(points)}<span class="effect">${artEffect(manual,points)}　·　每 25 熟练度再提升一档</span></div></div>
+ ${rest?`<div class="notice down">走火入魔，尚需调息 ${rest} 个月。期间只消耗日常银粮，期满后自动恢复${jobs[job]}。</div>`:`<div class="orders"><h3>分配任务</h3><small>每月收益 · 不含日常开销</small></div><div class="assign">${estimates}</div>`}
+ ${message||!rest?`<p class="msg" role="status">${message||`当前差事：${jobs[job]}　·　点选即可更换`}</p>`:''}`);
+}
+function assign(index,job,fromPanel=false){
+ const person=game.people[index];
+ if(person.rest)return;
+ if(person.job!==job){person.job=job;logEntry(jobIcons[job],`${person.name}领命，${['潜心修炼','留山劳作','下山历练'][job]}。`);refresh()}
+ const message=`已安排${person.name}${jobs[job]}，本月生效。`;
+ if(fromPanel){showPerson(index,message);modal.querySelector(`[data-job="${job}"]`).focus({preventScroll:true})}else notify(message);
+}
+function showRecruit(note=''){
+ const full=game.people.length>=cap();
+ panel('招募弟子',`<p class="intro">每月初有新人登山拜师。　弟子 ${game.people.length} / ${cap()}　·　银两 ${format(game.stock[0])}</p>
+ ${full?'<p class="notice">客舍已满，升级客舍可增加两个名额。</p>':''}
+ ${candidates().map((person,index)=>{
+  const hired=game.hired.includes(person.name),cost=price(person),poor=game.stock[0]<cost;
+  return `<div class="candidate">${portrait(person)}<div class="bio"><h3>${person.name}${gradeBadge(person)}</h3>${person.sex} · ${person.age}岁 · ${traits[person.trait]} · ${stages[person.level]}<br>根骨 ${person.bone}　悟性 ${person.mind}　忠诚 ${person.loyalty}</div><button data-act="hire" data-id="${index}" class="btn" ${hired||full||poor?'disabled':''}>${hired?'已入门':`${poor?'银两不足':'招募'} · ${cost} 两`}</button></div>`;
+ }).join('')}<p class="msg" role="status">${note||'甲等资质修炼最快，根骨越高越擅长劳作。'}</p>`,true);
+}
+function hire(index){
+ const person=candidates()[index];
+ if(!person||game.people.length>=cap()||game.stock[0]<price(person)||game.people.some(member=>member.name===person.name))return;
+ game.stock[0]-=price(person);game.hired.push(person.name);game.people.push(person);
+ logEntry('people',`${person.name}拜入门下，安家费 ${price(person)} 两。`);refresh();showRecruit(`${person.name}已入门，正在修炼。`);
+}
+function upgradeCost(index){const level=game.build[index];return [-180*level,0,0,-25*level]}
+function showBuilding(index){
+ const [name,left,top,width,height,description,effect]=sites[index],level=game.build[index],cost=upgradeCost(index),full=level===5;
+ panel(`${name} · ${numerals[level]}级`,`<canvas id="detailView" width="900" height="268" class="building-img"></canvas><p class="intro">${description}</p>
+ ${index===1?`<button class="btn study-link full" data-act="library">${icon('book')}研习功法 · 已解锁 ${game.study.reduce((sum,total)=>sum+total,0)} / ${manuals.length}${icon('right')}</button>`:''}
+ <h3>当前效果</h3><p class="up">${effect(level)}</p>${full?'<p class="notice">此处建筑已达五级。</p>':`<h3>升至${numerals[level+1]}级</h3><p>${effect(level+1)}</p><div class="notice">消耗 ${-cost[0]} 两银子、${-cost[3]} 点灵气<br>现有银两 ${format(game.stock[0])}，灵气 ${format(game.stock[3])}</div><footer><button class="btn" data-act="upgrade" data-id="${index}" ${afford(cost)?'':'disabled'}>${afford(cost)?'升级'+name:'资源不足'}</button></footer>`}`);
+ const canvas=one('#scene'),view=one('#detailView'),frame=(height+5)*canvas.height/100,span=frame*view.width/view.height;
+ view.getContext('2d').drawImage(canvas,Math.max(0,Math.min(canvas.width-span,left/100*canvas.width-span/2)),(top-1)*canvas.height/100,span,frame,0,0,view.width,view.height);
+}
+function upgrade(index){
+ const cost=upgradeCost(index);if(!afford(cost)||game.build[index]>=5)return;
+ grant(cost);game.build[index]++;const text=`${sites[index][0]}升至${numerals[game.build[index]]}级。`;
+ logEntry('temple',text);checkEnding();refresh();modal.close();if(game.ending)showEnding();else notify(text);
+}
+function budget(){
+ const {delta,base,tasks,short,lowQi}=forecast();
+ panel('每月收支',`<p class="intro">每名弟子每月消耗银两 5、粮草 9。资源栏旁的数字为本月预计净变化，不含江湖事件和突破奖励。</p>
+ <h3>山门产出与日常开销相抵</h3><p class="bodytext">${changes(base)||'收支相抵'}</p>
+ <h3>弟子差事</h3>${tasks.map((task,index)=>`<div class="statline"><span>${game.people[index].name}</span><span>${changes(task.delta)||(game.people[index].rest?'调息中':'已圆满')}</span></div>`).join('')}
+ <h3>预计净变化</h3>${facts(delta)}
+ ${short?'<p class="notice down">银两或粮草不足，建议改派弟子劳作。连续短缺三个月，门派覆灭。</p>':''}${lowQi?'<p class="notice">灵气不足，本月修炼收益减半。</p>':''}`);
+}
+function goals(){
+ return `${bar('江湖声望',game.stock[2],3000)}${bar('宗师及以上弟子',masters(),2,' 人')}${bar('达到三级的建筑',game.build.filter(level=>level>=3).length,5,' 座')}`;
+}
+function showGoal(){
+ panel('十年之约',`<p class="intro">执掌青冥山门，在十年内位列江湖第一。声望决定排名，登顶还需两名弟子达到宗师或更高境界，五座建筑均达三级。</p><div class="season-info"><b class="up">江湖第 ${ranking()} 名</b><small>还剩 ${120-game.month} 个月</small></div>${goals()}<p class="notice">连续三个月银两或粮草入不敷出且耗尽库存，山门便会覆灭。当前连续短缺：${game.shortage} 个月。</p><footer><button class="btn light" data-act="guide">掌门手札</button></footer>`);
+}
+function guide(){
+ panel('掌门手札',`<div class="bodytext"><h3>一、执掌山门</h3>十年共 120 个月。声望达到 3,000，培养两名宗师，将五座建筑全部升到三级，即可成为天下第一大派。点击江湖排名查看进度。
+ <h3>二、因材施教</h3>点击弟子查看详情、分配任务，也可直接使用名册里的差事菜单。修炼消耗 8 灵气，资质与悟性影响修为；劳作赚取银粮，根骨越高收益越多；下山历练消耗 12 银两和 4 粮草，带回声望与修为。
+ <h3>三、藏经阁研习</h3>内功、剑法、拳掌、轻功各四卷，首卷已开放。花费银两和灵气，按卷研习后全门共享。弟子每次主修一卷，换修不丢失熟练度。修炼和历练都能积累熟练度，每满 25 点提升一次功法加成。修为与主修均满时，修炼不再消耗灵气。
+ <h3>四、突破境界</h3>${stages.join(' → ')}。修为满后点选弟子，选择「突破境界」。根骨、悟性、资质、熟练度、主修拳掌和丹房等级影响成功率。可花 ${wardCost} 灵气护脉。突破可延寿、声望 +20；失败损失部分修为，走火入魔还会损失忠诚并调息两个月。
+ <h3>五、性情与忠诚</h3>沉稳、清冷者静修更快，勤勉者增产粮草，其他性格擅长历练。每月足额供养增加 1 点忠诚度。忠诚低于 60 时，差事主要收益降至约四分之三。每过一年，弟子年长一岁。
+ <h3>六、量入为出</h3>点击资源查看收支，点击山景中的匾额升级建筑。灵气不足时修炼收益减半；若银两或粮草见底且无法支付，当月声望 −30、全员忠诚 −15，连续三个月则门派覆灭。点击「推进一月」结算，有江湖事件时须作出抉择。</div><footer><button class="btn" data-act="goal">查看十年之约</button></footer>`);
+}
+function facts(delta){return `<div class="facts">${delta.map((amount,index)=>`<div class="fact">${resourceIcon(index)}${resourceNames[index]}<b class="num">${colored(amount)}</b></div>`).join('')}</div>`}
+function showReport(){
+ const report=game.report,event=events[report.event];
+ const gained=report.xp.map((amount,index)=>{
+  const skill=report.skill?.[index]||0;
+  return amount||skill?`${game.people[index].name}　${[amount?`修为 +${amount}`:'',skill?`熟练度 +${skill}`:''].filter(Boolean).join(' · ')}`:'';
+ }).filter(Boolean).join('<br>');
+ panel(`${dateText(report.month)}　月结`,`${facts(report.actual)}${gained?`<div class="summary-list portrait-note">${gained}</div>`:''}
+ ${report.notes.length?`<div class="summary-list">${report.notes.map(text=>`<p>${text}</p>`).join('')}</div>`:''}
+ ${event?`<section class="event"><h3><span class="stamp">事</span>江湖事件 · ${event[0]}</h3><p class="intro">${event[1]}</p>${event.slice(2).map(([label,delta],index)=>`<button class="choice" data-act="event" data-id="${index}" ${afford(delta)?'':'disabled'}><b>${label}</b><small>${changes(delta)}${afford(delta)?'':'（不足）'}</small></button>`).join('')}</section>`:`<footer><button class="btn" data-act="finish">${game.ending?'查看结局':'进入'+months[game.month%12]}</button></footer>`}`,false,true);
+}
+function finishReport(choice){
+ if(!game.report)return;
+ const event=events[game.report.event];let message='';
+ if(event){
+  const picked=event[choice+2];if(!picked||!afford(picked[1]))return;
+  grant(picked[1]);message=picked[2];logEntry('flag',message,game.report.month);
+ }
+ game.report=null;checkEnding();refresh();modal.close();if(game.ending)showEnding();else if(message)notify(message);
+}
+function showEnding(){
+ const [title,text]={win:['天下第一大派','十年之约已成。青冥弟子名满江湖，各派共尊青冥山门为天下第一。'],collapse:['门派覆灭','连续三个月银粮短缺，弟子四散，山门终归沉寂。'],timeout:['十年期满','十年已过，青冥山门未能登顶江湖。山中薪火尚存，待后来者再续前缘。']}[game.ending];
+ panel(title,`<p class="intro">${text}</p><h3>执掌 ${game.month} 个月 · 江湖第 ${ranking()} 名</h3>${goals()}<footer><button class="btn light" data-act="history">查看纪事</button><button class="btn" data-act="restart">重开山门</button></footer>`,false,true);
+}
+function settings(){
+ panel('游戏设置',`<p class="intro">${canSave?'进度会自动保存在当前浏览器中，重新打开即可继续。':'当前浏览器不允许保存，关闭页面会丢失进度。'}</p><label class="check"><input type="checkbox" id="quick" ${game.quick?'checked':''}>无事件或要事时，简略显示月结</label><div class="sep"></div><p class="bodytext">${dateText(game.month)}　·　门下弟子 ${game.people.length} 人</p><footer><button class="btn light" data-act="confirm">重新开局</button><button class="btn" data-act="close">返回山门</button></footer>`);
+}
+function restart(){game=freshGame();modal.close();refresh();notify('青冥山门，今日重开。')}
+const actions={
+ close:()=>{modal.close();if(game.ending)showEnding()},guide,settings,goal:showGoal,budget,
+ library:()=>showLibrary(),shelf:(branch,button)=>showLibrary(branch,Number(button.dataset.reader)),
+ research:(index,button)=>{
+  if(!research(index))return;
+  refresh();showLibrary(manuals[index].branch,Number(button.dataset.reader),`研习成功，《${manuals[index].name}》已向全门开放。`);
+ },
+ equip:(index,button)=>equip(index,Number(button.dataset.reader)),trial:showTrial,
+ attempt:(index,button)=>{
+  const result=attempt(index,button.dataset.ward==='true');if(!result)return;
+  refresh();if(game.ending)showEnding();else showPerson(index,'',result);
+ },
+ person:index=>showPerson(index),assign:(index,button)=>assign(index,Number(button.dataset.job),true),
+ recruit:()=>showRecruit(),hire,build:showBuilding,upgrade,next:advance,
+ finish:()=>finishReport(),event:finishReport,restart,
+ history:()=>panel('山门纪事',entries(game.logs),true),
+ confirm:()=>panel('重新开局',`<p>现有山门的进度将被替换，此操作无法撤销。</p><footer><button class="btn light" data-act="settings">取消</button><button class="btn danger" data-act="restart">确定重开</button></footer>`),
+ scenic:()=>{
+  const hidden=one('.view').classList.toggle('quiet');one('#scenic').setAttribute('aria-pressed',hidden);one('#scenic').innerHTML=icon('eye')+(hidden?'返回':'赏景');
+ }
+};
+document.addEventListener('click',event=>{
+ if(event.target.closest('.duty'))return;
+ const button=event.target.closest('[data-act]');if(!button||button.disabled)return;
+ const action=button.dataset.act,index=Number(button.dataset.id);
+ actions[action](index,button);
+});
+document.addEventListener('change',event=>{
+ const input=event.target;
+ if(input.matches('[data-person]'))assign(Number(input.dataset.person),Number(input.value));
+ if(input.id==='quick'){game.quick=input.checked;saveGame()}
+});
+modal.addEventListener('cancel',event=>{event.preventDefault();if(modal.dataset.locked!=='yes')actions.close()});
+modal.addEventListener('click',event=>{if(event.target===modal&&modal.dataset.locked!=='yes')actions.close()});
+window.addEventListener('resize',renderSites);
+refresh();if(game.report)showReport();else if(game.ending)showEnding();
+</script>
+</body>
+</html>
