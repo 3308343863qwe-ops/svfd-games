@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e20">
+<title>星纹决斗</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f6d599;--line:#987544;--ink:#080f21;--blue:#74dcff;--serif:'Songti SC','STSong','Noto Serif CJK SC','SimSun',serif;--header:clamp(62px,7.8vh,82px);--unit:min(1vw,1.45vh)}
+body{margin:0;background:#060b19;color:#eee8d9;font:15px/1.5 system-ui,'Noto Sans CJK SC',sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible{outline:2px solid #fff2a7;outline-offset:4px}button:not(:disabled):hover{filter:brightness(1.16)}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);color:var(--gold)}svg{display:block;overflow:visible;pointer-events:none}svg.icon{height:1.32em;width:1.32em;flex:none}button svg{pointer-events:none}
+#app{height:100vh;height:100dvh;position:relative;isolation:isolate;overflow:hidden}
+#sky{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 48% 42%,#223957,#090f24 74%)}#sky>svg{height:100%;width:100%}
+header,.brand,nav,nav button,.tools,.coins,.iconBtn,.flex{display:flex;align-items:center;justify-content:center}
+header{height:var(--header);background:linear-gradient(180deg,#080e1d,#0a1123f2);box-shadow:0 3px 18px #030817aa;position:relative;z-index:9;border-bottom:1px solid #95764599;padding:0 3.1vw;justify-content:space-between}
+header:after{position:absolute;content:'';inset:auto 0 3px;height:1px;background:linear-gradient(90deg,#97764377,transparent 25% 75%,#97764377);pointer-events:none}
+.brand{gap:12px;color:var(--gold);font:bold clamp(22px,2vw,32px) var(--serif);letter-spacing:.12em;white-space:nowrap;text-shadow:0 2px 8px #b8814140}.brand svg{width:1.7em;height:1.7em;filter:drop-shadow(0 0 7px #f2c67c4a)}
+nav{position:absolute;left:50%;transform:translateX(-50%);height:100%;gap:clamp(6px,1.7vw,38px)}nav button{position:relative;height:100%;color:#b7bfd3;gap:.52em;font:600 clamp(15px,1.18vw,19px) var(--serif);letter-spacing:.08em;padding:0 1.1vw;white-space:nowrap}nav button.active{color:var(--gold);background:linear-gradient(transparent 10%,#f3b95b15);text-shadow:0 0 12px #ffb04066}nav button.active:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#ecc076 22% 78%,transparent)}nav button.active:before{content:'';position:absolute;bottom:-4px;transform:rotate(45deg);height:7px;width:7px;background:#ffe4a5;box-shadow:0 0 10px #ffbd4f}
+.tools{gap:clamp(12px,1.45vw,26px);color:#d9c8a7}.coins{gap:9px;color:var(--gold);font:bold 19px Georgia,serif;letter-spacing:.04em;margin-right:.4vw}.coins svg{width:26px;height:26px}.iconBtn{min-width:34px;min-height:40px;font-size:18px}.iconBtn:hover,nav button:hover{color:#ffe6ad}
+main{height:calc(100% - var(--header));position:relative}#battle{height:100%;position:relative;user-select:none}
+.lane,.player,.pile,.division,.grip,.status{position:absolute;transform:translate(-50%,-50%)}.rival{top:25.4%}.ally{top:60.6%}.lane{left:50%;display:flex;align-items:center;justify-content:center;gap:calc(1.68 * var(--unit));z-index:2}.player{left:13.5%;text-align:center;z-index:3}.pile{left:86.5%;z-index:1}.division{left:50%;top:43.4%;width:100%;display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none}.division button{pointer-events:auto}.division>svg{width:96%;height:76px}.status{left:13.5%;top:50%;font:600 clamp(15px,1.25vw,20px) var(--serif);color:var(--gold);white-space:nowrap}
+.grip{left:50%;display:flex;justify-content:center;align-items:center}.grip.ally{top:84.7%;z-index:5;gap:var(--unit)}
+.goldButton,.darkButton{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:10px 24px;font:700 16px var(--serif);letter-spacing:.07em;white-space:nowrap;color:#39220d;background:linear-gradient(#fff0be,#ebc580 44%,#ce9650);box-shadow:inset 0 0 0 2px #936334,inset 0 0 0 4px #ffe5a4,0 4px 15px #0007;border-radius:5px}
+.darkButton{background:linear-gradient(#233452,#101a32);box-shadow:inset 0 0 0 1px #a58653,inset 0 0 0 4px #101b30;color:var(--gold)}.goldButton:disabled,.darkButton:disabled{opacity:.58;filter:grayscale(.55)}
+#end{position:absolute;top:50%;left:86.5%;transform:translate(-50%,-50%);width:clamp(148px,13vw,222px);height:clamp(52px,6.5vh,72px);font-size:clamp(18px,1.52vw,25px)}
+#sky{overflow:hidden}#sky canvas{position:absolute;width:100%;height:100%;inset:0}#sky .orrery{position:absolute;top:calc(var(--header) + (100% - var(--header)) * .434);left:50%;width:min(79vw,112vh);height:auto;transform:translate(-50%,-50%);opacity:.74}
+#sky:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 54%,#03061655 99%),linear-gradient(transparent 77%,#02071683)}
+.portrait{position:relative;width:calc(10.4 * var(--unit));aspect-ratio:1;margin:auto;display:block;filter:drop-shadow(0 6px 12px #0009)}.portrait svg{width:100%;height:100%}.hp{position:absolute;right:-1%;bottom:-3%;width:34%;height:34%;display:grid;place-items:center;color:#fff;font:700 calc(1.73 * var(--unit)) Georgia;text-shadow:0 2px 3px #4b0916;border-radius:50%;border:2px solid #ffda94;box-shadow:0 0 0 2px #37211b,0 4px 7px #0009,inset 0 0 0 3px #7f182e;background:radial-gradient(ellipse at 40% 24%,#ff6559,#bd1b3b 54%,#490e2c)}
+.player h3{font-size:clamp(15px,1.38vw,23px);color:#f6e5c2;letter-spacing:.09em;margin:calc(.95 * var(--unit)) 0 5px;text-shadow:0 1px 5px #000}.energy{gap:9px;font:700 clamp(15px,1.3vw,22px) Georgia;color:#c6eeff;text-shadow:0 0 8px #52baff}.gems{display:flex;gap:6px}.gems i{display:block;width:calc(.79 * var(--unit));aspect-ratio:1;transform:rotate(45deg);border:1px solid #50759c;background:#132643}.gems i.lit{background:conic-gradient(from 45deg,#2caaff,#0569e8,#83fcff,#fff,#2caaff);border-color:#a7f7ff;box-shadow:0 0 9px #28aaff}
+.tile{--rim:#d5b479;--accent:#78bfff;--rare:#f7dab0;display:block;position:relative;flex:none;container-type:inline-size;width:172px;aspect-ratio: .72;background:linear-gradient(132deg,#ffe5a5,#93642d 21%,#f8daa0 46%,#755329 71%,#ffc574);border-radius:7%;box-shadow:0 0 0 2px #100f19,0 8px 17px #010510b8;text-align:center;isolation:isolate;transition:box-shadow .18s,filter .18s}
+.tile.m{--accent:#76eaff;--enamel:#164a86}.tile.e{--accent:#ffac66;--enamel:#922d23}.tile.g{--accent:#80ffc1;--enamel:#126448}
+.tile.r0{--rare:#d9c6a4}.tile.r1{--rare:#64bcff}.tile.r2{--rare:#e791ff}.tile.r3{--rare:#ffbc33}
+.tile{background:linear-gradient(132deg,#fff4ce,var(--rare) 16%,#563f39 31%,var(--rare) 46%,#fff6cb 52%,var(--rare) 57%,#423448 74%,var(--rare) 88%,#fff2c5)}
+.cardFace{position:absolute;inset:1.6%;overflow:hidden;border-radius:6%;background:#0b1323;border:2px solid #162138;box-shadow:0 0 0 1px #654322}
+.cardFace:after{content:'';position:absolute;inset:1.6%;border:1px solid var(--accent);border-radius:4%;pointer-events:none;opacity:.68}
+.illustration{position:absolute;width:100%;height:70%;left:0;top:0;overflow:hidden;pointer-events:none}
+.cardFace:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 42%,#090f1c36 49%,#0f1629 64%,#080e1d 100%),radial-gradient(ellipse at center,transparent 46%,#01071c88 87%)}
+.titleLine,.effect,.kind,.stat,.mana,.jewel,.crest{position:absolute;z-index:2}
+.titleLine{top:51.8%;left:0;width:100%;font:bold 11.7cqw/1.44 var(--serif);white-space:nowrap;color:#fff6d9;letter-spacing:.04em;text-shadow:0 2px 3px #040616,0 0 4px #000;background:linear-gradient(95deg,var(--enamel),#0d1629 43%,#0d1629 57%,var(--enamel));border-block:1px solid var(--rare);box-shadow:0 -4px 12px #01061755}
+.effect{left:5%;right:5%;top:66%;height:21%;display:flex;align-items:center;justify-content:center;color:#f3f6ff;line-height:1.24;font-size:8.95cqw;text-wrap:balance}.kind{bottom:3.3%;width:100%;left:0;color:var(--accent);font:600 7.8cqw var(--serif);letter-spacing:.14em}
+.mana,.stat{width:25%;aspect-ratio:1;display:grid;place-items:center;font:bold 16cqw/1 Georgia,serif;color:#fff;text-shadow:0 2px 3px #041022,0 0 4px #000;isolation:isolate}
+.mana:before,.stat:before{content:'';position:absolute;z-index:-1;inset:4%;border:2px solid #ffe3a6;border-radius:50%;background:radial-gradient(ellipse at 46% 18%,#78eaff,#1875e2 44%,#14377d 76%);box-shadow:inset 0 0 0 2px #14274d,0 0 0 2px #654028,0 3px 5px #0008}
+.mana{top:-3%;left:-5%;font-size:17.8cqw}.mana:before{inset:7%;border-radius:22% 38% 22% 38%;transform:rotate(45deg);background:conic-gradient(from 15deg,#1f83dc,#093f92,#0764cb,#112c85,#24d6ff,#3c96ee)}
+.stat{bottom:-2.5%;width:24%;font-size:15.6cqw}.atk{left:-3%}.life{right:-3%}.atk:before{background:radial-gradient(ellipse at 40% 12%,#ffdc73,#d38b22 48%,#7a420f);box-shadow:inset 0 0 0 2px #713b16,0 0 0 2px #57361a,0 2px 4px #000c}.life:before{background:radial-gradient(ellipse at 40% 12%,#ff8b79,#d43046 47%,#730f2b);box-shadow:inset 0 0 0 2px #721729,0 0 0 2px #542321,0 2px 4px #000c}
+.jewel{height:auto;width:8.2%;aspect-ratio:1;right:7%;top:5%;transform:rotate(45deg);background:linear-gradient(135deg,white,var(--rare) 45%,#483564);box-shadow:0 0 0 1px #ffdc94,0 0 8px var(--rare)}
+.filigree{position:absolute;inset:0;height:100%;width:100%;z-index:1;color:var(--rare);stroke-width:1.15}
+.tile:not(.unit) .jewel{z-index:3}
+.unit .cardFace{border-color:var(--enamel)}
+.unit{width:calc(10.35 * var(--unit));aspect-ratio:.81}.unit .illustration{height:95%}.unit .cardFace:before{background:linear-gradient(transparent 51%,#080b180f 58%,#080d1bbf 76%,#050917 92%),radial-gradient(ellipse at center,transparent 50%,#090c2088 98%)}
+.unit .titleLine{top:auto;bottom:12.5%;font-size:11.6cqw;letter-spacing:.07em}.unit .titleLine:after{width:65%}.unit .jewel{right:46%;top:auto;bottom:4.5%;width:6%}.unit .stat{width:26%;font-size:17cqw}.unit.ready{box-shadow:0 0 0 2px #9efff5,0 0 9px 3px #43e4da9c,0 0 27px #38c8e377,0 8px 19px #000b}.unit.ready:after{content:'';position:absolute;left:40%;width:20%;height:2px;bottom:-4px;box-shadow:0 0 12px 3px #72fefb;background:white}
+.unit.resting{filter:saturate(.66) brightness(.82)}.unit .crest{top:-5%;left:38%;width:24%;aspect-ratio:1;color:#fff1a5;background:#1e3956;outline:2px solid #e8c584;border-radius:50%;display:grid;place-items:center;font-size:13cqw}.unit.shielded .cardFace{box-shadow:inset 0 0 14px 4px #68bfff,0 0 0 3px #84caff}.unit.shielded:before{content:'';position:absolute;inset:-6%;border:2px solid #8cdeff;border-radius:15%;box-shadow:0 0 12px #5abaff,inset 0 0 12px #80dfff}
+.back{position:relative;display:block;aspect-ratio:.7;background:radial-gradient(ellipse,#264781,#18274d 67%,#081126);width:calc(7.45 * var(--unit));flex:none;border-radius:7%;box-shadow:0 0 0 2px #0e1226,0 5px 13px #0009}.back>svg{width:100%;height:100%;position:absolute}
+.grip.rival{top:2.3%}.grip.rival .back{width:calc(7.2 * var(--unit));margin:0 calc(-1.12 * var(--unit));transform:translateY(calc(var(--curve) * -2%)) rotate(calc(var(--offset) * 5deg));transform-origin:center 25%}
+.pile .back{width:calc(6.28 * var(--unit));box-shadow:1px 2px #182445,2px 3px #ae8c55,3px 5px #152246,4px 6px #aa8b54,5px 8px #152242,6px 9px #a48a56,7px 11px #0b1324,7px 15px 20px #0009}
+.count{position:absolute;bottom:-17px;left:50%;transform:translateX(-45%);min-width:48%;background:#0c152a;line-height:1.25;border:1px solid #c2a16a;border-radius:20px;padding:2px 8px;font:bold clamp(15px,1.22vw,20px) Georgia;color:#fae5be;box-shadow:0 2px 5px #0009}
+.handCard{--lift:translateY(calc(var(--curve) * .7%));width:min(11.6 * var(--unit),(100dvh - var(--header)) * .165,67vw / var(--hand-size));transform:var(--lift) rotate(calc(var(--offset) * 3deg));transition:transform .22s,box-shadow .2s;transform-origin:50% 85%}
+.handCard.playable{box-shadow:0 0 0 1px #99e5ff,0 0 11px #31adff9e,0 8px 18px #010511}.handCard.unavailable .mana{filter:saturate(.42)}
+@media(hover:hover){.handCard:hover{z-index:12;transform:var(--lift) scale(1.25);box-shadow:0 0 0 2px #fff0c2,0 0 30px #4fa3ff99,0 17px 25px #02050ca6}.unit:hover{transform:translateY(-3px)}}
+.turnOrnament{width:67%!important;opacity:.9}.status{letter-spacing:.09em;display:flex;gap:10px;align-items:center}.status:before,.status:after{content:'';width:6px;height:6px;border:1px solid #d0aa68;transform:rotate(45deg)}
+.bottomTool{position:absolute;bottom:4%;color:#cec8bd;display:flex;gap:8px;align-items:center;font:600 clamp(14px,1.1vw,18px) var(--serif);letter-spacing:.08em;padding:9px 14px;min-height:44px}.bottomTool svg{color:var(--gold)}.history{left:3%}.difficulty{right:3%}.difficulty:after{content:'';width:7px;height:7px;border:solid #dcb878;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 0 0 4px}
+.tile.chosen,.portrait.target,.tile.target{z-index:7;outline:3px solid #fff1ab;outline-offset:4px;filter:drop-shadow(0 0 8px #f6ab36)}.tile.chosen{outline-color:#88ffeb}.unit.resting.target{filter:none}
+.division:has(.prompt) :is(.status,.turnOrnament,#end){visibility:hidden}
+.division .prompt{left:50%;width:max-content;max-width:97%;gap:12px;padding:0 8px 0 14px;color:#fff2cd;border-color:#ffcf71;box-shadow:0 0 14px #ffbf3928}
+.division .prompt b{color:#ffd574}.division .prompt button{min-width:44px;min-height:42px;border-left:1px solid #8697b944}
+.ally .unit.target{outline-color:#81ffcc;filter:drop-shadow(0 0 8px #49eab1)}.division .prompt.friendly{border-color:#81ffcc}.prompt.friendly b{color:#81ffcc}
+.prompt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 16px;background:#0b172df7;box-shadow:0 4px 18px #020718aa;border:1px solid #bc9e63;border-radius:6px;color:#ffebb4;white-space:nowrap}.prompt button{padding:6px;color:#a3dbff}.aura{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap;border:1px solid #6b9eaa;border-radius:20px;padding:2px 10px;background:#0d233b;color:#baf5ff}
+#notice{position:absolute;top:calc(var(--header) + 15px);left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;max-width:94%;width:max-content;color:#fff2d4;padding:11px 22px;background:#0a142bf7;box-shadow:0 4px 22px #01051288;border:1px solid #ba9761;border-radius:5px;text-align:center}#notice:empty,#overlay:empty{display:none}
+#overlay{position:absolute;inset:0;z-index:20;background:#030818c9;display:grid;place-items:center;backdrop-filter:blur(4px);padding:14px}.modal{position:relative;border:1px solid #bf9b5e;border-radius:10px;width:min(460px,100%);max-height:88dvh;overflow:auto;background:radial-gradient(ellipse at top,#23365a,#0e1a33 56%,#0b1428);padding:34px 28px 27px;box-shadow:inset 0 0 0 4px #0a1325,inset 0 0 0 5px #9b7d493d,0 20px 55px #0009;text-align:center;scrollbar-width:thin}.modal h2{font-size:25px;letter-spacing:.12em;margin:0 16px 16px}.modal .close{position:absolute;top:7px;right:7px;color:#dfc79d;width:44px;height:44px}.modal p{margin:8px auto 18px;line-height:1.75;color:#d3ddeb}.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}.modal .tile{margin:12px auto 24px;width:min(215px,58vw);pointer-events:none}.instructions,.entries{text-align:left;font-size:15px;line-height:1.75}.instructions b,.entries b{color:var(--gold)}.entries div{padding:8px;border-top:1px solid #91b1d822}.settings{display:flex;flex-direction:column;gap:13px}.summary{display:flex;align-items:center;justify-content:center;gap:10px;font:bold 21px Georgia;color:var(--gold)}.summary svg{width:28px}
+.library{height:100%;max-width:1550px;margin:auto;display:flex;padding:clamp(16px,3vw,48px) 4vw 24px;gap:32px}.catalog{flex:1;min-width:0;display:flex;flex-direction:column}.library h2,.packPage h2{font-size:clamp(25px,2.3vw,39px);letter-spacing:.14em;text-shadow:0 2px 15px #000}.libraryTitle,.filters,.deckTop,.deckRow,.filterTabs,.packCost{display:flex;align-items:center;gap:14px}.libraryTitle{justify-content:space-between}.libraryTitle span,.packPage p,.deckBox small{color:#b9c7de}.filters{margin:16px 0 4px;padding:0 0 15px;border-bottom:1px solid #deb27660;justify-content:space-between}.filterTabs{gap:6px}.filterTabs button,select{border:1px solid #839abe42;background:#0c1832bc;color:#bccde5;min-height:42px;border-radius:4px;padding:6px 16px;font-size:15px}.filterTabs button.current{color:#ffe2a0;border-color:#cca465;background:#49392899}.filterTabs button:before{content:'';display:inline-block;width:8px;height:8px;background:var(--dot);transform:rotate(45deg);margin-right:9px}.filterTabs button:first-child:before{display:none}.gallery,.deckList,.packPage{overflow:auto;scrollbar-width:thin;scrollbar-color:#9a815d #0f182c66;overscroll-behavior:contain}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));align-content:start;gap:30px 24px;padding:26px 16px}.galleryItem{text-align:center}.galleryItem .tile{width:100%;max-width:215px;margin:auto}.galleryItem .tile:hover,.reveal .tile:hover{transform:translateY(-5px)}.quantity{display:block;color:#e6cf9f;font-size:14px;margin-top:13px;letter-spacing:.05em}.missing .tile{filter:grayscale(.9) brightness(.66)}.missing .quantity{color:#a8b1c5}.empty{grid-column:1/-1;text-align:center;margin:40px 0;color:#cfd7e7}
+.deckBox{width:292px;display:flex;flex-direction:column;padding:20px 16px;background:linear-gradient(#182b48e8,#081226e6);border:1px solid #bb9864;border-radius:9px;box-shadow:inset 0 0 0 4px #0a142a,0 10px 28px #0006}.deckTop{justify-content:space-between;font:700 20px var(--serif);color:var(--gold)}.deckList{flex:1;margin:14px 0}.deckRow{background:linear-gradient(100deg,#142143,#15284277);border:1px solid #a3c7ff29;border-radius:5px;margin-bottom:5px;gap:8px;min-height:42px;width:100%;padding-right:9px;position:relative;overflow:hidden}.deckRow .illustration{position:relative;width:43px;height:41px}.deckRow strong{color:#8ddfff;min-width:16px}.deckRow span{margin-left:auto;color:var(--gold)}.deckRow b{font-size:21px;font-weight:400}.deckBox .actions{gap:8px;margin-top:10px}.deckBox .actions button{padding:10px 15px;flex:1}.mobileToggle{display:none}.deckBox small{text-align:center}.deckBox .goldButton:disabled{opacity:.62}
+.packPage{height:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:15px;padding:32px 4vw}.packPage:before,.packPage:after{content:'';margin:auto}.packPage p{line-height:1.85;letter-spacing:.05em}.packPage .goldButton{min-width:210px;font-size:19px;min-height:55px}.packPage .goldButton svg{width:24px}.packPage .actions{margin-top:6px}.booster{position:relative;display:grid;place-items:center;margin:26px auto;width:min(245px,28vh,55vw);aspect-ratio:.68;isolation:isolate;filter:drop-shadow(0 14px 32px #040820) drop-shadow(0 0 26px #52aeff44)}.booster>.back{width:100%;height:100%;box-shadow:inset 0 0 38px #4e92fe80,0 0 0 2px #ebca88;background:radial-gradient(ellipse,#1a81bf,#244488 42%,#211b4a 82%)}.booster:before,.booster:after{content:'';position:absolute;left:-2%;width:104%;height:6%;border:1px solid #f9d390;background:repeating-linear-gradient(90deg,#84603f,#ecca8a 2px,#a27949 4px);z-index:1;box-shadow:0 3px 4px #0006}.booster:before{top:-1%}.booster:after{bottom:-1%}.booster>svg{position:absolute;width:48%;filter:drop-shadow(0 0 12px #ffc765)}.reveal{margin:30px auto;display:flex;justify-content:center;gap:clamp(16px,2vw,32px);width:min(100%,1170px);flex-wrap:wrap}.reveal .galleryItem{width:min(16.6vw,205px)}.reveal .tile{width:100%}.reveal .quantity{color:var(--rare)}
+.tile:not(.r0) .cardFace{box-shadow:0 0 0 2px var(--rare),0 0 12px var(--rare)}.tile:not(.r0) .filigree{color:color-mix(in srgb,var(--rare) 70%,white)}.tile.r3{background:linear-gradient(138deg,#fff8d2,#f88812,#ffffd4 40%,#a43412 74%,#ffd468)}.tile.r3 .cardFace:after,.tile.r2 .cardFace:after{box-shadow:inset 0 0 12px color-mix(in srgb,var(--rare) 45%,transparent);border-color:var(--rare)}.tile.r3 .titleLine{color:#ffe59b}.tile.r2 .titleLine{color:#f8dcff}.tile:not(.unit) .jewel{right:5%;top:4%;width:17%;transform:none;background:#081629db;box-shadow:0 0 0 1px var(--rare),0 0 8px #101927;border-radius:50%;color:var(--accent)}.jewel svg{width:100%;height:100%}.tile:not(.unit) .jewel:after{content:'';position:absolute;width:26%;height:26%;background:var(--rare);box-shadow:0 0 6px var(--rare);transform:rotate(45deg);bottom:-9%;left:37%}
+.effects{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden}.effects .ghost{margin:0;position:absolute;pointer-events:none;z-index:2}.burst{position:absolute;z-index:4;transform:translate(-50%,-50%);font:900 clamp(26px,3vw,46px)/1 Georgia,serif;color:#fff5cc;text-shadow:0 2px 3px #600c27,0 0 8px #da1b20,0 0 16px #fa4a33;white-space:nowrap}.burst.heal,.burst.boost{color:#d6ffdd;text-shadow:0 0 8px #088452,0 1px 14px #23ffaa}.burst.block{font:700 20px var(--serif);color:#cff9ff;text-shadow:0 0 12px #187dea}.banner{position:absolute;left:50%;top:43.4%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:14px;white-space:nowrap;width:min(56%,540px);background:linear-gradient(90deg,transparent,#0b1c39e6 23% 77%,transparent);border-image:linear-gradient(90deg,transparent,#d4b477,transparent) 1;border-block:1px solid;padding:10px 0;color:#ffebbe;letter-spacing:.22em;font:700 clamp(17px,2vw,28px) var(--serif);text-shadow:0 0 10px #ffbe58aa}.banner svg{height:1.45em}.result h2{font-size:34px}.result>svg{width:96px;margin:-6px auto 10px;filter:drop-shadow(0 0 15px #ffc65980)}.result{background:radial-gradient(ellipse at top,#47395a,#182642 46%,#0c172a 88%)}.result .summary{font-size:23px}.motion .result,.motion .reveal .galleryItem{animation:reveal .45s var(--delay,0s) backwards ease-out}@keyframes reveal{from{opacity:0;transform:translateY(20px) scale(.92) rotateY(55deg)}}
+.condition{position:absolute;top:8%;left:7%;color:#d9ffff;background:#092444f5;border:1px solid #89eaff;border-radius:4px;font:700 10cqw/1.5 sans-serif;padding:0 4%;z-index:4}.routes{display:grid;gap:10px}.libraryTitle .presets{padding:7px 12px;min-height:41px;font-size:15px;margin-left:auto;margin-right:8px}
+</style>
+<style id="responsive">
+@media(max-width:1100px){
+  header{padding:0 2vw}.brand{letter-spacing:.05em;gap:6px}.tools{gap:8px}nav{gap:5px}nav button{padding:0 9px;gap:5px}.coins{font-size:17px;gap:5px}.library{padding:24px 2.5vw;gap:16px}.gallery{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:28px 20px}.deckBox{width:250px}.filterTabs button,select{padding:6px 10px}
+}
+@media(max-width:920px){
+  nav button svg.icon{display:none}.tools{gap:4px}.brand{font-size:20px}.library{gap:12px}.deckBox{width:235px;padding:14px 12px}.filterTabs button:before{display:none}.grip.ally .effect{font-size:8cqw}.bottomTool{padding-inline:5px}
+}
+@media(max-width:760px) and (orientation:portrait){
+  :root{--header:100px;--arena:calc(100dvh - var(--header));--unit:min(1.55vw,.82dvh)}
+  header{display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr 46px;padding:0 13px}
+  .brand{font-size:21px;justify-content:start;letter-spacing:.09em}.brand svg{width:33px;height:33px}.coins{margin:0 6px 0 0}.coins svg{width:22px;height:22px}
+  .tools{grid-area:1/2;gap:0}.iconBtn{min-width:44px;min-height:44px}.tools .iconBtn{font-size:16px}
+  nav{grid-row:2;grid-column:1/-1;position:static;transform:none;gap:0;border-top:1px solid #95764533}nav button{flex:1;gap:5px;font-size:14px;letter-spacing:0;padding:0 3px}nav button svg.icon{display:block;width:17px;height:17px}
+  #sky canvas{width:145%;left:-24%}#sky .orrery{width:128vw;top:calc(var(--header) + (100% - var(--header)) * .36)}
+  .player,.pile,.grip.rival{top:6.3%}.player.ally,.pile.ally{top:62.8%}
+  .player{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;align-items:center;justify-items:start;column-gap:12px;left:4.4%;transform:translateY(-50%)}.portrait{grid-row:1/3;width:clamp(46px,var(--arena) * .081,72px)}.hp{width:42%;height:42%;font-size:15px;border-width:1px}.player h3{font:700 14px/1.1 var(--serif);margin:0;letter-spacing:.08em;align-self:end}.energy{font-size:14px;line-height:1;align-self:start;margin-top:7px;gap:6px}.gems{gap:4px}.gems i{width:6px}.player:has(.gems i:nth-child(6)) .gems{gap:3px}.player:has(.gems i:nth-child(6)) .gems i{width:5px}.aura{top:calc(100% + 2px);font-size:11px;padding:0 8px;left:78%}.player.ally .aura{left:130%;top:25%;font-size:12px;padding:4px 8px}
+  .pile{left:89.8%;width:48px;display:flex;justify-content:center}.pile .back{width:clamp(27px,4.1dvh,40px);box-shadow:2px 3px #aa8652,4px 5px #152746,5px 6px #ad8650,6px 9px 12px #0009}.count{font-size:13px;padding:0 6px;bottom:-10px}.grip.rival{left:63.5%}.grip.rival .back{width:min(8.4vw,4dvh);margin:0 max(-1.9vw,-1dvh);transform-origin:center 75%}.grip.rival:has(>div:nth-child(7)) .back{margin:0 max(-2.4vw,-1.2dvh)}
+  .lane{gap:min(3.7vw,2dvh);width:100%;pointer-events:none}.lane.rival{top:23%}.lane.ally{top:49%}
+  .lane .unit{pointer-events:auto;width:min(24vw,var(--arena) * .126)}.lane:has(.unit:nth-child(4)){gap:2.8vw}.lane:has(.unit:nth-child(4)) .unit{width:min(21vw,var(--arena) * .126)}.lane:has(.unit:nth-child(5)){gap:2.15vw}.lane:has(.unit:nth-child(5)) .unit{width:min(16.6vw,var(--arena) * .126)}.unit .titleLine{font-size:clamp(9px,13cqw,15px);letter-spacing:0;bottom:14%}.unit .stat{width:29%;font-size:clamp(13px,19cqw,20px)}.stat:before,.mana:before{border-width:1px}.unit .crest{font-size:14cqw}
+  .division,.banner{top:36%}.turnOrnament{width:54%!important;height:40px!important}.status{left:16%;font-size:14px;gap:7px;letter-spacing:.03em}.status:before,.status:after{width:4px;height:4px}
+  #end{left:auto;right:3.5%;transform:translateY(-50%);width:34%;height:clamp(44px,var(--arena) * .068,52px);font-size:16px;padding:4px;gap:3px}
+  .division .prompt{gap:7px;padding:0 5px 0 9px;font-size:clamp(12px,3.5vw,15px)}.banner{width:72%;font-size:18px}
+  .grip.ally{--gutter:clamp(12px,3.2vw,18px);--gap:calc(var(--gutter) + 9px);top:68%;bottom:44px;width:100%;transform:translateX(-50%);justify-content:safe center;overflow:auto hidden;padding-inline:var(--gutter);gap:var(--gap);scroll-padding-inline:var(--gutter);scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#d3ae6c80 transparent;touch-action:pan-x}
+  .grip.ally .handCard{width:min((100% - 2 * var(--gap)) / 3,(var(--arena) * .32 - 66px) * .72);transform:none;scroll-snap-align:start;touch-action:pan-x}
+  #battle:has(.grip.ally .handCard:nth-child(4)):after{content:'‹　滑动手牌　›';position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font:12px/44px var(--serif);color:#afbbd1}
+  .handCard .titleLine{font-size:11.6cqw}.grip.ally .effect{font-size:9.35cqw;line-height:1.24;left:5%;right:5%;height:21%;top:66%}.handCard .kind{font-size:9cqw;bottom:2.8%}.handCard .mana{font-size:18cqw}.handCard .stat{font-size:17cqw;width:25%}.grip.ally .handCard.chosen{outline-offset:2px}
+  .bottomTool{bottom:0;min-height:44px;font-size:14px;padding:5px 10px;gap:7px}.history{left:3%}.difficulty{right:3%}.bottomTool svg{width:18px}.grip.ally:has(.handCard:only-child){justify-content:center}#notice{top:calc(var(--header) + 2px);font-size:13px;padding:6px 14px}.modal{padding:30px 20px 22px}.modal h2{font-size:22px}.modal p{font-size:14px}.modal .tile{width:min(195px,51vw,31vh)}.actions{gap:8px}.actions button{padding:10px 18px}
+  .library{padding:14px 12px 0}.library h2{font-size:24px}.libraryTitle{padding:0 4px;height:44px}.filters{gap:5px;margin-top:8px;padding:0 0 10px}.filterTabs{gap:4px;flex:1}.filterTabs button,select{padding:6px 4px;font-size:13px;min-height:42px}.filterTabs button{flex:1;white-space:nowrap}.filterTabs button:first-child{flex:.76}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;padding:17px 10px 26px}.quantity{font-size:13px;margin-top:10px}.deckBox{display:none;position:absolute;z-index:7;inset:0 0 0 auto;width:min(86vw,340px);border-radius:0;box-shadow:-80px 0 0 100vw #01061599;background:#101e38}.deckBox.expanded,.mobileToggle{display:flex}.mobileToggle{font-size:15px;padding:8px 16px}.deckRow{min-height:45px}.deckBox .close{padding:4px}.packPage{padding:18px 10px;gap:10px}.packPage h2{font-size:25px}.packPage p{font-size:13px}.reveal{margin:12px auto;gap:18px 10px}.reveal .galleryItem{width:min(28.8vw,15vh)}.reveal .quantity{font-size:12px}.packPage .goldButton{min-height:48px;min-width:166px;font-size:16px}.reveal .tile .effect{font-size:8.4cqw;line-height:1.24;left:5%;right:5%}.reveal .tile .titleLine{font-size:11.2cqw}
+}
+@media(max-width:365px) and (orientation:portrait){.brand{font-size:18px}.brand svg{width:26px}.coins{font-size:15px}.tools .iconBtn{min-width:36px}.player{column-gap:8px}.player h3{font-size:12px}.portrait{width:47px}.energy{font-size:12px}.gems{gap:3px}.grip.rival{left:64%}nav button svg.icon{display:none}.filterTabs button,select{font-size:12px}.prompt{font-size:12px;padding:0 6px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="sky" aria-hidden="true"></div>
+  <header><div class="brand"></div><nav aria-label="主导航"></nav><div class="tools"></div></header>
+  <main></main>
+  <div id="overlay"></div>
+  <div id="notice" role="status"></div>
+</div>
+<script id="rules">
+'use strict';
+const TRIBES={m:'澜月庭',e:'烬羽盟',g:'苔光谷'};
+const RARITY=['普通','稀有','史诗','传说'];
+const KEYWORDS={guard:'嘲讽',rush:'冲锋',shield:'星盾',drain:'汲取',twin:'连击'};
+const SPIRITS={m:'m2',e:'e2',g:'g2'};
+const CARDS={};
+function define(id,name,cost,rare,stats,keys='',effect='',amount=0,trigger=''){
+  const type=Array.isArray(stats)?'随从':stats;
+  const tags=keys?keys.split(' '):[];
+  const target=effect==='hurt'&&!trigger&&type==='法术'?'enemy':['buff','ward'].includes(effect)?'friend':['frost','pierce'].includes(effect)?'minion':'';
+  const text={draw:`抽 ${amount} 张牌`,hurt:target?`对一个敌人造成 ${amount} 点伤害`:`对敌方英雄造成 ${amount} 点伤害`,heal:`为己方英雄恢复 ${amount} 点生命`,wave:`对所有敌方随从造成 ${amount} 点伤害`,buff:`使一个己方随从获得 +${amount}/+${amount}`,ward:'赋予一个己方随从星盾',spring:`为己方英雄恢复 ${amount} 点生命，抽 1 张牌`,
+    frost:`冻结敌方随从，造成 ${amount} 点伤害`,pierce:`对敌方单个随从造成 ${amount} 点伤害`,winter:'冻结敌方攻击最高的随从',
+    call:`唤灵 ${amount} 只${CARDS[SPIRITS[id[0]]]?.name}`,rally:'全体己方随从 +1 攻击',grove:'全体己方随从 +1/+1',grow:'己方最低攻击随从 +1/+1'};
+  const lines=tags.map(key=>KEYWORDS[key]);
+  if(effect) lines.push((trigger?trigger+'：':type==='结界'?'回合结束：':'')+text[effect]);
+  CARDS[id]={id,name,cost,rare,type,tribe:id[0],atk:stats[0]*1||0,hp:stats[1]*1||0,tags,effect,amount,trigger,target,text:lines.join(' · ')};
+}
+define('m1','月汐灵狐',2,0,[2,3]);
+define('m2','雾灯水母',1,0,[1,1],'','draw',1,'亡语');
+define('m3','镜羽夜枭',3,1,[3,2],'shield');
+define('m4','寒星卫士',4,1,[3,5],'guard');
+define('m5','弦月观测者',5,2,[4,4],'','draw',2,'战吼');
+define('m6','巡天鲸皇',8,3,[7,8],'shield guard');
+define('m7','碎星之矢',2,0,'法术','','hurt',3);
+define('m8','双月回响',3,1,'法术','','draw',2);
+define('m9','沉霜天幕',5,2,'法术','','wave',3);
+define('m10','星涌仪轨',4,1,'结界','','draw',1);
+define('m11','引潮螺使',3,0,[2,2],'','call',1,'战吼');
+define('m12','双镰冰螳',4,1,[2,4],'twin');
+define('m13','极夜堡垒',6,2,[4,6],'shield guard');
+define('m14','霜锁',2,0,'法术','','frost',2);
+define('m15','破浪长枪',4,1,'法术','','pierce',7);
+define('m16','停摆天钟',4,3,'结界','','winter');
+define('e1','烬鬃狩兽',2,0,[3,2]);
+define('e2','暮翎鸦',1,0,[2,1]);
+define('e3','焰尾迅龙',3,1,[3,2],'rush');
+define('e4','赤炉甲虫',3,0,[2,4],'','hurt',3,'亡语');
+define('e5','熔脉剑使',5,2,[5,4],'','hurt',3,'战吼');
+define('e6','日陨凰王',7,3,[6,5],'rush','hurt',2,'亡语');
+define('e7','绯火流星',1,0,'法术','','hurt',2);
+define('e8','焚空轮',4,1,'法术','','hurt',5);
+define('e9','燎原震波',3,1,'法术','','wave',2);
+define('e10','余烬祭坛',4,2,'结界','','hurt',2);
+define('e11','裂焰双刃',2,1,[1,3],'twin');
+define('e12','哨火驯鸦人',3,1,[2,2],'','call',2,'战吼');
+define('e13','赤电飞蜓',5,3,[2,3],'rush twin');
+define('e14','战鼓齐鸣',2,0,'法术','','rally');
+define('e15','群鸦过境',3,0,'法术','','call',3);
+define('e16','燃羽巢',2,2,'结界','','call',1);
+define('g1','苔角幼鹿',2,0,[2,2],'','heal',2,'战吼');
+define('g2','青芽兽',1,0,[1,2],'guard');
+define('g3','翠甲岩龟',3,1,[2,5],'guard');
+define('g4','棘翼蝠',4,1,[3,4],'drain');
+define('g5','古藤巨像',6,2,[5,7],'guard','heal',4,'亡语');
+define('g6','森冕灵龙',8,3,[7,7],'drain shield');
+define('g7','森息祝福',2,0,'法术','','buff',2);
+define('g8','琥珀之茧',1,1,'法术','','ward');
+define('g9','春泉复苏',3,0,'法术','','spring',5);
+define('g10','长青圣环',3,2,'结界','','heal',3);
+define('g11','播种铃兰',3,0,[2,3],'','call',1,'战吼');
+define('g12','双棘猎豹',4,1,[2,5],'twin');
+define('g13','噬露花王',5,3,[4,5],'guard drain');
+define('g14','林地苏醒',4,0,'法术','','call',3);
+define('g15','万蕊同春',3,1,'法术','','grove');
+define('g16','年轮圣树',4,2,'结界','','grow');
+const STARTER='m7 e3 g7 m3 e5 m2 g2 e7 g3 m14 g12 m8 m9 e12 e8 g5 g11 g15 e3 m7'.split(' ');
+const OPPONENT='e4 m7 g3 e3 m2 e7 e11 m3 g7 e9 g12 m14 e8 g5 e5 m8 e3 e12 e13 g11'.split(' ');
+const BUILDS={
+  m:{route:'冻结控制',deck:'m2 m3 m7 m14 m11 m2 m4 m7 m8 m9 m11 m13 m14 m15 m4 g3 g5 g9 g11 e9'.split(' ')},
+  e:{route:'群鸦快攻',deck:'e2 e3 e7 e11 e12 e1 e1 e2 e3 e4 e5 e7 e8 e11 e12 e14 e15 g7 g15 m7'.split(' ')},
+  g:{route:'生长中速',deck:'g2 g3 g7 g11 g12 g1 g2 g3 g4 g5 g7 g8 g9 g11 g12 g14 g15 g16 m7 m14'.split(' ')}
+};
+const CARD_IDS=Object.keys(CARDS);
+const PACK_COST=100;
+function copies(deck,id){return deck.filter(item=>item===id).length}
+function validDeck(deck,owned){
+  return Array.isArray(deck)&&deck.length===20&&deck.every(id=>CARD_IDS.includes(id)&&copies(deck,id)<=Math.min(2,owned[id]||0));
+}
+function profile(saved={}){
+  const initial=[STARTER,['m1'],...Object.values(BUILDS).map(build=>build.deck)];
+  const integer=(number,fallback)=>Number.isSafeInteger(number)&&number>=0?number:fallback;
+  const owned=Object.fromEntries(CARD_IDS.map(id=>[id,Math.max(...initial.map(deck=>copies(deck,id)),integer(saved?.owned?.[id],0))]));
+  return {owned,deck:validDeck(saved?.deck,owned)?saved.deck.slice():STARTER.slice(),gold:integer(saved?.gold,300),wins:integer(saved?.wins,0),
+    difficulty:saved?.difficulty==='hard'?'hard':'normal',motion:saved?.motion!==false,intro:saved?.intro!==false};
+}
+function openPack(account,random=Math.random){
+  if(account.gold<PACK_COST)return [];
+  const result=[];
+  for(let index=0;index<5;index++){
+    const guaranteed=index===4&&result.every(id=>!CARDS[id].rare);
+    const roll=guaranteed?60+random()*40:random()*100;
+    const rarity=roll<60?0:roll<87?1:roll<97?2:3;
+    const pool=CARD_IDS.filter(id=>CARDS[id].rare===rarity);
+    const id=pool[Math.floor(random()*pool.length)];
+    account.owned[id]++;
+    result.push(id);
+  }
+  account.gold-=PACK_COST;
+  return result;
+}
+function award(account,state){
+  if(state.winner===null||state.reward!==undefined)return;
+  const win=state.winner===0;
+  state.reward=state.conceded?0:win?(state.difficulty==='hard'?80:60):state.winner===-1?30:20;
+  if(win&&!state.conceded)account.wins++;
+  account.gold+=state.reward;
+}
+function shuffled(items,random=Math.random){
+  const result=items.slice();
+  for(let index=result.length-1;index>0;index--){
+    const other=Math.floor(random()*(index+1));
+    [result[index],result[other]]=[result[other],result[index]];
+  }
+  return result;
+}
+function summon(state,side,id,ready=false){
+  const card=CARDS[id];
+  const unit={uid:++state.serial,id,side,atk:card.atk,hp:card.hp,maxHp:card.hp,ready:ready||card.tags.includes('rush'),shield:card.tags.includes('shield'),attacks:0,frozen:false};
+  state.players[side].field.push(unit);
+  return unit;
+}
+function newGame(deck=STARTER,difficulty='normal',intro=false,random=Math.random,opponent=OPPONENT){
+  const players=[deck,opponent].map((cards,side)=>{
+    const stack=intro?[...cards.slice(0,5),...shuffled(cards.slice(5),random)]:shuffled(cards,random);
+    return {side,uid:`hero${side}`,hp:24,maxHp:24,energy:3,maxEnergy:3,field:[],hand:stack.splice(0,5),deck:stack,fatigue:0,aura:null};
+  });
+  const state={players,difficulty,turn:0,round:1,serial:0,winner:null,events:[],log:[]};
+  for(const id of ['m1','g1'])summon(state,0,id,true);
+  for(const id of ['e1','e2'])summon(state,1,id,true);
+  return state;
+}
+function has(unit,tag){return CARDS[unit.id].tags.includes(tag)}
+function locate(state,uid){
+  for(const player of state.players){
+    if(player.uid===uid)return player;
+    const found=player.field.find(unit=>unit.uid===uid);
+    if(found)return found;
+  }
+}
+function targets(state,action){
+  const player=state.players[state.turn],enemy=state.players[1-state.turn];
+  if(action.type==='attack'){
+    const guards=enemy.field.filter(unit=>has(unit,'guard'));
+    return guards.length?guards:[enemy,...enemy.field];
+  }
+  const card=CARDS[player.hand[action.index]];
+  if(card?.target==='friend')return player.field;
+  if(card?.target==='minion')return enemy.field;
+  if(card?.target==='enemy')return [enemy,...enemy.field];
+  return [];
+}
+function invalid(state,action,preview=false){
+  if(state.winner!==null)return '决斗已结束';
+  const player=state.players[state.turn];
+  if(action.type==='end'||action.type==='concede')return '';
+  if(action.type==='play'){
+    const card=CARDS[player.hand[action.index]];
+    if(!card)return '手牌不存在';
+    if(player.energy<card.cost)return '星能不足';
+    if(card.hp&&player.field.length>=5)return '战场已满';
+    if(card.type==='法术'&&card.effect==='call'&&player.field.length>=5)return '战场已满';
+    if(['grove','rally'].includes(card.effect)&&!player.field.length)return '没有己方随从';
+    if(!card.target)return '';
+  }else if(action.type==='attack'){
+    const unit=player.field.find(unit=>unit.uid===action.from);
+    if(!unit?.ready)return '本回合无法攻击';
+  }else return '无效行动';
+  const possible=targets(state,action);
+  if(!possible.length)return '没有可选目标';
+  if(!preview&&!possible.some(unit=>unit.uid===action.target))return action.type==='attack'&&possible[0].id?'必须先攻击嘲讽随从':'请选择高亮目标';
+  return '';
+}
+function damage(state,unit,amount){
+  if(amount<=0)return 0;
+  if(unit.shield){unit.shield=false;state.events.push({kind:'block',uid:unit.uid});return 0}
+  unit.hp-=amount;
+  state.events.push({kind:'hit',uid:unit.uid,amount});
+  return amount;
+}
+function heal(state,unit,amount){
+  const change=Math.min(amount,unit.maxHp-unit.hp);
+  if(change>0){unit.hp+=change;state.events.push({kind:'heal',uid:unit.uid,amount:change})}
+}
+function draw(state,player,count=1){
+  for(let index=0;index<count;index++){
+    if(!player.deck.length){damage(state,player,++player.fatigue);continue}
+    const id=player.deck.shift();
+    if(player.hand.length<8){player.hand.push(id);state.events.push({kind:'draw',side:player.side})}
+    else state.events.push({kind:'burn',side:player.side,id});
+  }
+}
+function strengthen(state,unit,amount){
+  unit.atk+=amount;unit.maxHp+=amount;heal(state,unit,amount);
+}
+function effect(state,side,card,target){
+  const player=state.players[side],enemy=state.players[1-side],amount=card.amount;
+  switch(card.effect){
+    case 'draw':draw(state,player,amount);break;
+    case 'hurt':case 'pierce':damage(state,target||enemy,amount);break;
+    case 'frost':case 'winter':{
+      const victim=target||enemy.field.reduce((best,unit)=>!best||unit.atk>best.atk?unit:best,null);
+      if(victim){victim.frozen=true;victim.ready=false;damage(state,victim,amount)}
+      break;
+    }
+    case 'call':
+      for(let count=0;count<amount&&player.field.length<5;count++){
+        const unit=summon(state,side,SPIRITS[card.tribe]);
+        state.events.push({kind:'summon',uid:unit.uid});
+      }
+      break;
+    case 'rally':player.field.forEach(unit=>unit.atk++);break;
+    case 'grove':player.field.forEach(unit=>strengthen(state,unit,1));break;
+    case 'grow':{
+      const weakest=player.field.reduce((best,unit)=>!best||unit.atk<best.atk?unit:best,null);
+      if(weakest)strengthen(state,weakest,1);
+      break;
+    }
+    case 'wave':enemy.field.forEach(unit=>damage(state,unit,amount));break;
+    case 'heal':heal(state,player,amount);break;
+    case 'spring':heal(state,player,amount);draw(state,player);break;
+    case 'ward':target.shield=true;state.events.push({kind:'boost',uid:target.uid});break;
+    case 'buff':strengthen(state,target,amount);break;
+  }
+}
+function settle(state){
+  const fallen=[];
+  for(const player of state.players){
+    fallen.push(...player.field.filter(unit=>unit.hp<=0));
+    player.field=player.field.filter(unit=>unit.hp>0);
+  }
+  for(const unit of fallen.sort((first,second)=>first.uid-second.uid)){
+    state.events.push({kind:'death',uid:unit.uid});
+    const card=CARDS[unit.id];
+    if(card.trigger==='亡语')effect(state,unit.side,card);
+  }
+  const [first,second]=state.players;
+  if(first.hp<=0||second.hp<=0)state.winner=first.hp<=0?(second.hp<=0?-1:1):0;
+}
+function move(state,action){
+  const error=invalid(state,action);
+  if(error)return error;
+  state.events=[];
+  const side=state.turn,player=state.players[side],enemy=state.players[1-side],target=locate(state,action.target);
+  const who=side?'对手':'我方';
+  const targetName=target?.id?CARDS[target.id].name:'英雄';
+  let note='';
+  if(action.type==='play'){
+    const [id]=player.hand.splice(action.index,1),card=CARDS[id];
+    player.energy-=card.cost;
+    note=`打出 ${card.name}`+(card.target?` → ${targetName}`:'');
+    if(card.hp){
+      const unit=summon(state,side,id);
+      state.events.push({kind:'summon',uid:unit.uid});
+      if(card.trigger==='战吼')effect(state,side,card);
+    }else if(card.type==='结界')player.aura={id,left:3};
+    else effect(state,side,card,card.target?target:null);
+  }else if(action.type==='attack'){
+    const unit=locate(state,action.from);
+    note=`${CARDS[unit.id].name} 攻击 ${targetName}`;
+    unit.attacks++;
+    unit.ready=has(unit,'twin')&&unit.attacks<2;
+    const dealt=damage(state,target,unit.atk);
+    const returned=target.id?damage(state,unit,target.atk):0;
+    if(has(unit,'drain'))heal(state,player,dealt);
+    if(target.id&&has(target,'drain'))heal(state,enemy,returned);
+  }else if(action.type==='concede'){
+    state.winner=1-(action.side??side);state.conceded=true;note='认输';
+  }else{
+    note='结束回合';
+    player.field.forEach(unit=>unit.frozen=false);
+    if(player.aura){
+      const card=CARDS[player.aura.id];
+      effect(state,side,card);note+=` · ${card.name}`;
+      if(!--player.aura.left)player.aura=null;
+      settle(state);
+    }
+    if(state.winner===null){
+      state.turn=1-side;
+      if(!state.turn)state.round++;
+      enemy.maxEnergy=Math.min(8,2+state.round);
+      enemy.energy=enemy.maxEnergy;
+      enemy.field.forEach(unit=>{unit.ready=!unit.frozen;unit.attacks=0});
+      draw(state,enemy);
+    }
+  }
+  settle(state);
+  state.log.unshift(`${action.type==='concede'&&action.side===0?'我方':who} · ${note}`);
+  state.log.length=Math.min(60,state.log.length);
+  return '';
+}
+function moves(state){
+  if(state.winner!==null)return [];
+  const player=state.players[state.turn];
+  const plays=player.hand.map((id,index)=>({type:'play',index}));
+  const attacks=player.field.map(unit=>({type:'attack',from:unit.uid}));
+  return [...plays,...attacks].flatMap(action=>{
+    if(invalid(state,action,true))return [];
+    const options=targets(state,action);
+    return options.length?options.map(unit=>({...action,target:unit.uid})):[action];
+  });
+}
+function simulate(state,action){
+  const copy={...state,log:[],players:state.players.map(player=>({...player,aura:player.aura&&{...player.aura},hand:player.hand.slice(),deck:player.deck.map(()=>null),field:player.field.map(unit=>({...unit}))}))};
+  move(copy,action);
+  return copy;
+}
+function power(unit){
+  return unit.atk*1.18+unit.hp*.66+(unit.shield?2:0)+(has(unit,'guard')?1:0)+(has(unit,'drain')?1.3:0)+(CARDS[unit.id].trigger==='亡语'?1.65:0);
+}
+function normalValue(state,side){
+  if(state.winner!==null)return state.winner===side?10000:state.winner===-1?-20:-10000;
+  const own=state.players[side],other=state.players[1-side];
+  const board=player=>player.field.reduce((score,unit)=>score+power(unit),0);
+  const pressure=other.hp<10?1.34:1.06;
+  return board(own)-board(other)*.92+own.hp*.72-other.hp*pressure+own.hand.length*1.58+(own.aura?.left||0)*1.57;
+}
+function swings(unit){return has(unit,'twin')?2:1}
+function attackLeft(unit){return unit.ready?swings(unit)-unit.attacks:0}
+function endBurn(player,enemy){return (player.aura?.id==='e10'?2:0)+(enemy.deck.length?0:enemy.fatigue+1)}
+function burstLimit(player,enemy){
+  let damage=endBurn(player,enemy),hits=0,boost=0;
+  for(const unit of player.field){
+    hits+=attackLeft(unit);damage+=attackLeft(unit)*unit.atk;
+    const card=CARDS[unit.id];
+    if(card.trigger==='亡语'&&card.effect==='hurt')damage+=card.amount;
+  }
+  for(const id of player.hand){
+    const card=CARDS[id];
+    if(!card||card.cost>player.energy)continue;
+    if(card.tags.includes('rush')){
+      const count=card.tags.includes('twin')?2:1;
+      damage+=count*card.atk;hits+=count;
+    }
+    if(card.effect==='hurt')damage+=card.amount;
+    if(card.effect==='buff')damage+=2*card.amount;
+    if(['grove','rally'].includes(card.effect))boost++;
+  }
+  return damage+hits*boost;
+}
+function positionKey(state){
+  return JSON.stringify(state.players.map(player=>[player.hp,player.energy,player.hand,player.deck.length,player.fatigue,player.aura,player.field]));
+}
+function lethal(state){
+  const side=state.turn,seen=new Set(),end={type:'end'};
+  let budget=480;
+  function search(position){
+    const own=position.players[side],enemy=position.players[1-side];
+    if(endBurn(own,enemy)>=enemy.hp&&simulate(position,end).winner===side)return end;
+    if(budget<=0||burstLimit(own,enemy)<enemy.hp)return null;
+    const key=positionKey(position);
+    if(seen.has(key))return null;
+    seen.add(key);
+    const guarded=enemy.field.some(unit=>has(unit,'guard'));
+    const priority=action=>{
+      if(action.type==='attack'){
+        if(action.target===enemy.uid)return 4;
+        const attacker=locate(position,action.from),victim=locate(position,action.target);
+        if(!guarded&&CARDS[attacker.id].trigger!=='亡语'&&own.field.length<5)return 0;
+        return victim.shield?3:1;
+      }
+      const card=CARDS[own.hand[action.index]];
+      if(action.target===enemy.uid||card.trigger==='战吼'&&card.effect==='hurt')return 5;
+      if(['buff','grove','rally'].includes(card.effect))return 6;
+      if(card.tags.includes('rush')||card.id==='e10')return 4;
+      if(guarded&&['hurt','wave','pierce','frost','ward'].includes(card.effect))return 3;
+      return 0;
+    };
+    const candidates=moves(position).map(action=>({action,rank:priority(action)})).filter(item=>item.rank).sort((first,second)=>second.rank-first.rank);
+    for(const {action} of candidates){
+      if(--budget<0)break;
+      const next=simulate(position,action);
+      if(next.winner===side||next.winner===null&&search(next))return action;
+    }
+    return null;
+  }
+  return search(state);
+}
+function threat(unit){
+  const attack=unit.atk*swings(unit);
+  return power(unit)+.78*(attack-unit.atk)+.5*Math.max(0,attack-3)+(has(unit,'drain')?.55*attack:0)+(unit.shield?.32*attack:0);
+}
+function hardValue(position,side){
+  const state=position.winner===null&&position.players[side].aura?simulate(position,{type:'end'}):position;
+  if(state.winner!==null)return state.winner===side?10000:state.winner===-1?-20:-10000;
+  const own=state.players[side],enemy=state.players[1-side];
+  let board=0,exposure=0,wall=0;
+  for(const unit of own.field){
+    board+=threat(unit);
+    if(has(unit,'guard'))wall+=unit.hp+(unit.shield?3:0);
+  }
+  for(const unit of enemy.field){
+    const attack=unit.frozen?0:unit.atk*swings(unit);
+    exposure+=attack;
+    board-=threat(unit)*(unit.frozen?.64:1.17)+.34*attack;
+  }
+  const incoming=Math.max(0,exposure-wall)+endBurn(enemy,own);
+  const danger=incoming>=own.hp?40:Math.max(0,5+incoming-own.hp)*1.65;
+  let reserve=-1.85*position.players[1-side].hand.length;
+  for(const id of own.hand){
+    const card=CARDS[id];
+    reserve+=1.95;
+    if(card?.type==='法术'&&['hurt','wave','pierce','frost'].includes(card.effect))reserve+=card.effect==='wave'?2.45:1.25+card.amount*.22;
+  }
+  const aura=own.aura;
+  const future=aura?aura.left*(aura.id==='g10'&&own.hp===own.maxHp?.5:1.65):0;
+  return board+reserve+future+.73*own.hp-.82*enemy.hp+.72*Math.max(0,10-enemy.hp)-danger;
+}
+function choose(state,random=Math.random){
+  if(state.winner!==null)return null;
+  const side=state.turn,hard=state.difficulty==='hard',end={type:'end'};
+  const own=state.players[side],enemy=state.players[1-side];
+  if(!hard){
+    if(own.aura?.id==='e10'&&enemy.hp<=2)return end;
+    let best=normalValue(state,side),choice=end;
+    for(const action of moves(state)){
+      const next=simulate(state,action);
+      if(next.winner===side||next.winner===null&&next.players[side].aura?.id==='e10'&&next.players[1-side].hp<=2)return action;
+      const score=normalValue(next,side)+random()*.85;
+      if(score>best+.01){choice=action;best=score}
+    }
+    return choice;
+  }
+  const finish=lethal(state);
+  if(finish)return finish;
+  let best=hardValue(state,side),choice=end,layer=[{position:state}];
+  for(let depth=0;depth<3&&layer.length;depth++){
+    const next=[],seen=new Set();
+    for(const branch of layer){
+      for(const action of moves(branch.position)){
+        const position=simulate(branch.position,action),first=branch.first||action;
+        if(position.winner===side)return first;
+        const score=hardValue(position,side);
+        if(score>best+.01){choice=first;best=score}
+        if(depth===2||position.winner!==null)continue;
+        const key=positionKey(position);
+        if(seen.has(key))continue;
+        seen.add(key);next.push({position,first,score});
+      }
+    }
+    layer=next.sort((first,second)=>second.score-first.score).slice(0,7);
+  }
+  return choice;
+}
+</script>
+<script id="art">
+'use strict';
+const paths={
+  duel:'M3 2l4 1 13 14-3 3L3 6zM13 20l7-7m-3 4 5 5M21 2l-4 1-5 6m3 3 6-6zM4 13l7 7M2 22l8-8',
+  book:'M2 5q5-3 10 1 5-4 10-1v15q-5-3-10 1-5-4-10-1zM12 6v15M5 9q2-1 4 0m6 0q2-1 4 0',
+  deck:'M10 6h11v15H10zM7 18l-4-1L7 2l10 2m-2 6 3 3-3 3-2-3z',
+  pack:'M4 2h16v20H4zM4 5h16M4 19h16M12 7l4 5-4 5-4-5z',
+  help:'M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.3',
+  gear:'M10 2h4l.6 2.8 2.1 1.1 2.7-.9 2 3.5-2.1 2 .1 2.6 2 2.2-2 3.5-2.8-.9-2 1.1-.6 3h-4l-.6-3-2.1-1.1-2.7.9-2-3.5 2-2.2v-2.6l-2-2 2-3.5 2.7.9 2.1-1.1zM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+  close:'M5 5l14 14M19 5 5 19',next:'m5 5 7 7-7 7m8-14 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',
+  log:'M6 4a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11V7a3 3 0 1 1 6 0v2h-6M6 4h14M7 9h6m-6 4h6m-6 4h4',
+  shield:'M12 2 3 6l1 8q2 5 8 8 6-3 8-8l1-8zM12 6v11',eye:'M2 12Q12-3 22 12 12 27 2 12M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0'
+};
+function icon(key){return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[key]}"/></svg>`}
+function repeat(count,draw){return Array.from({length:count},(_,index)=>draw(index)).join('')}
+function star(left,top,radius,color='#ffe5aa',points=4){return `<path fill="${color}" transform="translate(${left} ${top}) scale(${radius})" d="M${repeat(points*2,index=>{const angle=index*Math.PI/points,length=index%2?.23:1;return `${(Math.sin(angle)*length).toFixed(3)},${(-Math.cos(angle)*length).toFixed(3)} `})}Z"/>`}
+function seal(){return `<svg viewBox="-30 -30 60 60"><g stroke="#cfaa69" fill="none"><circle r="20"/><path d="M0 -27 23 0 0 27-23 0Z M-17-17 0-11 17-17 11 0 17 17 0 11-17 17-11 0Z"/></g>${star(0,0,30)}<path d="M0-19 5 0 0 19-5 0Z" fill="#b78643"/>${star(0,0,12,'#fff6d8')}</svg>`}
+function coin(){return `<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#cb8739" stroke="#ffdd80" stroke-width="2"/><circle cx="14" cy="14" r="9" fill="#ae6026" stroke="#e6aa4f"/>${star(14,14,9,'#fff198',6)}</svg>`}
+function randomSource(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+function mirror(shape){return shape+`<g transform="translate(200 0) scale(-1 1)">${shape}</g>`}
+function grad(name,colors,radial=false,attr=''){
+  const tag=radial?'radialGradient':'linearGradient';
+  return `<${tag} id="${name}" ${attr||(!radial?'x1="0" x2=".25" y2="1"':'')}>${colors.map((color,index)=>`<stop offset="${index/(colors.length-1)}" stop-color="${color}"/>`).join('')}</${tag}>`;
+}
+const hues={m:['#101541','#254cb2','#40dcff','#e4fdff','#7798f5','#15275c'],e:['#280f29','#b33129','#ff9132','#fff1a1','#f25339','#551621'],g:['#06232b','#0b795d','#62f5aa','#fcffbd','#4db17f','#0d4341'],violet:['#181543','#5834a5','#cc87ff','#fff3ff','#9670ed','#312355']};
+function feathers(fire=false){
+  return repeat(8,index=>`<g transform="translate(100 144) rotate(${-82+index*15}) scale(${.58+index*.066} ${.7+index*.045})"><path fill="url(#plume)" stroke="#fff" stroke-opacity=".22" d="M0 48Q-48 9-16-50L-15-28Q-5-61-13-97Q11-83 14-43L20-55Q32-28 19-4L28-12Q32 26 0 48Z"/><path fill="${fire?'#ffb246':'#efffff'}" fill-opacity=".55" d="M-13-97Q13-57-3-18L-2-38-20-2Q-20-26-9-48L-13-37Q-3-71-13-97Z"/></g>`);
+}
+function fox(flame){
+  const bright=flame?'#ffbf4b':'#faffff',mid=flame?'#d94720':'#a9eaff',shadow=flame?'#4c1326':'#4489d3',dark=flame?'#210f20':'#162967';
+  return `<g transform="rotate(${flame?6:-7} 100 110)">${feathers(flame)}<g transform="translate(200 0) scale(-1 1)">${feathers(flame)}</g>
+    <path fill="url(#coat)" d="M25 216Q40 138 88 117H115Q171 148 174 217"/>
+    ${mirror(`<path fill="${shadow}" d="M102 94Q45 100 14 150L42 142 19 182 48 166 31 207 74 181 64 207 102 175Z"/><path fill="url(#coat)" d="M100 110Q56 110 24 147L55 134 35 171 63 152 54 186 79 166 100 202Z"/><path fill="${dark}" d="M85 77Q71 47 24 14Q23 74 53 109Z"/><path fill="${mid}" d="M82 78Q68 48 27 19Q56 46 62 91Z"/><path fill="${shadow}" d="M43 52 68 85 46 75 54 77Z"/><path fill="${bright}" d="M57 85 33 46 55 68 50 54 73 85Z"/>`)}
+    <path fill="url(#coat)" d="M100 50Q46 60 43 107L24 118 54 119 39 132Q69 132 95 158L105 158Q134 133 163 132L146 120 176 117 157 105Q148 55 100 50Z"/>
+    ${mirror(`<path fill="${shadow}" d="M100 53 72 76 54 71 69 88 46 93 69 99 94 133 100 116Z"/><path fill="${dark}" d="M100 51 92 69 104 93 96 119 80 91 63 83 71 73 58 66 83 69Z"/><path fill="${dark}" d="M94 126Q56 100 54 91L63 98 44 82 73 91 89 104 76 101Z"/><path fill="${bright}" d="M66 97 84 104 89 112Q70 109 66 97Z"/><path fill="${flame?'#ffdd37':'#00dfff'}" d="M71 99 84 105 85 109 74 105Z"/><path fill="${dark}" d="M77 102 80 103 80 108Z"/><path fill="${bright}" d="M50 105 68 115 48 113 86 132 78 121 93 133 81 132Z"/><path fill="${shadow}" d="M100 153 65 134 81 155 74 154 100 178Z"/>`)}
+    <path fill="${dark}" d="M88 134Q100 129 112 134L102 143H98Z"/><path stroke="${dark}" stroke-width="2" fill="none" d="M100 142v4l-9 2m9-2 9 2"/>
+    <path fill="${bright}" d="M100 45 112 68 100 95 88 68Z"/><path fill="${mid}" d="M100 53 107 69 100 83 93 69Z"/>${star(100,68,12)}${star(100,175,12,bright)}</g>`;
+}
+function stag(){
+  return `<g transform="rotate(6 100 110)"><path fill="url(#body)" d="M31 221Q50 150 83 132L113 107Q118 153 174 211Z"/>${mirror(`<path fill="#ffefa6" d="M90 83Q39 61 23 5Q26 36 35 47Q10 39 3 22Q4 49 43 59L76 91Z M64 68Q41 32 56 7Q53 29 67 44L80 20 72 55 88 80Z"/><path stroke="#ffeaa1" fill="none" stroke-width="3" d="M50 58 22 57 12 49M33 33 37 20"/><path fill="url(#leaf)" d="M47 48Q35 14 45 10Q57 19 47 48M71 43Q77 7 93 6Q94 28 71 43M35 60Q17 81 2 58Q17 54 35 60"/>${star(47,47,7)}${star(71,43,6)}<path fill="#a1ffe0" d="M80 92Q36 65 9 79Q29 119 75 111Z"/><path fill="#105052" d="M74 103Q46 80 20 84Q54 110 74 103Z"/><path fill="url(#leaf)" d="M88 128Q42 115 24 142L58 138 20 177Q56 178 74 157L61 193Q82 181 98 144Z"/>`)}
+    <path fill="url(#coat)" d="M100 56Q41 68 65 119L89 159Q100 169 111 159L135 119Q159 68 100 56Z"/>
+    ${mirror(`<path fill="url(#body)" d="M99 62Q58 64 58 91L74 123 68 101 82 110 93 149 93 116 99 93Z"/><path fill="#102738" d="M86 120Q69 116 68 98L82 105Z"/><path fill="#f6f596" d="M82 113Q72 109 74 104L80 107Z"/><path d="M96 90 80 80 93 101 97 125Z" fill="#eaab59"/>${star(72,88,5)}<circle cx="79" cy="93" r="2.4" fill="#fff4c4"/>`.replace('M96 90','M96 90'))}
+    <path fill="#172a38" d="M91 148Q100 144 109 148L100 156Z"/><path d="M100 54 112 77 100 102 88 77Z" fill="#fbe688"/><path d="M100 62 107 77 100 87 93 77Z" fill="#148877"/>${star(100,76,8,'white')}<path d="M73 165 100 174 127 155 101 183Z" fill="#ffcd6b"/>${star(101,178,13)}</g>`;
+}
+function bird(phoenix=false){
+  return `<g transform="${phoenix?'translate(200 0) scale(-1 1)':''}">${repeat(10,index=>`<g transform="rotate(${index*7-15} 126 147)"><path d="M104 168Q151 111 150 12Q205 97 104 168Z" fill="url(#wing)" stroke="#ffd397" stroke-opacity=".6"/><path d="M121 151Q167 92 150 12Q176 85 121 151" fill="#eee6ff" opacity=".55"/></g>`)}
+    <path fill="url(#wing)" d="M36 215Q21 159 71 111L54 84Q49 51 105 54L146 39 127 60 159 55 128 79Q118 130 196 182L163 173 188 216Z"/>
+    <path fill="#090f29" d="M88 70Q28 63 12 111L32 96 85 101 61 91Z"/><path fill="#bdc2ec" d="M76 73Q38 69 19 100L42 85 80 84Z"/><path fill="#535582" d="M32 95 72 90 83 99Z"/>
+    <path fill="url(#plume)" d="M55 76Q63 46 103 52L146 38 113 62 146 56 88 79Z"/><path fill="#070b20" d="M63 75 112 67 85 86Z"/><circle cx="82" cy="77" r="6" fill="#ff5f39"/>${star(82,77,8,'#fff5a6')}
+    ${repeat(5,index=>`<path transform="translate(${index*11-4} ${index*10})" fill="url(#wing)" stroke="#ba91cb" stroke-width=".65" d="M64 95Q62 114 40 128L61 124 44 146 103 104 82 118 128 79 109 116 126 107Q93 165 68 172L75 149 50 172Z"/>`)}
+    <path fill="#ffbd65" d="M58 116Q90 145 134 101L115 124 86 136Z"/>${star(88,135,12)}</g>`;
+}
+function dragon(id){
+  return `<g transform="${id==='g6'?'translate(200 -6) scale(-1 1)':''}">
+  <path fill="url(#body)" d="M73 219Q184 147 88 86L139 54 190 101 166 100 203 141 177 135 197 185 173 171 189 220Z"/>
+  ${repeat(5,index=>`<path fill="url(#plume)" transform="translate(${index*5} ${index*19})" d="M118 74 174 98 161 85 193 89 144 60Z"/>`)}
+  <path fill="url(#leaf)" d="M65 210Q167 142 97 91Q198 148 92 220Z"/><path fill="url(#body)" d="M24 102 57 78 75 46 141 54 112 111 76 157 38 143 76 140 88 110 29 124Z"/>
+  <path fill="#301320" d="M27 112 100 93 75 147 46 146 81 124 82 107 30 121Z"/><path fill="#fff1cd" d="M38 115 44 129 47 112 52 122 56 110 63 119 65 108 75 127 76 103Z"/>
+  <path fill="url(#plume)" d="M14 93 49 82 83 43 147 15 114 54 182 30 146 65 171 58 111 101 122 81 80 102 90 88 66 100 30 107Z"/>
+  <path fill="url(#body)" d="M21 97 38 97 27 102Z M47 87 73 69 110 65 77 89Z"/><path fill="#fff8a9" d="M64 82 76 75 91 73 75 84Z"/><path fill="#0c0e22" d="M76 74 79 74 77 83Z"/>
+  <path fill="#ffe9ae" d="M66 68Q91 48 103 10L101 43 164 1 129 46 137 26 99 62Z"/>${star(99,55,9)}
+  <path fill="url(#leaf)" d="M66 118Q31 111-5 146L20 138-10 181 26 153 16 176Q44 164 47 137Z"/></g>`;
+}
+function winged(id){
+  const bat=id==='g4';
+  return `<path fill="url(#body)" d="M35 127Q100-12 165 127L115 208 100 188 85 208Z"/>${mirror(`<path fill="url(#plume)" d="M100 153 43 158 49 128 17 123 20 103-7 89 8 27 48 53 67 122Z"/>
+  ${repeat(4,index=>`<path fill="url(#body)" transform="rotate(${-index*12} 96 151)" d="M81 150Q28 88 9 28Q15 89 34 103L24 100Z"/>`)}<path fill="url(#body)" d="M103 62 33 18 42 85Q42 119 100 152Z"/><path fill="url(#coat)" d="M101 83 41 34 71 78 40 59 56 82 93 119 100 108Z"/>
+  <circle cx="76" cy="93" r="23" fill="#141333"/><circle cx="76" cy="93" r="15" fill="#ffca50"/><circle cx="78" cy="92" r="10" fill="#131227"/>${star(82,87,6,'white')}<path fill="url(#plume)" d="M101 107 82 83 23 50 52 83 39 83Z"/><path fill="url(#coat)" d="M100 136Q62 132 41 106L64 144 74 142 100 161Z"/>`)}
+  <path fill="#ffe790" d="M100 102 112 114 100 136 88 114Z"/>${bat?'<path fill="#fff" d="M77 124 84 145 88 123M112 123 115 145 122 125Z"/>':star(100,70,17,'#ffe9a9')}${star(100,160,13)}`;
+}
+function armor(id){
+  const stone=id==='g5';
+  return `<g transform="rotate(${stone?0:id==='m4'?8:-9} 100 100)"><path fill="url(#body)" d="M0 220 8 144 70 104 118 94 199 149V220Z"/>
+  ${mirror(`<path fill="url(#coat)" d="M99 153 44 100 0 120 11 153 51 146 100 192Z"/><path fill="url(#body)" d="M100 174 42 130 8 142 18 177 58 159 100 203Z M100 53 56 63 71 116 100 150Z"/><path fill="url(#plume)" d="M100 26Q45 38 57 91L39 60 56 117 99 148 79 102 98 88Z"/><path fill="#100e20" d="M100 81 59 69 70 97 96 112Z"/><path fill="#ffec9a" d="M100 94 65 80 77 93 97 100Z M100 52 73 39 31 7 45 49 79 58 43 37 90 77Z"/>`)}
+  <path fill="url(#plume)" d="M100 4 121 51 100 130 79 51Z"/><path fill="#ffe19a" d="M100 13 107 49 100 76 93 49Z"/>${star(100,50,10,'white')}${star(100,159,17)}
+  ${stone?'':`<path fill="url(#coat)" stroke="#fff5b7" stroke-width="2" d="M3 202 151 62 201 31 172 79 22 220Z"/><path fill="url(#body)" d="M12 216 198 36 167 80 30 218Z"/>${star(150,73,17,'#ffffd5')}`}</g>`;
+}
+function smallBeast(id){
+  if(id==='m2') return `<g transform="rotate(17 100 100)">${repeat(9,index=>`<path d="M${40+15*index} 80q-34 39-2 ${54+index*3}t-32 75" stroke="url(#coat)" fill="none" stroke-width="${2+index%4}"/>`)}<path d="M19 92Q42-33 162 43Q192 78 173 116Q118 80 19 92Z" fill="url(#coat)" stroke="#fff" stroke-width="2"/><ellipse cx="96" cy="94" rx="76" ry="17" fill="url(#shine)"/>${star(99,59,32,'white',6)}</g>`;
+  if(id==='m6')return `<path d="M150 136Q198 116 180 42L154 19 177 23 198 0 191 47Q173 86 144 78Q22 33 9 121Q30 193 150 136Z" fill="url(#body)"/><path d="M10 119Q49 144 167 111Q74 207 10 119Z" fill="url(#coat)"/><path d="M87 112Q157 156 188 138Q145 179 87 112Z" fill="url(#plume)"/>${star(63,109,12)}${repeat(12,index=>star(22+index*11,96-Math.sin(index/6)*20,5))}`;
+  if(id==='g3')return `<g transform="rotate(-8 100 110)"><path fill="url(#body)" d="M41 142 59 53 101 23 164 46 197 121 168 144 185 184 145 177 123 146 93 151 73 191 39 190 54 151Z"/><g stroke="#173f39" stroke-width="4" fill="url(#plume)"><path d="M47 109 61 53 94 36 103 76 80 108Z M103 76 94 36 119 20 154 52 144 83Z M144 83 154 52 179 62 195 112 168 113Z M80 108 103 76 144 83 168 113 114 132Z"/></g><path d="M18 115 32 87 72 84 113 118 171 104 200 120 164 138 96 151 64 138 34 150 9 128Z" fill="url(#coat)"/><path fill="#12403a" d="M11 126 37 130 67 119 48 139 29 139Z M29 106 70 96 46 118Z"/><circle cx="47" cy="108" r="6" fill="#ffdb6d"/>${star(47,108,6,'white')}${star(120,100,15)}</g>`;
+  if(id==='e4')return `${mirror(`<path fill="#35162d" stroke="#ee8130" stroke-width="2" d="M92 133 28 66 4 86 24 40 53 69 82 110 11 107 0 154 26 123 98 145 37 157 31 198 54 172 92 164Z"/><path fill="url(#body)" stroke="#ffa74b" stroke-width="2" d="M100 45Q24 50 42 147L78 187 99 152Z"/><path fill="url(#plume)" d="M92 119 73 152 61 125 64 95 43 128 54 79 94 66Z"/><path fill="#381222" d="M105 71Q55 81 49 13L76 42 73 16 103 54Z"/><path fill="#fff29a" d="M61 23 79 47 81 37 94 63Z M61 74 97 85 80 90Z"/>`)}<path fill="url(#coat)" d="M100 6 111 55 100 174 89 55Z"/>${star(100,107,22,'#fff89d')}`;
+  return `<path fill="url(#leaf)" d="M100 104Q97 12 172 20Q145 75 104 67Q83 63 47 16Q99 9 100 60Z"/><ellipse cx="100" cy="120" rx="68" ry="61" fill="url(#body)"/>${mirror(`<path d="M100 58 55 73 16 57 34 111 75 135 99 86Z" fill="url(#plume)"/><path fill="url(#body)" d="M96 89 54 76 45 103 79 114Z"/><path fill="url(#leaf)" d="M98 172 36 144 2 149 56 163 35 182Z"/>${star(70,92,14)}`)}<ellipse cx="100" cy="135" rx="38" ry="30" fill="url(#coat)"/>${mirror(`<ellipse cx="84" cy="134" rx="6" ry="11" fill="#102638"/>${star(84,129,4,'white')}`)}${star(100,64,14)}`;
+}
+function sorcery(id,light,white,deep){
+  const rings=repeat(3,index=>`<ellipse transform="rotate(${-37+index*60} 100 96)" cx="100" cy="96" rx="93" ry="${32+index*8}" fill="none" stroke="${white}" stroke-width="${index+1}" opacity=".85"/>`);
+  const sigil=`<g transform="translate(100 95)">${repeat(8,index=>`<path transform="rotate(${index*45})" d="M0 -81 13 -47 0 -22 -13 -47Z" fill="url(#body)" stroke="${white}" stroke-width="2"/>`)}<circle r="38" fill="url(#shine)" stroke="#ffda82" stroke-width="3"/>${star(0,0,33,white,6)}</g>`;
+  if(id==='e7')return `<path fill="url(#plume)" d="M186 0 155 64 196 33 130 120 93 160 34 149 25 103 60 69 92 44 76 73Z"/><circle cx="76" cy="116" r="43" fill="url(#shine)" stroke="#ffdf65" stroke-width="4"/><path fill="#ffed89" d="M163 38 86 113 32 136 80 88Z"/>${star(76,117,39,'white',6)}`;
+  if(id==='g8')return `${rings}<path fill="#ebb843" stroke="#fff7c9" stroke-width="3" d="M100 16 144 74 152 129 100 171 48 129 56 74Z"/><path fill="#ae4d23" d="M100 16 90 126 48 129 100 171 152 129 116 123Z"/><path fill="#ffffaf" d="M100 36 79 95 56 116 65 75Z"/>${star(107,93,37,'#fff4a1',6)}`;
+  if(id==='g9')return `<g fill="url(#coat)" stroke="#cbffe2" stroke-width="2"><path d="M100 15Q190 130 100 148Q10 130 100 15Z"/>${mirror('<path d="M93 159Q37 158 13 93Q42 122 65 107Z"/>')}</g>${star(99,107,31,'#ffffd1',6)}${repeat(3,index=>`<ellipse cx="100" cy="158" rx="${42+index*22}" ry="${7+index*4}" stroke="#dcffca" fill="none" stroke-width="2"/>`)}`;
+  if(id==='m5')return `${rings}<path fill="url(#body)" d="M15 202 63 126 51 74 97 13 148 71 129 129 195 212Z"/>${mirror('<path fill="url(#coat)" d="M100 13 42 73 63 125 24 169 77 153 96 167 71 91 100 51Z"/><path fill="#7fffff" d="M69 80 94 91 85 95Z"/>')}<circle cx="100" cy="141" r="37" fill="url(#shine)" stroke="#ffda88" stroke-width="3"/>${star(100,136,38,'white',8)}${star(100,41,12)}`;
+  if(id==='m7')return `<g transform="rotate(42 100 100)">${repeat(15,index=>`<path d="M${20+index*11} 238 98 47l12 61Z" fill="${index%2?white:light}" opacity=".58"/>`)}<path fill="url(#body)" stroke="${white}" stroke-width="3" d="M100-4 144 111 107 90 100 184 92 90 54 111Z"/><path d="M100 0V80L61 102Z" fill="${white}"/><path d="M100 3 135 99 100 73Z" fill="${light}"/>${star(100,77,27,'white')}</g>`;
+  if(id==='g7'||id==='g9'||id==='g8')return `${rings}<circle cx="100" cy="90" r="44" fill="url(#shine)" stroke="${white}" stroke-width="2"/>${repeat(7,index=>`<g transform="rotate(${index*51} 100 97)"><path fill="url(#leaf)" stroke="#f3fcaa" stroke-width="1.5" d="M56 118Q3 92 65 15Q54 44 68 61Q85 86 56 118Z"/><path d="M56 118Q37 88 56 44Q45 86 56 118Z" fill="${deep}"/></g>`)}${star(100,90,42,'#fff7a8',id==='g7'?4:8)}${star(100,90,22,'white',7)}`;
+  if(id==='m8'||id==='m5')return `${rings}${mirror(`<path d="M90 25Q6 106 98 153Q-28 125 90 25Z" fill="${white}"/>`)}${star(100,92,51,white,8)}${star(100,92,24,deep)}${star(100,92,13,'white')}`;
+  if(id==='m9'||id==='e9')return `${repeat(9,index=>`<path transform="translate(${index*31-16} ${Math.sin(index*2)*35})" d="M0 12 26 73 -27 164 -24 76Z" fill="url(#coat)" stroke="${white}" stroke-width="1.4"/>`)}${rings}${star(94,111,42,white,6)}`;
+  return `${rings}${sigil}${CARDS[id].type==='结界'?'':star(100,95,95,white,5)}`;
+}
+function cut(shape,fill='body',edge='none',width=2){
+  const paint=fill.startsWith('#')||fill==='none'?fill:`url(#${fill})`;
+  return `<path d="${shape}" fill="${paint}" stroke="${edge}" stroke-width="${width}" stroke-linejoin="round"/>`;
+}
+function creatures(id,light,white,deep){
+  const ink='#0d1022',gold='#ffce73',ivory='#fff5bf';
+  switch(id){
+    case 'e1':return cut('M5 170 29 114 9 120 39 73 17 66 78 44 60 13 116 34 144 18 136 51 177 73 157 75 188 103 173 127 135 133 158 147 124 164 108 209 83 174 44 204 56 153Z','#39132a',gold,3)+
+      cut('M2 168 23 105 14 108 50 62 26 66 78 19 73 43 114 57 64 99 91 91 44 161 47 128Z M65 197 88 118 118 87 102 129 126 115Z','plume')+
+      cut('M78 36 125 54 153 69 144 82 186 99 167 119 131 107 92 129 114 93 68 102 99 68Z','coat',gold)+
+      cut('M28 126 52 77 88 56 56 94 78 88 41 130 56 101Z M83 165 93 122 116 107Z',ink)+
+      cut('M84 49 109 66 95 75Z M110 73 152 77 137 91Z M164 107 188 99 184 113 173 117Z M121 107 173 119 145 140 113 131Z',ink)+
+      cut('M124 79 143 81 136 86Z M142 110 158 114 140 144Z M125 113 136 110 123 132Z M119 145 142 149 156 137 136 161Z',ivory)+star(136,83,7,'#fff');
+    case 'e5':return cut('M45 183 68 111 57 90 40 95 51 73 82 63 76 33 128 21 143 62 163 74 130 89 143 114 194 144 205 220H2Z','body',gold)+
+      cut('M124 42Q168-8 198 47L173 34 199 81Q166 49 124 57Z M63 88 131 71 112 97 124 105 72 121 68 99Z',ink)+
+      cut('M86 68 38 17 63 62 21 52 54 79 160 62 133 44 131 56Z M58 95 98 84 79 96Z M78 113 108 94 94 118Z',gold)+
+      cut('M52 105 127 87 168 107 209 78 179 129 196 137 150 144 118 118 60 129Z','plume')+
+      cut('M23 210 38 199 55 49 40 9 31 65Z','coat',ivory)+cut('M19 141 64 146 70 136 13 129Z M37 28 41 107 46 61Z',ivory)+star(40,131,17);
+    case 'e6':return mirror(cut('M98 153Q11 132 5 24L36 58 24 10 56 59 51 29Q78 56 82 97L96 111Z','body',gold)+
+      cut('M98 129Q52 126 17 61L65 104 36 40 82 93 61 46 95 106Z M92 138Q40 139 17 183L63 151 31 206 94 157Z','plume')+
+      cut('M97 116 69 70 76 98 45 76 72 111 50 105 98 140Z',gold))+
+      cut('M94 192Q115 153 81 117L92 63 77 30 98 45 113 10 116 43 144 25 126 56 147 71 115 69Q107 83 126 109L113 142 127 185 104 151Z','coat',ivory)+cut('M110 52 126 55 116 60Z',ink)+star(101,121,21,'#fff');
+    case 'g4':return mirror(cut('M100 169 74 125Q47 110 35 140Q34 90 3 121L23 27 31 52 83 85 71 43 97 71Z',ink,light)+
+      cut('M16 103 28 57 52 76 38 103 33 82Z M47 103 58 79 79 98 76 114Z M82 78 76 56 94 81Z','plume')+
+      cut('M73 95 97 102 94 112Z M84 117 91 120 93 131Z',ivory))+star(100,141,14,light);
+    case 'g5':return mirror(cut('M100 25 79 41 33 13 52 56 68 65 64 87 22 69 4 110 16 165 37 171 52 121 68 155 55 208 100 194Z','body',white)+
+      cut('M100 31 73 49 83 101 100 125Z M70 95 30 76 12 109 36 114 44 98Z M57 140 80 174 99 161Z','plume')+
+      cut('M77 62 96 70 92 83 78 74Z M23 121 38 126 27 159Z',ink)+cut('M80 69 94 72 91 77Z',ivory)+
+      cut('M89 48Q36 56 12 23Q52 18 78 36Q66 12 83 2Z M62 127 33 133 10 181 30 143 55 138 75 119Z','leaf'))+star(100,129,25,ivory,6)+star(100,129,13,deep);
+    case 'g6':return cut('M5 152Q10 60 107 86C221 114 142 190 73 153Q166 156 112 123Q36 97 5 152Z','body',gold,3)+
+      cut('M22 111 18 88 43 92 37 68 70 80 81 53 97 84 124 64 135 100 174 74 157 112 191 112 162 147 185 154 143 163 157 197 90 167Q125 171 137 145Q164 102 89 97Z','leaf',white)+
+      cut('M86 123Q29 117 38 67L15 34 54 48 72 9 85 42 111 21 99 51 166 59 154 75 105 86 148 90 92 107Z','body',gold)+
+      cut('M38 108 57 60 14 16 74 52 83 29 83 57 127 49 112 65 67 73Z M147 78 96 82 74 101 105 91Z','coat')+cut('M86 65 109 65 97 73Z M132 79 138 89 141 77Z',ivory)+
+      cut('M131 68Q204 29 163 13M140 72Q203 67 177 96','none',gold,3)+star(96,68,8,'#fff');
+    case 'm11':return cut('M43 182Q34 148 62 115L76 32 113 44 131 86 184 112 182 146 158 131 156 199Z','body',white)+
+      cut('M166 68C124-24 13 12 21 94S150 153 128 82C115 27 42 55 67 94Q86 118 106 84','none',deep,28)+
+      cut('M166 68C124-24 13 12 21 94S150 153 128 82C115 27 42 55 67 94Q86 118 106 84','none',light,13)+
+      cut('M136 115 147 68 159 100 184 90 175 130Z','coat')+star(157,111,10,ivory)+star(84,86,12,'#fff');
+    case 'm12':return mirror(cut('M99 166 58 118 49 79 34 123 52 159 5 124 28 29 63 77 69 109 98 125Z','body',white)+
+      cut('M29 33 12 118 48 150 29 116 39 68Z M86 62 62 12 92 45Z','coat')+cut('M101 122 88 87 65 59 70 46 100 57Z','body',light)+
+      cut('M71 56 92 67 87 79Z',ivory))+star(100,123,15,white);
+    case 'm13':return cut('M15 159 26 91 15 76 39 43 62 79 70 55 100 4 130 55 138 79 161 43 185 76 174 91 185 159 100 192Z','body',white,3)+
+      mirror(cut('M100 17 77 55 100 46Z M40 54 24 77 41 73Z M28 88 51 97 51 133 33 125Z M65 74 87 59 87 83 65 98Z','coat')+
+      cut('M100 175 48 143 57 95 100 79Z',deep,gold))+star(100,123,34,light,6)+star(100,123,17,'#fff');
+    case 'e11':return mirror(cut('M100 120 73 79 82 39 99 29 100 190 42 167 71 121 19 132 5 94 18 22 27 86 43 95 48 59 55 104 82 91Z','body',gold)+
+      cut('M14 106 18 21 29 91 88 156 38 129Z M88 40 99 34 99 61 72 76Z','coat')+cut('M80 73 95 79 96 87Z',ivory))+star(100,128,18,gold);
+    case 'e12':return cut('M15 170 62 106 49 72 91 20 141 69 113 104 155 115 168 83 181 101 168 139 131 142 143 201Z','body',gold)+
+      cut('M38 85 83 26 117 43 147 31 124 63 159 87 88 69 56 93Z M72 99 116 116 92 186 86 144 25 177Z','plume')+
+      cut('M77 80 110 78 94 87Z M117 48 101 54 129 63Z',ivory)+cut('M160 96 149 70 121 56 149 55 159 42 181 48 195 56 181 61 177 75 198 94 176 87 184 100Z',ink,gold)+star(167,53,5,'#fff');
+    case 'e13':return `<g transform="rotate(26 100 99)">${mirror(cut('M96 88C42-10-21 35 31 66L96 94C-10 61 4 136 55 118L100 100Z','coat',gold)+
+      cut('M96 93 19 37 68 58Z M92 99 28 109 56 92Z','body')+cut('M99 96 77 57 57 45 85 51 101 71Z',deep))}
+      ${cut('M100 181 86 88 71 68 78 47 100 38 122 47 129 68 114 88Z','body',gold)}${mirror(cut('M97 59 78 50 81 67 95 71Z',ivory))}${repeat(5,index=>star(100,89+index*15,14-index*2,gold))}</g>`;
+    case 'g11':return cut('M99 195Q140 55 78 30Q29 11 39 72M106 90Q163 23 159 99','none',deep,11)+
+      cut('M99 191Q98 126 16 103Q23 161 99 191Q190 152 189 107Q116 130 99 191Z','leaf',gold)+
+      [[39,67,-18],[85,90,12],[156,85,-10]].map(([left,top,angle])=>`<g transform="translate(${left} ${top}) rotate(${angle})"><circle cy="25" r="10" fill="${gold}"/>${cut('M-34 25Q-22 17-22-5A22 22 0 0 1 22-5Q22 18 34 25L16 21 0 28-15 20Z','coat',white)}${star(0,-4,9,'#fff')}</g>`).join('');
+    case 'g12':return cut('M17 111Q-12 42 53 23Q101 10 96 52Q82 25 54 41Q14 64 42 92L78 69 128 78 136 41 160 58 190 55 181 81 194 111 156 120 190 162 170 166 124 131 109 174 84 169 113 111 64 126 30 169 6 168 45 111Z',ink,light,3)+
+      cut('M36 94 49 54 70 68 86 32 94 72 118 48 123 89 89 78 66 107 61 86Z M141 47 158 78 184 64 172 88 190 111 167 104 148 121 123 104Z','coat')+
+      cut('M134 76 174 94 161 103Z M52 116 38 142 64 131Z',deep)+cut('M148 87 168 94 157 98Z M173 107 179 127 184 109Z',ivory)+star(159,94,7,'#fff');
+    case 'g13':return cut('M47 218Q126 156 80 106L116 100Q167 170 103 220Z','body',light)+
+      mirror(cut('M100 137Q19 183 5 65L39 89 21 19 77 48 99 7Z M101 173Q48 187 6 133L58 150 45 128 100 165Z','leaf',white))+
+      cut('M30 65Q55 4 165 50L121 77 76 67 106 87 177 79Q158 157 66 129Z','#561636',gold,4)+
+      cut('M35 61 63 62 66 95 84 66 99 92 122 72 134 96 161 80 138 120 79 110Z',ink)+
+      cut('M42 64 58 64 59 93Z M78 66 96 73 83 91Z M119 80 140 66 132 93Z M71 124 83 98 93 127Z M119 123 142 99 138 121Z',ivory)+star(93,43,16,gold,6);
+  }
+}
+function relics(id,light,white,deep){
+  const gold='#ffcf75',ink='#10132b';
+  const leafPair=mirror(cut('M99 155Q29 142 17 86Q72 88 99 155Z','leaf',white)+cut('M93 148 31 99 69 121Z',deep));
+  switch(id){
+    case 'm14':return `<g transform="rotate(-28 100 95)">${repeat(6,index=>`<rect x="${index*38-18}" y="83" width="51" height="29" rx="14" fill="none" stroke="${white}" stroke-width="8"/>`)}</g>`+
+      cut('M70 92V59A30 30 0 0 1 130 59V92','none',deep,18)+cut('M70 87V59A30 30 0 0 1 130 59V87','none',white,8)+
+      cut('M48 74 100 63 152 74 141 135 100 164 59 135Z','body',white,3)+star(100,108,36,light,6)+star(100,108,18,'#fff');
+    case 'm15':return cut('M0 178Q63 134 49 88Q98 150 200 86Q140 224 0 178Z','plume',light)+
+      cut('M13 175 34 152 95 83 74 69 116 61 175 12 152 88 143 122 125 103Z','body',white,3)+
+      cut('M30 161 115 79 175 12 137 85 125 81Z M99 83 76 69 117 62Z','coat')+star(112,91,21,white);
+    case 'm16':return cut('M22 80Q21 14 100 14T178 80L159 152 100 177 41 152Z','body',gold,3)+
+      `<circle cx="100" cy="87" r="60" fill="${ink}" stroke="${light}" stroke-width="4"/>${repeat(12,index=>`<path transform="rotate(${index*30} 100 87)" d="M100 31 104 43 100 50 96 43Z" fill="${white}"/>`)}`+
+      cut('M96 93 69 55 105 79 141 57 106 98Z',gold)+star(100,87,13,white)+cut('M41 113 63 123 71 176 91 143 111 193 137 130 166 110 143 153 133 142 103 201 56 159Z','coat');
+    case 'e8':return `<g transform="translate(100 95)">${repeat(7,index=>`<g transform="rotate(${index*360/7})">${cut('M-4-28Q-68-35-31-91Q-38-58 33-60L24-24Z','body',gold)}${cut('M-24-81Q-32-45 20-49L-5-33Z','coat')}</g>`)}<circle r="36" fill="url(#shine)" stroke="${gold}" stroke-width="6"/>${star(0,0,28,white,6)}</g>`;
+    case 'e9':return cut('M0 96 44 118 51 64 76 106 106 15 114 98 170 52 158 119 200 83 175 173 20 184Z','coat')+
+      cut('M0 92 49 112 80 154 62 120 97 141 77 106 99 117 154 88 151 119 197 96 202 209H0Z','body')+
+      cut('M0 113 61 129 94 140 71 82 106 103 131 38 124 124 191 95 129 145 104 183 109 144Z',white)+star(105,124,31,'#fff');
+    case 'e10':return mirror(cut('M100 199H21L37 157 66 150 66 116 20 71 100 98Z','body',gold)+cut('M99 125 33 87 42 109 74 130 72 150 99 157Z','coat'))+
+      cut('M100 113Q36 94 67 40L78 68Q109 49 95 5Q125 19 119 61L138 38Q164 88 100 113Z','plume',white)+star(100,78,26,white)+star(100,149,14,gold);
+    case 'e14':return cut('M25 17 159 156M180 23 46 151','none',gold,10)+
+      cut('M31 70Q91 26 148 60L173 130Q107 196 45 157Z','body',gold,4)+`<ellipse cx="91" cy="76" rx="65" ry="31" transform="rotate(-10 91 76)" fill="url(#coat)" stroke="${gold}" stroke-width="5"/>`+
+      cut('M45 107 71 149 87 108 122 152 137 94 167 126','none',gold,6)+star(90,75,29,white,6);
+    case 'e15':return [[99,108,1],[63,51,.56],[148,39,.38],[150,146,.41]].map(([left,top,size])=>`<g transform="translate(${left} ${top}) scale(${size}) rotate(-12)">${cut('M-90-39Q-24-36-10-8L5-27 17-28 34-17 18-17 14-2Q38-40 93-47L69-16 77-16 42 5 54 9 17 17 24 48-15 32-28 49-16 14-68 8-50 1-84-10-68-12Z',ink,gold,3)}${star(10,-21,6,white)}</g>`).join('');
+    case 'e16':return mirror(cut('M100 176 42 143 6 76 53 106 32 41 83 91 99 125Z','body',gold)+cut('M97 158 38 101 55 132 12 111 71 157Z','coat'))+
+      cut('M100 22Q181 112 100 125Q19 112 100 22Z','plume',white,3)+cut('M101 21 85 74 122 68 91 120 104 81 73 87Z',white)+star(104,75,23,'#fff');
+    case 'g10':return `<g transform="rotate(-32 100 94)"><ellipse cx="100" cy="94" rx="85" ry="42" fill="none" stroke="${gold}" stroke-width="15"/><ellipse cx="100" cy="94" rx="85" ry="42" fill="none" stroke="${white}" stroke-width="4"/></g>`+leafPair+
+      cut('M102 143Q118 73 65 33Q114 46 104 83Q115 28 160 17Q154 73 110 87L111 140Z','body',white)+star(101,91,22,white);
+    case 'g14':return [[51,108,.7],[149,108,.7],[100,85,1]].map(([left,top,size])=>`<g transform="translate(${left} ${top}) scale(${size})">${cut('M0 58Q-66 27 0-28Q66 27 0 58Z','body',gold,3)}${cut('M0-22Q-42-18-49-57Q-17-56 0-32Q14-69 41-71Q38-35 0-22Z','leaf',white)}${star(0,9,17,light)}</g>`).join('');
+    case 'g15':return leafPair+`<g transform="translate(100 75)">${repeat(6,index=>`<g transform="rotate(${index*60})">${cut('M0-4Q-49-50 0-65Q49-50 0-4Z','#ff99aa',white)}${cut('M0-4-8-42 0-33 9-41Z','#a6305e')}</g>`)}<circle r="25" fill="${gold}"/>${star(0,0,22,white,8)}</g>`;
+    case 'g16':return cut('M21 181 81 140 82 101 24 66 95 84 125 32 117 98 182 68 121 120 125 141 181 179 117 165 92 199 83 157Z','body',gold,3)+
+      [[40,69,29],[153,71,35],[77,50,35],[121,39,28],[100,73,33]].map(([left,top,size])=>`<circle cx="${left}" cy="${top}" r="${size}" fill="url(#leaf)" stroke="${white}" stroke-width="2"/>`).join('')+
+      cut('M103 126 95 77 65 51 98 66 125 34 109 76 146 58 114 95Z',deep)+star(102,112,20,gold);
+  }
+}
+function figureFor(id,light,white,deep){
+  if(id==='m1')return fox(false);
+  if(id==='g1')return stag();
+  if(id==='e2')return bird();
+  if(id==='e3')return dragon(id);
+  if(id==='m3')return winged(id);
+  if(id==='m4')return armor(id);
+  if(['m2','m6','g2','g3','e4'].includes(id))return smallBeast(id);
+  if(CARDS[id].hp&&id!=='m5')return creatures(id,light,white,deep);
+  return relics(id,light,white,deep)||sorcery(id,light,white,deep);
+}
+function artwork(id){
+  const card=CARDS[id],seed=id.charCodeAt(0)*50+Number(id.slice(1)),rand=randomSource(seed);
+  const [dark,base,light,white,mid,deep]=hues[['e2','m3','g4','m8'].includes(id)?'violet':card.tribe];
+  const defs=grad('sky',[dark,base,light,deep])+grad('shine',[white,light,base,dark],true)+grad('plume',[white,mid,base,deep])+grad('coat',[white,light,mid,deep])+grad('body',[mid,deep,dark])+grad('leaf',[white,light,base])+grad('wing',id==='e6'?[white,light,base,deep]:['#bac8ff','#514a92','#151531','#06091a']);
+  const moon=card.hp?`<circle cx="${id==='e2'?72:100}" cy="87" r="68" fill="${id==='e2'?'#ffb373':white}" opacity=".75"/>`:'';
+  const scene=`<rect width="200" height="220" fill="url(#sky)"/><circle cx="100" cy="90" r="125" fill="url(#shine)" opacity="${card.hp?.94:.5}"/>${moon}
+  <g fill="none" stroke="${white}" opacity=".46"><circle cx="100" cy="92" r="74"/><circle cx="100" cy="92" r="80" stroke-dasharray="1 6"/></g>
+  ${repeat(10,()=>`<path d="M100 99 L${rand()*280-40} ${rand()*235} l${rand()*15} -22Z" fill="${white}" opacity=".1"/>`)}
+  ${repeat(3,layer=>`<path fill="${layer?dark:base}" opacity=".57" d="M0 220V95${repeat(24,index=>`L${index*9} ${80+rand()*54+layer*21}`)}V220Z"/>`)}
+  ${repeat(19,()=>star(rand()*200,rand()*175,rand()*3+.6,white))}`;
+  const figure=figureFor(id,light,white,deep);
+  return `<symbol id="art-${id}" viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice"><defs>${defs}</defs>${scene}<g class="subject">${figure}</g>${repeat(7,()=>{const left=rand()*200;return star(left,left<55||left>145?rand()*180:140+rand()*40,rand()*4+1,white)})}</symbol>`.replaceAll('id="','id="'+id+'-').replace('id="'+id+'-art-','id="art-').replaceAll('url(#','url(#'+id+'-');
+}
+function art(id){return `<svg class="illustration" viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice"><use href="#art-${id}"/></svg>`}
+function insignia(tribe){
+  const shape={m:'M17 3A9 9 0 1 0 23 17A10 10 0 1 1 17 3Z M19 5 20 9 24 10 20 11 19 15 18 11 14 10 18 9Z',e:'M5 22Q4 14 13 11L12 4 18 8 22 3 20 13 15 18 20 17Q16 23 8 22L16 12Z',g:'M5 22Q2 8 22 5Q23 22 9 22L19 9 7 19 5 25Z'};
+  return `<svg viewBox="0 0 28 28" fill="currentColor"><path d="${shape[tribe]}"/></svg>`;
+}
+function cosmos(){
+  const canvas=document.createElement('canvas'),width=1600,height=1100;
+  canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d'),rand=randomSource(517);
+  const values=Float32Array.from({length:65536},rand);
+  function noise(left,top){
+    const col=Math.floor(left),row=Math.floor(top),offset=(row*256+col)&65535;
+    let across=left-col,down=top-row;
+    across*=across*(3-2*across);down*=down*(3-2*down);
+    const first=values[offset]*(1-across)+values[(offset+1)&65535]*across;
+    const last=values[(offset+256)&65535]*(1-across)+values[(offset+257)&65535]*across;
+    return first*(1-down)+last*down;
+  }
+  const image=ctx.createImageData(width,height);
+  for(let row=0;row<height;row++){
+    for(let col=0;col<width;col++){
+      const across=col/width,down=row/height,rim=Math.abs(across-.5)*2;
+      const left=across*6+down*2,top=down*8+across*3;
+      const warp=noise(left*.81,top*.78);
+      let cloud=0,weight=.54;
+      for(let scale=1;scale<=128;scale*=2){
+        cloud+=noise((left+warp)*scale,(top+warp*.7)*scale)*weight;weight*=.57;
+      }
+      const ribbon=down-.48+.29*Math.sin(across*5+1)+.19*(warp-.5);
+      const flare=Math.exp(-ribbon*ribbon*38);
+      const dust=Math.pow(cloud,3)*(.36+rim*.85+flare*.86);
+      const center=1-.65*rim,grain=rand()*4;
+      const index=(row*width+col)*4;
+      image.data[index]=5+10*center+grain+dust*(21+35*(1-across));
+      image.data[index+1]=10+17*center+grain+dust*(32+33*across);
+      image.data[index+2]=25+31*center+grain+dust*104;
+      image.data[index+3]=255;
+    }
+  }
+  ctx.putImageData(image,0,0);
+  for(let index=0;index<3300;index++){
+    const left=rand()*width,top=rand()*height,bright=rand()**5;
+    const size=.25+bright*1.08;
+    ctx.globalAlpha=.29+rand()*.65;ctx.fillStyle=rand()>.76?'#ffe8ab':'#cee6ff';
+    if(bright>.89){ctx.shadowBlur=7;ctx.shadowColor='#9ec8ff'}
+    ctx.beginPath();ctx.arc(left,top,size,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    if(bright>.96){ctx.fillRect(left-.5,top-4,.9,8);ctx.fillRect(left-3,top-.5,6,.9)}
+  }
+  ctx.globalAlpha=1;
+  for(let level=0;level<4;level++){
+    ctx.beginPath();ctx.moveTo(0,height);
+    for(let col=0;col<=width;col+=3){
+      const slope=Math.min(col,width-col)/width;
+      const top=height*(.46+level*.096+slope*.95+.19*noise(col/140,level*12)+.037*noise(col/33,level*17)+rand()*.013);
+      ctx.lineTo(col,top);
+      if(rand()>.64&&level>0){
+        const size=rand()*56+6;
+        ctx.lineTo(col-5,top+1);ctx.lineTo(col-2,top-size*.45);ctx.lineTo(col-4,top-size*.4);ctx.lineTo(col,top-size);ctx.lineTo(col+5,top+1);
+      }
+    }
+    ctx.lineTo(width,height);ctx.fillStyle=['#1c2d54aa','#101e3bdd','#08142c','#060c1c'][level];ctx.fill();
+  }
+  return canvas;
+}
+function orrery(){
+  return `<svg class="orrery" viewBox="-500 -500 1000 1000" fill="none" stroke="#ddbd81">
+  <defs>${grad('disc',['#13264455','#09142999','#0b19308a'],true)}</defs>
+  <circle r="464" fill="url(#disc)" stroke-opacity=".25"/>
+  <g opacity=".29">${[144,282,286,379,416,422,449,474].map(radius=>`<circle r="${radius}" stroke-width="${radius===416?2:.85}"/>`).join('')}
+    <circle r="438" stroke-width="10" stroke-dasharray="1 10"/>
+    ${repeat(12,index=>`<g transform="rotate(${index*30})"><path d="M0-470 16-451 0-418-16-451Z M0-460 7-449 0-438-7-449Z M-111-400 0-375 111-400 M-39-378 0-286 39-378M0-419V-320"/><circle cy="-449" r="3" fill="#ffe0a1"/>${star(0,-376,12)}</g>`)}
+  </g>
+  <g opacity=".16">${repeat(8,index=>`<path transform="rotate(${index*45})" d="M0-365 55-132 204-203 132-55 365 0 53 53Z"/>`)}<circle r="232" stroke-dasharray="2 6"/></g>
+  <g opacity=".5">${repeat(18,index=>`<g transform="rotate(${index*20})">${star(0,-290-index%3*50,index%2?6:3)}</g>`)}</g></svg>`;
+}
+function heroArt(side){
+  const prefix='portrait'+side;
+  const metal=side?['#ffdd9b','#da7947','#641734','#2b1328']:['#fffbe8','#a8e0ff','#4a70cb','#18285b'];
+  const face=side?`<path fill="url(#steel)" d="M35 190 30 35 103 14 174 55 164 182Z"/>
+  ${mirror(`<path d="M100 48 40 40 62 95 47 100 65 151 100 180Z" fill="#200f25"/><path fill="url(#steel)" d="M99 64 61 28 47-6Q21 47 65 85L47 85 74 105 94 98 65 70 93 89Z"/><path fill="#ffdb93" d="M48 5Q40 58 78 78L56 56Z"/>
+    <path d="M52 89 99 111 81 114Z" fill="#ed2813"/><path d="M63 96 93 106 85 110 75 107Z" fill="#fff7a4"/>
+    <path fill="url(#steel)" d="M55 98 74 124 96 116 81 162 62 150 43 115 62 126Z"/><path fill="#e89458" d="M67 127 88 125 72 142Z"/>`)}
+    <path fill="url(#steel)" d="M100 4 120 54 100 124 80 54Z"/><path fill="#a31b27" d="M100 31 111 59 100 80 89 59Z"/>${star(100,59,15,'#ffed91')}<path fill="url(#steel)" d="M100 110 119 132 100 173 81 132Z"/><path d="M100 114V165L89 131Z" fill="#3b1423"/>`:
+    `<path d="M5 200Q23 154 24 94Q23 42 99 14Q178 31 177 103L193 200Z" fill="url(#steel)"/>
+    <path d="M28 205Q34 58 100 24Q169 51 172 205Z" fill="#162249" stroke="#f9ce82" stroke-width="4"/>
+    <path fill="#ce806d" d="M78 128 70 181 105 190 136 181 121 132Z"/>
+    <path fill="url(#skin)" d="M52 94Q52 45 101 43Q147 46 148 95L137 132Q119 153 100 158Q83 155 64 133Z"/>
+    ${mirror(`<path fill="url(#steel)" d="M99 39Q47 37 38 109L52 90Q31 123 42 182L62 149 65 176 86 162Q43 132 74 82L65 109Q84 96 101 61Z"/><path fill="#eaf7ff" d="M90 49Q42 72 51 142Q51 96 90 49Z"/>
+    <path fill="#542833" d="M67 91Q79 87 93 98L77 92Z"/><path fill="white" d="M67 101Q87 98 92 111Q74 118 67 101Z"/><ellipse cx="81" cy="107" rx="6" ry="7" fill="#177d9e"/><ellipse cx="81" cy="106" rx="3" ry="5" fill="#102140"/><path d="M61 97Q87 99 93 111L83 105 71 105Z" fill="#1d1431"/><circle cx="84" cy="105" r="2" fill="#fff"/>${star(56,139,12)}`)}
+    <path fill="#bc7368" d="M101 112 97 125 103 125Z"/><path fill="#b63e59" d="M89 135Q100 138 111 135Q100 145 89 135Z"/>
+    <path d="M64 60 100 79 136 60 100 88Z" fill="#f6b857" stroke="#ffebaa"/><path d="M100 54 108 76 100 94 92 76Z" fill="#2175ac" stroke="#ffe3a4" stroke-width="2"/>${star(100,75,7,'#ccffff')}`;
+  return `<svg viewBox="0 0 200 200"><defs>${grad('steel',metal)}${grad('skin',['#ffe6cb','#ffc9a5','#ab617b'],true)}${grad('gold',['#fff0b6','#b4773b','#ffe49a','#915928'])}<clipPath id="mask"><circle cx="100" cy="100" r="89"/></clipPath></defs>
+  <circle cx="100" cy="100" r="97" fill="${side?'#401524':'#163557'}" stroke="url(#gold)" stroke-width="3"/>
+  <g clip-path="url(#mask)">${face}<path fill="url(#steel)" stroke="#ffd684" stroke-width="3" d="M7 137 62 153 100 179 153 147 192 142V201H10Z"/>${star(100,177,17)}</g>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="url(#gold)" stroke-width="5"/>
+  ${mirror(`<path d="M99 12 62 23 29 45 18 29 28 65 12 58 20 82 6 115-8 89 1 92-9 57 8 67 3 29 20 36 17 10 43 27Z" fill="url(#gold)"/><path d="M28 32 14 51 17 68 4 48 12 87 9 67 18 82 24 53Z" fill="#4f3843"/>`)}
+  <path d="M100-9 118 8 100 27 82 8Z" fill="url(#gold)"/>${star(100,9,12,side?'#a42529':'#125a95')}</svg>`.replaceAll('id="','id="'+prefix).replaceAll('url(#','url(#'+prefix);
+}
+</script>
+<script id="ui">
+'use strict';
+const $=selector=>document.querySelector(selector);
+const pages={duel:'决斗场',book:'收藏册',deck:'组卡组',pack:'开卡包'};
+function header(page,gold){
+  $('.brand').innerHTML=seal()+'星纹决斗';
+  $('nav').innerHTML=Object.entries(pages).map(([key,label])=>`<button class="${key===page?'active':''}" data-page="${key}">${icon(key)}${label}</button>`).join('');
+  $('.tools').innerHTML=`<div class="coins" title="金币">${coin()}${gold}</div><button class="iconBtn" aria-label="玩法说明" data-do="help">${icon('help')}</button><button class="iconBtn" aria-label="设置" data-do="gear">${icon('gear')}</button>`;
+}
+document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.keys(CARDS).map(artwork).join('')}</defs></svg>`);
+$('#sky').append(cosmos());
+$('#sky').insertAdjacentHTML('beforeend',orrery());
+function cardView(id,attr='',unit=null,classes=''){
+  const card=CARDS[id];
+  const crest=unit&&(has(unit,'guard')||unit.shield)?`<span class="crest">${icon('shield')}</span>`:'';
+  const status=unit?.frozen?'冻结':unit?.ready&&has(unit,'twin')?`连击 ×${2-unit.attacks}`:'';
+  const details=unit?'':`<span class="effect">${card.text||TRIBES[card.tribe]}</span><span class="kind">${card.type}</span>`;
+  const stats=card.hp?`<b class="stat atk">${unit?unit.atk:card.atk}</b><b class="stat life">${unit?unit.hp:card.hp}</b>`:'';
+  const label=card.name+(unit?`，攻击 ${unit.atk}，生命 ${unit.hp}`:`，费用 ${card.cost}`)+`，${card.text}`;
+  return `<button class="tile ${card.tribe} r${card.rare} ${unit?'unit':''} ${classes}" ${attr} aria-label="${label}">
+    <span class="cardFace">${art(id)}<span class="titleLine">${card.name}</span>${details}</span>
+    <svg class="filigree" viewBox="0 0 100 140" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width=".85">${repeat(4,index=>`<g transform="translate(${index%2?100:0} ${index>1?140:0}) scale(${index%2?-1:1} ${index>1?-1:1})"><path d="M2 42 4 20 14 4 35 2M2 33 8 11 25 3M4 4 11 6 6 12Z"/><path d="M11 11 8 19 19 8Z" fill="currentColor"/></g>`)}</svg>
+    <span class="jewel">${unit?'':insignia(card.tribe)}</span>${unit?crest:`<b class="mana">${card.cost}</b>`}${status?`<span class="condition">${status}</span>`:''}${stats}</button>`;
+}
+function back(){
+  return `<span class="back"><svg viewBox="0 0 100 142" fill="none" stroke="#dabc7a" stroke-width="1.15"><rect x="1" y="1" width="98" height="140" rx="7" stroke-width="2"/><rect x="5" y="5" width="90" height="132" rx="4"/><path d="M50 7 93 71 50 135 7 71Z M50 17 87 71 50 125 13 71Z" stroke-opacity=".62"/>
+  ${repeat(4,index=>`<g transform="translate(${index%2?100:0} ${index>1?142:0}) scale(${index%2?-1:1} ${index>1?-1:1})"><path d="M8 38 12 12 37 8 15 16Z M9 59 28 24 38 19 19 41Z"/><path d="M14 15 9 25 10 9 25 9Z" fill="#a9844a"/>${star(25,22,4)}</g>`)}
+  <g transform="translate(50 71)"><circle r="29"/><circle r="25" stroke-dasharray="1 4"/><circle r="17" fill="#0c1b37"/><path d="M-20-21 0-14 20-21 14 0 20 21 0 14-20 21-14 0Z"/>${star(0,0,32,'#b38c50')}${star(0,0,22,'#ffecaf')}<path d="M0-14 7 0 0 14-7 0Z" fill="#183967"/>${star(0,0,7,'#c3eeff')}</g></svg></span>`;
+}
+function hero(player){
+  const side=player.side;
+  return `<div class="player ${side?'rival':'ally'}"><button class="portrait" data-uid="${player.uid}" aria-label="${side?'敌方':'我方'}英雄，生命 ${player.hp}">${heroArt(side)}<span class="hp">${Math.max(0,player.hp)}</span></button><h3>${side?'烬冠领主':'星辉旅者'}</h3>
+    <div class="energy flex" aria-label="星能"><span class="gems">${repeat(player.maxEnergy,index=>`<i class="${index<player.energy?'lit':''}"></i>`)}</span>${player.energy}/${player.maxEnergy}</div>${player.aura?`<button class="aura" data-info="${player.aura.id}">${CARDS[player.aura.id].name} ×${player.aura.left}</button>`:''}</div>`;
+}
+function divider(state){
+  return `<div class="division"><svg class="turnOrnament" viewBox="-500 -40 1000 80" preserveAspectRatio="none" fill="none" stroke="#e3bd79"><defs>${grad('fadeLine',['#c88b44'+'00','#ecc483','#ffe3a7'],false,'x2="1" y2="0"')}</defs>
+    ${repeat(2,index=>`<g transform="scale(${index?-1:1} 1)"><path stroke="url(#fadeLine)" d="M-500 0H-25M-260 3H-85L-55 0 -30 5-18 14"/><path d="M-120 0-70-3-42 0-70 3Z" fill="#d7aa63"/>${star(-40,0,6)}</g>`)}<circle r="21" fill="#0d1c34"/><circle r="15"/>${star(0,0,33,'#dba95e')}${star(0,0,23,'#fff6c7')}<path d="M0-11 7 0 0 11-7 0Z" fill="#218cb8"/>${star(0,0,6,'#afffff')}</svg>
+    <div class="status">第 ${state.round} 回合</div><button id="end" class="goldButton" data-do="end" ${state.turn||state.winner!==null?'disabled':''}>${state.turn?'对手回合':'结束回合'}${icon('next')}</button></div>`;
+}
+function field(player){
+  const side=player.side,name=side?'rival':'ally';
+  return `${hero(player)}<div class="lane ${name}">${player.field.map(unit=>cardView(unit.id,`data-uid="${unit.uid}"`,unit,`${unit.shield?'shielded':''} ${!side&&unit.ready&&!state.turn?'ready':!side&&!unit.ready?'resting':''}`)).join('')}</div>
+    <button class="pile ${name}" data-deck="${side}" aria-label="${side?'对方':'我方'}牌库剩余 ${player.deck.length} 张">${back()}<span class="count">${player.deck.length}</span></button>
+    <div class="grip ${name}" style="--hand-size:${player.hand.length||1}">${player.hand.map((id,index)=>{
+      const middle=(player.hand.length-1)/2;
+      const offset=(index-middle)/(side?1:Math.max(1,middle/2));
+      const style=`--offset:${offset};--curve:${offset*offset}`;
+      if(side)return `<div style="${style}">${back()}</div>`;
+      return cardView(id,`data-index="${index}" style="${style}"`,null,'handCard '+(!state.turn&&!invalid(state,{type:'play',index},true)?'playable':'unavailable'));
+    }).join('')}</div>`;
+}
+function battle(){
+  const scroll=$('.grip.ally')?.scrollLeft||0;
+  $('main').innerHTML=`<section id="battle">${state.players.map(field).join('')}${divider(state)}<button data-do="history" class="bottomTool history">${icon('log')}对战记录</button><button data-do="difficulty" class="bottomTool difficulty">${icon('duel')}${state.difficulty==='hard'?'困难':'普通'}模式</button></section>`;
+  $('.grip.ally').scrollLeft=scroll;
+  if(state.winner!==null)$('#end').outerHTML='<button id="end" data-do="result" class="goldButton">查看结算</button>';
+}
+const saveKey='starweave.duel.v1';
+let account=profile(),page='duel',selected=null,timer,noticeTimer,storageFailed=false;
+try{account=profile(JSON.parse(localStorage.getItem(saveKey)))}catch{storageFailed=true}
+let state=newGame(account.deck,account.difficulty,account.intro);
+function notify(text){
+  clearTimeout(noticeTimer);$('#notice').textContent=text;
+  noticeTimer=setTimeout(()=>$('#notice').textContent='',2200);
+}
+function save(){
+  try{localStorage.setItem(saveKey,JSON.stringify(account))}catch{storageFailed=true;notify('存档不可写，本次进度仅在当前页面保留')}
+}
+function closeModal(){
+  $('#overlay').replaceChildren();$('main').inert=false;$('header').inert=false;
+  schedule();
+}
+function modal(title,body,style=''){
+  clearTimeout(timer);
+  $('#notice').textContent='';$('main').inert=true;$('header').inert=true;
+  $('#overlay').innerHTML=`<section role="dialog" aria-modal="true" aria-label="${title}" class="modal ${style}"><button class="iconBtn close" aria-label="关闭" data-do="close">${icon('close')}</button><h2>${title}</h2>${body}</section>`;
+  $('.modal .close').focus({preventScroll:true});
+}
+function command(key,text,primary=false,disabled=false){return `<button class="${primary?'gold':'dark'}Button" data-do="${key}" ${disabled?'disabled':''}>${text}</button>`}
+function describe(id,extra='',actions=''){
+  const card=CARDS[id];
+  const spirit=CARDS[SPIRITS[card.tribe]];
+  const hint=card.tags.includes('twin')?'每回合最多攻击两次':card.effect==='call'?`召唤 ${spirit.name}（${spirit.atk}/${spirit.hp}${spirit.text?' · '+spirit.text:''}），空位不足时只填满战场`:['winter','frost'].includes(card.effect)?'冻结使随从下回合不能主动攻击，仍可反击':'';
+  modal(`${TRIBES[card.tribe]} · ${RARITY[card.rare]}`,cardView(id,'tabindex="-1" disabled')+`<p>${extra||card.text||'随从 · 无额外能力'}${card.type==='结界'?' · 持续 3 次':''}${hint?'<br>'+hint:''}</p>${actions}`);
+}
+function showResult(){
+  const outcome=state.winner===0?'决斗胜利':state.winner===-1?'势均力敌':'决斗落败';
+  modal(outcome,`<p>${state.difficulty==='hard'?'困难':'普通'}模式 · 第 ${state.round} 回合 · 累计 ${account.wins} 胜</p><div class="summary">${state.conceded?'已认输 · 无奖励':coin()+' +'+state.reward+' 金币'}</div><div class="actions">${command('history','对战记录')}${command('restart','再战一局',true)}</div>`,'result');
+  $('.result').insertAdjacentHTML('afterbegin',seal());
+}
+function restart(){
+  closeModal();clearTimeout(timer);selected=null;
+  state=newGame(account.deck,account.difficulty,account.intro);page='duel';
+  header(page,account.gold);battle();
+}
+function schedule(){
+  clearTimeout(timer);
+  if(page!=='duel'||$('.modal')||state.winner!==null||!state.turn)return;
+  timer=setTimeout(()=>act(choose(state)),account.motion?960:160);
+}
+function select(action){
+  selected=action;
+  document.querySelectorAll('.target,.chosen').forEach(elem=>elem.classList.remove('target','chosen'));
+  $('.prompt')?.remove();
+  if(!action)return;
+  const attack=action.type==='attack';
+  $(attack?`[data-uid="${action.from}"]`:`[data-index="${action.index}"]`).classList.add('chosen');
+  const options=targets(state,action);
+  for(const unit of options)$(`[data-uid="${unit.uid}"]`).classList.add('target');
+  const source=attack?locate(state,action.from):CARDS[state.players[0].hand[action.index]];
+  const friendly=source.target==='friend';
+  const label=attack?`攻击 ${source.atk}`:source.name;
+  const hint=friendly?'点选己方随从':source.target==='minion'?'点选敌方随从':attack&&options[0].id?'先点选嘲讽随从':'点选敌方英雄或随从';
+  $('.division').insertAdjacentHTML('beforeend',`<div role="status" class="prompt ${friendly?'friendly':''}"><b>${label}</b>${hint}<button data-do="cancel">取消</button></div>`);
+}
+function combatEffects(action){
+  const arena=$('#battle'),bounds=arena.getBoundingClientRect();
+  const elements=new Map([...arena.querySelectorAll('[data-uid]')].map(elem=>[elem.dataset.uid,{elem,rect:elem.getBoundingClientRect()}]));
+  const layer=document.createElement('div');layer.className='effects';layer.ariaHidden='true';
+  battle();$('#battle').append(layer);
+  function ghost(old){
+    const copy=old.elem.cloneNode(true);
+    copy.removeAttribute('data-uid');copy.classList.remove('chosen','target');copy.classList.add('ghost');copy.disabled=true;
+    Object.assign(copy.style,{left:old.rect.left-bounds.left+'px',top:old.rect.top-bounds.top+'px',width:old.rect.width+'px',height:old.rect.height+'px'});
+    layer.append(copy);return copy;
+  }
+  const attack=action.type==='attack',delay=attack?155:0;
+  if(attack){
+    const source=elements.get(String(action.from)),target=elements.get(String(action.target)).rect;
+    const across=target.left+target.width/2-source.rect.left-source.rect.width/2,down=target.top+target.height/2-source.rect.top-source.rect.height/2;
+    const copy=ghost(source),actual=$(`[data-uid="${action.from}"]`);
+    const dash=copy.animate([{transform:'none'},{transform:`translate(${across*.76}px,${down*.76}px) scale(1.08)`,offset:.45},{transform:'none'}],{duration:350,easing:'ease-in-out'});
+    if(actual)actual.animate([{opacity:0},{opacity:0}],350);
+    dash.onfinish=()=>copy.remove();
+  }
+  for(const event of state.events){
+    const old=elements.get(String(event.uid)),current=$(`[data-uid="${event.uid}"]`);
+    if(event.kind==='summon')current?.animate([{opacity:0,transform:'translateY(24px) scale(.68)'},{opacity:1,transform:'none'}],320);
+    if(!old)continue;
+    if(event.kind==='death'){
+      const copy=ghost(old);
+      copy.animate([{opacity:1},{filter:'brightness(1.8)',offset:.24},{opacity:0,transform:'translateY(20px) rotate(8deg) scale(.55)'}],{duration:410,delay:event.uid===action.from?350:delay,fill:event.uid===action.from?'forwards':'both'});
+      if(event.uid===action.from)copy.animate([{opacity:0},{opacity:0}],350);
+    }else if(['hit','heal','block','boost'].includes(event.kind)){
+      const badge=document.createElement('span');badge.className='burst '+event.kind;
+      badge.textContent=event.kind==='block'?'星盾':event.kind==='boost'?'✧':(event.kind==='hit'?'−':'+')+event.amount;
+      badge.style.left=old.rect.left-bounds.left+old.rect.width/2+'px';badge.style.top=old.rect.top-bounds.top+old.rect.height*.44+'px';layer.append(badge);
+      badge.animate([{opacity:0,scale:.6},{opacity:1,scale:1.15,offset:.2},{opacity:1,scale:1,offset:.62},{opacity:0,translate:'0 -38px'}],{duration:680,delay,fill:'both'});
+      if(current&&event.kind==='hit')current.animate([{translate:'0'},{translate:'-5px',filter:'brightness(2)'},{translate:'5px'},{translate:'0'}],{duration:225,delay});
+    }
+  }
+  if(action.type==='end'&&state.winner===null){
+    layer.insertAdjacentHTML('beforeend',`<div class="banner">${seal()}${state.turn?'对手回合':'你的回合'}${seal()}</div>`);
+    $('.banner').animate([{opacity:0,scale:.94},{opacity:1,scale:1,offset:.2},{opacity:1,offset:.7},{opacity:0}],{duration:830,fill:'both'});
+  }
+  setTimeout(()=>layer.remove(),900);
+}
+function act(action){
+  const side=state.turn,error=move(state,action);
+  if(error)return notify(error);
+  if(account.intro){account.intro=false;save()}
+  selected=null;
+  if(state.winner!==null){award(account,state);save();header(page,account.gold)}
+  const animate=account.motion&&action.type!=='concede';
+  if(animate)combatEffects(action);else battle();
+  if(state.winner!==null){
+    clearTimeout(timer);
+    if(animate)timer=setTimeout(showResult,720);else showResult();
+    return;
+  }
+  if(side&&action.type!=='end')notify(state.log[0]);
+  else $('#notice').textContent='';
+  schedule();
+}
+function hand(index,confirmed=false){
+  if(state.turn||state.winner!==null)return;
+  if(selected?.index===index)return select(null);
+  select(null);
+  const action={type:'play',index},id=state.players[0].hand[index],card=CARDS[id],reason=invalid(state,action,true);
+  if(!confirmed&&(reason||state.players[0].hand.length>=6||matchMedia('(max-width:760px), (pointer:coarse)').matches)){
+    const detail=[card.text,reason].filter(Boolean).join(' · ');
+    return describe(id,detail,reason?'':command('play-'+index,card.target?'选择目标':'打出卡牌',true));
+  }
+  if(card.target)select(action);else act(action);
+}
+function character(uid){
+  const unit=locate(state,uid);
+  if(selected){
+    if(selected.from===uid)return select(null);
+    if(targets(state,selected).includes(unit))return act({...selected,target:uid});
+    if(selected.type==='play'||!unit.ready||unit.side)return notify(invalid(state,{...selected,target:uid}));
+  }
+  if(unit.id&&!unit.side&&unit.ready&&!state.turn&&state.winner===null)return select({type:'attack',from:uid});
+  if(unit.id)return describe(unit.id,`当前 ${unit.atk} 攻 / ${unit.hp} 生命${unit.shield?' · 星盾':''}${unit.frozen?' · 冻结':!unit.ready?' · 未就绪':''}`);
+  notify(`${unit.side?'对手':'我方'} · ${unit.hp} / 24 生命 · ${unit.hand.length} 张手牌`);
+}
+function settings(){
+  modal('决斗设置',`<p>累计胜场 ${account.wins} · ${storageFailed?'临时存档':'本机自动存档'}</p><div class="settings">${command('difficulty','对手难度 · '+(account.difficulty==='hard'?'困难':'普通'))}${command('motion','对战动效 · '+(account.motion?'开启':'关闭'))}${state.winner===null?command('giveup','认输'):command('restart','再战一局')}</div>`);
+}
+let draft=account.deck.slice(),tribe='',filter='',opened=[];
+function navigate(next){
+  if(page===next)return;
+  clearTimeout(timer);select(null);$('#notice').textContent='';
+  page=next;tribe='';filter='';header(page,account.gold);
+  if(page==='duel'){battle();schedule()}
+  else if(page==='pack')packPage();
+  else library();
+}
+function library(){
+  const editing=page==='deck',total=CARD_IDS.filter(id=>account.owned[id]).length;
+  const options=['全部类型','随从','法术','结界',...(editing?[]:['已拥有','未拥有'])];
+  $('main').innerHTML=`<section class="library"><div class="catalog"><div class="libraryTitle"><h2>${editing?'组卡组':'收藏册'}</h2>${editing?`<button class="darkButton presets" data-do="presets">预组</button><button class="darkButton mobileToggle" data-do="toggleDeck">牌组 ${draft.length}/20</button>`:`<span>已收集 ${total} / ${CARD_IDS.length}</span>`}</div>
+    <div class="filters"><div class="filterTabs">${['','m','e','g'].map(key=>`<button data-tribe="${key}" style="--dot:${hues[key]?.[2]}" class="${key===tribe?'current':''}">${TRIBES[key]||'全部'}</button>`).join('')}</div><select id="filter" aria-label="卡牌筛选">${options.map((text,index)=>`<option value="${index?text:''}" ${filter===text?'selected':''}>${text}</option>`).join('')}</select></div>
+    <div class="gallery"></div></div>${editing?'<aside class="deckBox"></aside>':''}</section>`;
+  cardsGrid();
+}
+function cardsGrid(){
+  const editing=page==='deck';
+  const ids=CARD_IDS.filter(id=>(!editing||account.owned[id])&&(!tribe||CARDS[id].tribe===tribe)&&(!filter||CARDS[id].type===filter||filter===(account.owned[id]?'已拥有':'未拥有')));
+  if(editing)ids.sort((first,second)=>CARDS[first].cost-CARDS[second].cost);
+  $('.gallery').innerHTML=ids.map(id=>{
+    const count=account.owned[id],used=copies(draft,id);
+    const label=editing?`已选 ${used} / ${Math.min(2,count)}`:count?`拥有 × ${count}`:'未拥有';
+    return `<div class="galleryItem ${count?'':'missing'}">${cardView(id,editing?`data-add="${id}"`:`data-inspect="${id}"`)}<span class="quantity">${label}</span></div>`;
+  }).join('')||'<p class="empty">没有符合条件的星纹</p>';
+  if(editing)deckList();
+}
+function deckList(){
+  const scroll=$('.deckList')?.scrollTop||0;
+  const unique=[...new Set(draft)].sort((first,second)=>CARDS[first].cost-CARDS[second].cost);
+  const dirty=draft.join()!==account.deck.join();
+  $('.mobileToggle').textContent=`牌组 ${draft.length}/20`;
+  $('.deckBox').innerHTML=`<div class="deckTop">我的牌组 <span>${draft.length} / 20</span><button aria-label="关闭牌组" class="mobileToggle iconBtn" data-do="toggleDeck">${icon('close')}</button></div><div class="deckList">${unique.map(id=>`<button class="deckRow" data-remove="${id}" aria-label="移除一张${CARDS[id].name}">${art(id)}<strong>${CARDS[id].cost}</strong>${CARDS[id].name}<span>×${copies(draft,id)}</span><b>−</b></button>`).join('')}</div><small>${dirty?'尚未保存 · ':'已保存 · '}点牌添加，点列表移除</small><div class="actions">${command('restore','复原',false,!dirty)}${command('saveDeck','保存牌组',true,!dirty||!validDeck(draft,account.owned))}</div>`;
+  $('.deckList').scrollTop=scroll;
+}
+function saveDeck(){
+  if(!validDeck(draft,account.owned))return notify('请选满 20 张，每种至多两张');
+  account.deck=draft.slice();save();deckList();$('.deckBox').classList.remove('expanded');
+  if(!state.log.length)state=newGame(account.deck,account.difficulty,account.intro);
+  notify(state.log.length?'已保存，将于下局生效':'已保存，决斗场已更新');
+}
+function packPage(){
+  const reveal=opened.length?`<div class="reveal">${opened.map((id,index)=>`<div class="galleryItem" style="--delay:${index*.09}s">${cardView(id,`data-inspect="${id}"`)}<span class="quantity">${RARITY[CARDS[id].rare]} · ×${account.owned[id]}</span></div>`).join('')}</div>`:`<div class="booster">${back()}${seal()}</div>`;
+  $('main').innerHTML=`<section class="packPage"><h2>${opened.length?'星纹已入藏':'星轨秘匣'}</h2><p>${opened.length?'点击卡牌查看详情':'每匣 5 张星纹 · 至少 1 张稀有或以上'}</p>${reveal}
+    <div class="actions">${opened.length?command('viewBook','查看收藏'):''}${command('openPack',`${opened.length?'再开一匣':'开启卡包'} ${coin()} ${PACK_COST}`,true,account.gold<PACK_COST)}</div>
+    <p>${account.gold<PACK_COST?'金币不足 · 前往决斗场赢取金币':'普通 60%　稀有 27%　史诗 10%　传说 3%'}</p></section>`;
+}
+$('#app').addEventListener('change',event=>{if(event.target.id==='filter'){filter=event.target.value;cardsGrid();$('.gallery').scrollTop=0}});
+function dispatch(key){
+  if(key.startsWith('play-')){closeModal();return hand(Number(key.slice(5)),true)}
+  if(key.startsWith('build-')){
+    draft=(BUILDS[key.slice(6)]?.deck||STARTER).slice();closeModal();cardsGrid();
+    $('.deckBox').classList.add('expanded');return;
+  }
+  switch(key){
+    case 'presets':modal('选择预组',`<p>替换当前草稿，保存后生效。</p><div class="routes">${Object.entries(BUILDS).map(([key,build])=>command('build-'+key,TRIBES[key]+' · '+build.route)).join('')}${command('build-start','星辉旅者 · 混编起手')}</div>`);break;
+    case 'openPack':opened=openPack(account);save();header(page,account.gold);packPage();break;
+    case 'viewBook':navigate('book');break;
+    case 'saveDeck':saveDeck();break;
+    case 'restore':draft=account.deck.slice();cardsGrid();break;
+    case 'toggleDeck':$('.deckBox').classList.toggle('expanded');break;
+    case 'close':closeModal();break;
+    case 'cancel':select(null);break;
+    case 'end':if(!state.turn)act({type:'end'});break;
+    case 'history':modal('对战记录',`<div class="entries">${state.log.map(text=>`<div>${text}</div>`).join('')||'先遣者已经入场，你先行动。'}</div>`);break;
+    case 'gear':settings();break;
+    case 'motion':account.motion=!account.motion;$('#app').classList.toggle('motion',account.motion);save();settings();break;
+    case 'difficulty':modal('对手难度',`<p>普通 · 计算单次行动，胜利 +60 金币<br>困难 · 推演组合攻防，胜利 +80 金币</p><p>${state.log.length&&state.winner===null?'更改难度将重新开局，当前对局不结算。':'选择难度后开启新对局。'}</p><div class="actions">${command('normal','普通',account.difficulty==='normal')}${command('hard','困难',account.difficulty==='hard')}</div>`);break;
+    case 'normal':case 'hard':account.difficulty=key;save();restart();break;
+    case 'giveup':modal('确认认输？',`<p>提前结束对局，不获得金币。</p><div class="actions">${command('close','返回')}${command('concede','确认认输',true)}</div>`);break;
+    case 'concede':closeModal();page='duel';act({type:'concede',side:0});break;
+    case 'result':showResult();break;
+    case 'restart':restart();break;
+    case 'help':modal('决斗指引',`<div class="instructions"><p><b>目标</b>　将对手的 24 点生命降至 0。蓝色宝石是打牌费用，星能每轮回满并增加 1 点，上限 8。</p><p><b>出牌</b>　点手牌打出，手机或手牌达 6 张时先放大确认。金框指向敌人，绿框指向友军。战场最多 5 位，手牌最多 8 张。牌库耗尽后抽牌会受到递增疲劳伤害。</p><p><b>攻击</b>　点亮边随从，再点敌方英雄或随从。随从同时反击，英雄不反击。再次点选可取消。</p><p><b>连击</b>　每回合可主动攻击两次。<br><b>冻结</b>　下回合不能主动攻击，仍可反击。<br><b>唤灵</b>　召唤指定随从，不触发战吼，满场时停止。<br><b>嘲讽</b>　必须先攻击，法术除外。<br><b>冲锋</b>　入场回合即可攻击。<br><b>战吼 / 亡语</b>　从手牌入场 / 阵亡时触发。<br><b>星盾</b>　抵挡下一次伤害。<br><b>汲取</b>　造成伤害时等量治疗己方英雄。<br><b>结界</b>　己方回合结束时触发，共三次，新结界替换旧结界。</p></div>`);break;
+  }
+}
+document.addEventListener('click',event=>{
+  if(event.target===$('#overlay'))return closeModal();
+  const button=event.target.closest('button');
+  if(!button||button.disabled)return;
+  const data=button.dataset;
+  if(data.page)return navigate(data.page);
+  if(data.tribe!==undefined){tribe=data.tribe;library();return}
+  if(data.inspect){const id=data.inspect;return describe(id,`${CARDS[id].text||'无额外能力'} · 拥有 ${account.owned[id]} 张`)}
+  if(data.add){
+    if(draft.length>=20)return notify('牌组已满，请先从牌组列表移除一张');
+    if(copies(draft,data.add)>=Math.min(2,account.owned[data.add]))return notify('已达到该卡可用数量');
+    draft.push(data.add);cardsGrid();return;
+  }
+  if(data.remove){draft.splice(draft.indexOf(data.remove),1);cardsGrid();return}
+  if(data.do)return dispatch(data.do);
+  if(data.info)return describe(data.info);
+  if(data.index!==undefined)return hand(Number(data.index));
+  if(data.uid)return character(data.uid.startsWith('hero')?data.uid:Number(data.uid));
+  if(data.deck!==undefined){
+    const player=state.players[data.deck];
+    notify(`${player.side?'对手':'我方'}牌库 · 剩余 ${player.deck.length} 张 · 手牌 ${player.hand.length} 张`);
+  }
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){if($('.modal'))closeModal();else select(null)}});
+$('#app').classList.toggle('motion',account.motion);
+header(page,account.gold);battle();
+if(storageFailed)notify('无法读取存档，已使用初始牌组');
+window.__state=()=>structuredClone(state);
+window.__ready=true;
+</script>
+</body>
+</html>
