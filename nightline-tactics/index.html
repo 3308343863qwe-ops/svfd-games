@@ -302,6 +302,7 @@
     .board-wrap::before { position: absolute; inset: 7px; border: 1px solid rgba(87, 213, 238, 0.07); border-radius: 8px; pointer-events: none; content: ""; }
     .board-meta { display: flex; justify-content: space-between; align-items: center; margin: 0 2px 10px; color: var(--muted); font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }
     .board-meta b { color: var(--amber); font-weight: 600; }
+    .board-meta:has(#repairLink:not([hidden])) .grid-size { display: none; }
     @media (max-width: 1280px) {
       .board-meta:has(#beaconInfo:not([hidden])) .grid-size { display: none; }
     }
@@ -396,6 +397,9 @@
     #repairLink { display: inline-flex; align-items: center; gap: 7px; padding: 3px 8px; border-radius: 5px; color: #ffcb88; background: #422b1f; font: 700 11px/1.5 var(--sans); letter-spacing: 0; }
     #repairLink::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px currentColor; }
     #repairLink.linked { color: #89f6bd; background: #153332; }
+    @media (min-width: 1400px) and (max-width: 1499px) {
+      .board-meta:has(#repairLink:not([hidden])) { font-size: 10px; letter-spacing: 0; }
+    }
     @media (max-width: 1399px), (max-height: 540px) {
       #repairLink { display: none; }
     }
@@ -3074,6 +3078,7 @@
       let maxCp = 1;
       const baseWallHp = 5;
       const baseRepair = 2;
+      const meltLimit = 2;
       let maxFacilityHp = baseWallHp;
       const facilityCell = board.querySelector('.unit.facility').closest('.cell');
       if (fjord || forge) {
@@ -3540,15 +3545,22 @@
         return unit;
       };
       const isHidden = (enemy) => enemy.type === 'shade' && getCell(enemy.col, enemy.row).classList.contains('shadow') && !illuminated.has(getCellIndex(enemy.col, enemy.row));
-      const tideDamage = () => waves[waveIndex].impact + Number(surge);
+      const canMelt = () => forge && maxFacilityHp > baseWallHp;
+      const meltRule = `未守时，超出 ${baseWallHp} 的耐久最多额外熔蚀 ${meltLimit} 点。`;
+      const tideDamage = (wave, strong) => {
+        const melt = forge ? Math.min(meltLimit, Math.max(0, facilityHp - baseWallHp)) : 0;
+        return { melt, impact: wave.impact + Number(strong) + melt };
+      };
+      const tideLoss = ({ impact, melt }) => `−${impact}${melt ? `（含熔蚀 ${melt}）` : ''}`;
       const beaconState = () => {
-        const { beacon, interval } = waves[waveIndex];
+        const wave = waves[waveIndex];
+        const { beacon, interval } = wave;
         if (!interval) return null;
         const held = !!getUnitAt(beacon % 10, Math.floor(beacon / 10));
         const remaining = interval - (turn - 1) % interval;
-        return { index: beacon, held, remaining, due: remaining === 1, impact: tideDamage() };
+        return { index: beacon, held, remaining, due: remaining === 1, ...tideDamage(wave, surge) };
       };
-      const beaconRule = () => `${surge ? '强潮 · ' : ''}每 ${waves[waveIndex].interval} 回合未守 ◆ 则墙 −${tideDamage()}。驻守者受近战伤害 −2，最低 1。`;
+      const beaconRule = (beacon = beaconState()) => `${surge ? '强潮 · ' : ''}每 ${waves[waveIndex].interval} 回合未守 ◆ 则墙 ${tideLoss(beacon)}。${canMelt() ? meltRule : ''}驻守者受近战伤害 −2，最低 1。`;
       const wallSupplied = () => beaconState()?.held !== false;
       const wallAfterCard = (supplied = wallSupplied()) => {
         const power = supplied ? cardCatalog.repair.power : baseRepair;
@@ -3586,7 +3598,7 @@
         endTurn.classList.toggle('at-risk', loss > 0);
         document.querySelector('#turnCaption').textContent = enemyPhase ? '敌军行动' : loss ? `结束 · 墙 −${loss}` : '结束回合';
         if (!beacon) return;
-        beaconInfo.title = beaconRule();
+        beaconInfo.title = beaconRule(beacon);
         if (!repairLink.hidden) {
           const repair = beacon.held ? `加固修墙 +${cardCatalog.repair.power} · 可修至 ${maxFacilityHp}` : `应急修墙 +${baseRepair} · 仅修至 ${baseWallHp}`;
           const furnace = relics.has('forge') ? (beacon.held ? ' · 熔炉运转' : ' · 熔炉暂停') : '';
@@ -3598,8 +3610,15 @@
         beaconInfo.classList.toggle('urgent', !!danger);
         const countdown = enemyPhase && beacon.due ? '已结算' : beacon.due ? '本回合' : `${beacon.remaining} 回合`;
         const tide = surge ? '强潮' : '潮击';
-        const risk = !beacon.held && !enemyPhase ? ` −${beacon.impact}` : '';
-        beaconInfo.textContent = compact.matches ? `◆ ${beacon.held ? '已守' : surge ? '强潮' : '信标'} ${countdown}` : `◆ 信标${beacon.held ? '已驻守' : '未驻守'} · ${tide}${risk} · ${countdown}`;
+        const exposed = !beacon.held && !enemyPhase;
+        if (surge) document.querySelector('#waveHead').querySelector('strong').textContent = beacon.held ? '强潮已守' : `强潮 −${beacon.impact}`;
+        if (compact.matches) {
+          const risk = exposed && canMelt() ? ` −${beacon.impact}` : '';
+          beaconInfo.textContent = `◆ ${beacon.held ? '已守' : surge ? '强潮' : '信标'}${risk} ${countdown}`;
+        } else {
+          const risk = exposed ? ` ${tideLoss(beacon)}` : '';
+          beaconInfo.textContent = `◆ 信标${beacon.held ? '已驻守' : '未驻守'} · ${tide}${risk} · ${countdown}`;
+        }
       };
       beaconInfo.addEventListener('click', () => showToast(beaconInfo.title));
       const runOutcome = (state) => {
@@ -4442,9 +4461,9 @@
         document.querySelector('#battleNote').textContent = fjord || forge ? terrainRule : wave.interval ? beaconRule() : '清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。';
         document.querySelector('#nightText').textContent = `${challenge ? challengeName : campaign ? `战役 · 第 ${trail.length} 站` : 'tactical overlay'} / night ${pad(night)}`;
         document.querySelector('#seedText').textContent = `种子 ${seed}`;
-        const warning = surge ? `<strong>强潮 −${tideDamage()}</strong>` : '';
+        const warning = surge ? '<strong>强潮</strong>' : '';
         document.querySelector('#waveHead').innerHTML = `<span class="wave-no">${pad(waveIndex + 1)}</span><b>${wave.name}</b>${warning}<span>${enemies.length} 体</span>`;
-        document.querySelector('#waveHint').textContent = wave.hint;
+        document.querySelector('#waveHint').textContent = wave.interval && canMelt() ? `驻守信标可免潮击和熔蚀。${meltRule}` : wave.hint;
         document.querySelector('#nextWave').innerHTML = !endless && waveIndex === waves.length - 1
           ? '<span class="tag">最终波 · 击退全部敌军即胜利</span>'
           : `<span class="tag">${waveIndex === waves.length - 1 ? '下夜' : '下波'} · ${next.name}</span><span class="tag hot">${next.line.length} 体${waveIndex + 1 === surgeIndex() ? ' · 强潮' : ''}</span>`;
@@ -4738,7 +4757,10 @@
         const next = waves[(waveIndex + 1) % waves.length];
         if (item || receipt) tradeStatus.textContent = item ? item.text : receipt;
         else {
-          const hint = waveIndex + 1 === surgeIndex() ? `强潮来袭！每 ${next.interval} 回合城墙 −${next.impact + 1}，驻守信标可抵消。` : next.hint;
+          const strong = waveIndex + 1 === surgeIndex();
+          const hint = next.interval && (strong || canMelt())
+            ? `${strong ? '强潮来袭！' : ''}每 ${next.interval} 回合城墙 ${tideLoss(tideDamage(next, strong))}，驻守信标可抵消。`
+            : next.hint;
           tradeStatus.innerHTML = `<b>下一波 · ${next.name}</b>${next.line.length} 体　${hint}`;
         }
       };
@@ -5847,6 +5869,10 @@
         if (!cells[index] || enemyPhase || deployMode || discarding || !choiceLayer.hidden || commandDialog.open) return;
         const enemy = getEnemyAt(index % 10, Math.floor(index / 10));
         if (selectedCard < 0) {
+          if (cells[index].classList.contains('incoming') && cells[index].classList.contains('move-range')) {
+            const beacon = beaconState();
+            return showForecast(`驻守信标 · 可挡 ${beacon.impact} 点${surge ? '强潮' : '潮击'}伤害 · 1 AP`);
+          }
           if (!enemy) return;
           toast.classList.remove('show');
           const info = enemyCatalog[enemy.type];
@@ -6103,7 +6129,7 @@
           else recordArchive({ guarded: true });
           updateResources();
           if (finishRun()) return;
-          showToast(beacon.held ? '信标防守成功 · 已挡下潮击' : `信标失守 · 潮击使城墙耐久 −${beacon.impact}`);
+          showToast(beacon.held ? '信标防守成功 · 已挡下潮击' : `信标失守 · 潮击使城墙耐久 ${tideLoss(beacon)}`);
         }
         enemyPhase = { index: 0, remaining: 320, active: null };
         readout.textContent = '敌军正在行动…';
