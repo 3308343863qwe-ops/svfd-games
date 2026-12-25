@@ -851,6 +851,20 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
 @media(max-width:359px){.tideSky{min-height:79px;padding-left:8px}.tideSky h3{font-size:18px}.tideSky small{font-size:12px}.tideSky b{font-size:13px}.tideDesk .entry{padding:9px}.tideDesk,.tideStack{gap:8px}.tideRail b{font-size:12px}#inside .tideRail button{padding:4px 1px;font-size:14px}}
 @media(max-height:680px) and (orientation:portrait){#veil #panel:has(.tideDesk){max-height:96dvh}.tideDesk:has([data-do=tidePick]) .tideRail small{display:none}.tideDesk .tideSky svg{max-height:79px}.tideDesk .tideSky{min-height:79px}.tideDesk .tideStack{gap:6px}.tideDesk .tideRail{row-gap:5px}}
 @media(max-height:600px) and (orientation:portrait){#inside:has(.tideDesk){padding-top:4px}.tideDesk:has([data-do=tidePick]) .tideSky,.large .tideDesk .tideSky{min-height:68px}.tideDesk:has([data-do=tidePick]) .tideSky svg,.large .tideDesk .tideSky svg{max-height:68px}.tideDesk .tideStack,.tideDesk .entry{gap:5px}.large .tideDesk .tideRail small{display:none}}
+.streetDirectory,.streetTools,.streetSection,.streetGrid,.streetItem{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.streetDirectory{gap:16px}.streetTools{background:linear-gradient(120deg,#342945,#245361);color:#fff1c6;border:2px solid #412a3e;border-radius:16px;padding:10px;box-shadow:inset 0 2px #a78d70,0 3px #c9864f}
+.streetLine,.streetSearch,.streetSection h3{display:flex;align-items:center;gap:7px}.streetLine{font-size:14px}.streetLine .icon{font-size:24px}.streetLine strong{flex:1}#streetCount{color:#b1f1d6;font-size:13px;font-weight:800}
+#streetQuery{width:100%;min-width:0;min-height:46px;border:2px solid #dda669;border-radius:11px;background:#fff9e7;color:#472735;font:inherit;font-size:16px;padding:7px 10px;user-select:text;touch-action:auto;appearance:none}
+#streetQuery::placeholder{color:#815d51;font-size:14px;opacity:1}#streetQuery:focus{outline:3px solid #89e5c4;outline-offset:1px}#streetQuery::-webkit-search-cancel-button{display:none}
+.streetTabs,.streetGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#inside .streetTabs button,#inside #streetClear{font-size:15px;min-width:44px;min-height:44px;padding:4px;border-radius:10px;border:1px solid #9caeb2;color:#fff2d0;background:#284451;box-shadow:0 2px #191e33}
+#inside .streetTabs [aria-pressed=true],#inside #streetClear{background:linear-gradient(#ffe19a,#ffb346);border-color:#ffdd90;color:#522639;box-shadow:0 2px #a54d37,inset 0 2px #fff4c5}
+#inside .streetTools button:focus-visible{outline-color:#78ffdb}#inside .streetTools [aria-pressed=true]:focus-visible,#inside #streetClear:focus-visible{outline-color:#713149}
+.streetSection h3{color:#6d3540;font-size:17px}.streetSection h3 .icon{font-size:23px}.streetSection h3:after{content:'';height:0;flex:1;border-top:2px dashed #d9a368}
+.streetGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 8px}.streetItem:has(>button[class*="Link"]),.streetItem[data-place=map],.streetItem[data-place=fair]{grid-column:1/-1}
+#inside .streetItem>button{min-width:0;min-height:48px;line-height:1.35;overflow-wrap:anywhere}#inside .streetItem>button:not([class*="Link"]){background:linear-gradient(#fff9e6,#ffebbf);border-color:#c38759;box-shadow:0 2px #b86e44;color:#623340;padding:7px 5px}
+#inside .streetItem>button[class*="Link"]{flex-wrap:wrap;padding:8px 10px;row-gap:3px}.streetItem>button span,.streetItem>button strong{min-width:0;white-space:normal}
+@media(max-width:359px){.streetTools{padding:7px}.streetTabs{gap:5px}.streetLine{gap:4px;font-size:13px}.streetLine .icon{font-size:20px}#streetQuery::placeholder{font-size:13px}}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
@@ -879,7 +893,7 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
     <button class="round" data-open="settings" aria-label="设置" title="设置 · 无障碍与操作"><svg class="icon"><use href="#i-gear"/></svg></button></div>
   </header>
   <button class="paper" id="mission" data-open="goals"><svg class="icon"><use href="#i-list"/></svg><span><span id="target"></span><small><span class="track"><i></i></span><span id="done"></span><b><svg class="icon"><use href="#i-coin"/></svg><span id="bonus"></span></b></small></span></button>
-  <button id="outing" data-open="outing" aria-label="街区地图、导览、地标与灯会"><svg class="icon"><use href="#i-map"/></svg><span>街区</span></button>
+  <button id="outing" data-open="outing" aria-label="街区导航、搜索、地图与灯会"><svg class="icon"><use href="#i-map"/></svg><span>街区</span></button>
   <button id="gift" class="dot" data-open="gift"><svg class="icon"><use href="#i-gift"/></svg>福利</button>
   <div id="toast" role="status" hidden></div><div id="effects" hidden></div><div id="gestureHint" role="status">左右滑动切摊 · 长按街景查看</div>
   <section class="paper" id="dock" aria-label="单手操作区：当前摊位、出餐和底部导航">
@@ -7273,7 +7287,107 @@ function updateCivic(){
     `${countdown>0?(lit?(state.party?'4 星升 5 星':'客流另加 18 个百分点'):'停用中')+' · 余 '+countdown+' 秒':'庆典已结束'} · 成交 ${pretty(state.orders)} 单`;
   for(const choice of document.querySelectorAll('[data-do="celebrate"]'))choice.disabled=!lit
 }
+function streetGroups(){
+  const worker=game.crew.findIndex(level=>level>0);
+  return [
+    ['街务','街坊事务','map',[
+      ['order','巡逻 排班 治安 纠纷 调解 失物 招领 秩序评级',orderLink],
+      ['office','租约 摊位 竞标 违规 申诉',officeLink],
+      ['guild','盟友 争位 调解 互推',guildLink],
+      ['pets','猫 狗 桂圆 年糕 走失 寻找 伙伴图鉴',()=>petLink()],
+      ['hygiene','卫生评级 整改 巡检'],['brand','品牌评级 风波 危机',brandLink],
+      ['civic','地标 声望 牌坊 亮灯 庆典',()=>button(civicLabel(),'civic',0,false,'soft civicLink')],
+      ['duel','同行 对手 反击',duelLink]
+    ]],
+    ['客流','客流与宣传','moon',[
+      ['tide','影院 工厂 酒吧 时段 排期',tideLink],['radio','广播 电台 开播 口碑 探店 质疑',radioLink],
+      ['traffic','口碑 评价 评分 常客 客人'],['audience','顾客 偏好 客群'],
+      ['walk','导游 路线 集章',walkLink],['tour','流动摊 巡演 回客',()=>button(tourLabel(),'tour',0,false,'soft tourLink')],
+      ['storm','天气 暴雨 风暴 预警']
+    ]],
+    ['节庆','节庆与挑战','lamp',[
+      ['fair','灯会菜单 限定菜 灯印',()=>`<section class="entry banner"><div id="fairStatus" class="entryText">${fairStatus()}</div>${button('星河灯会 · 选限定菜','fair',active,false,'soft')}</section>`],
+      ['fairs','春市 夏夜 秋收 冬雪 季印',fairLink],['activity','主题夜 活动 策划',activityLink],
+      ['calendar','节气 季节 换装 上新',seasonLink],['race','挑战 比赛 排行'],['finale','收官 结局 回放']
+    ]],
+    ['摊位','摊位与进货','shop',[
+      ['shops','开摊 解锁 升级 切换'],['price','调价 定价 价格 涨价'],['fit','装饰 换装 招牌 晒照'],['recipes','搭配 联卖'],
+      ['lab','菜谱 研究 实验 菜单'],['craft','专精 师傅 评委'],['stock','库存 补货 调拨 冷藏 缺料'],['warehouse','仓库 囤货 批发'],
+      ['supply','合同 签约 议价 赊账'],['origin','产地 品质 特供 召回 批次']
+    ]],
+    ['伙计','伙计与成长','team',[
+      ['crew','员工 班次 雇佣 小休 搭班 留任 排班'],['market','招聘 面谈 雇员 人才',()=>button('招募市场','market',0,false,'soft')],
+      ['study','技能树 内训 历练 晋升',()=>worker<0?'<button class="soft" data-open="crew">灯下学堂 · 先雇人</button>':button('灯下学堂 · 技能树','study',worker,false,'soft')],
+      ['academy','外训 外部培训课程 学院 证书 结业'],['goals','任务 奖励 进度'],['course','教学 教程 章节 指引']
+    ]],
+    ['账房','账本与收藏','book',[
+      ['ledger','收入 营业额 分账 成本'],['finance','利润 财务 损益 预警'],['insights','数据洞察 热图 贡献 分析'],
+      ['journal','年鉴 图鉴 成就 印章 收藏'],['postbox','信件 信箱 陶陶',()=>button('巷口来信','mailOpen',-1,false,'soft')],
+      ['museum','传承 信物 纪念馆 回忆'],['vault','保存 读档 导入 导出 备份 战报卡'],['settings','声音 音效 无障碍 大字 快捷键'],
+      ['gift','福利 广告 演示 翻倍',()=>'<button class="soft" data-open="gift">灯下福利 · 演示</button>']
+    ]],
+    ['两街','两街往来','map',[
+      ['map','街区地图 灯笼巷 星渡码头 切换 过桥 两街 夜渡接力 调拨 分店',streetMap],['branch','开分店 条件 重开 传承']
+    ]]
+  ]
+}
+function streetShortcut(key){
+  const label=key==='insights'?'数据洞察':titles[key][0];
+  if(['academy','crew','settings'].includes(key))return `<button class="soft" data-open="${key}">${label}</button>`;
+  return button(label,key,active,false,'soft')
+}
 function outingPage(){
+  const groups=streetGroups();
+  const tabs=['全部',...groups.map(group=>group[0])].map((label,index)=>`<button class="soft" data-group="${index}" aria-pressed="${index===0}">${label}</button>`).join('');
+  const sections=groups.map(([tab,heading,art,entries],index)=>{
+    const items=entries.map(([key,words,render])=>{
+      const title=titles[key]?.[0]??'';
+      return `<div class="streetItem" data-place="${key}" data-terms="${tab} ${heading} ${title} ${words}">${render?render():streetShortcut(key)}</div>`
+    }).join('');
+    return `<section class="streetSection" data-section="${index+1}"><h3>${icon(art)}${heading}</h3><div class="streetGrid">${items}</div></section>`
+  }).join('');
+  return `<div class="streetDirectory">
+    <div class="streetTools"><div class="streetLine">${icon('map')}<strong>${Market.districts[game.district]} · ${Market.shops[active][0]}</strong><span role="status" id="streetCount"></span></div>
+    <div class="streetSearch"><input id="streetQuery" type="search" aria-label="搜索全部街区入口" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="搜入口，如巡逻、外训、存档"><button class="soft" id="streetClear" hidden>清空</button></div>
+    <div class="streetTabs" role="group" aria-label="按分类查看">${tabs}</div></div>
+    <div class="note" id="streetEmpty" hidden>没找到入口，试试「进货」「失物」或「财报」。</div>${sections}
+    <button class="soft" id="streetTop">回到搜索与分类 ↑</button></div>`
+}
+function setupDirectory(){
+  const root=find('.streetDirectory'),query=find('#streetQuery');
+  const normalize=value=>value.normalize('NFKC').toLowerCase().trim();
+  function filter(group=0){
+    const terms=normalize(query.value).split(/\s+/).filter(Boolean);
+    let count=0;
+    for(const tab of root.querySelectorAll('[data-group]'))tab.setAttribute('aria-pressed',String(+tab.dataset.group===group));
+    for(const section of root.querySelectorAll('.streetSection')){
+      const before=count;
+      for(const item of section.querySelectorAll('.streetItem')){
+        const text=normalize(item.dataset.terms+' '+item.textContent);
+        item.hidden=!!group&&+section.dataset.section!==group||!terms.every(term=>text.includes(term));
+        if(!item.hidden)count++
+      }
+      section.hidden=count===before
+    }
+    find('#streetCount').textContent=`${terms.length?'找到 ':''}${count} 个入口`;
+    find('#streetClear').hidden=!query.value;
+    find('#streetEmpty').hidden=count>0;find('#streetTop').hidden=count<5;
+    find('#inside').scrollTop=0
+  }
+  query.oninput=()=>filter();
+  query.onkeydown=event=>{
+    if(event.isComposing)return;
+    if(event.key==='Escape'&&query.value){event.preventDefault();query.value='';filter()}
+    if(event.key==='Enter'){
+      event.preventDefault();root.querySelector('.streetItem:not([hidden]) button:enabled')?.focus()
+    }
+  };
+  for(const tab of root.querySelectorAll('[data-group]'))tab.onclick=()=>{query.value='';filter(+tab.dataset.group)};
+  find('#streetClear').onclick=()=>{query.value='';filter();query.focus()};
+  find('#streetTop').onclick=()=>{find('#inside').scrollTop=0;query.focus({preventScroll:true})};
+  filter()
+}
+function streetMap(){
   const dock=game.district===1;
   const places=Market.districts.map((name,index)=>{
     const here=index===game.district;
@@ -7290,17 +7404,9 @@ function outingPage(){
     <path d="M225 94h48l-12 13h-24Z" fill="#f9714c"/><path d="M247 91V63l19 26Z" fill="#fff1bb"/>
     <g transform="translate(${dock?302:138} 58)"><path d="M0 0Q-32-38 0-38T0 0" fill="#ff6240"/><circle cy="-23" r="6" fill="#ffefb7"/></g></g></svg><div class="duo">${places}</div>
     ${game.branch?'<div class="duo banks" aria-label="分街销量与营业额、烤串车库存、伙计数和烤串车口碑"><span data-bank="0"></span><span data-bank="1"></span></div>':''}</section>
-    ${button(tourLabel(),'tour',0,false,'soft tourLink')}
-    ${button(civicLabel(),'civic',0,false,'soft civicLink')}
-    ${brandLink()}
-    ${duelLink()}
-    ${game.branch?button('两街同时营业 · 查看分账','ledger',0,false,'soft'):''}
-    ${activityLink()}
-    ${seasonLink()}
     ${game.branch?'<section class="entry relayPass" id="relayPass"></section>':''}
-    <section class="entry banner"><div id="fairStatus" class="entryText">${fairStatus()}</div>${button('灯会菜单 · 选限定菜','fair',active,false,'soft')}</section>
     <section class="entry"><h3>${dock?'星渡码头 · 夜航旺市':'灯笼巷 · 放学与晚饭'}</h3><p>${dock?'船工偏爱炒面，追光客喜欢糖水。23 点的夜航是自然客流高峰。':'学生在傍晚结伴而来，游客在夜里逛吃。开分店后可去星渡码头，迎接船工和追光客。'}</p>
-    ${game.branch?'<p>两街共用钱包与时钟。托管开关只管眼前这条街，对岸始终自动出餐。各街按自己的补货设置、库存、排班与口碑营业。进货页可调拨余料。</p>':button('查看分店条件','branch',0,false,'soft')}<p id="rivalLine">${rivalLine()}</p><div class="duo">${button('查看客流和口碑','traffic',active,false,'soft')}${button('卫生评级','hygiene',0,false,'soft')}</div></section>`
+    ${game.branch?'<p>两街共用钱包与时钟。托管开关只管眼前这条街，对岸始终自动出餐。各街按自己的补货设置、库存、排班与口碑营业。进货页可调拨余料。</p>':''}<p id="rivalLine">${rivalLine()}</p></section>`
 }
 function fairPage(){
   return `<section class="entry banner" id="fairStatus">${fairStatus()}</section>`+note('七夜灯会，七夜休市。每晚 20–22 点全街客流 +14%。可提前选一摊，灯会期间 40% 的下单客先选限定菜，单份售价 +40%，其余客人再看节气菜和套餐。每夜售满 8 份自动得 200 金和一枚灯印。')+seasonLink()+
@@ -9903,7 +10009,10 @@ function livePanel(){
   if(fmLink&&fmLink.dataset.key!==Market.radioInfo(game).token)fmLink.outerHTML=radioLink();
   if(panel==='order')return updateOrder();
   const orderEntry=find('.watchLink');
-  if(orderEntry&&orderEntry.dataset.key!==Market.watchInfo(game).token)orderEntry.outerHTML=orderLink();
+  if(orderEntry){
+    const label=orderEntry.lastElementChild,text=orderLabel()+'　›';
+    if(label.textContent!==text)label.textContent=text
+  }
   if(panel==='pets')return updatePets();
   if(panel==='outing'||panel==='journal'){
     const link=find('.petLink');
@@ -10329,8 +10438,6 @@ function show(name,index=active){
   if(name==='origin')updateOrigin();
   if(['stock','price','hygiene','lab','supply','warehouse'].includes(name))find('#inside').insertAdjacentHTML(name==='stock'?'afterbegin':'beforeend',originLink(index));
   if(name==='guild')updateGuild();
-  if(name==='outing')find('#inside').insertAdjacentHTML('afterbegin',tideLink()+radioLink()+petLink()+fairLink()+walkLink()+officeLink()+guildLink());
-  if(name==='outing')find('#inside').insertAdjacentHTML('afterbegin',orderLink());
   if(['traffic','tour','guild','audience'].includes(name))find('#inside').insertAdjacentHTML('beforeend',tideLink());
   if(['fit','brand','traffic'].includes(name))find('#inside').insertAdjacentHTML('beforeend',radioLink());
   if(['hygiene','civic','brand','traffic'].includes(name))find('#inside').insertAdjacentHTML('beforeend',orderLink());
@@ -10369,7 +10476,7 @@ function show(name,index=active){
     oval(92,84,79,74,'#ffecb9','#ffcd71',5);oval(92,85,68,63,'#edb975','#fff9dc',4);
     limitedDish(92,85,1.96,current.index);seasonMark(146,39,current.season,1.85,.28);brush=pen
   }
-  if(name==='outing')updateRelay();
+  if(name==='outing'){updateRelay();setupDirectory()}
   if(name==='audience'){guestPortraits();updateAudience()}
   if(name==='storm')updateStorm();
   if(name==='tour')updateTour();
