@@ -1,0 +1,1567 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#182541">
+<title>星辉学院</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#0d162d;--panel:#1d2d4d;--cream:#fff4d7;--gold:#ffdc84;--muted:#b8cbe1;--mint:#94f2bb;--edge:#b8894e;--line:#465675;--top:clamp(68px,5.85vw,92px);--bottom:clamp(82px,7.1vw,112px);--pad:clamp(16px,3.1vw,64px);--ui:clamp(14px,1.24vw,20px)}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#182644;color:var(--cream);font:var(--ui)/1.55 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+button{background:none;color:inherit;border:0;padding:0;cursor:pointer;font:inherit;touch-action:manipulation;transition:filter .13s,translate .13s}
+button:focus-visible{outline:3px solid #9bfff5;outline-offset:3px;z-index:10}
+button:disabled{cursor:default;filter:saturate(.36);opacity:.62}
+button:not(:disabled):hover{filter:brightness(1.14)}button:not(:disabled):active{translate:0 2px}
+canvas{image-rendering:pixelated;display:block;flex-shrink:0;pointer-events:none}
+.icon{display:inline-block;width:1.5em;height:1.5em;vertical-align:middle}
+.row,.metric,.resources,.brand,.utilities,.season,.quest,.actions,.nav,.advance,.heading,.price,.foot,.line,.summary,.student,.tag,.subhead{display:flex;align-items:center}
+.hud{position:relative;z-index:3;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:1.5vw;background:linear-gradient(#2c4165 0,#233655 9%,#192845 70%,#15213a);isolation:isolate}
+.hud:before,.hud:after{content:"";position:absolute;left:0;right:0;pointer-events:none;z-index:-1}
+.hud:before{height:6px;background:linear-gradient(#10192c 0 25%,#ffdf8a 25% 50%,#bb8042 50% 75%,#352a34 75%)}
+header{height:var(--top);box-shadow:0 4px 0 #1a2b4e30,0 6px 14px #26305222}
+header:before{bottom:-4px}header:after{bottom:5px;border-bottom:1px solid #51608270}
+.brand{gap:.55vw;white-space:nowrap}
+.brand canvas{width:clamp(48px,4.55vw,76px);height:auto;filter:drop-shadow(0 3px #0c1431)}
+h1{margin:0;color:#ffe49d;letter-spacing:.08em;font:900 clamp(24px,2.2vw,38px)/1.2 "Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;text-shadow:0 2px 0 #a4652a,0 4px 0 #090f21,2px 0 0 #1c243f}
+.resources{justify-content:space-evenly;gap:clamp(8px,1.4vw,28px);width:min(58vw,1050px)}
+.metric{gap:clamp(6px,.62vw,13px);justify-content:center;white-space:nowrap;color:#d5dfef;font-weight:600;font-size:.9em}
+.metric .icon{width:2.28em;height:2.28em;filter:drop-shadow(0 2px 0 #0a152c)}
+.metric strong,.count{font:700 1.39em/1.2 Georgia,"Times New Roman",serif;letter-spacing:.02em;color:var(--cream);font-variant-numeric:tabular-nums;text-shadow:0 2px #11182d}
+.metric small{font-size:.78em;color:#bac8de}
+.resources i,.utilities:before,.actions i{width:2px;flex:none;height:1.65em;background:linear-gradient(transparent,#667393 22% 78%,transparent);box-shadow:1px 0 #101b3133;opacity:.7}
+.utilities{gap:clamp(10px,1.1vw,22px)}
+.square,.close{width:2.42em;aspect-ratio:1;display:grid;place-items:center;box-shadow:inset 0 2px #576888,inset 0 -3px #1c2b4b,0 2px #0d1426;background:linear-gradient(#3a4e71,#2a3b5c);border:2px solid #111d35;border-radius:8px}
+.square canvas,.close canvas{width:1.5em;height:1.5em}
+#world{height:calc(100% - var(--top) - var(--bottom));position:relative;overflow:hidden;isolation:isolate;background:#84cdea}
+#map,#effects{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:fill}
+.plaque,.sign,.box{background:linear-gradient(180deg,#2a3d61,#1a2946 70%,#192741);border:2px solid #162139;box-shadow:inset 0 0 0 2px #d8a658,inset 0 0 0 4px #463a40,0 3px 0 #141e35b3,0 5px 8px #15243933;border-radius:7px}
+.plaque{position:absolute;top:clamp(16px,2.62vh,36px);z-index:2;text-shadow:0 2px #0f192d}
+.season{left:calc(var(--pad) * .68);padding:.52em 1.24em .59em .78em;gap:.78em}
+.season .icon{width:3.3em;height:3.3em}
+.season b{display:block;letter-spacing:.07em;font-size:1.06em}
+.season span{font-size:.84em;font-weight:600;color:#a4efbd;letter-spacing:.12em;display:flex;align-items:center;gap:.55em}
+.season span:after{content:"";width:1.8em;height:2px;background:linear-gradient(90deg,#eacb82aa,transparent)}
+.quest{right:calc(var(--pad) * .68);font-weight:bold;padding:.54em 1.12em .54em .85em;gap:.6em;font-size:.96em}
+.quest .icon{width:1.94em;height:1.94em}
+.badge{position:absolute;background:#e54b49;box-shadow:inset 0 2px #ff9972,0 0 0 2px #4d2733,0 2px 0 2px #0004;border-radius:50%;width:1.09em;height:1.09em;top:-.23em;right:-.21em;text-align:center;color:white;font:bold 1em/1.14 Georgia,serif}
+[hidden]{display:none!important}
+.building{position:absolute;display:flex;align-items:flex-end;justify-content:center;transform:translate(-50%,-100%);cursor:pointer;outline-offset:-2px!important}
+.sign{position:absolute;bottom:0;transform:translateY(50%);display:flex;align-items:center;justify-content:center;gap:.55em;padding:.38em .74em .41em .82em;white-space:nowrap;font-size:var(--label,16px);line-height:1.35;font-weight:700;letter-spacing:.045em;text-shadow:0 2px #080f23;border-radius:6px;box-shadow:inset 0 0 0 2px #ffd087,inset 0 0 0 3px #755134,0 3px 0 #142035a6,0 4px 6px #0e132967;background:linear-gradient(#30456a 0 12%,#203351 12% 49%,#1b2a45 50%);transition:translate .15s}
+.sign .level{font:bold 1.06em/1.25 Georgia,serif;color:var(--gold);letter-spacing:0}
+.building:hover .sign,.building:focus-visible .sign{translate:0 -3px}
+.sign .icon{margin:0 -.19em 0 -.18em;width:1.18em;height:1.18em}
+.sign .max{color:#91ebce}
+footer{height:var(--bottom);box-shadow:0 -4px 0 #17284142,0 -6px 14px #16274d26}
+footer.hud{background:linear-gradient(#334a6c,#233657 10%,#182844 80%,#121f36);padding-inline:clamp(16px,4.6vw,100px);gap:3.5vw}
+footer:before{top:-4px;transform:scaleY(-1)}footer:after{top:5px;border-top:1px solid #61728c80}
+.actions{height:100%;flex:1;justify-content:space-between;max-width:1450px}
+.actions i{height:46%;background:linear-gradient(transparent,#b0a384 35% 65%,transparent);opacity:.48}
+.nav{position:relative;gap:clamp(7px,.82vw,19px);height:80%;justify-content:center;flex:1;font-size:1.08em;font-weight:700;letter-spacing:.06em;text-shadow:0 2px 1px #0a1429;white-space:nowrap}
+.nav canvas{width:clamp(42px,3.95vw,67px);height:auto;filter:drop-shadow(0 3px 0 #0a152985)}
+.nav:hover{color:var(--gold);translate:0 -2px}
+.advance,.primary,.secondary,.choice,.danger{justify-content:center;display:inline-flex;align-items:center;gap:.55em;font-weight:700;border:2px solid #131d36;border-radius:7px;line-height:1.45;padding:.55em 1.25em;white-space:nowrap}
+.advance,.primary{color:#502d24;text-shadow:0 1px #fff2b0;background:linear-gradient(#ffe695,#ffd262 48%,#f9b93e 51%,#ffcf5d);box-shadow:inset 0 0 0 2px #ffe49a,inset 0 -5px #dc8a35,inset 0 4px #fff3bb,0 3px #080f23,0 0 0 1px #b97931}
+.advance{width:clamp(180px,17.5vw,315px);height:61%;font-size:1.22em;letter-spacing:.1em;gap:.72em}
+.advance .icon{height:1.28em;width:1.28em}
+dialog{padding:0;overflow:visible;color:inherit;border:0;background:none;width:min(680px,94vw);max-width:none;max-height:none;margin:auto;outline:none}
+dialog.wide{width:min(852px,95vw)}dialog.narrow{width:min(498px,93vw)}
+dialog::backdrop{background:#081329a6;backdrop-filter:blur(3px)}
+.box{display:flex;flex-direction:column;max-height:91vh;max-height:91dvh;padding:6px;border-radius:11px;box-shadow:inset 0 0 0 2px #f7ca76,inset 0 0 0 4px #80583e,0 6px 0 #0c152c,0 18px 70px #09152990;font-size:clamp(14px,1.1vw,17px)}
+dialog[open] .box{animation:show .16s ease-out}
+@keyframes show{from{opacity:.2;transform:translateY(8px) scale(.985)}}
+.heading{position:relative;justify-content:center;padding:15px 45px 16px;gap:10px;border-bottom:1px solid #54617a;background:#3448694d}
+h2,h3,p{margin:0}h2{font-size:1.36em;letter-spacing:.1em;color:var(--gold);text-shadow:0 2px #101a32}
+.heading:before,.heading:after{content:"";width:26px;height:2px;background:linear-gradient(90deg,transparent,#d7a453)}.heading:after{transform:scaleX(-1)}
+.close{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:32px}.close .icon{width:19px;height:19px}
+#content{padding:1.25em;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#667999 #192944}
+.foot{justify-content:flex-end;gap:12px;padding:1em 1.25em;border-top:1px solid #445674;background:#0f1c344d}.foot:empty{display:none}
+.secondary,.choice{box-shadow:inset 0 0 0 1px #607ca1,inset 0 -3px #263554,0 2px #101a32;background:linear-gradient(#405b83,#334768)}
+.danger{background:#a13f44;box-shadow:inset 0 0 0 1px #ec9173,0 2px #141d34}
+.subhead,.line,.student{gap:.84em}.subhead,.summary{justify-content:space-between}.subhead{margin-bottom:1em;flex-wrap:wrap}
+.summary{flex-wrap:wrap;gap:.65em;background:#13223f;border:1px solid #3a5072;padding:.72em 1em;border-radius:6px}
+.price,.tag{gap:.35em;white-space:nowrap;font-weight:700}.price{font-size:1.06em;color:var(--cream)}.tag{font-size:.9em;color:#bde3ff}
+.list{display:grid;gap:.62em}.line{background:linear-gradient(110deg,#2c4267,#233757);border:1px solid #496085;border-radius:7px;padding:.76em 1em}
+.line>.icon{width:3.3em;height:3.3em}.grow{flex:1}.muted,small{font-size:.9em;color:var(--muted);font-weight:400}.gold{color:var(--gold)}.green{color:var(--mint)}.bad{color:#ff9b94}
+.line h3,.card h3{font-size:1.1em;letter-spacing:.05em}.line .primary,.line .secondary{padding:.47em 1em}
+.itemdetail{padding:1em 0}.itemdetail .icon{width:5em;height:5em}.detail-sprite{margin:0 auto;width:min(68%,250px);height:130px;object-fit:contain}
+.desc{line-height:1.85;color:#d5e3f4}.desc h3{font-size:1.02em;color:var(--gold);margin-top:.8em}.desc h3:first-child{margin-top:0}
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em;align-items:stretch;padding:3px}
+.card-grid .card{position:relative;display:flex;align-items:stretch;flex-direction:column;text-align:center;padding:5px;gap:0;color:var(--cream);background:linear-gradient(150deg,var(--tint),#141f39 67%);border:2px solid #0b122a;border-radius:10px;box-shadow:inset 0 0 0 2px var(--frame),inset 0 0 0 4px #121b34,0 3px 0 #101933;isolation:isolate}
+.card:before,.card:after{content:'';position:absolute;width:8px;height:8px;rotate:45deg;background:var(--frame);border:2px solid #18233d;box-shadow:inset 0 0 0 2px var(--tint);z-index:1;pointer-events:none}
+.card:before{left:1px;top:1px}.card:after{right:1px;bottom:1px}
+.card-grid .card.selected{box-shadow:inset 0 0 0 2px #fff5bc,0 0 0 2px #ffcd5f,0 5px 0 #131e38,0 0 16px #ffcf6377;translate:0 -2px}
+.card.selected .rank:before{content:'已选';font-size:.88em;color:#432d2d;background:var(--gold);padding:1px 5px;border-radius:3px;margin-right:4px}
+.identity{display:flex;flex-direction:column;justify-content:space-between;isolation:isolate;background:linear-gradient(#0b132b66,transparent 42%),radial-gradient(ellipse at 50% 78%,var(--aura),var(--tint) 58%,var(--deep));border-radius:5px 5px 0 0;overflow:hidden}
+.rank,.house,.grade,.card-name,.talent,.filters,.card-status{display:flex;align-items:center;justify-content:center}
+.rank{padding:4px 9px 0;gap:4px;font-size:.88em;font-weight:700;text-shadow:0 1px 2px #0b152b;white-space:nowrap}
+.house{gap:3px;color:var(--aura);margin-right:auto}.emblem{width:2.35em;height:2.35em;filter:drop-shadow(0 2px 0 #182035)}
+.grade{gap:.28em;color:var(--frame)}.stars{display:flex}.stars .icon{width:1.26em;height:1.26em;margin-right:-.16em}
+.portrait-scene{display:grid;position:relative;place-items:center;isolation:isolate}
+.portrait-scene:before,.portrait-scene:after{content:'';position:absolute;z-index:-1;top:57%;left:50%;translate:-50% -50%;border:1px solid var(--aura);opacity:.62;width:min(78%,166px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 4px var(--tint),0 0 0 5px var(--frame),inset 0 0 26px var(--tint)}
+.portrait-scene:after{width:min(52%,109px);border-radius:0;box-shadow:none;rotate:45deg;opacity:.55}
+.portrait-scene i{position:absolute;width:100%;height:100%;pointer-events:none;background:radial-gradient(circle at 9% 27%,#ffffdf 1px,transparent 2px),radial-gradient(circle at 18% 75%,var(--aura) 1px,transparent 2px),radial-gradient(circle at 90% 54%,#fff5ac 1px,transparent 2px),radial-gradient(circle at 73% 5%,#ffffda 1px,transparent 2px)}
+.portrait-scene i:before,.portrait-scene i:after{content:'';position:absolute;width:12px;height:16px;background:#fff0ab;clip-path:polygon(50% 0,62% 41%,100% 50%,62% 60%,50% 100%,37% 60%,0 50%,37% 42%);left:13%;top:44%}.portrait-scene i:after{left:81%;top:16%;scale:.72}
+.card-grid .card .portrait{width:70%;max-width:150px;height:auto;filter:drop-shadow(0 4px 2px #101b3677)}
+.card-name{position:relative;letter-spacing:.16em;padding:.24em .15em;font-size:1.22em;font-weight:bold;gap:.65em;text-shadow:0 2px #0f1931;background:linear-gradient(90deg,var(--deep),#20304e,var(--deep));border-block:1px solid var(--frame)}
+.card-name:before,.card-name:after{content:'';width:6px;height:6px;background:var(--frame);rotate:45deg;box-shadow:0 0 0 2px var(--deep)}
+.profile{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.55em;padding:.65em .65em .45em;background:linear-gradient(#17213ee6,#152440a6);border-radius:0 0 6px 6px}
+.attributes{display:grid;grid-template-columns:1fr 1fr;gap:.42em 1.1em}
+.attribute{display:flex;align-items:center;justify-content:space-between;padding-bottom:4px;position:relative;font-size:.86em;line-height:1.2;color:#d3def2}
+.attribute b{font-size:1.13em;color:var(--cream)}.attribute:after{position:absolute;content:'';height:3px;left:0;right:0;bottom:0;background:linear-gradient(90deg,var(--stat) var(--value),#0b152a var(--value))}
+.talent{gap:.34em;color:var(--gold);font-weight:bold;font-size:.94em}.talent .icon{width:1.55em;height:1.55em}.skill{font-size:.84em;color:#d8e6fa;display:block}
+.card-status{border-top:1px solid #ffffff26;padding-top:.4em;font-size:.84em;white-space:nowrap;gap:.7em;color:var(--aura)}
+.filters{gap:.44em;flex-wrap:wrap;margin-bottom:1em}.filters button{padding:.34em .78em;flex:1;gap:.18em}.filters .emblem{width:1.65em;height:1.65em}
+.collection-tools{display:flex;gap:.55em;align-items:center}.collection-tools .secondary{font-size:.94em;padding:.4em .85em}
+.student{flex:1}.student .portrait{height:3.6em;width:auto}.student b{letter-spacing:.04em}
+.course{flex-wrap:wrap;gap:.65em}.options{display:flex;gap:5px}.choice{font-size:.92em;padding:.5em .8em;gap:.33em}
+.choice.selected{color:#ffdf89;background:#274e62;box-shadow:inset 0 0 0 2px #f2c374,0 2px #101a32}
+.foot .grow{display:flex;flex-wrap:wrap;gap:.4em 1em}.note{margin-top:1em;color:var(--muted);font-size:.91em}
+.reward{font-size:.9em;color:var(--gold)}.goal{height:7px;border-radius:3px;overflow:hidden;background:#0d1b36;margin:.45em 0 .2em}.goal div{height:100%;background:#71cfac}
+#toast{position:fixed;z-index:20;top:calc(var(--top) + 22px);left:50%;transform:translateX(-50%);max-width:90vw;width:max-content;background:#101e38ef;border:1px solid #ffda8a;box-shadow:0 4px 10px #101d3640;padding:.67em 1.25em;border-radius:8px;pointer-events:none;text-align:center;color:#fff3cd;font-weight:bold}
+body.still *{animation:none!important;transition:none!important}
+@media(max-width:1050px){:root{--pad:17px}.resources{gap:7px;flex:1}.metric{gap:5px}.brand{gap:6px}.nav{letter-spacing:.02em}.utilities{gap:7px}.brand canvas{width:43px}h1{font-size:22px}.actions i{height:38%}footer.hud{padding-inline:2.5vw;gap:1.9vw}.advance{width:17.8vw;padding:0 .6em}.season{padding:.44em .85em}.plaque{font-size:13px}}
+@media(max-width:840px){.resources{gap:5px}.metric span{display:none}.metric .icon{width:29px;height:29px}.resources i{height:1.1em}.nav canvas{width:37px}.nav{gap:5px;font-size:14px}.advance{font-size:16px;gap:.33em}.brand canvas{width:39px}.sign{padding:.35em .65em .4em;gap:.4em}.utilities .square{width:30px}.square .icon{width:20px;height:20px}}
+@media(max-width:680px) and (orientation:portrait){:root{--top:102px;--bottom:84px;--pad:13px}.hud{gap:0}header.hud{align-items:flex-start;padding-top:7px}.brand canvas{width:40px}.brand{gap:8px}h1{font-size:22px}.utilities{gap:10px;padding-top:4px}.resources{position:absolute;left:0;bottom:5px;width:100%;height:46px;background:#13213c99;border-top:1px solid #465579;gap:1px}.metric{gap:4px}.metric strong{font-size:17px}.metric .icon{width:27px;height:27px}.plaque{top:14px;font-size:11px}.season{gap:.5em;padding:.45em .8em}.season .icon{width:2.8em;height:2.8em}.quest{padding:.64em .84em}.quest .icon{width:1.7em;height:1.7em}.nav{flex-direction:column;gap:1px;font-size:11px;letter-spacing:0}.nav canvas{width:34px}.actions i{display:none}footer.hud{padding:0 9px;gap:6px}.advance{font-size:14px;width:24vw;gap:2px;letter-spacing:0;padding:0 3px;height:54%}.advance .icon{width:15px;height:15px}.sign{border-width:1px;border-radius:4px;box-shadow:inset 0 0 0 1px #ffd087,inset 0 0 0 2px #755134,0 2px 0 #142035a6;padding:.45em .55em}.card-grid{gap:7px}.card{font-size:12px;padding:.7em 2px}.card .portrait{width:98%}.box{font-size:13px}.line{padding:.6em;gap:.48em}.line>.icon{width:2.4em;height:2.4em}.line .secondary,.line .primary{padding:.46em .65em}.options{width:100%}.choice{flex:1;padding:.5em 0}.foot{gap:8px;padding:.8em}.foot button{padding:.56em .8em}#content{padding:1em}.subhead{gap:.4em}.price{font-size:1em}.summary{padding:.65em;gap:.38em}.heading{padding-block:13px}.heading h2{font-size:1.26em}.card .muted{font-size:11px}.foot .grow{gap:2px 8px}}
+@media(max-height:590px) and (orientation:landscape){:root{--top:48px;--bottom:56px;--ui:13px;--pad:12px}.nav canvas,.brand canvas{width:33px}.nav{font-size:13px}.utilities .square{width:28px}.advance{font-size:15px}.plaque{font-size:10px;top:10px}.sign{border-width:1px;box-shadow:inset 0 0 0 1px #ffd087,0 2px 0 #19223e99}.heading{padding-block:9px}.box{font-size:13px;max-height:96dvh}.foot{padding-block:.6em}.card .portrait{max-width:80px}.resources i{display:none}h1{font-size:19px}}
+@media(max-width:590px) and (orientation:landscape){.nav span,.resources i,.brand canvas{display:none}.metric .icon{width:20px;height:20px}.metric strong{font-size:14px}.advance{font-size:13px}.quest,.season{font-size:9px}}
+@media(max-width:720px){.card-grid{gap:.6em}.profile{padding:.54em}.attributes{gap:.4em .7em}.rank{padding:3px 5px 0;font-size:.79em}.rank .emblem{width:2em;height:2em}.card-grid .card{font-size:13px}.filters button{padding:.36em .45em}}
+@media(max-width:590px){.card-grid{grid-template-columns:1fr;gap:.72em}.card-grid .card{display:grid;grid-template-columns:42% 58%;align-items:stretch}.card-grid .card .portrait{width:74%;max-width:96px}.identity{border-radius:5px 0 0 5px}.card-name{font-size:1.11em;padding:2px;border-bottom:0}.profile{font-size:.98em;padding:.5em .75em;gap:.5em;border-radius:0 5px 5px 0}.stars .icon{width:1em;height:1em}.rank{padding:3px 5px 0;font-size:10px;gap:2px}.emblem{width:2em;height:2em}.filters{gap:4px}.filters button{font-size:.89em;padding:4px 6px}.filters .emblem{display:none}.card.selected .rank:before{content:none}.card.selected .card-status{color:var(--gold)}.card.selected .card-status:before{content:'已选';font-weight:bold}.card-status{gap:.4em}.collection-tools .secondary{padding:.38em .6em}.portrait-scene:before{width:73%}.portrait-scene:after{width:50%}}
+@media(max-width:365px){.rank .stars{display:none}.profile{font-size:11.5px;padding:.5em}.card-grid .card .portrait{width:84%}.collection-tools{gap:4px}.card-grid .attributes{column-gap:.5em}}
+@media(max-height:560px) and (min-width:591px){.card-grid .card .portrait{width:86px}.profile{font-size:12px;gap:.32em}.rank{font-size:11px}.card-name{font-size:15px}.card-grid{gap:9px}}
+.season{padding-right:.86em;text-align:left}
+.school-tier{display:grid;place-items:center;min-width:2.15em;aspect-ratio:1/1.14;isolation:isolate;position:relative;background:linear-gradient(130deg,#fff0ac,#db8f3b 70%);font:bold 1.12em/1 Georgia,serif;color:var(--gold);clip-path:polygon(50% 0,100% 15%,94% 71%,50% 100%,6% 71%,0 15%)}
+.school-tier:before{content:'';position:absolute;inset:2px;background:linear-gradient(130deg,#48609a,#17294b);clip-path:inherit;z-index:-1}
+.term-head,.ledger-row,.grade-track,.roll,.diploma{display:flex;align-items:center;gap:.65em}
+.term-head,.ledger-row,.grade-track{justify-content:space-between}
+.term-head{margin-bottom:.75em;flex-wrap:wrap}.term-head button{font-size:.9em;padding:.35em .75em}
+.balance-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75em;margin:.85em 0}
+.ledger-panel{background:#13213c;border:1px solid #445b7e;border-radius:7px;padding:.7em .9em;min-width:0}
+.ledger-row{line-height:1.8;font-size:.93em;color:#cfdef0;font-variant-numeric:tabular-nums}
+.ledger-row b{white-space:nowrap}.ledger-panel .ledger-row:first-child{font-size:1em;font-weight:700;padding-bottom:.27em;margin-bottom:.25em;border-bottom:1px solid #495777}
+.roll{flex-wrap:wrap;margin-top:.8em;gap:.4em}
+.roll span{display:inline-flex;gap:.35em;align-items:center;background:#182741;border:1px solid #41597a;border-radius:5px;padding:.25em .6em .25em .35em;font-size:.9em}
+.roll .portrait{width:2.5em;height:2.5em}.roll span.graduate{color:var(--gold);border-color:var(--edge)}
+.ledger-note{font-size:.91em;color:var(--muted);margin-top:.65em;line-height:1.7}
+.ledger-warning{padding:.6em .8em;border-radius:6px;color:#ffb6a1;background:#692f3a7a;border:1px solid #ae6258;margin-top:.75em}
+.grade-track{margin:.75em 0 1em;gap:6px}.grade-track div{text-align:center;flex:1;color:#a8bcd6;background:#172640;border:1px solid #3c5171;border-radius:6px;line-height:1.6;padding:.36em 0;font-size:.9em}
+.grade-track b{display:block;font:700 1.5em Georgia,serif}.grade-track .current{color:#ffe297;background:#544336;border-color:#dba954}
+.diploma{flex-direction:column;text-align:center}.diploma>.icon{width:5.25em;height:5.25em}.diploma h3{font-size:1.32em;color:var(--gold)}.diploma .roll{justify-content:center;margin-top:0}
+.failed .close{display:none}.failed h2{color:#ffa983}.failed .diploma h3{color:#ffb7a3}
+@media(max-width:520px){.balance-grid{gap:.45em}.ledger-panel{padding:.48em .55em}.ledger-row{gap:.12em;font-size:.87em}.ledger-panel .ledger-row:first-child{font-size:.93em}.term-head{font-size:.95em}.school-tier{font-size:1em}.roll span{font-size:.85em}.season{gap:.42em;padding-right:.65em}.season .icon{width:2.55em;height:2.55em}}
+</style>
+</head>
+<body>
+<header class="hud">
+  <div class="brand"><canvas data-icon="crest"></canvas><h1>星辉学院</h1></div>
+  <div class="resources" id="resources"></div>
+  <div class="utilities"><button class="square" data-action="help" aria-label="玩法说明" title="玩法说明"><canvas data-icon="help"></canvas></button><button class="square" data-action="settings" aria-label="设置" title="设置"><canvas data-icon="gear"></canvas></button></div>
+</header>
+<main id="world" aria-label="星辉学院校园">
+  <canvas id="map" aria-hidden="true"></canvas><canvas id="effects" aria-hidden="true"></canvas>
+  <div id="sites"></div>
+  <button class="season plaque" id="season" data-action="ledger" title="查看学院评级与学期收支"></button>
+  <button class="quest plaque" data-action="quests"><canvas data-icon="scroll"></canvas>学院任务<span id="badge" class="badge">!</span></button>
+</main>
+<footer class="hud">
+  <nav class="actions" aria-label="学院管理">
+    <button class="nav" data-action="buildings" aria-label="学院建筑"><canvas data-icon="castle"></canvas><span>学院建筑</span></button><i></i>
+    <button class="nav" data-action="students" aria-label="学生名册"><canvas data-icon="wizard"></canvas><span>学生名册</span></button><i></i>
+    <button class="nav" data-action="recruit" aria-label="招募学生"><canvas data-icon="cards"></canvas><span>招募学生</span></button><i></i>
+    <button class="nav" data-action="courses" aria-label="课程安排"><canvas data-icon="book"></canvas><span>课程安排</span></button>
+  </nav>
+  <button class="advance" data-action="advance">下一学期<canvas data-icon="next"></canvas></button>
+</footer>
+<div id="toast" role="status" hidden></div>
+<dialog id="modal" aria-labelledby="title"><div class="box"><div class="heading"><h2 id="title"></h2><button class="close" aria-label="关闭" data-action="close"><canvas data-icon="close"></canvas></button></div><div id="content"></div><div class="foot" id="foot"></div></div></dialog>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const map = get('map'), effects = get('effects'), modal = get('modal');
+const round = Math.round, floor = Math.floor, min = Math.min, max = Math.max, abs = Math.abs;
+let brush, seed = 123456, shiftX = 0, shiftY = 0;
+function random(){seed = (Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+function rand(low,high){return low+floor(random()*(high-low+1))}
+function pick(values){return values[floor(random()*values.length)]}
+function surface(canvas,width,height){
+  canvas.width=width;canvas.height=height;brush=canvas.getContext('2d');brush.imageSmoothingEnabled=false;
+  shiftX=0;shiftY=0;
+}
+function at(left,top,draw){
+  shiftX+=left;shiftY+=top;draw();shiftX-=left;shiftY-=top;
+}
+function rect(left,top,width,height,color){
+  brush.fillStyle=color;brush.fillRect(round(left+shiftX),round(top+shiftY),round(width),round(height));
+}
+function dot(left,top,color){rect(left,top,1,1,color)}
+function line(x1,y1,x2,y2,color,size=1){
+  const span=max(abs(x2-x1),abs(y2-y1),1);
+  for(let step=0;step<=span;step++)rect(x1+(x2-x1)*step/span,y1+(y2-y1)*step/span,size,size,color);
+}
+function oval(cx,cy,rx,ry,color){
+  for(let row=-ry;row<=ry;row++){
+    const extent=floor((rx+.35)*Math.sqrt(1-(row/(ry+.36))**2));
+    rect(cx-extent,cy+row,extent*2+1,1,color);
+  }
+}
+function poly(coords,color){
+  let low=Infinity,high=-Infinity;
+  for(let index=1;index<coords.length;index+=2){low=min(low,coords[index]);high=max(high,coords[index])}
+  for(let row=Math.ceil(low);row<high;row++){
+    const cuts=[];
+    for(let index=0,prev=coords.length-2;index<coords.length;prev=index,index+=2){
+      const start=coords[prev+1],end=coords[index+1];
+      if((start<=row&&end>row)||(start>row&&end<=row))cuts.push(round(coords[prev]+(coords[index]-coords[prev])*(row-start)/(end-start)));
+    }
+    cuts.sort((first,second)=>first-second);
+    for(let index=0;index<cuts.length;index+=2)rect(cuts[index],row,cuts[index+1]-cuts[index]+1,1,color);
+  }
+}
+function sparkle(cx,cy,size,color){
+  rect(cx-size,cy,2*size+1,1,color);rect(cx,cy-size,1,2*size+1,color);
+  if(size>=3)rect(cx-1,cy-1,3,3,color);
+}
+function diamond(cx,cy,rx,ry,color){poly([cx,cy-ry,cx+rx,cy,cx,cy+ry+1,cx-rx,cy],color)}
+const outline='#171a39',cream='#fff6ca',sun='#ffda62',honey='#df8a35',bronze='#80442e',blue='#467ad4',ice='#83edff',lilac='#be85ff';
+function star(cx,cy,radius,color=sun){
+  const points=[];
+  for(let side=0;side<10;side++){
+    const angle=side*Math.PI/5-Math.PI/2,dist=side%2?radius*.54:radius;
+    points.push(cx+round(Math.cos(angle)*dist),cy+round(Math.sin(angle)*dist));
+  }
+  poly(points,color);
+}
+function gem(cx,cy,wide,tall,palette){
+  const [edge,shade,main,light,glint]=palette;
+  diamond(cx,cy,wide+1,tall+1,edge);diamond(cx,cy,wide,tall,shade);
+  poly([cx,cy-tall,cx+wide,cy,cx-1,cy+1,cx-wide,cy],light);
+  poly([cx,cy-tall,cx+2,cy,cx,cy+tall,cx-3,cy],main);
+  line(cx-wide+2,cy-1,cx,cy-tall+1,glint);dot(cx-1,cy,glint);
+}
+const amethyst=['#33285e','#8044d3','#bb70fb','#e5a0ff','#fff3ff'],aqua=['#214580','#237acc','#39cdfa','#8eecff','#efffff'];
+function coin(cx,cy){
+  oval(cx,cy,10,10,outline);oval(cx,cy,9,9,'#b15322');oval(cx,cy-1,9,8,'#f59f21');oval(cx,cy-2,8,7,'#ffe064');
+  oval(cx,cy-1,6,6,'#c86b20');oval(cx,cy,6,5,'#ffbd26');diamond(cx,cy-1,3,5,'#e78422');diamond(cx,cy-2,2,4,'#fff487');
+  rect(cx-4,cy-8,6,1,cream);rect(cx-7,cy-6,3,1,cream);rect(cx-8,cy-5,2,3,cream);rect(cx+3,cy+6,3,1,sun);
+}
+function openBook(cx,cy){
+  at(cx,cy,()=>{
+    poly([-13,-5,-4,-3,0,0,4,-3,13,-5,13,4,4,6,0,8,-4,6,-13,4],outline);
+    for(const side of [-1,1]){
+      poly([side,-1,side*6,-3,side*12,-4,side*12,3,side*4,5,side,6],honey);
+      poly([side,-1,side*6,-4,side*11,-5,side*11,2,side*4,4,side,5],sun);
+      poly([side,-1,side*5,-4,side*10,-5,side*10,1,side*4,2,side,4],cream);
+      line(side*4,0,side*8,-1,'#d79650');
+    }
+    rect(-1,4,3,2,sun);
+  });
+}
+function icon(name){
+  switch(name){
+    case 'crest':
+      for(const side of [-1,1]){
+        for(let level=0;level<3;level++){
+          const tip=15+side*(15-level),top=9+level*4;
+          poly([tip,top,15+side*5,top+4,15+side*6,top+9,tip-side*3,top+5],honey);
+          line(tip,top,15+side*7,top+4,cream);line(tip-side,top+2,15+side*8,top+5,sun);
+        }
+      }
+      openBook(15,23);diamond(15,13,8,13,bronze);diamond(15,13,7,12,sun);diamond(15,13,5,8,'#2554a2');
+      diamond(15,13,3,6,ice);sparkle(15,13,10,'#ffe97c');sparkle(15,13,4,'#fffde2');sparkle(6,5,2,sun);sparkle(25,6,2,sun);break;
+    case 'coin':coin(15,17);sparkle(22,9,3,cream);break;
+    case 'mana':gem(14,15,8,12,amethyst);sparkle(24,7,3,'#f5d9ff');sparkle(24,22,2,lilac);sparkle(5,20,1,cream);break;
+    case 'rep':
+      poly([10,15,21,15,25,29,19,26,16,30,13,26,6,29],outline);
+      poly([11,15,15,17,12,26,8,27],'#ff574c');poly([19,15,16,18,20,25,23,27],'#da3440');
+      star(15,13,13,bronze);star(15,12,12,'#fba831');star(15,11,10,'#ffdb56');star(14,10,6,'#fff69d');break;
+    case 'students':
+      for(const offset of [6,-5])at(offset,offset===6?0:3,()=>{
+        oval(15,22,8,6,outline);oval(15,21,7,5,offset===6?'#6765cf':'#3288c4');
+        oval(15,13,6,7,outline);oval(15,13,5,6,'#ffc387');oval(14,12,4,5,'#ffe4ad');
+        poly([9,13,9,8,13,5,19,6,21,10,20,15,17,10,13,11,11,10],offset===6?'#c76b3f':'#764337');
+        rect(13,13,1,2,outline);rect(17,13,1,2,outline);poly([12,18,18,18,15,22],cream);
+      });break;
+    case 'help':
+      oval(15,15,12,12,'#f9e8bd');oval(15,15,10,10,'#354966');
+      rect(11,9,9,3,cream);rect(10,11,3,3,cream);rect(18,11,3,5,cream);rect(15,15,5,2,cream);rect(14,16,3,3,cream);rect(14,21,3,3,cream);break;
+    case 'gear':
+      for(let side=0;side<8;side++){const angle=side*Math.PI/4;rect(13+round(Math.cos(angle)*10),13+round(Math.sin(angle)*10),6,6,cream)}
+      oval(16,16,10,10,cream);oval(16,16,5,5,'#304362');oval(16,16,3,3,'#66768c');break;
+    case 'up':
+      poly([3,17,15,3,28,17,22,17,22,27,9,27,9,17],outline);poly([5,16,15,4,26,16,20,16,20,25,11,25,11,16],'#2ba567');
+      poly([5,15,15,4,25,15,19,15,19,22,11,22,11,15],'#82f18a');line(6,15,15,5,cream,2);rect(11,19,8,2,'#c2ff8f');break;
+    case 'next':for(const offset of [1,14]){poly([offset,5,offset+6,5,offset+15,15,offset+6,26,offset,26,offset+8,15],'#63311e')}break;
+    case 'close':line(6,6,23,23,cream,4);line(23,6,6,23,cream,4);break;
+    case 'scroll':
+      rect(6,5,21,21,bronze);rect(8,7,17,19,'#efb360');rect(10,8,15,15,'#ffeaab');
+      for(const row of [3,23]){rect(4,row,23,6,bronze);rect(5,row+1,21,4,'#f0b563');rect(6,row+1,19,2,cream);rect(5,row+2,3,2,'#af6536')}
+      rect(12,11,10,2,'#b77c46');rect(12,15,8,1,'#b77c46');rect(12,18,6,1,'#b77c46');
+      poly([19,23,25,23,26,31,22,28,18,31],'#bd3735');oval(22,22,4,4,'#a83e2e');oval(22,21,3,3,'#fa6551');diamond(22,21,1,2,sun);break;
+    case 'castle':
+      rect(4,16,24,12,outline);rect(6,16,20,11,'#b98064');rect(7,17,17,9,'#f4d59f');
+      for(const [pos,base,top] of [[15,14,2],[6,19,10],[25,19,10]]){
+        rect(pos-4,base,9,10,outline);rect(pos-3,base,7,9,'#c3896b');rect(pos-3,base,5,9,'#ffe6af');rect(pos-1,base+2,2,4,'#414271');
+        poly([pos-6,base+1,pos,top-2,pos+6,base+1],outline);poly([pos-5,base,pos,top,pos+5,base],blue);line(pos,top+1,pos-3,base-2,'#88d3f3');rect(pos-4,base,9,1,sun);
+      }
+      rect(15,1,1,5,honey);poly([16,0,23,2,16,4],'#ff6459');oval(15,24,3,4,'#5a3743');rect(12,24,7,4,'#5a3743');rect(2,28,28,2,outline);diamond(15,15,2,3,sun);break;
+    case 'wizard':portrait(0,16,16,0);break;
+    case 'cards':
+      for(const [offset,tone] of [[-6,'#487ac5'],[6,'#eb7351'],[0,'#864cbd']]){
+        const lean=offset*.66,top=offset?7:2;
+        for(let row=0;row<21;row++){
+          const left=8+offset+round(lean*(.65-row/20));
+          rect(left,top+row,16,1,outline);if(row>0&&row<20)rect(left+1,top+row,14,1,'#ffdc7a');if(row>1&&row<19)rect(left+2,top+row,12,1,tone);
+        }
+      }
+      diamond(15,12,5,7,'#542f9c');sparkle(15,12,5,sun);sparkle(15,12,2,cream);sparkle(26,4,3,cream);sparkle(4,5,2,sun);break;
+    case 'book':
+      poly([3,9,21,5,28,23,9,29,3,25],outline);poly([4,10,21,6,27,23,9,28,4,25],'#863932');
+      poly([5,17,23,14,26,22,9,26,5,24],cream);poly([3,8,21,4,26,20,8,24],'#873438');poly([4,9,20,5,24,19,8,22],'#db5440');
+      line(7,8,11,21,sun);line(10,8,21,6,sun);line(12,20,22,18,sun);sparkle(15,14,3,sun);
+      poly([16,17,20,6,27,1,30,1,29,8,26,9,27,10,22,14],outline);poly([17,16,21,6,27,2,29,2,28,7,25,8,26,9,22,13],ice);line(17,15,28,3,cream,2);line(14,20,25,6,'#ffe6ac');break;
+    case 'star':star(15,16,14,honey);star(15,15,12,sun);star(14,13,7,'#fff5a4');break;
+    case 'flask':flask(15,17,1);break;
+    case 'wind':
+      poly([3,25,10,15,24,3,29,2,28,10,18,21,7,29],outline);line(9,22,25,6,'#79bfee',4);line(9,21,26,4,cream,2);line(4,18,14,28,honey,3);line(3,27,9,21,sun,2);break;
+    case 'rest':oval(14,15,11,11,'#cadbff');oval(18,11,10,10,'#34496c');sparkle(21,13,4,sun);break;
+    default:seasonIcon(Number(name));
+  }
+}
+function seasonIcon(index){
+  const shades=[['#bf557c','#ed77a1','#ffa8b3','#ffd9d1'],['#22705e','#47af67','#8cdb65','#d6f582'],['#ad5138','#df7137','#ffac39','#ffde66'],['#5981ba','#7fbceb','#b6e6f9','#f4fcff']][index];
+  oval(15,26,14,4,'#27605a');oval(15,25,13,3,index===3?'#c6ecfb':'#80d66c');rect(14,13,4,14,'#693e42');rect(13,15,2,11,'#b67045');line(9,14,15,22,'#6c3d45',2);line(17,18,23,12,'#7d4042',2);
+  for(const [cx,cy,radius] of [[9,13,7],[21,13,7],[15,8,7],[5,15,4],[25,15,4],[14,14,5]]){
+    oval(cx,cy,radius,radius-1,shades[0]);oval(cx,cy-1,radius-1,radius-1,shades[1]);oval(cx-1,cy-2,radius-2,radius-2,shades[2]);rect(cx-2,cy-radius+1,4,2,shades[3]);dot(cx+2,cy,shades[3]);
+  }
+  rect(4,23,2,2,shades[2]);rect(21,24,3,1,cream);sparkle(27,5,2,sun);
+}
+function paintIcons(root=document){
+  root.querySelectorAll('canvas[data-icon]:not(.done)').forEach(canvas=>{
+    surface(canvas,32,32);icon(canvas.dataset.icon);canvas.classList.add('icon','done');canvas.setAttribute('aria-hidden','true');
+  });
+}
+function pic(name){return `<canvas data-icon="${name}"></canvas>`}
+
+const leaves=[['#19485a','#216356','#358748','#60ac42','#91cf47','#c1e965'],['#1c4654','#16645c','#218a58','#3cae57','#70ce54','#afe85f'],['#59384b','#974a3c','#c16835','#e88936','#ffb944','#ffdc66'],['#34466b','#37618a','#588bb2','#80b4d8','#beebfa','#f1ffff']];
+const blossom=['#754465','#a34d70','#d9678e','#f58eaa','#ffb6c3','#ffdee0'];
+const grass=[['#378857','#55a750','#76bd51','#95d45a','#aedf67','#d0ed76'],['#228263','#37a656','#58bf55','#7dd65a','#9ae068','#cbef77'],['#987638','#b89341','#d4ab4c','#e3c663','#e9d371','#ffec9a'],['#5e91b1','#79b0d0','#a8d1e5','#c1e2f2','#ddf3f8','#f5faff']];
+let season=0,leaf,turf,view,layout,compact,front,back,center,falls=[],walkers=[],trees=[],fxFrame=0;
+function cloud(cx,cy,radius,far=false){
+  const body=far?'#caeaff':'#ebfaff',shadow=far?'#a4d5fa':'#b4defa',bright=far?'#e4f6ff':'#fffefa';
+  const puffs=[];
+  for(let index=0;index<11;index++){
+    const offset=(index-5)*radius/6;
+    puffs.push([cx+round(offset),cy-rand(0,round(radius/10)),max(3,round((radius-abs(offset))*rand(24,48)/100))]);
+  }
+  for(const [pos,top,size] of puffs)oval(pos,top,size,round(size*.81),shadow);
+  for(const [pos,top,size] of puffs)oval(pos,top-3,size,round(size*.81),body);
+  for(const [pos,top,size] of puffs){oval(pos-1,top-5,size-1,round(size*.73),bright);oval(pos+2,top-2,size-1,round(size*.65),body)}
+  for(let index=0;index<15;index++)rect(cx+rand(-radius,radius),cy+rand(1,9),rand(2,12),1,pick([body,shadow]));
+}
+function sky(){
+  const {left,top,right,bottom,width}=view,horizon=back+29;
+  const gradient=brush.createLinearGradient(0,top,0,horizon+18);
+  gradient.addColorStop(0,['#408ee5','#287edb','#6d9be8','#6689c1'][season]);gradient.addColorStop(.48,'#75c6f4');gradient.addColorStop(1,'#d4f4fb');
+  rect(left,top,width,bottom-top,gradient);
+  for(let count=0;count<95;count++){
+    const pos=rand(left,right),row=rand(top,horizon-15);
+    if(count%8===0)sparkle(pos,row,1,'#ddfaff');else rect(pos,row,rand(1,3),1,'#ffffff88');
+  }
+  for(let pos=left-40;pos<right+60;pos+=rand(60,130))cloud(pos,rand(back-26,back-10),rand(36,78),true);
+  for(let pos=left-30;pos<right+25;pos+=rand(116,170))cloud(pos,rand(back-64,back-37),rand(33,72));
+  for(let pos=left+20;pos<right;pos+=rand(60,160)){
+    const row=rand(top+3,back-47);rect(pos,row,rand(16,37),1,'#d7f4fa99');rect(pos+9,row-2,rand(5,18),1,'#e0f7ff77');
+  }
+  for(let layer=0;layer<2;layer++){
+    const shades=layer?['#5697c5','#73b4d5','#96d4de','#bee7ec']:['#84bdeb','#9cd3ef','#b3e0f1','#e3f5ff'];
+    for(let pos=left-40;pos<right+100;pos+=rand(44,82)){
+      const peak=horizon-rand(26,layer?58:82)+layer*15,wide=rand(46,95),base=horizon+12;
+      poly([pos-wide,base,pos-21,peak+17,pos-15,peak+17,pos-3,peak,pos+2,peak,pos+14,peak+12,pos+21,peak+14,pos+wide,base],shades[0]);
+      poly([pos-wide,base,pos-15,peak+17,pos-2,peak,pos+1,peak,pos+6,peak+16,pos-6,peak+23,pos-2,peak+25,pos-23,base],shades[1]);
+      poly([pos-wide,base,pos-21,peak+17,pos-14,peak+18,pos-2,peak,pos-8,peak+19,pos-25,peak+28],shades[2]);
+      if(!layer)poly([pos-19,peak+21,pos-12,peak+14,pos-3,peak,pos+2,peak,pos+18,peak+18,pos+5,peak+11,pos+4,peak+18,pos-3,peak+9,pos-8,peak+18,pos-10,peak+15],shades[3]);
+    }
+  }
+  rect(left,horizon,width,bottom-horizon,'#6dc7e8');
+  for(let count=0;count<1200;count++)rect(rand(left,right),rand(horizon,bottom),rand(2,13),1,pick(['#a4e4f2','#81d9eb','#89def2','#55b9dc']));
+  for(let pos=left-80;pos<right+50;pos+=rand(81,143)){
+    const row=horizon+rand(8,49),wide=rand(38,70);
+    oval(pos,row,wide,7,'#99e5e4');oval(pos,row-3,wide-3,7,'#4b9db7');
+    for(let column=-wide+5;column<wide-4;column+=3){
+      const tall=rand(2,6)+round((wide-abs(column))*.62);
+      rect(pos+column,row-tall,4,tall,pick(['#508eb4','#5285ae','#5997bc']));
+      rect(pos+column,row-tall-4,4,8,pick(['#52a7aa','#5eb5ad','#7ac5b3']));
+    }
+    rect(pos-9,row-21,3,24,'#afeaef');rect(pos-6,row-19,2,21,'#84d7ed');oval(pos-7,row+2,7,2,'#abe7ef');
+  }
+  for(let pos=left-30;pos<right+100;pos+=rand(60,105))cloud(pos,front+rand(-23,47),rand(54,93),true);
+  for(let pos=left-45;pos<right+95;pos+=rand(84,133))cloud(pos,front+rand(1,57),rand(55,95));
+  for(let pos=left-30;pos<right+110;pos+=rand(65,114))cloud(pos,front+87,rand(65,125));
+  for(const side of [-1,1]){
+    const pos=center+side*(compact?119:215),row=back-(side===-1?49:55);
+    for(let count=0;count<4;count++){
+      const bird=pos+count*9,altitude=row+rand(-4,5);
+      line(bird,altitude,bird+2,altitude+1,'#3a72a7');line(bird+2,altitude+1,bird+4,altitude-1,'#3a72a7');
+    }
+  }
+}
+function floatingRock(cx,cy,radius){
+  for(let column=-radius;column<=radius;column++){
+    const size=round((radius-abs(column))*.89)+rand(1,4);
+    rect(cx+column,cy,1,size,column<0?pick(['#6687a8','#7896b6']):pick(['#486e9c','#5381a7']));
+    rect(cx+column,cy-1,1,rand(2,4),'#429088');
+  }
+  oval(cx,cy-1,radius,3,'#87cc84');
+  for(let column=-radius+4;column<radius-2;column+=4){
+    const tall=rand(4,13);
+    poly([cx+column-4,cy,cx+column,cy-tall,cx+column+4,cy],'#337a84');line(cx+column-2,cy-3,cx+column,cy-tall+1,'#56ad90');
+  }
+  rect(cx+4,cy,2,radius+8,'#a7e6fa');rect(cx+6,cy+1,1,radius,'#6cc8ee');
+  for(let count=0;count<4;count++)rect(cx+rand(-radius,radius),cy+radius+rand(0,5),2,2,'#779bc3');
+}
+function puff(cx,cy,rad,colors){
+  oval(cx,cy,rad,round(rad*.76),colors[0]);oval(cx,cy-1,rad-1,round(rad*.71),colors[1]);
+  oval(cx-1,cy-2,rad-1,round(rad*.63),colors[2]);
+  for(let count=0;count<rad*2;count++){
+    const offset=rand(1-rad,rad-1),row=rand(-floor(rad*.69),floor(rad*.42));
+    if(offset*offset+row*row*1.6>rad*rad*.84)continue;
+    const tone=min(5,max(1,round(3.2-row/rad*2.8-offset/rad+random()-.6)));
+    const size=rand(1,3);rect(cx+offset-1,cy+row,size,2,colors[tone]);if(size===3)dot(cx+offset,cy+row-1,colors[min(5,tone+1)]);
+  }
+  for(let offset=-rad+2;offset<=rad-2;offset+=rand(2,4)){
+    const row=cy-round(rad*.73)+floor(abs(offset)*.43);
+    rect(cx+offset-1,row,rand(2,4),2,colors[4]);rect(cx+offset-1,row-1,rand(1,3),1,colors[5]);
+  }
+}
+function shrub(cx,cy,radius,colors=leaf){
+  oval(cx,cy+1,radius+1,2,'#265844');puff(cx,cy-round(radius*.5),radius,colors);
+}
+function tree(cx,cy,size,pink=false){
+  const colors=pink&&season===0?blossom:leaf;
+  oval(cx+1,cy,size-1,round(size*.32),'#28654a99');
+  for(const side of [-1,1]){
+    line(cx,cy-7,cx+side*round(size*.69),cy-size-6,'#472f42',3);
+    line(cx+side,cy-3,cx+side*4,cy-1,'#49333d',2);
+  }
+  rect(cx-2,cy-size-4,6,size+4,'#422f3c');rect(cx-1,cy-size-4,3,size+3,'#8c4c38');rect(cx-1,cy-6,1,5,'#c88046');
+  const middle=cy-size-4;
+  for(const [dx,dy,scale] of [[.45,0,.64],[-.46,0,.73],[0,-.3,.84],[.52,-.48,.53],[-.51,-.48,.61],[-.05,-.95,.65],[.05,-.05,.52]]){
+    puff(cx+round(dx*size),middle+round(dy*size),round(scale*size),colors);
+  }
+}
+function pine(cx,cy,size){
+  rect(cx-1,cy-size,3,size,'#374044');
+  const colors=season===3?['#294464','#346484','#6dabc2','#b8e3ea']:['#174658','#1c655b','#25815c','#5aae60'];
+  for(let tier=0;tier<4;tier++){
+    const row=cy-2-round(size*tier*.17),radius=round(size*(.3-tier*.046));
+    for(let offset=-radius;offset<=radius;offset++){
+      const tall=floor((radius-abs(offset))*1.6)+rand(1,4);
+      rect(cx+offset,row-tall,1,tall-rand(0,2),offset>0?colors[0]:colors[1]);
+      rect(cx+offset,row-tall,1,rand(1,3),offset>1?colors[1]:colors[2]);
+      if(offset<-radius*.25)rect(cx+offset,row-tall,1,rand(1,3),colors[3]);
+    }
+  }
+}
+function flower(cx,cy,color){
+  rect(cx,cy,1,3,'#2a8456');rect(cx-1,cy+1,1,1,'#458937');rect(cx-1,cy-1,3,2,color);dot(cx,cy-2,color);dot(cx,cy,cream);
+}
+function flowers(cx,cy,radius,count=11){
+  const tint=pick(['#ff7594','#fff8e1','#ff9983','#ffe05a','#ff8bba','#a3afff']);
+  for(let index=0;index<count;index++)flower(cx+rand(-radius,radius),cy+rand(-4,4),index%4===0?cream:tint);
+}
+function edgeAt(column){
+  const radius=compact?184:278,offset=(column-center)/radius;
+  const distance=Math.sqrt(max(0,1-offset**2));
+  const middle=(front+back)*.5;
+  return [round(middle-(middle-back)*distance+Math.sin(column/24)*3),round(middle+(front-middle)*distance+Math.sin(column/14)*3+Math.sin(column/6)*1.8)];
+}
+function island(){
+  const radius=compact?184:278;
+  const colors=['#383653','#594054','#735164','#935c54','#a56d59','#bc825f','#daa267'];
+  for(let pos=center-radius;pos<=center+radius;){
+    const width=rand(4,13),row=edgeAt(pos)[1]-4,shade=rand(0,3);
+    rect(pos,row,width,view.bottom-row,colors[0]);
+    for(let column=0;column<width;column++){
+      const current=shade+(column<width*.3?2:column<width*.7?1:0);
+      rect(pos+column,row,1,rand(29,62),colors[current]);
+      rect(pos+column,row,1,rand(11,34),colors[current+1]);
+    }
+    for(let count=0;count<4;count++){
+      const seam=row+rand(14,54);rect(pos,seam,rand(2,width),1,colors[shade]);rect(pos,seam+1,rand(2,width),1,colors[shade+2]);
+    }
+    pos+=width;
+  }
+  for(let pos=center-radius;pos<=center+radius;pos++){
+    const [high,low]=edgeAt(pos),offset=rand(0,2);
+    rect(pos,high,1,low-high+rand(6,12),'#453747');rect(pos,high,1,low-high+rand(5,9),'#25574b');rect(pos,high,1,low-high+rand(3,7),turf[0]);
+    rect(pos,high,1,low-high+rand(2,5),turf[1]);rect(pos,high,1,low-high+2,turf[2]);rect(pos,high+2,1,low-high-2,turf[3]);
+    if(rand(0,3)===0)rect(pos,low+offset,1,2,turf[4]);
+    if(rand(0,4)===0){
+      const length=rand(8,25);rect(pos,low+5,1,length,leaf[1]);
+      for(let row=low+6;row<low+length;row+=3)rect(pos+rand(-1,0),row,2,2,leaf[rand(2,4)]);
+    }
+  }
+  for(let count=0;count<2600;count++){
+    const pos=rand(center-radius+6,center+radius-6),[high,low]=edgeAt(pos),row=rand(high+3,low-1);
+    const shade=pick([2,2,3,4,4,5]);rect(pos,row,rand(1,4),1,turf[shade]);
+    if(count%5===0){rect(pos+1,row-1,1,2,turf[shade]);dot(pos+3,row-1,turf[shade]);}
+  }
+  for(let pos=center-radius+3;pos<center+radius-3;pos+=rand(4,9)){
+    const row=edgeAt(pos)[0]+rand(1,12);
+    pine(pos,row,rand(13,38));
+  }
+  for(let pos=center-radius+4;pos<center+radius-3;pos+=rand(7,14)){
+    const row=edgeAt(pos)[0]+rand(6,15);
+    if(rand(0,3)===0)tree(pos,row,rand(8,12));else shrub(pos,row,rand(6,12));
+  }
+  for(const side of [-1,1]){
+    const pos=center+side*(compact?147:224),row=edgeAt(pos)[1]-3;
+    const wide=compact?12:17;
+    oval(pos,row-3,wide,7,'#4b9a8c');oval(pos,row-2,wide-1,5,'#91ecf0');
+    for(let column=-wide+2;column<wide-1;column++){
+      const shade=pick(['#5acdff','#5fd9ff','#68e8ff','#aaeefe','#6bdfff']);
+      rect(pos+column,row-4,1,view.bottom-row+4,shade);
+      rect(pos+column,row-4,1,rand(2,6),'#cdfcff');
+      if(column%6===0)rect(pos+column,row,1,view.bottom-row,'#4599e18c');
+    }
+    for(let count=0;count<8;count++)oval(pos+rand(-wide,wide),view.bottom-rand(0,6),rand(3,9),rand(3,7),'#d4f5ff');
+    falls.push([pos,row,wide-2]);
+  }
+}
+function path(points,wide){
+  const pixels=[];
+  for(let index=2;index<points.length;index+=2){
+    const dx=points[index]-points[index-2],dy=points[index+1]-points[index-1],steps=max(abs(dx),abs(dy));
+    for(let step=0;step<=steps;step++)pixels.push([round(points[index-2]+dx*step/steps),round(points[index-1]+dy*step/steps)]);
+  }
+  for(const [extra,color] of [[3,turf[2]],[1,'#c59756'],[0,'#e7b86d'],[-2,'#f1cd83']]){
+    for(const [pos,row] of pixels)oval(pos,row,wide+extra,round((wide+extra)*.62),color);
+  }
+  for(const [pos,row] of pixels){
+    const left=pos+rand(2-wide,wide-2),top=row+rand(-floor(wide*.5),floor(wide*.5));
+    if(rand(0,4)===0){const width=rand(2,5);rect(left,top+1,width,1,'#d49c62');rect(left,top,width,1,'#ffe4a0')}
+    else dot(left,top,pick(['#eab775','#ffe49a','#dda769']));
+  }
+}
+function fence(x1,y1,x2,y2){
+  const count=max(1,round(Math.hypot(x2-x1,y2-y1)/10));
+  for(const row of [3,7]){line(x1,y1-row,x2,y2-row,'#67433a',2);line(x1,y1-row-1,x2,y2-row-1,'#da9f5c')}
+  for(let step=0;step<=count;step++){
+    const pos=round(x1+(x2-x1)*step/count),row=round(y1+(y2-y1)*step/count);
+    rect(pos-1,row-10,4,11,'#50383a');rect(pos,row-9,2,9,'#b57746');rect(pos,row-9,1,8,'#f1b867');rect(pos-1,row-10,4,2,'#f6d28a');
+  }
+}
+function lamp(cx,cy){
+  oval(cx,cy,4,1,'#4f6846');rect(cx-1,cy-15,3,15,'#303249');rect(cx,cy-12,1,11,'#a77743');rect(cx-2,cy-2,5,2,'#6b5149');
+  rect(cx-3,cy-19,7,8,'#423141');rect(cx-2,cy-18,5,6,'#ef8f31');rect(cx-1,cy-17,3,4,'#ffffae');
+  poly([cx-4,cy-18,cx,cy-22,cx+4,cy-18],'#34354b');rect(cx-3,cy-19,7,1,honey);dot(cx,cy-22,sun);
+}
+function plaza(cx,cy){
+  for(const [size,color] of [[43,'#ce935d'],[42,'#ffe7a2'],[40,'#dfac69'],[38,'#efc784'],[34,'#ca9a62'],[33,'#ffe9aa'],[31,'#e9b97b']])oval(cx,cy,size,round(size*.49),color);
+  for(let side=0;side<24;side++){
+    const angle=side*Math.PI/12;
+    line(cx+round(Math.cos(angle)*33),cy+round(Math.sin(angle)*16),cx+round(Math.cos(angle)*41),cy+round(Math.sin(angle)*20),'#c69866');
+  }
+  for(let row=4;row>=0;row--)oval(cx,cy+row,26,12,['#fdf1c7','#e4c293','#c19a79','#866569','#644b5c'][row]);
+  for(let side=0;side<14;side++){
+    const angle=side*Math.PI/7;line(cx+round(Math.cos(angle)*21),cy+round(Math.sin(angle)*9),cx+round(Math.cos(angle)*26),cy+round(Math.sin(angle)*12),'#b38c72');
+  }
+  oval(cx,cy,22,9,'#476187');oval(cx,cy+1,21,8,'#2595d3');oval(cx,cy+2,19,7,'#4ddcfa');oval(cx,cy+2,16,5,'#8dffff');
+  for(const offset of [-17,-13,13,17]){
+    for(let step=0;step<=abs(offset);step++){
+      const height=round(10*(step/abs(offset))**2);
+      rect(cx+Math.sign(offset)*step,cy-12+height,1,3,'#34bfea');dot(cx+Math.sign(offset)*step,cy-13+height,'#edffff');
+    }
+    rect(cx+offset-1,cy,3,1,'#efffff');
+  }
+  for(const [row,wide,tone] of [[1,12,'#2565a4'],[-1,10,'#fff0be'],[-3,8,'#be7c42'],[-5,7,'#e6b377'],[-8,6,'#fff1c1'],[-10,10,'#8f6152'],[-12,11,'#ffce5e'],[-14,10,'#fff3bc'],[-15,8,'#52d8ef']])oval(cx,cy+row,wide,3,tone);
+  diamond(cx,cy-7,2,3,'#3188cb');dot(cx,cy-8,ice);
+}
+const royal=['#25274f','#293c82','#325ab2','#4285dc','#73bcff'],violet=['#372456','#553180','#7643af','#9963d8','#c68bff'],teal=['#193758','#176171','#16878c','#2ab3a4','#70e5be'],red=['#542c43','#923a39','#c34a35','#ed7139','#ffa955'];
+const stone=['#463345','#87605c','#ba8a70','#e5b685','#ffe2a8','#fff1c3'],gray=['#343048','#655564','#92787b','#bea08e','#e3cbb0','#fff1d0'];
+function wall(left,top,width,height,colors=stone){
+  rect(left-1,top-1,width+2,height+2,colors[0]);rect(left,top,width,height,colors[2]);
+  const side=min(8,floor(width/4));
+  rect(left+1,top,width-side-1,height,colors[3]);rect(left+2,top,width-side-4,height-2,colors[4]);
+  rect(left+width-2,top,2,height,colors[1]);rect(left+1,top+3,1,height-5,colors[5]);
+  for(let row=top+3;row<top+height-3;row+=4){
+    for(let pos=left+rand(1,7);pos<left+width-4;pos+=rand(6,12)){
+      const shade=pos<left+width-side-3?3:1;
+      rect(pos,row,rand(2,4),1,colors[shade]);if(rand(0,1))rect(pos,row+1,2,1,colors[shade+1]);
+    }
+  }
+  rect(left,top,width,2,colors[1]);rect(left,top+2,width,1,colors[2]);rect(left,top+height-3,width,3,colors[1]);rect(left,top+height-3,width-side,1,colors[4]);
+}
+function trim(left,top,width){
+  rect(left-1,top,width+2,4,'#533642');rect(left,top,width,2,'#b8784b');rect(left,top,width-3,1,'#ffe4a4');
+}
+function roof(cx,base,width,height,palette,flat=0){
+  const [edge,shadow,dark,main,light]=palette;
+  for(let row=0;row<=height;row++){
+    const ratio=row/height,span=round(flat+(width-flat)*(.8*ratio+.2*ratio**5));
+    const left=cx-span,right=cx+span,ridge=round(cx+flat*.65+span*.27);
+    rect(left-1,base-height+row,span*2+3,1,edge);
+    rect(left,base-height+row,span*2+1,1,shadow);
+    rect(left,base-height+row,span+1,1,dark);
+    rect(left+1,base-height+row,max(1,ridge-left-1),1,row%4===3?dark:main);
+    if(row%4===3)rect(ridge,base-height+row,max(0,right-ridge),1,edge);
+    if(row%4===0&&span>2){
+      rect(left+1,base-height+row,round(span*.55)+1,1,light);
+      for(let pos=left+rand(2,6);pos<right-2;pos+=rand(4,7)){
+        rect(pos,base-height+row,rand(1,3),1,pos<ridge?(random()<.64?light:dark):dark);
+      }
+    }
+    if(row%4!==3&&span>3)dot(left+1,base-height+row,light);
+  }
+  rect(cx-width-1,base+1,width*2+3,2,edge);rect(cx-width+1,base+1,width*2-2,1,'#f7b958');
+  if(flat>1){rect(cx-flat-1,base-height-1,flat*2+3,2,edge);rect(cx-flat,base-height-1,flat*2,1,light)}
+}
+function flag(cx,cy,tone='#ef4844',size=12){
+  rect(cx-1,cy-size,2,size+2,'#3b324a');rect(cx,cy-size,1,size+2,'#e9aa4a');diamond(cx,cy-size,1,2,sun);
+  poly([cx+1,cy-size+1,cx+6,cy-size,cx+size+3,cy-size+3,cx+size-1,cy-size+5,cx+size+1,cy-size+7,cx+5,cy-size+6,cx+1,cy-size+7],'#783147');
+  poly([cx+1,cy-size+1,cx+6,cy-size,cx+size+2,cy-size+3,cx+size-2,cy-size+4,cx+size,cy-size+6,cx+5,cy-size+5,cx+1,cy-size+6],tone);
+  rect(cx+2,cy-size+1,4,1,'#ffb966');diamond(cx+4,cy-size+3,1,1,cream);
+}
+function banner(cx,cy,height,palette=royal){
+  poly([cx-5,cy,cx+5,cy,cx+5,cy+height-4,cx,cy+height,cx-5,cy+height-4],bronze);
+  poly([cx-4,cy,cx+4,cy,cx+4,cy+height-5,cx,cy+height-1,cx-4,cy+height-5],sun);
+  poly([cx-3,cy,cx+3,cy,cx+3,cy+height-6,cx,cy+height-3,cx-3,cy+height-6],palette[2]);
+  rect(cx-6,cy,13,2,'#794339');rect(cx-6,cy,13,1,sun);sparkle(cx,cy+6,2,cream);
+}
+function arch(cx,base,width,height,color){
+  rect(cx-width,base-height+width,width*2+1,height-width+1,color);oval(cx,base-height+width,width,width,color);
+}
+function windowAt(cx,base,height=10,gold=false){
+  arch(cx,base,4,height+2,'#b87553');arch(cx,base,3,height+1,'#402e46');arch(cx,base-1,2,height-2,gold?'#ed9035':'#327ab2');
+  rect(cx-2,base-height+4,2,height-5,gold?'#ffe973':'#79dffc');rect(cx-1,base-height+3,1,2,cream);
+  rect(cx,base-height+2,1,height-1,'#614255');rect(cx-2,base-4,5,1,'#604354');rect(cx-4,base+1,9,1,'#714446');rect(cx-4,base,9,1,'#ffdb90');
+}
+function entrance(cx,base,width=7,height=17){
+  arch(cx,base,width+3,height+4,'#513444');arch(cx,base,width+2,height+3,'#d1844a');arch(cx,base,width+1,height+2,'#ffe8a2');arch(cx,base,width,height+1,'#442b42');arch(cx,base,width-1,height-1,'#ac5032');
+  for(let column=1-width;column<width;column+=3)rect(cx+column,base-height+width,1,height-width,'#74363a');
+  rect(cx,base-height+3,1,height-2,'#452c3c');
+  for(const side of [-1,1]){
+    for(const row of [base-2,base-height+width+1])rect(cx+(side<0?-width:width-4),row,5,2,'#50323b');
+    rect(cx+side*2,base-6,1,2,sun);rect(cx+side*(width+2),base-6,2,6,'#b07857');
+  }
+  diamond(cx,base-height-2,2,3,honey);diamond(cx,base-height-3,1,2,sun);
+  for(let step=0;step<3;step++){
+    rect(cx-width-step-2,base+step*2,2*(width+step)+5,2,'#96695b');rect(cx-width-step-2,base+step*2,2*(width+step)+4,1,'#ffdaa2');
+  }
+}
+function spire(cx,base,wide,high,peak,palette,pen=false){
+  const top=base-high;
+  wall(cx-wide,top,wide*2+1,high);trim(cx-wide-1,top+1,wide*2+3);
+  if(high>=33){
+    trim(cx-wide,top+17,wide*2+1);windowAt(cx,base-5,10,true);
+  }
+  if(wide>10){windowAt(cx-5,top+15,9);windowAt(cx+5,top+15,9)}else windowAt(cx,top+15,9);
+  roof(cx,top,wide+4,peak,palette);
+  const point=top-peak;
+  if(peak>22){rect(cx-4,point+9,9,2,'#563747');rect(cx-3,point+9,7,1,sun);rect(cx-6,top-5,12,1,palette[4])}
+  if(pen)flag(cx,point,pen===true?'#ee4844':pen,11);else rect(cx,point-5,1,6,'#624137');
+  diamond(cx,point-1,2,3,honey);diamond(cx-1,point-2,1,2,sun);
+}
+function gable(cx,base,width,high,palette){
+  poly([cx-width,base,cx,base-high,cx+width,base],stone[1]);
+  poly([cx-width+2,base,cx,base-high+3,cx+width-3,base],stone[4]);
+  for(const side of [-1,1]){
+    line(cx-1,base-high,cx+side*(width+2)-1,base-1,palette[0],4);
+    line(cx,base-high,cx+side*(width+2),base-1,palette[2],2);
+    line(cx,base-high-1,cx+side*(width+2),base-2,palette[4]);
+    line(cx,base-high+5,cx+side*(width-4),base,honey);
+  }
+}
+function clock(cx,cy){
+  for(const [size,color] of [[10,'#42304a'],[9,'#b56b3a'],[8,'#ffda64'],[7,'#814c3b'],[6,'#fff0b4']])oval(cx,cy,size,size,color);
+  for(let side=0;side<12;side++)dot(cx+round(Math.cos(side*Math.PI/6)*5),cy+round(Math.sin(side*Math.PI/6)*5),'#874538');
+  line(cx,cy,cx,cy-4,outline);line(cx,cy,cx+3,cy+1,outline);diamond(cx,cy,1,1,bronze);
+}
+function academy(){
+  for(const side of [-1,1])spire(side*25,-28,7,29,21,royal);
+  spire(0,-24,13,43,29,royal,true);
+  trim(-14,-65,29);clock(0,-53);
+  wall(-48,-32,97,32);roof(0,-31,51,14,royal,34);
+  for(const side of [-1,1]){
+    spire(side*53,-1,7,25,17,royal);spire(side*39,-3,10,37,26,royal,true);
+    for(const offset of [19,28])windowAt(side*offset,-13,11,true);
+    banner(side*26,-30,20);
+    rect(side*34-2,-17,4,16,stone[1]);rect(side*34-1,-17,2,15,stone[4]);
+  }
+  wall(-16,-25,33,27);gable(0,-24,19,19,royal);
+  diamond(0,-42,2,4,honey);diamond(0,-43,1,2,sun);
+  for(const side of [-1,1]){
+    rect(side*14-2,-24,5,25,stone[1]);rect(side*14-1,-23,3,21,stone[4]);trim(side*14-3,-24,7);trim(side*14-3,-4,7);
+  }
+  entrance(0,1,8,19);diamond(0,-29,8,8,'#8c4b32');diamond(0,-29,7,7,'#ffcd49');diamond(0,-29,5,5,'#2658a2');sparkle(0,-29,4,'#fff28d');
+  for(const side of [-1,1]){shrub(side*54,1,6);shrub(side*45,2,5);shrub(side*25,2,5)}
+}
+function library(){
+  spire(-23,-10,13,40,28,violet,'#ba55da');spire(33,-4,8,33,23,violet);
+  wall(-36,-26,67,26);roof(-3,-26,37,16,violet,20);
+  for(const offset of [-30,-20,21])windowAt(offset,-8,13,offset===-20);
+  wall(-11,-25,27,27);gable(2,-24,16,17,violet);
+  rect(-9,-24,23,7,'#654173');entrance(2,0,6,14);openBook(2,-25);
+  for(const side of [-1,1]){
+    const offset=2+side*13;
+    rect(offset-1,-21,4,21,'#82505c');rect(offset,-21,2,20,'#ffd794');trim(offset-2,-21,6);
+  }
+  banner(-24,-48,16,violet);shrub(-36,1,5);shrub(31,1,6);
+}
+function flask(cx,cy,scale){
+  at(cx,cy,()=>{
+    const wide=round(scale*8);
+    oval(0,3,wide+1,wide,outline);rect(-4,-10,9,10,outline);rect(-5,-11,11,4,outline);
+    oval(0,3,wide,wide-1,'#c4f7ef');rect(-3,-9,7,9,'#aeeded');rect(-4,-10,9,2,cream);rect(-3,-13,7,3,bronze);rect(-2,-13,5,2,'#d89954');
+    oval(0,4,wide-1,wide-3,'#178587');oval(-1,3,wide-2,wide-3,'#34dc94');rect(-wide+2,0,wide*2-3,2,'#a8ff9a');rect(2,3,2,2,'#d2ffbe');rect(-wide+1,1,2,4,'#fffceb');
+  });
+}
+function dome(cx,base,wide,height){
+  for(let row=0;row<=height;row++){
+    const span=round(Math.sqrt(1-(1-row/height)**2)*wide);
+    rect(cx-span-1,base-height+row,span*2+3,1,'#403451');
+    for(let column=-span;column<=span;column++){
+      const index=column/span;
+      const color=index<-.92?teal[2]:index<-.54?teal[4]:index<.08?teal[3]:index<.6?teal[2]:teal[1];
+      dot(cx+column,base-height+row,(row+column)%12===0?'#90efc3':color);
+    }
+    for(const side of [-1,-.53,.18,.77,1]){
+      const pos=cx+round(side*span);rect(pos-1,base-height+row,3,1,bronze);dot(pos,base-height+row,'#ffbd5e');
+    }
+  }
+  trim(cx-wide-2,base,wide*2+5);trim(cx-4,base-height,9);
+  rect(cx-1,base-height-7,3,7,bronze);gem(cx,base-height-8,3,5,aqua);
+}
+function chimney(cx,base,high){
+  rect(cx-4,base-high,9,high,'#563645');rect(cx-3,base-high,6,high,'#b65e3e');rect(cx-2,base-high,2,high,'#f19b5a');
+  for(let row=base-high+3;row<base;row+=7)rect(cx-3,row,7,1,'#8e4732');
+  trim(cx-5,base-high,11);rect(cx-4,base-high,9,1,outline);
+}
+function laboratory(){
+  chimney(22,-23,42);chimney(32,-21,34);
+  wall(-33,-34,46,34);dome(-10,-35,24,26);
+  for(const offset of [-26,-15,-4])windowAt(offset,-10,16);
+  wall(11,-25,28,26);roof(25,-25,18,17,teal,8);windowAt(31,-8,12,true);
+  wall(-6,-24,29,25);gable(8,-23,16,12,teal);entrance(8,0,6,13);flask(8,-26,.9);
+  for(const row of [-27,-14]){
+    rect(-38,row,26,4,'#6a3941');rect(-38,row+1,25,2,'#db823d');rect(-36,row+1,23,1,'#ffcc72');
+  }
+  rect(-40,-26,5,21,'#7f4441');rect(-39,-25,2,20,'#f59b4d');
+  shrub(-32,1,6);shrub(35,0,5);
+}
+function dormitory(){
+  chimney(-23,-35,24);chimney(26,-28,21);
+  wall(-39,-29,77,30);roof(0,-30,43,19,red,30);
+  for(const pos of [-35,-20,-4,12,27,35]){rect(pos,-29,3,28,'#7e4137');rect(pos,-26,1,23,'#bd7349')}
+  trim(-39,-16,78);
+  for(const pos of [-29,-13,18,30]){
+    if(pos!==30){wall(pos-5,-39,11,9);gable(pos,-39,6,7,red);windowAt(pos,-33,7,true)}
+    windowAt(pos,-20,7,true);windowAt(pos,-5,8);
+  }
+  wall(-9,-28,23,30);gable(2,-28,14,15,red);windowAt(2,-20,10,true);roof(2,-15,14,5,red,9);entrance(2,0,5,11);
+  for(const pos of [-25,23]){
+    rect(pos-9,-5,18,6,'#87483d');rect(pos-8,-4,16,3,'#c57543');rect(pos-9,-6,18,3,'#548137');
+    for(let offset=-7;offset<9;offset+=3)flower(pos+offset,-7,pick(['#ff5271',cream,sun]));
+  }
+  shrub(-39,1,5);shrub(37,2,5);
+}
+function target(cx,cy){
+  line(cx,cy-9,cx-5,cy,'#62343b',2);line(cx,cy-9,cx+4,cy,'#764438',2);
+  for(const [radius,color] of [[8,'#553443'],[7,'#c77b42'],[6,'#fff2c4'],[5,'#d23e37'],[3,'#fff5d4'],[1,'#e23d30']])oval(cx,cy-12,radius,radius,color);
+}
+function arena(){
+  oval(0,-10,49,23,'#a7714a');oval(0,-11,47,22,'#e9ad64');oval(0,-11,41,19,'#f3c67f');
+  for(let count=0;count<93;count++)rect(rand(-35,35),rand(-21,1),2,1,pick(['#dfaa63','#ffe091']));
+  fence(-43,-17,-28,-31);fence(-28,-31,29,-31);fence(29,-31,44,-17);
+  for(const side of [-1,1]){
+    const pos=side*36;
+    wall(pos-6,-40,13,21,gray);trim(pos-7,-41,15);banner(pos,-37,17,red);
+    for(let column=-7;column<=7;column+=5){rect(pos+column,-45,4,6,gray[0]);rect(pos+column+1,-44,3,4,gray[4])}
+    flag(pos,-44,'#f14435',14);
+  }
+  for(const pos of [13,29])target(pos,-9+floor((pos-12)*.22));
+  for(const pos of [-27,-15]){
+    rect(pos-1,-26,3,22,'#5d383c');rect(pos-6,-20,13,3,'#914631');rect(pos-3,-20,7,9,'#c08440');rect(pos-3,-18,6,2,'#ffce66');oval(pos,-23,4,4,'#643339');oval(pos,-23,3,3,'#d99649');rect(pos-2,-25,4,1,'#ffd97a');
+  }
+  for(const side of [-1,1]){
+    fence(side*44,-16,side*37,0);fence(side*37,0,side*16,7);
+    wall(side*14-4,-6,9,15,gray);trim(side*14-5,-7,11);diamond(side*14,-10,3,4,honey);diamond(side*14,-11,2,3,sun);
+  }
+  rect(-2,-49,5,26,'#67403f');rect(-12,-46,25,3,'#784542');rect(-12,-46,25,1,sun);
+  poly([-10,-44,10,-44,10,-28,0,-21,-10,-28],'#693a35');poly([-9,-44,9,-44,9,-29,0,-23,-9,-29],sun);poly([-8,-44,8,-44,8,-30,0,-25,-8,-30],'#bf3438');
+  for(const side of [-1,1]){
+    line(side*5,-41,-side*4,-32,cream,2);line(-side*3,-33,-side*6,-30,honey,2);line(-side*6,-34,-side*2,-30,sun);
+  }
+}
+const structures=[academy,library,laboratory,dormitory,arena];
+function building(index,cx,base){
+  const [width]=layout[index];
+  oval(cx+3,base,width+2,9,'#21494c60');
+  at(cx,base,structures[index]);
+  const level=game.levels[index];
+  if(level>1){
+    for(const side of [-1,1]){
+      const pos=cx+side*(width-4);rect(pos-1,base-21,2,24,'#704239');banner(pos,base-19,17,[royal,violet,teal,red,red][index]);
+      if(level>2)gem(pos,base-23,2,4,level>=4?amethyst:aqua);
+    }
+  }
+}
+function bridge(){
+  const start=front-18,end=view.bottom+4;
+  for(let row=start;row<end;row++){
+    const step=(row-start)%5,width=17+floor((row-start)/8);
+    rect(center-width,row,width*2+1,1,step===4?'#926963':step===0?'#ffe0ad':'#dfb583');
+    if(step<4){for(let column=-width+5+floor((row-start)/5)%2*6;column<width;column+=12)dot(center+column,row,'#af805e')}
+    for(const side of [-1,1]){
+      const pos=center+side*width-3;
+      rect(pos,row,7,1,'#573e4b');rect(pos+1,row,5,1,'#a87662');rect(pos+1,row,4,1,'#ffe0a3');dot(pos+1,row,'#d49867');
+    }
+  }
+  for(let row=start;row<end;row+=23){
+    const width=17+floor((row-start)/8);
+    for(const side of [-1,1]){
+      const pos=center+width*side;wall(pos-4,row-10,9,13,gray);trim(pos-5,row-10,11);gem(pos,row-16,3,5,aqua);
+    }
+  }
+}
+function gardens(){
+  const [,home,base]=layout[0],[,west,westBase]=layout[1],[,east]=layout[2],[,lower,lowerBase]=layout[3],[,other]=layout[4];
+  const half=compact?97:122;
+  for(const side of [-1,1]){
+    const pos=home+side*half;
+    if(!compact){
+      fence(home+side*65,base-4,home+side*113,base+11);
+      for(let count=0;count<4;count++)shrub(home+side*(73+count*10),base+rand(-1,6),rand(5,8));
+      pine(pos,base-4,37);tree(home+side*91,base,12,side===-1);
+      flowers(home+side*88,base+12,13);flowers(home+side*51,base+14,10);
+      const edge=home+side*245;
+      pine(edge,westBase+10,39);tree(edge-side*4,westBase+20,15,side===1);
+      tree(edge-side*21,westBase+32,13);tree(edge+side*13,westBase+41,15,side===-1);
+      fence(edge-side*31,westBase+47,edge+side*5,westBase+57);
+      for(let count=0;count<4;count++)shrub(edge+side*rand(-31,5),westBase+rand(47,61),rand(5,9));
+      flowers(edge-side*10,westBase+63,14);flowers(home+side*113,westBase+6,12);
+      tree(home+side*229,lowerBase-7,12,side===1);shrub(home+side*212,lowerBase+3,6);
+      pine(home+side*184,lowerBase-19,31);tree(home+side*176,lowerBase-8,13);
+      fence(home+side*197,lowerBase-6,home+side*176,lowerBase+12);
+      const grove=home+side*98;
+      fence(grove-side*22,westBase+19,grove+side*11,westBase+11);
+      shrub(grove-side*8,westBase+21,6);shrub(grove+side*7,westBase+19,7);
+      flowers(grove-side*22,westBase+25,10);
+      for(const offset of [153,181,204])flowers(home+side*offset,lowerBase+rand(6,14),7);
+      lamp(home+side*65,base+18);lamp(home+side*58,lowerBase-15);
+    }else{
+      pine(home+side*104,base-1,32);tree(home+side*81,base+10,14,true);
+      fence(home+side*62,base+19,home+side*101,base+24);
+      shrub(home+side*82,base+22,7);flowers(home+side*67,base+27,9);
+      tree(home+side*149,westBase+20,14,side===1);shrub(home+side*135,westBase+24,6);
+      tree(home+side*142,westBase+62,15,side===-1);pine(home+side*127,westBase+62,35);
+      flowers(home+side*109,westBase+44,9);lamp(home+side*40,westBase+10);
+      fence(home+side*63,westBase+47,home+side*124,westBase+40);
+      for(const offset of [85,102,115])shrub(home+side*offset,westBase+47,7);
+      flowers(home+side*72,westBase+50,12);
+    }
+  }
+  building(0,home,base);building(1,west,westBase);building(2,east,westBase);
+  building(3,lower,lowerBase);building(4,other,lowerBase);
+  for(const side of [-1,1]){
+    const pos=home+side*(compact?42:59);
+    flowers(pos,front-37,8);fence(home+side*29,front-19,pos+side*25,front-23);
+    for(let count=0;count<5;count++)shrub(home+side*(35+count*11),front-rand(8,15),rand(5,9));
+    flowers(home+side*56,front-9,17);
+    const edge=home+side*(compact?100:157);
+    for(let count=0;count<5;count++){
+      const column=edge+side*rand(-34,37);shrub(column,edgeAt(column)[1]-rand(0,4),rand(4,8));
+    }
+    if(!compact){
+      tree(home+side*93,front-8,11,side===1);flowers(home+side*106,front-8,10);
+      tree(home+side*179,front-18,12,side===-1);
+      lamp(home+side*30,front-23);
+      for(let offset=232;offset<287;offset+=rand(9,18)){
+        const row=front+rand(-12,15)+round((265-offset)*.45);pine(home+side*offset,row,rand(22,45));
+      }
+    }
+  }
+}
+function layoutWorld(){
+  const width=get('world').clientWidth,height=max(1,get('world').clientHeight);
+  compact=width/height<1.29;
+  const scale=compact?min(width/346,height/418):min(width/592,height/286);
+  const worldWidth=round(width/scale),worldHeight=round(height/scale);
+  const extra=compact?min(53,max(0,floor((worldHeight-426)/3))):min(48,max(0,floor((worldHeight-307)*.55)));
+  center=320;back=compact?105:88;front=compact?392+extra:270+extra;
+  const lower=(compact?338:228)+extra,middle=compact?222+floor(extra*.45):145+floor(extra*.33);
+  const rear=compact?140:116;
+  layout=compact?[[60,320,rear,107],[43,225,middle,88],[43,415,middle,77],[45,229,lower,62],[48,411,lower,61]]:
+    [[60,320,rear,107],[43,142,middle,88],[43,498,middle,77],[45,195,lower,62],[48,445,lower,61]];
+  const left=center-floor(worldWidth/2),top=floor(((compact?417:286)+extra-worldHeight)*.46);
+  view={width:worldWidth,height:worldHeight,left,top,right:left+worldWidth,bottom:top+worldHeight,plaza:(compact?274:200)+round(extra*.61),scale};
+  const label=min(22,max(compact?11:10,scale*8.3));
+  get('world').style.setProperty('--label',`${label}px`);
+  document.querySelectorAll('.building').forEach((button,index)=>{
+    const [radius,pos,base,high]=layout[index];
+    button.style.left=`${(pos-left)*100/worldWidth}%`;button.style.top=`${(base+10-top)*100/worldHeight}%`;
+    button.style.width=`${radius*200/worldWidth}%`;button.style.height=`${(high+10)*100/worldHeight}%`;
+  });
+}
+function paintWorld(){
+  layoutWorld();season=game.turn%4;leaf=leaves[season];turf=grass[season];seed=83175;
+  const {width,height,left,top,plaza:pool}=view;
+  surface(map,width,height);shiftX=-left;shiftY=-top;falls=[];
+  sky();
+  if(!compact){floatingRock(63,back-26,15);floatingRock(570,back-31,20);floatingRock(528,back-56,8)}
+  else{floatingRock(207,back-25,14);floatingRock(442,back-38,18)}
+  island();
+  const [,home,base]=layout[0],[,west,mid]=layout[1],[,east]=layout[2],[,lower,low]=layout[3],[,other]=layout[4];
+  path([home,base,home,pool,home,front-3],13);
+  for(const side of [-1,1]){
+    const start=side<0?west:east,end=side<0?lower:other;
+    path([start,mid,start,mid+16,start-side*18,mid+26,home+side*41,pool-2,home,pool],9);
+    path([end,low,end,low+9,end-side*26,low+8,home+side*(compact?32:58),pool+25,home,pool+6],9);
+    if(!compact)path([home,base+14,home+side*48,base+15,home+side*87,mid+3,home+side*110,mid+22],6);
+  }
+  gardens();plaza(home,pool);bridge();
+  walkers=compact?[[293,mid+28,12,0],[355,low-10,14,1],[336,base+39,14,2]]:
+    [[249,mid+39,28,0],[395,mid+38,22,1],[283,low+2,13,2],[337,base+31,12,3],[455,mid+25,19,4],[165,mid+34,17,5]];
+  surface(effects,width,height);drawMotion(fxFrame);
+}
+function littleMage(cx,cy,index,step){
+  const colors=[violet,red,royal,teal,violet,royal][index];
+  oval(cx,cy+1,5,1,'#2e434870');rect(cx-2,cy-2,2,3,outline);rect(cx+1,cy-2,2,3-step,outline);
+  cy-=step;
+  poly([cx-4,cy-1,cx-2,cy-7,cx+2,cy-7,cx+4,cy-1],colors[0]);rect(cx-2,cy-6,5,5,colors[2]);rect(cx-2,cy-5,2,3,colors[4]);rect(cx-1,cy-6,4,1,sun);
+  rect(cx-3,cy-10,7,5,'#563041');rect(cx-2,cy-10,5,4,'#ffd38e');rect(cx-1,cy-9,1,2,outline);rect(cx+2,cy-9,1,2,outline);
+  poly([cx-4,cy-10,cx-2,cy-15,cx+3,cy-17,cx+2,cy-15,cx+4,cy-10],colors[0]);rect(cx-5,cy-11,11,2,colors[0]);rect(cx-3,cy-12,7,1,sun);rect(cx-2,cy-14,5,2,colors[2]);dot(cx-1,cy-14,colors[4]);
+}
+function drawMotion(tick){
+  brush=effects.getContext('2d');brush.clearRect(0,0,effects.width,effects.height);shiftX=-view.left;shiftY=-view.top;
+  const pool=view.plaza,bob=round(Math.sin(tick*.22)*2),row=pool-31+bob;
+  const glow=brush.createRadialGradient(center+shiftX,row+shiftY,2,center+shiftX,row+shiftY,20);
+  glow.addColorStop(0,'#ecffffde');glow.addColorStop(.5,'#69ffeebb');glow.addColorStop(1,'#58eaff00');
+  rect(center-20,row-20,40,40,glow);gem(center,row,7,12,aqua);sparkle(center-3,row-5,2,'white');
+  for(let index=0;index<12;index++){
+    const angle=index*2.4+tick*.065,offset=round(Math.sin(angle)*15),high=round(Math.cos(angle)*5+offset*.27);
+    if(abs(offset)>6)rect(center+offset,row+high,2,1,index%3===1?'#ffcb58':'#ffffd7');
+    const phase=(tick+index*13)%36;
+    if(phase<24)sparkle(center+round(Math.sin(13*index)*21),pool-18-phase,phase>8&&phase<15?2:0,'#fffed3');
+  }
+  for(const [pos,start,wide] of falls){
+    for(let index=0;index<29;index++){
+      const offset=(index*11)%(wide*2)-wide,span=max(1,view.bottom-start),height=(index*23+tick*3)%span;
+      rect(pos+offset,start+height,1,index%7+2,'#e4ffffba');
+    }
+  }
+  for(const [index,offset,high] of [[2,22,65],[2,32,55],[3,-23,59]]){
+    const [,pos,base]=layout[index];
+    for(let count=0;count<4;count++){
+      const phase=(tick+count*8+offset+33)%32,size=1+floor(phase/9);
+      oval(pos+offset+round(Math.sin(phase*.28)*2)+floor(phase*.18),base-high-floor(phase*.84)-2,size,size,index===2?'#b1ffed9c':'#fff1dc9c');
+    }
+  }
+  for(const [pos,base,range,index] of walkers){
+    const phase=Math.sin(tick*.025+index*4),offset=round(range*.5*phase);
+    littleMage(pos+offset,base+round(offset*(pos>center?-.25:.25)),index,abs(phase)<.95?floor(tick/3)%2:0);
+  }
+  for(let index=0;index<(season===3?130:49);index++){
+    const pos=view.left+((index*113+floor(tick*.55)+round(Math.sin(tick*.09+index)*4))%view.width);
+    const high=view.top+((index*139+floor(tick*(index%3+1)*.32))%view.height);
+    if(index%7===0){if((index+tick)%20<5)sparkle(pos,high,2,cream)}
+    else{rect(pos,high,season===3?1:2,1,['#ffbbd6','#fffa8e','#ffac54','#ffffff'][season]);dot(pos,high-1,'#fff9d9ae')}
+  }
+}
+function animate(){if(!document.hidden&&game.motion&&view){fxFrame++;drawMotion(fxFrame)}}
+
+const factions=[
+  {name:'火',colors:['#481e39','#892d40','#d64437','#ff853d','#ffca73']},
+  {name:'水',colors:['#152854','#244783','#2878c2','#45c3ee','#9df4ff']},
+  {name:'风',colors:['#123441','#135663','#1a927f','#46d5a8','#a2ffcb']},
+  {name:'土',colors:['#3d2937','#774335','#ae6b3d','#dc9c52','#ffe19a']},
+  {name:'光',colors:['#44304b','#8a5549','#d68f39','#ffcb51','#fff3b2']},
+  {name:'暗',colors:['#271c49','#492674','#7044b5','#a578ef','#e3baff']}
+];
+const rarities=['普通','稀有','史诗'],frames=['#a5c1d1','#76d3ff','#f6bc67'];
+const attributes=['智力','魔力','体魄','魅力'],perks=['魔力','金币','声望','经验'];
+const studentsData=[
+  ['弥露',1,2,0,'露镜回响',[9,8,4,7],0,4],
+  ['珀芽',3,2,1,'琥珀萃取',[7,9,7,5],1,18],
+  ['岚栖',2,2,2,'踏叶乘风',[6,5,9,8],2,2],
+  ['铃澄',1,3,1,'潮汐调律',[8,10,5,9],0,6],
+  ['青洛',2,2,0,'青羽速记',[9,6,7,6],3,1],
+  ['秋棠',3,1,2,'磐岩步法',[4,6,9,5],1,14],
+  ['绯翎',0,2,2,'焰羽连击',[5,7,9,7],0,5],
+  ['柚宁',4,3,1,'鎏金蜜露',[9,10,5,8],1,24],
+  ['鹤羽',2,1,0,'云间测绘',[8,5,6,5],0,3],
+  ['雪灯',1,2,2,'霜华护体',[5,8,9,6],3,1],
+  ['松苒',3,1,1,'松脂凝香',[5,8,7,4],0,3],
+  ['澈安',1,2,0,'深澜星图',[9,7,6,6],2,2],
+  ['榛月',5,3,1,'月影蒸馏',[8,10,6,8],2,3],
+  ['焰禾',0,1,0,'火种寻星',[8,6,6,4],1,14],
+  ['熠川',0,3,2,'流火破阵',[6,9,10,7],2,3],
+  ['羽葵',4,2,0,'晨曦折射',[9,8,4,7],1,18],
+  ['晴柯',2,2,1,'轻岚催化',[8,9,6,5],3,1],
+  ['砾星',3,1,2,'陨砂铠甲',[5,4,9,6],2,1],
+  ['云黛',5,3,2,'夜幕瞬步',[7,7,10,8],0,7],
+  ['小棘',5,2,0,'暗纹识读',[9,8,6,5],0,5],
+  ['锦叶',4,3,1,'日辉点金',[7,10,6,9],3,1],
+  ['白榆',4,1,1,'柔光净化',[6,8,4,6],2,1],
+  ['栎音',5,3,0,'星蚀之瞳',[10,9,5,8],2,3],
+  ['夏绫',0,2,2,'灼霞舞步',[5,6,8,9],1,18]
+].map(([name,faction,rarity,focus,talent,stats,perk,bonus],id)=>({id,name,faction,rarity,focus,talent,stats,perk,bonus}));
+const names=studentsData.map(student=>student.name);
+const hair=[['#4e2941','#9f3f33','#eb7941','#ffbd66'],['#33304e','#545d9a','#869fd5','#c2eeff'],['#562f40','#934b3e','#e49c41','#ffdf85'],['#472d56','#9e426d','#ec799d','#ffb6bd'],['#1e354b','#235661','#40948f','#7bd8b3'],['#3a2749','#553976','#8754b9','#c995f5'],['#513d5a','#a391a2','#ddcbd0','#fff3d3'],['#262439','#463147','#73444a','#b17460']];
+const courseTones=[violet,teal,red,royal],courseNames=['星轨学','魔药学','御风术','自习'],courseIcons=['mana','flask','wind','rest'],manaCost=[6,10,14,0];
+const special=id=>studentsData[id].focus;
+const stars=id=>studentsData[id].rarity;
+function portrait(id,cx,cy){
+  const shade=hair[(id*3)%hair.length],tone=courseTones[special(id)],skin=id%5===4?'#d98d60':'#ffca91',light=id%5===4?'#f2ac73':'#ffe1aa';
+  at(cx-16,cy-16,()=>{
+    oval(15,20,10,10,outline);oval(15,20,9,9,shade[1]);
+    if(id%3!==1){oval(7,22,4,6,shade[0]);oval(7,21,3,5,shade[2]);oval(24,22,4,6,shade[0]);oval(24,21,3,5,shade[2])}
+    poly([3,32,5,27,11,23,20,23,26,26,29,32],outline);poly([5,32,7,27,13,24,19,24,25,27,27,32],tone[2]);
+    poly([9,26,22,26,16,32],cream);line(7,27,13,30,tone[4],2);line(23,27,18,30,tone[4],2);
+    diamond(16,28,2,3,honey);diamond(16,28,1,2,sun);
+    oval(15,18,9,8,shade[0]);oval(15,18,8,8,skin);oval(15,19,7,6,light);
+    for(const pos of [11,19]){
+      rect(pos,18,3,4,outline);rect(pos+1,20,2,2,tone[2]);dot(pos+1,18,'#fff');rect(pos-1,17,4,1,shade[0]);
+    }
+    rect(9,22,3,1,'#f58c78');rect(20,22,3,1,'#f58c78');rect(15,23,2,1,'#a34e4f');
+    for(const pos of [7,23]){rect(pos,14,2,8,shade[1]);rect(pos+1,15,1,6,shade[2])}
+    poly([6,16,7,10,24,9,24,17,20,15,17,13,16,16,12,17,13,14,9,18,8,21],shade[1]);
+    poly([7,15,9,10,22,10,23,15,17,12,14,15,15,12,10,16,11,12],shade[2]);rect(9,12,4,1,shade[3]);rect(19,12,3,1,shade[3]);
+    if(id%4===0||id%4===3){
+      poly([4,12,9,4,17,0,25,2,20,4,26,12],outline);poly([6,12,10,5,17,1,22,2,18,4,24,12],tone[2]);
+      poly([6,11,11,4,17,2,14,5,12,10],tone[3]);poly([20,4,25,11,18,10],tone[1]);
+      rect(6,9,18,2,honey);rect(7,9,13,1,sun);oval(15,12,14,3,outline);oval(15,11,14,2,tone[1]);rect(3,11,23,1,tone[3]);
+      star(20,8,5,honey);star(20,8,4,sun);sparkle(19,7,1,cream);
+    }else if(id%4===1){
+      oval(15,10,10,6,shade[0]);oval(15,9,9,5,shade[2]);rect(10,6,7,1,shade[3]);
+      line(8,10,22,8,tone[1],3);line(8,10,22,8,tone[3]);diamond(15,10,3,3,honey);diamond(15,9,2,2,ice);line(20,8,25,2,cream,2);
+    }else{
+      oval(15,9,10,6,outline);oval(15,9,9,5,tone[3]);poly([5,10,7,6,19,4,25,8,24,12,16,10,10,12],tone[2]);
+      rect(7,10,17,2,tone[0]);rect(8,10,12,1,sun);diamond(10,9,2,3,sun);line(21,8,26,2,cream,2);line(21,10,25,4,'#7bdbff');
+    }
+    if(id%3===0){rect(26,20,2,12,bronze);gem(27,19,2,3,amethyst)}
+  });
+}
+function drawBadge(canvas){
+  const faction=Number(canvas.dataset.badge),colors=factions[faction].colors;
+  surface(canvas,32,32);
+  for(const [size,fill] of [[15,outline],[14,honey],[13,cream],[12,colors[0]],[11,colors[2]]])diamond(16,15,size,size,fill);
+  poly([6,15,16,5,16,15,12,20],colors[3]);
+  switch(faction){
+    case 0:
+      poly([16,24,10,20,10,15,14,17,15,13,14,7,20,13,20,16,22,13,23,19,20,23],cream);
+      poly([16,23,14,20,17,16,19,21],colors[3]);break;
+    case 1:
+      oval(16,18,6,5,cream);poly([10,18,16,7,22,18],cream);oval(16,18,4,3,colors[2]);rect(13,16,2,3,ice);break;
+    case 2:
+      for(let row=0;row<3;row++){
+        const pos=18+row%2*3,high=11+row*4;
+        rect(11-row%2,high,pos-9,2,cream);rect(pos+1,high-2,2,3,cream);rect(pos-1,high-2,2,1,cream);
+      }break;
+    case 3:
+      poly([8,20,15,10,22,20],cream);poly([12,20,15,15,18,20],colors[1]);rect(12,21,9,1,cream);diamond(20,11,2,2,cream);break;
+    case 4:
+      for(let angle=0;angle<8;angle++)diamond(16+round(Math.sin(angle*Math.PI/4)*7),15+round(Math.cos(angle*Math.PI/4)*7),1,1,cream);
+      oval(16,15,4,4,cream);diamond(16,15,2,3,sun);break;
+    case 5:
+      oval(16,16,7,7,cream);oval(19,13,6,6,colors[2]);sparkle(20,12,2,cream);break;
+  }
+  sparkle(7,10,1,cream);dot(16,28,cream);
+}
+function drawStudent(canvas){
+  const id=Number(canvas.dataset.person),{faction,rarity}=studentsData[id];
+  const cloth=factions[faction].colors,locks=hair[[1,2,4,6,7,0,0,3,6,1,4,7,5,0,2,6,3,7,5,4,2,1,6,3][id]];
+  const cut=[0,3,2,1,1,2,3,0,2,3,1,0,0,1,2,3,0,1,2,3,1,2,1,0][id];
+  const skin=[['#aa5250','#ea8f6f','#ffbd8c','#ffe0ae'],['#7b3941','#ac5442','#ce7856','#eda272'],['#b46058','#df8776','#fdbb9c','#ffe0c2']][[5,8,11,14,17,18].includes(id)?1:id%2===0?2:0];
+  const edge='#211d39',trimColor=frames[rarity-1];
+  surface(canvas,72,72);
+  function lock(pos,top,radius,height){
+    oval(pos,top,radius,height,edge);oval(pos,top-1,radius-1,height-1,locks[0]);
+    oval(pos-1,top-2,radius-2,height-3,locks[1]);oval(pos-2,top-3,radius-3,height-4,locks[2]);
+    rect(pos-radius+2,top-4,3,2,locks[3]);rect(pos-radius+4,top-6,3,1,locks[3]);
+  }
+  if(cut===0){lock(34,43,23,26);lock(18,47,8,18);lock(54,46,8,18)}
+  if(cut===1){lock(37,35,23,20);lock(53,23,10,12)}
+  if(cut===2){lock(34,34,23,22);lock(28,22,13,12)}
+  if(cut===3){
+    for(const side of [-1,1]){
+      lock(36+side*21,29,11,12);lock(36+side*23,44,8,15);
+      for(let step=0;step<3;step++)lock(36+side*(23-step),48+step*5,5,6);
+      diamond(36+side*20,62,3,4,cloth[3]);
+    }
+  }
+  poly([6,72,10,64,16,60,26,57,43,57,58,61,65,66,68,72],edge);
+  poly([9,72,13,64,24,60,36,61,48,60,59,64,65,72],cloth[1]);
+  poly([13,72,18,63,34,61,41,61,55,64,61,72],cloth[2]);
+  poly([21,58,32,56,45,57,51,59,37,73],cream);
+  for(const side of [-1,1]){
+    const shoulder=36+side*19;
+    poly([36,67,shoulder,56,shoulder+side*5,63,36,72],edge);
+    poly([36,68,shoulder,58,shoulder+side*3,62,36,71],cloth[3]);
+    line(36,69,shoulder+side*2,62,trimColor,2);line(36+side*12,67,36+side*17,71,cloth[4]);
+    diamond(shoulder,63,2,2,sun);
+  }
+  diamond(36,67,5,5,edge);diamond(36,67,4,4,sun);diamond(36,67,2,3,cloth[2]);dot(35,66,cream);
+  for(const side of [-1,1]){
+    const ear=36+side*19;
+    oval(ear,45,5,6,edge);oval(ear,45,4,5,skin[2]);oval(ear,45,2,3,skin[1]);diamond(ear+side*2,52,2,3,honey);diamond(ear+side*2,51,1,2,cloth[4]);
+  }
+  oval(36,40,21,21,edge);oval(36,40,20,20,skin[0]);oval(36,41,19,19,skin[2]);oval(35,41,18,17,skin[3]);
+  const eyes=factions[[2,0,4,1,2,3,0,5,1,5,2,1,4,4,0,1,3,2,5,4,3,4,5,0][id]].colors;
+  for(const side of [-1,1]){
+    const pos=35+side*9;
+    line(pos-3,36,pos+3,35+(cut===2?side:0),locks[0],2);
+    rect(pos-4,41,9,8,'#fff9e3');rect(pos-3,40,7,10,edge);rect(pos-2,42,5,7,eyes[2]);
+    rect(pos-2,46,5,2,eyes[3]);rect(pos-1,48,3,1,eyes[4]);rect(pos-1,41,3,5,edge);
+    rect(pos-5,39,11,2,edge);rect(pos+side*5,38,2,2,edge);rect(pos-2,41,3,3,'#fff');dot(pos+2,46,cream);
+    rect(pos+side*3-2,51,5,2,skin[1]);rect(pos+side*3-1,51,3,1,'#ff9e8b');
+  }
+  rect(33,54,5,1,'#914454');dot(37,53,'#914454');dot(35,55,'#e99b84');
+  if([1,4,12,15,21].includes(id)){
+    for(const pos of [26,44]){
+      for(const row of [38,50])rect(pos-5,row,11,1,bronze);
+      for(const offset of [-6,6])rect(pos+offset,39,1,11,bronze);
+      rect(pos-5,38,6,1,sun);rect(pos-6,40,1,5,sun);
+    }
+    rect(32,42,7,1,bronze);
+  }
+  lock(36,24,22,13);
+  for(const side of [-1,1]){
+    const pos=36+side*18;
+    poly([pos-side*4,25,pos+side*4,22,pos+side*3,40,pos+side,49,pos-side*2,44,pos-side*3,34],locks[0]);
+    poly([pos-side*4,24,pos+side*2,24,pos+side,42,pos-side*2,37],locks[2]);
+    rect(pos-1,31,2,6,locks[3]);
+  }
+  const bangs=[[[17,26,6,36],[22,23,6,35],[29,27,3,38],[36,28,9,36],[44,26,9,37]],[[17,24,2,39],[23,24,0,36],[30,26,-3,38],[38,24,-5,34],[46,24,3,36]],[[17,24,4,37],[23,20,10,34],[30,19,11,36],[38,20,11,33],[43,22,11,36]],[[17,26,2,37],[23,25,3,34],[29,26,6,35],[35,26,3,35],[42,26,5,36]]];
+  for(const [left,top,slope,end] of bangs[cut]){
+    const tip=left+slope;
+    poly([left,top,left+10,top,tip+4,end-2,tip,end],locks[0]);poly([left,top,left+8,top,tip+2,end-3,tip,end-1],locks[2]);
+    line(left+1,top+2,left+5,top+1,locks[3],2);
+  }
+  if(faction===0){
+    for(const side of [-1,1]){
+      const pos=36+side*17;
+      poly([pos-side*7,22,pos+side*11,3,pos+side*10,16,pos+side*6,26,pos,30],edge);
+      poly([pos-side*4,22,pos+side*9,7,pos+side*7,17,pos+side*4,24,pos,27],cloth[2]);
+      line(pos-side*2,23,pos+side*8,9,cloth[4],2);diamond(pos,25,4,5,honey);diamond(pos,24,2,3,sun);
+    }
+    line(18,20,36,24,honey,2);line(36,24,54,20,sun,2);gem(36,23,3,5,cloth);
+  }else if(faction===1){
+    for(const side of [-1,1]){
+      const pos=36+side*18;
+      poly([36,25,pos,13,pos,21,36,28],cloth[1]);line(36,26,pos,18,ice,2);
+      for(let part=0;part<3;part++){
+        const tip=pos+side*(4+part*3);line(pos,27,tip,11+part*5,cloth[2],3);line(pos,26,tip,11+part*5,ice);
+      }
+      oval(pos,26,3,3,cream);oval(pos,26,2,2,cloth[3]);
+    }
+    gem(36,22,4,7,aqua);
+  }else if(faction===2){
+    oval(34,16,22,11,edge);oval(34,16,21,10,cloth[1]);oval(30,14,17,8,cloth[2]);oval(27,13,12,5,cloth[3]);
+    poly([14,18,45,16,55,20,21,26,13,25],cloth[0]);line(16,23,50,18,cloth[4],2);
+    poly([46,23,53,10,66,2,65,8,61,13,62,14,56,16,57,17],cream);line(46,24,63,6,cloth[3]);
+    diamond(48,21,4,4,honey);diamond(48,20,3,3,sun);sparkle(48,20,2,cream);
+  }else if(faction===3){
+    oval(34,18,21,10,cloth[0]);oval(34,17,20,9,cloth[2]);oval(32,15,14,7,cloth[3]);rect(14,16,42,6,bronze);rect(14,17,42,2,cloth[4]);
+    for(const pos of [26,44]){
+      oval(pos,18,8,8,edge);oval(pos,18,7,7,honey);oval(pos,17,6,6,sun);oval(pos,18,5,5,teal[1]);oval(pos,18,4,4,teal[3]);line(pos-4,19,pos,15,cream,2);
+    }
+    poly([54,20,55,8,62,4,62,13],'#87c757');poly([55,22,61,15,67,15,63,20],'#b6df63');
+  }else if(faction===4){
+    oval(36,8,17,5,sun);oval(36,8,15,3,'#fff8c1');oval(36,8,14,2,'#bc904b');sparkle(49,5,3,cream);
+    for(const side of [-1,1]){
+      const pos=36+side*16;
+      for(let part=0;part<3;part++){
+        const tip=pos+side*(6+part*3);poly([pos,28,tip,10+part*5,tip,16+part*5,pos,31],honey);line(pos,28,tip,11+part*5,cream,2);
+      }
+      line(pos,23,36,28,honey,3);line(pos,23,36,28,sun);star(pos,25,5,sun);
+    }
+    diamond(36,24,5,8,honey);diamond(36,24,4,7,sun);sparkle(36,24,4,cream);
+  }else{
+    poly([10,23,21,7,42,0,56,6,45,9,60,23],edge);poly([13,22,23,9,42,2,53,6,41,8,56,22],cloth[1]);
+    poly([18,18,25,9,41,3,34,10,41,17],cloth[2]);line(19,18,49,15,honey,4);line(19,18,49,15,sun);
+    oval(35,22,31,6,edge);oval(35,21,30,5,cloth[1]);oval(31,20,24,3,cloth[2]);rect(9,22,34,1,cloth[3]);
+    oval(48,15,7,7,sun);oval(51,12,6,6,cloth[1]);sparkle(53,13,3,cream);sparkle(29,10,2,cream);
+  }
+  if(id%2===1)star(19,33,3,sun);
+}
+const sites=['教室','图书馆','炼金室','宿舍','训练场'];
+const upkeep=[14,12,12,10,12],materials=[8,18,12,0];
+const grant=45,roomAndBoard=20,studyFee=8,graduationXP=20;
+const output=[level=>level+1,level=>20+15*level,level=>20*level,level=>32+2*level,level=>4*level];
+const potionSales=level=>25*level;
+const siteInfo=[
+  level=>`每名上课学生获得 ${output[0](level)} 基础声望`,
+  level=>`每学期恢复 ${output[1](level)} 魔力`,
+  level=>`每学期售药 +${output[2](level)} 金币，每名魔药生再 +${potionSales(level)}`,
+  level=>`容纳 ${3+level*3} 人，每名上课学生缴费 ${output[3](level)} 金币`,
+  level=>`每名御风术学生额外获得 ${output[4](level)} 声望`
+];
+const gradeBands=[['D',0],['C',100],['B',300],['A',600],['S',1000]];
+const victoryRep=gradeBands[3][1];
+const gradeOf=rep=>gradeBands.reduce((grade,[name,threshold])=>rep>=threshold?name:grade,'D');
+const graduationReward=id=>12+4*stars(id);
+const emptyBook=()=>({rewards:0,recruitment:0,construction:0});
+const seasons=['春季','夏季','秋季','冬季'],seasonColors=['#9cecb6','#9fe9ff','#ffcb79','#c6deff'];
+const limits=5,saveKey='xinghui-academy-1';
+const recruitGold=180,recruitMana=15;
+const format=value=>value.toLocaleString('zh-CN');
+const dateName=turn=>`第 ${floor(turn/4)+1} 学年 · ${seasons[turn%4]}学期`;
+const gainText=value=>(value>=0?'+':'')+format(value);
+function freshGame(){
+  return {turn:0,gold:1200,mana:180,rep:20,levels:[1,1,1,1,1],students:[0,1,2].map(id=>({id,xp:0,course:special(id)})),offers:[],recruited:false,claimed:[],won:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,alumni:names.map(()=>0),book:emptyBook(),lastReport:null};
+}
+let localOK=true;
+function loadGame(){
+  try{
+    const data=JSON.parse(localStorage.getItem(saveKey));
+    if(data&&Array.isArray(data.levels)&&data.levels.length===5&&data.levels.every(level=>Number.isInteger(level)&&level>=1&&level<=limits)&&
+      ['turn','mana','rep'].every(key=>Number.isSafeInteger(data[key])&&data[key]>=0)&&Number.isSafeInteger(data.gold)&&Array.isArray(data.students)&&
+      data.students.every(person=>names[person.id]&&Number.isInteger(person.xp)&&courseNames[person.course])&&Array.isArray(data.offers)&&data.offers.every(id=>names[id])&&Array.isArray(data.claimed)){
+      if(!data.alumni)data.alumni=names.map(()=>0);
+      if(!data.book)data.book=emptyBook();
+      if(!data.lastReport)data.lastReport=null;
+      return data;
+    }
+  }catch{localOK=false}
+  return freshGame();
+}
+let game=loadGame(),selected=null,plan=[],toastTimer,previousPage='';
+const capacity=()=>3+game.levels[3]*3;
+const personLevel=student=>min(5,1+floor(student.xp/4));
+const graduateCount=()=>game.alumni.reduce((total,count)=>total+count,0);
+const admissionCost=()=>game.students.length?[recruitGold,recruitMana]:[0,0];
+function save(){
+  try{localStorage.setItem(saveKey,JSON.stringify(game));localOK=true}catch{localOK=false}
+}
+function costs(index){
+  const level=game.levels[index];
+  return [[300,250,320,350,300][index]*level,[35,30,35,25,40][index]*level];
+}
+function canUpgrade(index){
+  const [gold,mana]=costs(index);return game.levels[index]<limits&&game.gold>=gold&&game.mana>=mana;
+}
+function forecast(choices=game.students.map(person=>person.course)){
+  const [classroom,library,lab,dorm,training]=game.levels.map((level,index)=>output[index](level));
+  const maintenance=game.levels.reduce((total,level,index)=>total+level*upkeep[index],0);
+  const expenses={maintenance,boarding:game.students.length*roomAndBoard,supplies:0};
+  const income={grant,tuition:0,alchemy:lab,skills:0};
+  const growth=[];
+  let lessonMana=0,spent=0,lessonRep=0,trainingRep=0,graduationRep=0,active=0;
+  const study=game.students.map((person,index)=>{
+    const type=choices[index];
+    if(type===3){income.tuition+=studyFee;return 0}
+    const {focus,stats,perk,bonus,rarity}=studentsData[person.id];
+    const [intellect,power,body,charm]=stats,match=type===focus;
+    const talentGain=kind=>match&&kind===perk?bonus:0;
+    active++;spent+=manaCost[type];expenses.supplies+=materials[type];
+    income.tuition+=dorm;income.skills+=charm+talentGain(1);lessonMana+=talentGain(0);
+    lessonRep+=classroom+(match?2:0)+personLevel(person)-1+rarity-1+talentGain(2);
+    if(type===0)lessonMana+=12+floor(intellect/3);
+    if(type===1)income.alchemy+=potionSales(game.levels[2])+power*2;
+    if(type===2)trainingRep+=training+floor(body/4);
+    const earned=min(graduationXP-person.xp,(match?2:1)+talentGain(3));
+    const xp=person.xp+earned,graduated=xp>=graduationXP;
+    if(graduated)graduationRep+=graduationReward(person.id);
+    growth.push({id:person.id,earned,xp,level:personLevel({xp}),leveled:personLevel({xp})>personLevel(person),graduated});
+    return earned;
+  });
+  const sum=items=>Object.values(items).reduce((total,amount)=>total+amount,0);
+  const revenue=sum(income),cost=sum(expenses),gold=revenue-cost,mana=library+lessonMana-spent,rep=lessonRep+trainingRep+graduationRep;
+  const balance=game.gold+gold,valid=game.mana>=spent;
+  return {turn:game.turn,gold,mana,rep,spent,study,active,valid,income,expenses,revenue,cost,library,lessonMana,lessonRep,trainingRep,graduationRep,growth,
+    book:{...game.book},balance,manaBefore:game.mana,repAfter:game.rep+rep,count:game.students.length,bankrupt:balance<0};
+}
+function tasks(){
+  return [
+    ['开学典礼','安排 3 名学生上课',game.students.filter(person=>person.course!==3).length,3,80,15],
+    ['新生报到','在校学生达到 5 人',game.students.length,5,120,25],
+    ['书香满园','图书馆升至 2 级',game.levels[1],2,100,20],
+    ['星光初绽','学院声望达到 100',game.rep,100,150,35],
+    ['焕然一新','5 座建筑均升至 2 级',game.levels.filter(level=>level>=2).length,5,250,60],
+    ['桃李芬芳','在校学生达到 8 人',game.students.length,8,200,55],
+    ['名扬星海','学院声望达到 400',game.rep,400,300,65],
+    ['星光远行','培养 3 名毕业生',graduateCount(),3,200,40]
+  ];
+}
+function render(repaint=false){
+  const stats=[['coin','金币',format(game.gold)],['mana','魔力',format(game.mana)],['rep','声望',format(game.rep)],['students','学生',`${game.students.length}<small> / ${capacity()}</small>`]];
+  get('resources').innerHTML=stats.map(([image,title,value])=>`<div class="metric" title="${title}">${pic(image)}<span>${title}</span><strong>${value}</strong></div>`).join('<i></i>');
+  get('season').innerHTML=`${pic(game.turn%4)}<div><b>第 ${floor(game.turn/4)+1} 学年</b><span style="color:${seasonColors[game.turn%4]}">${seasons[game.turn%4]}学期</span></div><strong class="school-tier" aria-label="学院评级 ${gradeOf(game.rep)}">${gradeOf(game.rep)}</strong>`;
+  get('badge').hidden=!tasks().some((task,index)=>task[2]>=task[3]&&!game.claimed.includes(index));
+  get('sites').innerHTML=sites.map((name,index)=>`<button class="building" data-action="site" data-id="${index}" aria-label="${name} Lv.${game.levels[index]}，查看升级"><span class="sign">${name}<span class="level">Lv.${game.levels[index]}</span>${canUpgrade(index)?pic('up'):''}</span></button>`).join('');
+  document.body.classList.toggle('still',!game.motion);
+  paintIcons();
+  if(repaint)paintWorld();else layoutWorld();
+}
+function notify(message){
+  clearTimeout(toastTimer);get('toast').textContent=message;get('toast').hidden=false;
+  toastTimer=setTimeout(()=>get('toast').hidden=true,2600);
+}
+function closeModal(){if(game.gold>=0)modal.close();get('toast').hidden=true}
+function commit(message,repaint=false){
+  closeModal();save();render(repaint);
+  if(message)notify(message);
+}
+function button(label,action,style='secondary',id='',disabled=false){
+  return `<button class="${style}" data-action="${action}" data-id="${id}" ${disabled?'disabled':''}>${label}</button>`;
+}
+function show(title,html,foot='',size=''){
+  get('toast').hidden=true;modal.className=size;get('title').textContent=title;get('content').innerHTML=html;get('foot').innerHTML=foot;
+  get('content').scrollTop=0;
+  if(!modal.open)modal.showModal();
+  paintIcons(modal);
+  modal.querySelectorAll('[data-person]').forEach(drawStudent);
+  modal.querySelectorAll('[data-badge]').forEach(drawBadge);
+  modal.querySelectorAll('[data-building]').forEach(canvas=>{
+    const index=Number(canvas.dataset.building),[radius,,,high]=layout[index];surface(canvas,radius*2+16,high+23);at(radius+8,high+10,structures[index]);
+  });
+}
+function price(type,value,danger=false){return `<span class="price ${danger?'bad':''}">${pic(type)}${value}</span>`}
+function fee(gold,mana){return price('coin',format(gold),gold>game.gold)+price('mana',format(mana),mana>game.mana)}
+function miniature(index){return `<canvas class="icon" data-building="${index}" style="object-fit:contain;width:4.6em;height:3.8em"></canvas>`}
+function buildings(){
+  show('学院建筑',`<div class="subhead"><span class="muted">可用资源</span><div class="row" style="gap:1em">${fee(game.gold,game.mana)}</div></div><div class="list">${sites.map((name,index)=>{
+    const level=game.levels[index];
+    return `<div class="line">${miniature(index)}<div class="grow"><h3>${name} <span class="gold">Lv.${level}</span></h3><p class="muted">${siteInfo[index](level)}<br>每学期维护 ${upkeep[index]*level} 金币</p></div>${button(level===limits?'满级':'升级','detail',canUpgrade(index)?'primary':'secondary',index)}</div>`;
+  }).join('')}</div>`);
+}
+function site(index,fromList=false){
+  previousPage=fromList?'buildings':'close';
+  const level=game.levels[index],[gold,mana]=costs(index),full=level===limits;
+  const effect=rank=>`${siteInfo[index](rank)}<br><small>维护费 ${upkeep[index]*rank} 金币 / 学期</small>`;
+  show(`${sites[index]} · Lv.${level}`,`<canvas class="detail-sprite" data-building="${index}"></canvas><div class="list itemdetail"><div class="line"><b class="gold">当前</b><div class="grow">${effect(level)}</div></div>${full?'':`<div class="line"><b class="green">升级后</b><div class="grow">${effect(level+1)}</div></div>`}</div>${full?'<p class="gold" style="text-align:center">已达到最高等级</p>':`<div class="summary"><span>升级消耗</span>${fee(gold,mana)}</div><p class="note">${canUpgrade(index)?`现有 ${format(game.gold)} 金币 · ${format(game.mana)} 魔力`:'资源不足，可通过学期结算或领取任务奖励补充。'}</p>`}`,
+    button(fromList?'返回':'取消',previousPage)+(full?'':button(`升级至 Lv.${level+1}`,'upgrade','primary',index,!canUpgrade(index))),'narrow');
+}
+function upgrade(index){
+  if(!canUpgrade(index))return;
+  const [gold,mana]=costs(index);game.gold-=gold;game.book.construction+=gold;game.mana-=mana;game.levels[index]++;
+  commit(`${sites[index]} 已升级至 Lv.${game.levels[index]}`,true);
+}
+function face(id){return `<canvas class="portrait" data-person="${id}" aria-hidden="true"></canvas>`}
+function rating(id){return `<span class="stars" aria-label="${stars(id)}星">${pic('star').repeat(stars(id))}</span>`}
+function badge(faction){return `<canvas class="emblem" data-badge="${faction}" aria-hidden="true"></canvas>`}
+function studentCard(id,mode){
+  const {name,faction,rarity,focus,talent,stats,perk,bonus}=studentsData[id],house=factions[faction];
+  const enrolled=game.students.find(person=>person.id===id),selectable=mode==='offer';
+  const style=`--frame:${frames[rarity-1]};--deep:${house.colors[0]};--tint:${house.colors[1]};--aura:${house.colors[4]}`;
+  const status=enrolled?`<b>Lv.${personLevel(enrolled)}</b>${enrolled.xp>=16?`距毕业 ${graduationXP-enrolled.xp} 经验`:`经验 ${enrolled.xp%4}/4`}<span>${courseNames[enrolled.course]}</span>`:selectable?`毕业声望 +${graduationReward(id)}`:game.alumni[id]?`已毕业 × ${game.alumni[id]}`:'尚未入学';
+  const tag=selectable?'button':'article';
+  const statColors=['#8fc8ff','#c9a1ff','#ff9980','#f8d374'];
+  return `<${tag} class="card" style="${style}" data-id="${id}" ${selectable?'data-action="choose" aria-pressed="false"':''}>
+    <span class="identity">
+      <span class="rank"><span class="house">${badge(faction)}${house.name}系</span><span class="grade">${rating(id)}${rarities[rarity-1]}</span></span>
+      <span class="portrait-scene"><i></i>${face(id)}</span><span class="card-name">${name}</span>
+    </span>
+    <span class="profile">
+      <span class="attributes">${stats.map((value,index)=>`<span class="attribute" style="--stat:${statColors[index]};--value:${value*10}%">${attributes[index]}<b>${value}</b></span>`).join('')}</span>
+      <span><span class="talent">${pic(courseIcons[focus])}天赋 · ${talent}</span><span class="skill">${courseNames[focus]}专长 · ${perks[perk]} +${bonus}</span></span>
+      <span class="card-status">${status}</span>
+    </span></${tag}>`;
+}
+function students(){
+  const roster=game.students.length?`<div class="card-grid">${game.students.map(person=>studentCard(person.id,'roster')).join('')}</div>`:'<p class="line">学生们已全部毕业。首位新生由学院基金资助，可免费招募。</p>';
+  show('学生名册',`<div class="subhead"><b>在校 <span class="gold">${game.students.length} / ${capacity()}</span> · 累计毕业 ${graduateCount()} 人</b><div class="collection-tools">${button('属性说明','cardHelp')}${button('学生图鉴','catalogue','secondary',-1)}</div></div>
+    ${roster}<p class="note">每 4 经验升一级。Lv.5 再积满 4 经验即毕业，腾出床位并获得 16～24 声望。</p>`,button('招募学生','recruit')+button('课程安排','courses','primary'),'wide');
+}
+function catalogue(filter){
+  const cards=studentsData.filter(student=>filter===-1||student.faction===filter);
+  const tabs=[-1,0,1,2,3,4,5].map(value=>button(value===-1?'全部':badge(value)+factions[value].name+'系','catalogue',`choice ${value===filter?'selected':''}`,value)).join('');
+  show('学生图鉴',`<div class="subhead"><b class="gold">${filter===-1?'全院':factions[filter].name+'系'} · ${cards.length} 名学生</b><span class="muted">在校 ${game.students.length} / ${studentsData.length}</span></div><div class="filters">${tabs}</div>
+    <div class="card-grid">${cards.map(student=>studentCard(student.id,'catalogue')).join('')}</div>`,button('返回名册','students')+button('招募学生','recruit','primary'),'wide');
+}
+function cardHelp(){
+  show('属性与天赋',`<div class="desc"><h3>六系学生</h3>火、水、风、土、光、暗六系各有 4 名学生。每张卡都有自己的专长课和天赋。普通、稀有、史诗分别为一、二、三星，每多一星，上课声望 +1。
+    <h3>四项属性</h3>智力：星轨学每 3 点智力额外获得 1 魔力。<br>魔力：魔药学每点魔力额外获得 2 金币。<br>体魄：御风术每 4 点体魄额外获得 1 声望。<br>魅力：上课时每点魅力额外获得 1 金币。
+    <h3>专长课与成长</h3>只有学习专长课时才会触发卡面天赋，额外收益已计入课表预览。上课获得 1 经验，专长课获得 2 经验与额外 2 声望。每 4 经验升一级，上课声望 +1，上限 5 级。累积 20 经验自动毕业，普通、稀有、史诗分别奖励 16、20、24 声望。自习不触发属性或天赋。</div>`,button('返回名册','students','primary'));
+}
+function recruit(){
+  const full=game.students.length>=capacity(),enrolled=game.recruited,all=game.students.length===18;
+  if(full||enrolled){
+    const message=all?'宿舍已达到最大容量，快去为学生安排课程吧。':full?`宿舍已满（${capacity()} / ${capacity()}），升级宿舍后可招募更多学生。`:'本学期的新生已入学，下一学期将收到新的申请。';
+    show('招募学生',`<div class="line">${pic('cards')}<p>${message}</p></div>`,button('返回','close')+(all?button('课程安排','courses','primary'):full?button('查看宿舍','site','primary',3):button('下一学期','advance','primary')),'narrow');return;
+  }
+  if(!game.offers.length){
+    const pool=names.map((name,id)=>id).filter(id=>!game.students.some(person=>person.id===id));
+    while(game.offers.length<3){
+      const least=min(...pool.map(id=>game.alumni[id]));
+      const candidates=pool.filter(id=>game.alumni[id]===least);
+      const chosen=candidates[floor(Math.random()*candidates.length)];
+      game.offers.push(chosen);pool.splice(pool.indexOf(chosen),1);
+    }
+    save();
+  }
+  selected=null;
+  const [gold,mana]=admissionCost(),enough=game.gold>=gold&&game.mana>=mana;
+  show('招募学生',`<div class="subhead"><b>选择一名新生入学</b><span class="muted">每学期可招募 1 人</span></div>
+    <div class="card-grid">${game.offers.map(id=>studentCard(id,'offer')).join('')}</div>
+    <p class="note ${enough?'':'bad'}">${enough?'学习专长课可触发天赋。智力、魔力、体魄分别强化星轨学、魔药学、御风术；魅力提高上课收入。':'资源不足，完成学院任务或推进学期后再来吧。'}</p>`,
+    `<div class="grow">${gold?fee(gold,mana):'<b class="green">基金资助 · 免费</b>'}</div>`+button('取消','close')+button('确认招募','enroll','primary','',true),'wide');
+}
+function choose(id){
+  selected=id;
+  modal.querySelectorAll('.card').forEach(card=>{const active=Number(card.dataset.id)===id;card.classList.toggle('selected',active);card.setAttribute('aria-pressed',String(active))});
+  const [gold,mana]=admissionCost();
+  modal.querySelector('[data-action="enroll"]').disabled=game.gold<gold||game.mana<mana;
+}
+function enroll(){
+  const [gold,mana]=admissionCost();
+  if(!game.offers.includes(selected)||game.recruited||game.students.length>=capacity()||game.gold<gold||game.mana<mana)return;
+  game.gold-=gold;game.book.recruitment+=gold;game.mana-=mana;game.recruited=true;game.offers=[];
+  game.students.push({id:selected,course:special(selected),xp:0});
+  commit(`${names[selected]} 已入学，已安排${courseNames[special(selected)]}课程`);
+}
+function changes(result,title='预计净收益'){
+  return `<div class="summary"><b>${title}</b>${price('coin',gainText(result.gold),result.gold<0)}${price('mana',gainText(result.mana),result.mana<0)}${price('rep',gainText(result.rep))}</div>`;
+}
+function courses(){
+  if(!game.students.length){students();return}
+  plan=game.students.map(person=>person.course);
+  show('课程安排',`<div class="list"><div class="summary">${courseNames.map((name,index)=>`<span class="tag">${pic(courseIcons[index])}${name} · ${manaCost[index]} 魔力</span>`).join('')}</div>
+    <p class="muted">星轨学 +12 魔力，魔药学 +${potionSales(game.levels[2])} 金币，御风术 +${output[4](game.levels[4])} 声望。耗材依次为 ${materials.slice(0,3).join('、')} 金币。专长课触发天赋，额外 +2 声望、+1 经验。自习不消耗魔力或耗材，但学费降至 ${studyFee} 金币。</p>
+    ${game.students.map((person,index)=>{
+      const {name,faction,focus,perk,bonus}=studentsData[person.id];
+      return `<div class="line course"><div class="student">${face(person.id)}<div><b>${name}</b> <small>${factions[faction].name}系 · Lv.${personLevel(person)}</small><div class="muted">${courseNames[focus]}专长 · ${perks[perk]} +${bonus}</div></div></div><div class="options">${courseNames.map((name,type)=>button(name,'course','choice',index*4+type)).join('')}</div></div>`;
+    }).join('')}
+    <div id="estimate"></div></div>`,
+    `<div class="grow" id="required"></div>`+button('全员自习','rest')+button('按专长','match')+button('保存课表','saveCourses','primary'),'wide');
+  updatePlan();
+}
+function updatePlan(){
+  const result=forecast(plan);
+  modal.querySelectorAll('.choice').forEach(item=>{
+    const value=Number(item.dataset.id),active=plan[floor(value/4)]===value%4;
+    item.classList.toggle('selected',active);item.setAttribute('aria-pressed',String(active));
+  });
+  get('estimate').innerHTML=changes(result)+(result.bankrupt?'<p class="ledger-warning">本课表将导致破产，建议增加魔药学课程。</p>':'');paintIcons(get('estimate'));
+  get('required').innerHTML=`<b class="${result.valid?'green':'bad'}">${result.valid?'消耗':'魔力不足'} ${result.spent} / ${game.mana} 魔力</b>`;
+  modal.querySelector('[data-action="saveCourses"]').disabled=!result.valid;
+}
+function saveCourses(){
+  if(!forecast(plan).valid)return;
+  game.students.forEach((person,index)=>person.course=plan[index]);commit('课表已保存，将在学期结束时结算');
+}
+function gradeTrack(){
+  return `<div class="grade-track">${gradeBands.map(([grade,threshold])=>`<div class="${gradeOf(game.rep)===grade?'current':''}"><b>${grade}</b>${threshold} 声望</div>`).join('')}</div>`;
+}
+function growthRoll(students){
+  return `<div class="roll">${students.map(record=>{
+    const {id,earned,xp,level,leveled,graduated}=record;
+    const progress=graduated?`毕业 · 声望 +${graduationReward(id)}`:`${leveled?'升级至 ':''}Lv.${level} · ${xp%4}/4`;
+    return `<span class="${graduated?'graduate':''}">${face(id)}<b>${names[id]}</b><small class="${leveled?'green':''}">${progress}</small>${graduated?'':`<small>+${earned} 经验</small>`}</span>`;
+  }).join('')}</div>`;
+}
+function ledgerPanel(rows){
+  return `<div class="ledger-panel">${rows.map(([label,value])=>`<div class="ledger-row">${label}<b class="${value<0?'bad':value>0?'green':''}">${gainText(value)}</b></div>`).join('')}</div>`;
+}
+function reportBody(result,previous=false){
+  const {turn,book,income,expenses,revenue,cost,balance,gold,repAfter,rep,growth,active,count}=result;
+  const paid=book.construction+book.recruitment,termNet=gold+book.rewards-paid;
+  const fromGrade=gradeOf(repAfter-rep),toGrade=gradeOf(repAfter);
+  const gradeLine=fromGrade===toGrade?`${toGrade} 级`:`${fromGrade} → ${toGrade} 级`;
+  const incomeRows=[['金币收入',revenue],['学院拨款',income.grant],['学生学费',income.tuition],['炼金室售药',income.alchemy],['魅力与天赋',income.skills]];
+  const expenseRows=[['金币支出',-cost],['建筑维护',-expenses.maintenance],['学生食宿',-expenses.boarding],['课程耗材',-expenses.supplies]];
+  const manaRows=[['魔力收支',result.mana],['图书馆',result.library],['课程与天赋',result.lessonMana],['施法消耗',-result.spent]];
+  const repRows=[['声望增长',rep],['教室与天赋',result.lessonRep],['训练场',result.trainingRep],['毕业奖励',result.graduationRep]];
+  return `<div class="term-head"><b>${dateName(turn)}</b><span class="gold">${gradeLine} · 声望 ${format(repAfter)}</span>${!previous&&game.lastReport?button('上期报告','lastReport'):''}</div>
+    ${changes(result,previous?'期末净收益':'待结算净额')}
+    <div class="balance-grid">${[incomeRows,expenseRows,manaRows,repRows].map(ledgerPanel).join('')}</div>
+    <div class="summary"><span>金币余额 <b class="${balance<0?'bad':'gold'}">${format(balance-gold)} → ${format(balance)}</b></span><span>整学期净收支 <b class="${termNet<0?'bad':'green'}">${gainText(termNet)}</b></span></div>
+    ${paid||book.rewards?`<p class="ledger-note">已入账：任务 +${format(book.rewards)} · 招募 −${format(book.recruitment)} · 升级 −${format(book.construction)} 金币，不重复结算。</p>`:''}
+    <p class="ledger-note">${active} / ${count} 人上课 · ${growth.filter(record=>record.leveled).length} 人升级 · ${growth.filter(record=>record.graduated).length} 人毕业</p>
+    ${growthRoll(growth)}`;
+}
+function lastReport(){
+  if(game.lastReport)show('上期报告',reportBody(game.lastReport,true),button('返回本期','advance','primary'));
+}
+function advance(){
+  if(game.gold<0){bankruptcy();return}
+  const result=forecast();
+  let note=`下学期：${dateName(game.turn+1)}。课表沿用，招募名额刷新。`;
+  if(!result.valid)note=`开课需 ${result.spent} 魔力，现有 ${result.manaBefore}。请将部分学生改为自习。`;
+  else if(result.bankrupt)note=`期末将亏空 ${format(-result.balance)} 金币，确认后学院破产。可先领取奖励或调整课表。`;
+  else if(!game.won&&result.repAfter>=victoryRep)note='本期声望达标，结算后将获得星辉名校称号！';
+  else if(result.count===0)note='暂无在校生，首名新生可免费招募。';
+  const adjust=game.students.length?button('调整课程','courses'):button('招募学生','recruit');
+  show('学期结算',`${reportBody(result)}<p class="${!result.valid||result.bankrupt?'ledger-warning':'ledger-note'}">${note}</p>`,
+    adjust+button(result.bankrupt&&result.valid?'确认破产':'确认推进','next',result.bankrupt?'danger':'primary','',!result.valid));
+}
+function bankruptcy(){
+  const result=game.lastReport;
+  show('学院破产',`<div class="diploma">${pic('coin')}<h3>期末亏空 ${format(-game.gold)} 金币</h3><p>${dateName(max(0,game.turn-1))} · 经营 ${game.turn} 学期</p>
+    <p class="muted">最终声望 ${format(game.rep)} · 毕业 ${graduateCount()} 人</p></div>
+    ${result?`<div class="balance-grid">${ledgerPanel([['期末收入',result.revenue],['炼金售药',result.income.alchemy]])}${ledgerPanel([['期末支出',-result.cost],['建筑维护',-result.expenses.maintenance]])}</div>`:''}
+    <p class="desc">学院无法支付本期账单。下次扩建前留足维护费，安排魔药学可增加售药收入。</p>`,button('重新开始','confirmReset','primary'),'narrow failed');
+}
+function ceremony(result,victory){
+  const graduates=result.growth.filter(record=>record.graduated);
+  const heading=victory?'星辉名校 · 经营胜利':'毕业典礼';
+  const title=victory?`${gradeOf(game.rep)} 级学院 · 声望 ${format(game.rep)}`:`${graduates.length} 名学生毕业 · 声望 +${result.graduationRep}`;
+  show(heading,`<div class="diploma">${pic(victory?'crest':'wizard')}<h3>${title}</h3>
+    <p>${dateName(result.turn)} · 累计毕业 ${graduateCount()} 人</p>${growthRoll(graduates)}</div>
+    ${victory?gradeTrack():''}
+    ${changes(result,'期末净收益')}
+    <p class="ledger-note">${victory?'你已完成声望目标！可继续经营，培养更多魔法师。':`毕业生已离校，腾出 ${graduates.length} 个床位。${game.students.length?'新学期可以招募新生。':'首位新生由学院基金免费资助。'}`}</p>`,
+    button('查看报告','lastReport')+button('继续经营','close','primary'));
+}
+function next(){
+  const result=forecast();if(!result.valid||game.gold<0)return;
+  game.gold=result.balance;game.mana+=result.mana;game.rep=result.repAfter;
+  game.students=game.students.filter((person,index)=>{
+    person.xp+=result.study[index];
+    if(person.xp<graduationXP)return true;
+    game.alumni[person.id]++;return false;
+  });
+  game.turn++;game.recruited=false;game.offers=[];game.book=emptyBook();game.lastReport=result;
+  const victory=!result.bankrupt&&!game.won&&game.rep>=victoryRep;
+  if(victory)game.won=true;
+  commit('',true);
+  if(result.bankrupt){bankruptcy();return}
+  if(victory||result.graduationRep){ceremony(result,victory);return}
+  const leveled=result.growth.filter(record=>record.leveled).length;
+  const prefix=leveled?`${leveled} 人升级`:`${seasons[game.turn%4]}季开学`;
+  notify(`${prefix} · 金币 ${gainText(result.gold)} · 魔力 ${gainText(result.mana)} · 声望 +${result.rep}`);
+}
+function quests(){
+  show('学院任务',`<div class="subhead"><b class="gold">${game.won?'已获星辉名校称号':'目标 · A 级星辉名校'}</b><span class="muted">${gradeOf(game.rep)} 级 · 声望 ${format(game.rep)} / ${victoryRep}</span></div>${gradeTrack()}<div class="list">${tasks().map(([name,desc,current,goal,gold,mana],index)=>{
+    const done=game.claimed.includes(index),ready=current>=goal;
+    return `<div class="line"><div class="grow"><h3>${name} <small>${done?'':`${min(current,goal)}/${goal}`}</small></h3><span class="muted">${desc}</span><div class="goal"><div style="width:${done?100:min(current/goal*100,100)}%"></div></div><div class="reward">奖励 ${gold} 金币 · ${mana} 魔力</div></div>${button(done?'已领取':ready?'领取':'进行中','claim',ready&&!done?'primary':'secondary',index,done||!ready)}</div>`;
+  }).join('')}</div>`);
+}
+function claim(index){
+  const [, ,current,goal,gold,mana]=tasks()[index];if(current<goal||game.claimed.includes(index))return;
+  game.claimed.push(index);game.gold+=gold;game.book.rewards+=gold;game.mana+=mana;
+  commit(`领取成功！ 金币 +${gold} · 魔力 +${mana}`);
+}
+function help(){
+  show('院长手册',`<div class="desc"><h3>经营星辉学院</h3>期末声望达到 ${victoryRep}，学院获评 A 级即胜利。可继续经营，挑战 S 级。期末金币低于零则破产，即使声望达标也无法获胜。${gradeTrack()}
+    <h3>招募与排课</h3>每学期可花 ${recruitGold} 金币、${recruitMana} 魔力从三名新生中选一位。无在校学生时首位新生免费。每人每期选一门课，默认学习专长。上课获得 1 经验，专长课获得 2 经验及额外 2 声望。每 4 经验升一级，每多一星或一级，上课声望提高 1 点。累积 20 经验毕业，奖励 16～24 声望并腾出床位。
+    <h3>收支与学期</h3>每学期获得 ${grant} 金币拨款、学费和炼金室收入，扣除建筑维护、每名学生 ${roomAndBoard} 金币食宿费和课程耗材。自习学费仅 ${studyFee} 金币，不消耗魔力和耗材。图书馆在期末补充魔力。点击左上角学期牌或「下一学期」可预览收支和查看上期报告，确认后再结算。春夏秋冬四季为一学年。
+    <h3>建设与任务</h3>点击建筑查看效果和升级消耗。绿色箭头表示资源充足，建筑最高 5 级。点击右上角「学院任务」领取奖励。</div>`,button('知道了','close','primary'));
+}
+function settings(){
+  show('学院设置',`<div class="list"><div class="line"><div class="grow"><h3>场景动画</h3><small>流水、微光和学生漫步</small></div>${button(game.motion?'已开启':'已关闭','motion')}</div><div class="line"><div class="grow"><h3>游戏进度</h3><small>${localOK?'操作后自动保存到当前浏览器':'浏览器存储不可用，本次进度仅在页面内保留'}</small></div>${button('重新开始','reset','danger')}</div></div>`,button('完成','close','primary'),'narrow');
+}
+function reset(){
+  show('重新开始',`<p class="desc">确定要清除本机的学院进度，从第一学年重新开始吗？此操作无法撤销。</p>`,button('取消','settings')+button('清除并重开','confirmReset','danger'),'narrow');
+}
+const actions={close:closeModal,help,settings,reset,buildings,students,catalogue,cardHelp,recruit,courses,advance,ledger:advance,lastReport,quests,upgrade,choose,enroll,claim,next,saveCourses,
+  site:index=>site(index),detail:index=>site(index,true),
+  course:value=>{plan[floor(value/4)]=value%4;updatePlan()},
+  rest:()=>{plan.fill(3);updatePlan()},match:()=>{plan=game.students.map(person=>special(person.id));updatePlan()},
+  motion:()=>{game.motion=!game.motion;save();document.body.classList.toggle('still',!game.motion);settings()},
+  confirmReset:()=>{game=freshGame();commit('欢迎回到星辉学院',true)}
+};
+document.addEventListener('click',event=>{
+  const target=event.target.closest('button[data-action]');
+  if(game.gold<0&&target?.dataset.action!=='confirmReset')return;
+  if(target&&!target.disabled)actions[target.dataset.action](Number(target.dataset.id));
+  else if(event.target===modal)closeModal();
+});
+modal.oncancel=event=>{if(game.gold<0)event.preventDefault()};
+let sizeFrame;
+window.addEventListener('resize',()=>{cancelAnimationFrame(sizeFrame);sizeFrame=requestAnimationFrame(paintWorld)});
+render(true);save();if(game.gold<0)bankruptcy();setInterval(animate,100);
+</script>
+</body>
+</html>

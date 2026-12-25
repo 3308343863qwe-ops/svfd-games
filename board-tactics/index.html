@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173d40">
+  <title>苍原战记 · 双桥河谷</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #432e1d;
+      --muted: #795935;
+      --serif: Georgia, 'Songti SC', 'Noto Serif CJK SC', STSong, SimSun, serif;
+      --sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+      --bar: clamp(76px, 9.8svh, 90px);
+      --gap: clamp(20px, 2.1vw, 34px);
+      --board: min(1000px, calc((100svh - var(--bar) - 120px) * 1.18587), calc((100vw - var(--gap) - 64px) * .72));
+      --side: clamp(282px, calc(var(--board) * .39), 366px);
+    }
+    * { box-sizing: border-box; }
+    body, h1, h2, p { margin: 0; }
+    body {
+      min-height: 100svh;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 51% 42%, #faf0cc, #ecd5a1 72%, #d3b27c 130%);
+      font: 15px/1.5 var(--sans);
+      -webkit-tap-highlight-color: transparent;
+    }
+    button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #2c80c7; outline-offset: 2px; }
+    svg { display: block; }
+    .assets { position: absolute; width: 0; height: 0; pointer-events: none; }
+    .icon { width: 1.4em; height: 1.4em; flex-shrink: 0; }
+    .atlas, .grain { position: fixed; pointer-events: none; inset: 0; width: 100%; height: 100%; }
+    .atlas { opacity: .32; z-index: -1; }
+    .grain { z-index: 4; opacity: .115; mix-blend-mode: multiply; }
+    .topbar {
+      position: relative;
+      height: var(--bar);
+      z-index: 2;
+      color: #ffedbf;
+      background: linear-gradient(90deg, #0d3034, #1c4748 28%, #143a3f 74%, #102f34);
+      border-bottom: 3px solid #9e753f;
+      box-shadow: inset 0 -2px #f5d28c, inset 0 -5px #0e2528, inset 0 -6px #ab8c55, 0 2px #674723, 0 4px 9px #57301448;
+    }
+    .bar-inner, .bar-content, .brand, .mission, .turn, .phase, .actions, .headline, .coord, .stat, .legend-title, .tip, .dialog-title, .option {
+      display: flex;
+      align-items: center;
+    }
+    .bar-inner { width: min(95%, 1430px); height: 100%; margin: auto; padding: 0 1% 5px; }
+    .brand { gap: 12px; white-space: nowrap; }
+    .crest { width: 59px; height: 64px; filter: drop-shadow(0 3px 2px #02181999); }
+    h1 { font: 700 clamp(24px, 2.2vw, 33px)/1.5 var(--serif); letter-spacing: .12em; text-shadow: 0 2px #031d20; }
+    .bar-content { flex: 1; white-space: nowrap; }
+    .mission { gap: 16px; margin-right: auto; }
+    .mission::before, .actions::before {
+      content: ''; height: 38px; width: 1px; background: linear-gradient(transparent, #e0bf78 28% 72%, transparent); opacity: .64;
+    }
+    .mission::before { margin: 0 clamp(5px, 1vw, 25px) 0 clamp(20px, 2.2vw, 48px); }
+    .level { color: #e9c180; font-weight: 700; font-size: 15px; letter-spacing: .09em; }
+    .level::after { content: ''; display: inline-block; width: 6px; height: 6px; background: #e6bf7a; transform: rotate(45deg); margin: 0 1px 3px 16px; }
+    .map-name { font: 700 21px/1.6 var(--serif); letter-spacing: .12em; color: #fff5d6; }
+    .turn { gap: 9px; font-size: 16px; font-weight: 600; letter-spacing: .09em; }
+    .turn .icon { width: 25px; height: 28px; }
+    .turn b { font: 700 27px/1 Georgia, 'Times New Roman', serif; color: #ffdc94; letter-spacing: .03em; }
+    .phase {
+      position: relative; justify-content: center; gap: 9px;
+      width: 144px; height: 42px; margin-left: clamp(18px, 2.1vw, 38px);
+      color: #fff7dc; font-weight: 700; font-size: 16px; letter-spacing: .09em;
+      text-shadow: 0 1px 2px #112c54; filter: drop-shadow(0 2px 2px #09232a80);
+    }
+    .ribbon { position: absolute; width: 100%; height: 100%; z-index: -1; }
+    .actions { gap: 14px; }
+    .actions::before { margin: 0 clamp(5px, 1vw, 23px) 0 clamp(17px, 2vw, 36px); }
+    .medal {
+      width: 41px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
+      background: linear-gradient(#315455,#173639); box-shadow: 0 2px 3px #061e21, inset 0 0 0 2px #183436, inset 0 0 0 3px #c7ab6966;
+      border: 1.5px solid #e7bf79; color: #ffe3a2;
+    }
+    .medal:hover { color: #fff5cc; background: #35605b; }
+    .medal:active, .terrain-key:active { transform: translateY(1px); }
+    .medal .icon { width: 23px; height: 23px; }
+    main {
+      min-height: calc(100svh - var(--bar)); padding: 25px 0 29px;
+      display: grid; grid-template-columns: var(--board) var(--side); gap: var(--gap); place-content: center;
+    }
+    .battlefield { align-self: center; min-width: 0; }
+    .board {
+      position: relative; aspect-ratio: 1276/1076;
+      border-radius: 1.35%; background: #593820;
+      box-shadow: 0 2px 1px #57351b, 0 5px 0 -1px #724423, 0 8px 9px #48270850, 0 14px 28px #72432040;
+      user-select: none; -webkit-user-select: none; touch-action: manipulation;
+    }
+    .map { width: 100%; height: 100%; border-radius: 1.35%; }
+    .board-input { position: absolute; inset: 3.5316% 2.9781%; cursor: pointer; }
+    .board-input:focus-visible { outline-color: #ffec96; outline-offset: 0; }
+    #hover, #cursor, #grid-lines, #coordinates { pointer-events: none; }
+    .board.no-grid #grid-lines, .board.no-coords #coordinates { display: none; }
+    .unit.acted .miniature, .unit-card.acted .portrait { filter: grayscale(1) brightness(.79); }
+    .orders {
+      display: flex; align-items: center; gap: 12px; min-height: 56px; margin-top: 10px; padding: 6px 12px;
+      color: #fff3d2; background: linear-gradient(110deg, #173b3c, #23524e); border-radius: 9px;
+      border: 1px solid #513722; box-shadow: inset 0 0 0 2px #c7a166, 0 2px 5px #6744234a;
+    }
+    .orders > svg { width: 34px; height: 36px; flex-shrink: 0; }
+    .order-copy { flex: 1; min-width: 0; font-size: 13px; line-height: 1.45; color: #e0ebd8; }
+    #order-title { display: block; color: #ffdf98; font: 700 16px/1.4 var(--serif); }
+    .orders button {
+      min-height: 40px; min-width: 64px; padding: 0 12px; border: 1px solid #ddbd81; border-radius: 6px;
+      background: #102f32; color: #fff1cf; font-size: 14px; font-weight: 700; white-space: nowrap;
+    }
+    .orders button:hover { filter: brightness(1.2); }
+    .orders button:active { transform: translateY(1px); }
+    .orders button:focus-visible { outline-color: #ffdc84; }
+    #confirm-move { color: #3e2a17; background: linear-gradient(#ffe69d, #e6b25c); border-color: #ffedb7; }
+    #toggle-range[aria-pressed="true"] { background: #83372a; border-color: #ffcc91; }
+    .orders button:disabled { opacity: .52; cursor: not-allowed; }
+    .zone { stroke-width: 3; }
+    .move-zone { fill: #198af7; fill-opacity: .43; stroke: #bcf6ff; }
+    .attack-zone { fill: #e43729; fill-opacity: .36; stroke: #ffdbab; stroke-dasharray: 13 6; }
+    #ranges.preview .move-zone { fill-opacity: .24; }
+    #ranges.preview .attack-zone { stroke: #ffefe0; stroke-width: 5; fill-opacity: .43; }
+    .sidebar { display: grid; grid-template-rows: 1.25fr 1fr; gap: clamp(16px, 2.45svh, 25px); min-width: 0; }
+    .sheet, dialog {
+      position: relative; border: 2px solid #916234; border-radius: 12px;
+      background: radial-gradient(ellipse at 53% 48%, #fff9e4, #fcf0ce 72%, #efd5a1);
+      box-shadow: 0 2px 0 #b28851, 0 4px 4px #79471f40, 0 8px 17px #67370b1c, inset 0 0 15px #ae6c2533;
+    }
+    .sheet::after, dialog::after { content: ''; position: absolute; inset: 4px; border-radius: 7px; border: 1px solid #b88848a3; pointer-events: none; }
+    .details { display: grid; grid-template-rows: 51% 49%; overflow: hidden; }
+    .scene { position: relative; overflow: hidden; margin: 5px 5px 0; border-radius: 6px 6px 0 0; }
+    .scene svg { width: 100%; height: 100%; }
+    .scene .edge { position: absolute; bottom: -1px; height: 13%; }
+    .info { display: flex; flex-direction: column; justify-content: space-evenly; padding: 0 8% 5%; min-width: 0; }
+    .headline { gap: 8px; }
+    .headline h2 { font: 700 clamp(23px, 2vw, 30px)/1.35 var(--serif); letter-spacing: .09em; }
+    .owner { width: 27px; height: 29px; }
+    .coord { margin-left: auto; font: 700 17px/1.3 Georgia, 'Times New Roman', serif; gap: 6px; color: #765431; letter-spacing: .04em; }
+    .coord .icon { width: 19px; height: 19px; }
+    #description { font-size: clamp(13px, 1.1vw, 16px); color: #725235; line-height: 1.7; }
+    .separator { display: flex; align-items: center; gap: 5px; height: 12px; color: #b1874c; }
+    .separator::before, .separator::after, .flourish::before { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #b08348); }
+    .separator::after { transform: scaleX(-1); }
+    .separator span, .flourish::after { content: ''; display: block; width: 6px; height: 6px; background: #b3874b; transform: rotate(45deg); }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+    .stats::before { content: ''; position: absolute; width: 1px; left: 49%; inset-block: 9%; background: #c7a36899; }
+    .stat { gap: clamp(8px, .8vw, 16px); justify-content: center; }
+    .stat:first-child { padding-right: 13%; }
+    .stat:last-child { padding-left: 11%; }
+    .stat .icon { width: 35px; height: 39px; }
+    .stat span { display: block; font-size: 13px; color: #735536; white-space: nowrap; }
+    .stat b { display: block; font: 700 23px/1.18 Georgia, 'Times New Roman', var(--sans); }
+    #defense { color: #316c4b; }
+    .details.has-unit .info, .details.has-unit .edge, .details.has-unit .scene::after { display: none; }
+    .details.has-unit .scene { position: absolute; inset: 5px 5px auto; height: calc((100% - 10px) * .39); margin: 0; }
+    .unit-card:not([hidden]) { position: absolute; inset: 5px; display: grid; grid-template-rows: 39% 1fr; overflow: hidden; border-radius: 6px; }
+    .unit-card { --banner: #143967; --banner-fade: #143967df; --side-ink: #254f80; }
+    .unit-card[data-side="enemy"] { --banner: #792e23; --banner-fade: #792e23df; --side-ink: #9b3828; }
+    .unit-hero {
+      display: grid; grid-template-columns: 46% 1fr; align-items: center; min-height: 0;
+      background: linear-gradient(100deg, transparent 18%, var(--banner-fade) 48%, var(--banner) 93%);
+      color: #fff7d7; text-shadow: 0 2px 2px #271a25b3; border-bottom: 3px solid #d4a657;
+    }
+    .portrait { width: 100%; height: 100%; min-height: 0; filter: drop-shadow(0 3px 2px #27203466); }
+    .unit-side { color: #ffda89; font-size: 13px; font-weight: 700; letter-spacing: .07em; }
+    .identity h2 { font: 700 clamp(25px, 2.2vw, 33px)/1.38 var(--serif); letter-spacing: .1em; }
+    .unit-role { font-size: 15px; font-weight: 600; }
+    .unit-role small { font: bold 14px Georgia, serif; margin-left: 9px; color: #ffe0a1; }
+    .unit-body { display: flex; flex-direction: column; justify-content: space-evenly; padding: 0 6%; min-width: 0; }
+    .hp-row, .matchups, .unit-footer { display: flex; align-items: center; justify-content: space-between; }
+    .hp-row { gap: 9px; font: 700 16px/1.3 Georgia, var(--sans); color: #356746; }
+    .hp-track { flex: 1; height: 11px; border: 2px solid #554639; background: #523f37; border-radius: 6px; overflow: hidden; }
+    .hp-track span { display: block; height: 100%; box-shadow: inset 0 2px #ffffff5c, inset 0 -2px #18352142; }
+    .unit-values { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; margin-inline: -3%; }
+    .unit-values div { color: #775434; font-size: 13px; }
+    .unit-values div + div { border-left: 1px solid #b986474d; }
+    .unit-values b { display: block; color: var(--ink); font: 700 21px/1.25 Georgia, var(--sans); }
+    .matchups { font-size: 13px; color: #775434; border-block: 1px solid #bf965f77; padding-block: 6px; }
+    .matchups b { color: #236450; }
+    .matchups span + span b { color: #a03b27; }
+    .unit-terrain { font-size: 12px; color: #795332; }
+    .unit-terrain b { display: block; font-size: 14px; color: var(--ink); }
+    #wait {
+      color: #fff7d2; background: linear-gradient(#36746c, #164541); border: 1px solid #503422; border-radius: 7px;
+      box-shadow: inset 0 0 0 2px #e1b975, 0 2px 2px #6c492933; padding: 0 12px; min-width: 80px; min-height: 38px;
+      font: 700 15px/1.3 var(--serif); letter-spacing: .08em;
+    }
+    #wait:hover { filter: brightness(1.12); }
+    #wait:active { transform: translateY(1px); }
+    .acted #wait { background: #595754; }
+    #unit-status { color: var(--side-ink); font-weight: 700; font-size: 14px; }
+    .legend { display: flex; flex-direction: column; justify-content: space-between; padding: 5% 6% 4.8%; }
+    .legend-title { justify-content: center; column-gap: 12px; margin: 0 2%; }
+    .legend-title h2 { font: 700 19px/1.55 var(--serif); letter-spacing: .14em; text-indent: .14em; }
+    .flourish { display: flex; flex: 1; align-items: center; gap: 5px; }
+    .flourish:last-child { transform: rotate(180deg); }
+    .flourish::after { width: 5px; height: 5px; box-shadow: -4px 4px 0 -1px #b78a4d; }
+    .terrain-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3% 4%; flex: 1; min-height: 0; margin: 3% 0; }
+    .terrain-key {
+      position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 8px;
+      border: 1px solid transparent; font: 700 15px/1.65 var(--serif); letter-spacing: .07em;
+    }
+    .terrain-key svg { height: clamp(38px, 6.1svh, 62px); width: 90%; }
+    .terrain-key:hover { background: #efd39e70; border-color: #c79a585e; }
+    .terrain-key[aria-pressed="true"] { background: linear-gradient(#fff1ba, #f4d796ad); border-color: #bd8a42; box-shadow: inset 0 0 0 2px #fffae2bb; }
+    .tip { justify-content: center; gap: 7px; color: #856744; font-size: 13px; letter-spacing: .04em; }
+    .tip span { display: inline-flex; gap: 6px; align-items: center; margin-inline: 5px; }
+    .tip span::before { content: ''; width: 11px; height: 11px; background: #479be1; border: 1px solid #1c639d; border-radius: 3px; }
+    .tip span + span::before { background: #ee8070; border: 1px dashed #972919; }
+    dialog { color: var(--ink); width: min(380px, 91vw); padding: 24px 28px 28px; }
+    dialog::backdrop { background: #0b201ec2; }
+    .dialog-title { justify-content: space-between; margin-bottom: 16px; font: 700 22px/1.5 var(--serif); }
+    .dialog-title button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); }
+    .dialog-title button:hover { background: #e8ca97; }
+    .dialog-title svg { width: 22px; }
+    dialog p { line-height: 1.8; margin-top: 10px; color: #684928; }
+    #type-guide { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; color: #285e53; font-size: 14px; font-weight: 700; }
+    .option { position: relative; cursor: pointer; justify-content: space-between; padding: 12px 0; border-top: 1px solid #bd9c6555; }
+    input[type="checkbox"] { appearance: none; cursor: pointer; width: 44px; height: 25px; border-radius: 18px; background: #b9a487; margin: 0; padding: 3px; }
+    input[type="checkbox"]::before { content: ''; display: block; border-radius: 50%; width: 19px; height: 19px; background: #fffae7; box-shadow: 0 1px 2px #53362466; }
+    input:checked { background: #316d5c; }
+    input:checked::before { transform: translateX(19px); }
+    @media (min-width: 941px) and (max-height: 745px), (min-width: 941px) and (max-width: 1100px) {
+      :root { --bar: 68px; --board: max(580px, min(calc((100svh - var(--bar) - 102px) * 1.18587), calc(100vw - 336px))); --gap: 18px; --side: 278px; }
+      main { padding: 16px 0 20px; }
+      .crest { width: 50px; height: 54px; }
+      .legend { padding: 12px 16px; }
+      .terrain-key { font-size: 14px; }
+      .terrain-key svg { height: 39px; }
+      .info { padding: 0 7% 4%; }
+      .headline h2 { font-size: 22px; }
+      .stat b { font-size: 21px; }
+      .sidebar { gap: 14px; }
+      #description { font-size: 13px; }
+    }
+    @media (max-width: 940px) {
+      :root { --bar: 100px; --board: min(calc(100vw - 24px), 690px); --gap: 12px; }
+      .bar-inner { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 55% 45%; width: min(93%, 690px); padding: 0 0 6px; }
+      .brand { gap: 8px; }
+      .crest { width: 41px; height: 48px; }
+      h1 { font-size: 22px; }
+      .actions { gap: 11px; }
+      .medal { width: 35px; }
+      .medal .icon { width: 20px; height: 20px; }
+      .actions::before, .mission::before { display: none; }
+      .bar-content { grid-column: 1/-1; grid-row: 2; border-top: 1px solid #efce8a3d; height: 100%; }
+      .turn { font-size: 14px; gap: 5px; letter-spacing: 0; }
+      .turn .icon { width: 19px; height: 20px; }
+      .turn b { font-size: 20px; }
+      .level { font-size: 12px; letter-spacing: .01em; }
+      .level::after { width: 4px; height: 4px; margin: 0 0 3px 7px; }
+      .map-name { font-size: 15px; letter-spacing: .06em; }
+      .mission { gap: 7px; }
+      .phase { width: 103px; height: 31px; font-size: 13px; gap: 4px; letter-spacing: .03em; margin-left: 3.2vw; }
+      main { grid-template-columns: var(--board); padding: 12px 0 14px; align-content: start; }
+      .orders { gap: 6px; margin-top: 8px; min-height: 54px; padding: 6px 9px; }
+      .orders > svg { width: 26px; height: 29px; }
+      .orders button { padding: 0 9px; min-width: 50px; }
+      .order-copy { font-size: 12px; }
+      #order-title { font-size: 14px; }
+      .sidebar { grid-template-rows: 170px 155px; gap: 10px; }
+      .details { grid-template-columns: 39% 61%; grid-template-rows: 1fr; }
+      .scene { margin: 5px 0 5px 5px; border-radius: 6px 0 0 6px; }
+      .scene .edge { display: none; }
+      .scene::after { content: ''; position: absolute; inset: 0 -1px 0 auto; width: 13px; background: linear-gradient(90deg, #fcf1d100, #fcf1d1); }
+      .info { padding: 4px 8% 6px 6%; }
+      .headline { gap: 6px; }
+      .headline h2 { font-size: 21px; }
+      .owner { width: 21px; height: 25px; }
+      .coord { font-size: 15px; gap: 4px; }
+      .coord .icon { width: 16px; height: 16px; }
+      #description { font-size: 13px; }
+      .stat { gap: 6px; }
+      .stat .icon { width: 28px; height: 32px; }
+      .stat span { font-size: 11px; }
+      .stat b { font-size: 19px; }
+      .details.has-unit .scene { inset: 5px auto 5px 5px; width: 31%; height: auto; border-radius: 6px 0 0 6px; }
+      .unit-card:not([hidden]) { grid-template-columns: 31% 1fr; grid-template-rows: 1fr; }
+      .unit-hero {
+        grid-template-columns: 1fr; grid-template-rows: 1fr auto; text-align: center; padding-bottom: 6px;
+        background: linear-gradient(transparent 20%, var(--banner-fade) 55%, var(--banner) 94%);
+        border-bottom: 0; border-right: 2px solid #d4a657;
+      }
+      .identity h2 { font-size: 21px; }
+      .unit-side { font-size: 11px; letter-spacing: 0; }
+      .unit-role { font-size: 13px; }
+      .unit-role small { font-size: 12px; margin-left: 5px; }
+      .unit-body { padding-inline: 6%; }
+      .hp-row { font-size: 14px; }
+      .unit-values div, .matchups { font-size: 12px; }
+      .unit-values b { font-size: 18px; }
+      .matchups { padding-block: 3px; }
+      .unit-terrain { font-size: 11px; }
+      .unit-terrain b { font-size: 13px; }
+      #wait { min-width: 74px; padding: 0 8px; font-size: 14px; }
+      .legend { padding: 8px 5%; }
+      .legend-title { margin: 0 8%; }
+      .legend-title h2 { font-size: 17px; }
+      .terrain-list { gap: 3px; margin: 4px 0; }
+      .terrain-key { flex-direction: row; font-size: 14px; gap: 4px; }
+      .terrain-key svg { width: min(49%, 54px); height: 39px; }
+      .tip { font-size: 12px; }
+    }
+    @media (max-width: 360px) {
+      :root { --board: calc(100vw - 16px); }
+      .orders > svg { display: none; }
+      .phase { margin-left: 7px; width: 91px; font-size: 12px; }
+      .turn { font-size: 12px; gap: 3px; }
+      .map-name { font-size: 13px; }
+      .info { padding-inline: 4% 7%; }
+      .stat .icon { width: 21px; }
+      .stat { gap: 3px; }
+      .stat b { font-size: 17px; }
+      .terrain-key { gap: 2px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="assets" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs id="paint">
+      <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="3" stitchTiles="stitch"/>
+        <feColorMatrix type="saturate" values="0"/>
+      </filter>
+      <pattern id="paper" width="180" height="180" patternUnits="userSpaceOnUse"><rect width="180" height="180" filter="url(#paper-grain)"/></pattern>
+      <linearGradient id="gold" x2=".32" y2="1">
+        <stop stop-color="#fff2b4"/><stop offset=".36" stop-color="#f4ca71"/><stop offset=".68" stop-color="#b88139"/><stop offset="1" stop-color="#ffe295"/>
+      </linearGradient>
+      <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#4284c3"/><stop offset="1" stop-color="#204e87"/></linearGradient>
+      <symbol id="crest" viewBox="0 0 68 72">
+        <g stroke="#301e0d" stroke-width="1.3" stroke-linejoin="round">
+          <path fill="url(#gold)" d="M34 5 61 14 59 38Q57 55 34 68 11 55 9 38L7 14Z"/>
+          <path fill="#1e4b77" d="M34 10 56 17 54 38Q53 51 34 62 15 51 14 38L12 17Z"/>
+          <path fill="url(#blue)" stroke="#edc46c" d="M34 13 53 19 51 37Q50 49 34 59 18 49 17 37L15 19Z"/>
+        </g>
+        <path fill="#102f50" opacity=".52" d="M34 14 52 20 50 37Q49 49 34 58Z"/>
+        <path fill="url(#gold)" stroke="#613e16" stroke-width=".7" d="M34 1 40 8 34 14 28 8ZM30 29 34 15 38 29 49 24 42 34 48 41 37 38 34 54 31 38 20 41 26 34 19 24Z"/>
+        <path fill="#fffae0" d="M34 17V34L21 26 31 30ZM34 34V51L37 37 47 40Z"/>
+        <path fill="#144965" d="M34 29 38 34 34 39 30 34Z"/>
+        <path fill="url(#gold)" d="M7 19Q0 27 7 33L4 30Q4 39 10 41L7 40Q10 49 18 51 8 40 7 19M61 19Q68 27 61 33L64 30Q64 39 58 41L61 40Q58 49 50 51 60 40 61 19"/>
+      </symbol>
+      <symbol id="hourglass" viewBox="0 0 28 32">
+        <g stroke="#ffe4a1" stroke-width="2" stroke-linecap="round" fill="none"><path d="M6 4C6 16 22 16 22 28M22 4C22 16 6 16 6 28"/></g>
+        <path fill="#f7cd7f" d="M9 8H19L14 14ZM8 26 14 20 20 26ZM13.5 12H14.5V22H13.5Z"/>
+        <path stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round" d="M4 3H24M4 29H24"/>
+      </symbol>
+      <symbol id="flag" viewBox="0 0 28 28">
+        <path d="M5 25V4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"/>
+        <path d="M6 4C13 0 17 10 25 5L22 11 25 17C17 22 13 12 6 16Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="book" viewBox="0 0 24 24">
+        <g stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M12 6Q7 3 2 5V19Q7 17 12 20 17 17 22 19V5Q17 3 12 6V20M5 9Q7 8.5 9 9.5M5 12Q7 11.5 9 12.5M15 9.5Q17 8.5 19 9M15 12.5Q17 11.5 19 12"/>
+        </g>
+      </symbol>
+      <symbol id="gear" viewBox="0 0 24 24">
+        <path fill="currentColor" fill-rule="evenodd" d="M10 1H14L14.8 4 16 4.5 18.8 3.1 21 5.4 19.6 8 20.1 9.3 23 10V14L20.1 14.8 19.6 16 21 18.7 18.6 21 16 19.5 14.8 20 14 23H10L9.2 20 8 19.5 5.4 21 3 18.6 4.4 16 3.9 14.8 1 14V10L3.9 9.2 4.4 8 3 5.4 5.4 3 8 4.5 9.2 4ZM12 7.4A4.6 4.6 0 1 0 12 16.6 4.6 4.6 0 1 0 12 7.4"/>
+      </symbol>
+      <symbol id="target" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 1V6M12 18V23M1 12H6M18 12H23"/></g><circle cx="12" cy="12" r="2.4" fill="currentColor"/>
+      </symbol>
+      <symbol id="mouse" viewBox="0 0 22 24">
+        <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><rect x="4" y="1.8" width="14" height="20.4" rx="7"/><path d="M11 6V10"/></g>
+      </symbol>
+      <symbol id="boot" viewBox="0 0 42 42">
+        <g stroke="#51301b" stroke-width="1.8" stroke-linejoin="round">
+          <path fill="#ae6730" d="M18 5 15 20 10 24C2 23 0 31 5 34H21L29 31 30 34 38 32 35 24 36 8Z"/>
+          <path fill="#7c4225" d="M33 11 29 21 33 28 36 25 35 12M4 31Q10 34 20 31L36 26 38 32 29 35 28 32 20 36H5Z"/>
+          <path fill="#dc9742" d="M17 3 39 7 37 13 15 9ZM15 18 29 21 27 25 13 21Z"/>
+          <path stroke="#f7c568" stroke-width="2.3" d="M20 19 24 20 23 23 19 22Z"/>
+          <path stroke="#f9bf72" stroke-linecap="round" d="M6 28 11 27M19 12 18 15M19 6 32 8"/>
+        </g>
+      </symbol>
+      <symbol id="shield" viewBox="0 0 42 44">
+        <path d="M21 2Q30 7 38 7L37 24Q35 34 21 42 7 34 5 24L4 7Q12 7 21 2Z" fill="url(#gold)" stroke="#58391c" stroke-width="2"/>
+        <path d="M21 7 33 11 32 23Q31 30 21 36 11 30 10 23L9 11Z" fill="#356569" stroke="#644720" stroke-width="1.5"/>
+        <path d="M21 8 10 12 11 23Q13 31 21 35Z" fill="#64938a"/>
+        <path fill="#ffe49d" d="M21 11 23 18 29 20 23 22 21 30 19 22 13 20 19 18Z"/>
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M5 5 19 19M5 19 19 5"/></symbol>
+    </defs>
+  </svg>
+  <svg class="atlas" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <svg class="grain" aria-hidden="true"><rect width="100%" height="100%" fill="url(#paper)"/></svg>
+  <header class="topbar">
+    <div class="bar-inner">
+      <div class="brand"><svg class="crest" aria-hidden="true"><use href="#crest"/></svg><h1>苍原战记</h1></div>
+      <div class="bar-content">
+        <div class="mission"><span class="level">第一关</span><span class="map-name">双桥河谷</span></div>
+        <div class="turn"><svg class="icon" aria-hidden="true"><use href="#hourglass"/></svg>回合 <b>01</b></div>
+        <div class="phase">
+          <svg class="ribbon" viewBox="0 0 144 42" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M2 2H142L134 21 142 40H2L10 21Z" fill="url(#blue)" stroke="#e0bb76" stroke-width="1.6"/>
+            <path d="M7 5H137L130 21 137 37H7L14 21Z" fill="none" stroke="#82b2d7"/>
+          </svg>
+          <svg class="icon" aria-hidden="true"><use href="#flag"/></svg>我方阶段
+        </div>
+      </div>
+      <div class="actions">
+        <button class="medal" data-dialog="guide" aria-label="战场手册" title="战场手册"><svg class="icon"><use href="#book"/></svg></button>
+        <button class="medal" data-dialog="settings" aria-label="显示设置" title="显示设置"><svg class="icon"><use href="#gear"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="battlefield" aria-label="双桥河谷，12 列 10 行">
+      <div class="board">
+      <svg class="map" viewBox="0 0 1276 1076" aria-hidden="true">
+        <defs><clipPath id="field"><rect width="1200" height="1000"/></clipPath></defs>
+        <g transform="translate(38 38)" clip-path="url(#field)" stroke-linecap="round" stroke-linejoin="round">
+          <g id="ground"></g>
+          <g id="river"></g>
+          <g id="grid-lines"></g>
+          <g id="landmarks"></g>
+          <g id="ranges"></g>
+          <g id="route"></g>
+          <g id="units"></g>
+          <g id="hover" visibility="hidden"><rect x="2" y="2" width="96" height="96" rx="4" stroke="#fffad1" stroke-width="4" fill="#fff8bb" fill-opacity=".22"/></g>
+          <g id="cursor">
+            <rect x="1" y="1" width="98" height="98" rx="4" stroke="#7c4b0c" stroke-width="4" fill="none"/>
+            <rect x="2" y="2" width="96" height="96" rx="3" stroke="#ffdc50" stroke-width="4" fill="none"/>
+            <path d="M1 25V1H25M75 1H99V25M99 75V99H75M25 99H1V75" fill="none" stroke="#844a10" stroke-width="10"/>
+            <path d="M1 25V1H25M75 1H99V25M99 75V99H75M25 99H1V75" fill="none" stroke="#fff39b" stroke-width="6"/>
+          </g>
+        </g>
+        <g id="frame"></g>
+      </svg>
+      <div class="board-input" role="group" tabindex="0" aria-label="战场棋盘，方向键选格，回车选中或确认移动，Esc 取消" aria-describedby="terrain-name coordinate"></div>
+      </div>
+      <div class="orders">
+        <svg aria-hidden="true"><use id="order-icon" href="#boot"/></svg>
+        <div class="order-copy" role="status" aria-atomic="true"><strong id="order-title"></strong><span id="order-note"></span></div>
+        <button type="button" id="toggle-range" aria-pressed="false" hidden>原地射程</button>
+        <button type="button" id="undo-move" hidden>撤回移动</button>
+        <button type="button" id="cancel-order" hidden>取消</button>
+        <button type="button" id="confirm-move" hidden>确认移动</button>
+      </div>
+    </section>
+    <aside class="sidebar" aria-label="战场情报">
+      <section class="sheet details" aria-label="所选单位与地形">
+        <div class="scene" aria-hidden="true">
+          <svg id="landscape" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice"></svg>
+          <svg class="edge" viewBox="0 0 400 26" preserveAspectRatio="none">
+            <path fill="#fcf1d1" d="M0 4 21 8 35 7 56 12 82 13 86 11 127 16 146 14 183 17 217 12 233 15 250 12 275 14 305 10 327 11 357 7 379 8 400 1V26H0Z"/>
+          </svg>
+        </div>
+        <div class="info" aria-live="polite" aria-atomic="true">
+          <div class="headline">
+            <svg class="owner" aria-hidden="true"><use href="#flag"/></svg>
+            <h2 id="terrain-name"></h2>
+            <span class="coord"><svg class="icon" aria-hidden="true"><use href="#target"/></svg><span id="coordinate"></span></span>
+          </div>
+          <p id="description"></p>
+          <div class="separator" aria-hidden="true"><span></span></div>
+          <div class="stats">
+            <div class="stat"><svg class="icon" aria-hidden="true"><use href="#boot"/></svg><div><span>移动消耗</span><b id="cost"></b></div></div>
+            <div class="stat"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg><div><span>防御加成</span><b id="defense"></b></div></div>
+          </div>
+        </div>
+        <div class="unit-card" id="unit-card" hidden aria-live="polite" aria-atomic="true">
+          <div class="unit-hero">
+            <svg class="portrait" viewBox="0 0 100 85" aria-hidden="true"></svg>
+            <div class="identity">
+              <div class="unit-side"></div>
+              <h2 id="unit-name"></h2>
+              <div class="unit-role"></div>
+            </div>
+          </div>
+          <div class="unit-body">
+            <div class="hp-row">HP<div class="hp-track" aria-hidden="true"><span id="hp-meter"></span></div><span id="unit-hp"></span></div>
+            <div class="unit-values"></div>
+            <div class="matchups"></div>
+            <div class="unit-footer">
+              <div class="unit-terrain"></div>
+              <button id="wait" type="button">待机</button>
+              <span id="unit-status"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="sheet legend" aria-label="地形图例">
+        <div class="legend-title"><span class="flourish"></span><h2>地形图例</h2><span class="flourish"></span></div>
+        <div class="terrain-list"></div>
+        <div class="tip"><span>可移动</span><span>攻击范围</span></div>
+      </section>
+    </aside>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 class="dialog-title" id="guide-title">战场手册<button aria-label="关闭"><svg class="icon"><use href="#close"/></svg></button></h2>
+    <p>双桥河谷由 12 列、10 行棋格组成。蓝旗是我方据点，红旗是敌方据点。</p>
+    <p>蓝座为我方，红座为敌方。蓝格是可移动的空位，外围红格是移动后可攻击的区域。点敌军可查看其威胁范围。「原地射程」只显示不移动时能攻击的位置。</p>
+    <p>点蓝格预览金色路线、总移耗及落点射程。可直接改点其他蓝格或棋子，只有按「确认移动」才会出发。河流须走木桥，不能穿过其他棋子。</p>
+    <p>「取消」、右键或 Esc 先退回选人位置，再取消选择。移动后可待机或撤回；若已待机，先在单位卡撤销待机。原位被占时不能撤回移动。</p>
+    <p>键盘：方向键选格，回车或空格选中棋子；预览路线时按回车或空格确认移动。</p>
+    <p id="advantage-rule"></p>
+    <p id="type-guide"></p>
+    <p>射程按横竖格数相加。弓手为 2–3 格，法师为 2 格，其余兵种为 1 格。当前仅预览攻击范围，不结算伤害或治疗。</p>
+    <p>点选地形图例可定位对应棋格，再次点选可跳到下一处同类地形。</p>
+  </dialog>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <h2 class="dialog-title" id="settings-title">显示设置<button aria-label="关闭"><svg class="icon"><use href="#close"/></svg></button></h2>
+    <label class="option">显示网格线<input type="checkbox" id="grid-toggle" checked></label>
+    <label class="option">显示棋盘坐标<input type="checkbox" id="coord-toggle" checked></label>
+  </dialog>
+  <script>
+    'use strict';
+    const rows = [
+      '.FF...R..MM.',
+      '.F..M.R.F..F',
+      '...M.RR..E.F',
+      'M....B....F.',
+      '.F.FFR.FF..M',
+      'M..F.RRR....',
+      '.F.....B..F.',
+      'F.H....R.M..',
+      'F..FF.RR.MM.',
+      '.MM...R...FF'
+    ];
+    const terrain = {
+      '.': { name: '平原', cost: 1, defense: 0, text: '地势平坦开阔，适合快速行军。' },
+      F: { name: '森林', cost: 2, defense: 20, text: '林木茂密，能为部队提供掩护。' },
+      M: { name: '山地', cost: 3, defense: 25, text: '山势险峻，登高可据险而守。' },
+      R: { name: '河流', cost: '—', defense: null, text: '河水湍急，需要通过木桥渡河。' },
+      B: { name: '木桥', cost: 1, defense: 0, text: '横跨河流，是两岸之间的要道。' },
+      H: { name: '城堡', cost: 1, defense: 30, text: '我方据点，坚固的城墙易守难攻。' }
+    };
+    const columns = rows[0].length;
+    const tiles = [...rows.join('')].map((code, index) => {
+      const col = index % columns;
+      const row = Math.floor(index / columns);
+      return { col, row, index, code, kind: code === 'E' ? 'H' : code, label: String.fromCharCode(65 + col) + (row + 1) };
+    });
+    const unitTypes = {
+      sword:  { role: '剑士', maxHp: 32, atk: 12, def: 7, spd: 10, move: 5, minRange: 1, maxRange: 1, strongAgainst: 'spear' },
+      spear:  { role: '枪兵', maxHp: 36, atk: 13, def: 9, spd: 6, move: 4, minRange: 1, maxRange: 1, strongAgainst: 'knight' },
+      knight: { role: '骑士', maxHp: 38, atk: 14, def: 8, spd: 8, move: 7, minRange: 1, maxRange: 1, strongAgainst: 'sword' },
+      archer: { role: '弓手', maxHp: 26, atk: 12, def: 5, spd: 9, move: 5, minRange: 2, maxRange: 3, strongAgainst: 'healer' },
+      healer: { role: '治疗师', maxHp: 25, atk: 9, def: 5, spd: 7, move: 5, minRange: 1, maxRange: 1, strongAgainst: 'mage', healRange: 1 },
+      mage:   { role: '法师', maxHp: 24, atk: 15, def: 4, spd: 7, move: 4, minRange: 2, maxRange: 2, strongAgainst: 'archer', splash: 1 }
+    };
+    const advantageBonus = 3;
+    function createUnit(side, type, name, position, leader = false) {
+      const { col, row } = tiles.find(tile => tile.label === position);
+      const stats = unitTypes[type];
+      return { ...stats, id: `${side}-${position}`, side, type, name, col, row, leader, hp: stats.maxHp, level: 1, exp: 0, acted: false, waiting: false, moveOrigin: null };
+    }
+    const units = [
+      createUnit('ally', 'sword', '凌朔', 'D8', true),
+      createUnit('ally', 'spear', '岑岳', 'E7'),
+      createUnit('ally', 'archer', '青翎', 'B7'),
+      createUnit('ally', 'knight', '驰星', 'F8'),
+      createUnit('ally', 'mage', '槿夜', 'D9'),
+      createUnit('ally', 'healer', '映泉', 'B9'),
+      createUnit('enemy', 'sword', '绯刃', 'I3', true),
+      createUnit('enemy', 'spear', '赤峦', 'H4'),
+      createUnit('enemy', 'archer', '风隼', 'K4'),
+      createUnit('enemy', 'knight', '赫川', 'H2'),
+      createUnit('enemy', 'mage', '烬羽', 'J2'),
+      createUnit('enemy', 'healer', '铃砂', 'K3')
+    ];
+    function unitAt(tile) {
+      return units.find(unit => unit.hp > 0 && unit.col === tile.col && unit.row === tile.row);
+    }
+    function attackPower(attacker, defender) {
+      return attacker.atk + (attacker.strongAgainst === defender.type ? advantageBonus : 0);
+    }
+    function tileOf(unit) {
+      return tiles[unit.row * columns + unit.col];
+    }
+    function movementRange(unit) {
+      const routes = new Map();
+      if (unit.hp <= 0 || unit.acted) return routes;
+      const start = tileOf(unit);
+      routes.set(start, { cost: 0, path: [start] });
+      if (unit.moveOrigin) return routes;
+      const pending = [start];
+      while (pending.length) {
+        pending.sort((first, second) => routes.get(second).cost - routes.get(first).cost);
+        const current = pending.pop();
+        const route = routes.get(current);
+        for (const [across, down] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+          const col = current.col + across, row = current.row + down;
+          if (!rows[row]?.[col]) continue;
+          const next = tiles[row * columns + col];
+          const step = terrain[next.kind].cost;
+          if (!Number.isFinite(step) || unitAt(next)) continue;
+          const cost = route.cost + step;
+          if (cost > unit.move || routes.get(next)?.cost <= cost) continue;
+          routes.set(next, { cost, path: [...route.path, next] });
+          pending.push(next);
+        }
+      }
+      return routes;
+    }
+    function attackRange(unit, origins) {
+      const targets = new Set();
+      for (const origin of origins) {
+        for (const tile of tiles) {
+          const distance = Math.abs(tile.col - origin.col) + Math.abs(tile.row - origin.row);
+          if (distance < unit.minRange || distance > unit.maxRange || tile.kind === 'R') continue;
+          const occupant = unitAt(tile);
+          if (!occupant || occupant === unit || occupant.side !== unit.side) targets.add(tile);
+        }
+      }
+      return targets;
+    }
+    const find = selector => document.querySelector(selector);
+    const repeat = (count, render) => Array.from({ length: count }, (_, index) => render(index)).join('');
+    const round = value => Math.round(value * 10) / 10;
+    function randomSource(seed) {
+      return (limit = 1) => {
+        seed = Math.imul(1664525, seed) + 1013904223 >>> 0;
+        return seed / 4294967296 * limit;
+      };
+    }
+    const path = (data, fill, stroke = 'none', width = 1) => `<path d="${data}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+    const line = (data, stroke, width = 1) => path(data, 'none', stroke, width);
+    const oval = (left, top, radius, height, fill) => `<ellipse cx="${round(left)}" cy="${round(top)}" rx="${round(radius)}" ry="${round(height)}" fill="${fill}"/>`;
+    const at = (left, top, markup, scale = 1, scaleY = scale) => `<g transform="translate(${round(left)} ${round(top)}) scale(${scale} ${scaleY})">${markup}</g>`;
+    const stamp = (id, left = 0, top = 0, scale = 1, scaleY = scale) => `<use href="#${id}" transform="translate(${round(left)} ${round(top)}) scale(${scale} ${scaleY})"/>`;
+    const define = (id, markup) => `<g id="${id}" stroke-linecap="round" stroke-linejoin="round">${markup}</g>`;
+    const gradient = (id, light, dark) => `<linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient>`;
+
+    function fir(palette) {
+      const [outline, shade, mid, sun, tip] = palette;
+      return path('M-3-14H3L4 0H-4Z', '#98633a', '#493d23', 1.7) +
+        path('M-1-69 Q-5-55-13-47L-9-47Q-13-38-19-34L-13-33Q-16-25-22-21L-17-20Q-20-14-25-11L-17-8 -14-10 -15-7 -6-5 -2-8 1-4 10-6 10-9 15-7 24-11Q18-17 17-21L21-21Q15-27 13-33L18-34Q11-41 9-47L13-47Q7-54-1-69Z', shade, outline, 2.5) +
+        path('M-2-65-12-47-7-48-17-35-10-37-19-22-13-23-22-12-13-13-14-10-4-13-1-9 6-13 14-12 9-18 13-18 5-29 8-29 3-39 6-39 1-52Z', mid) +
+        path('M-2-65-11-48-5-50-5-47 1-51 4-48 1-56ZM-4-46-16-35-10-36-10-34-2-39 0-36 5-38 0-44ZM-7-31-19-22-12-23-13-20-3-24 2-22-2-28ZM-11-18-21-12-15-13-15-11-6-15Z', sun) +
+        path('M-6-52-3-60-3-55ZM-12-38-6-45-7-41ZM-13-25-7-31-6-28Z', tip) +
+        path('M-7-46-1-48 4-46 9-47 4-43-2-45ZM-12-33-6-34-1-32 5-34 12-33 4-29-2-31-9-29ZM-15-20-6-21-1-18 4-21 13-20 6-16-2-15-8-18Z', shade);
+    }
+
+    function woods(variant) {
+      const random = randomSource(73 + variant * 17);
+      const stands = [
+        [[22, 62, .76], [67, 57, .73], [45, 73, .99], [78, 83, .68], [23, 87, .65], [53, 94, .64]],
+        [[32, 59, .74], [78, 59, .68], [58, 75, 1.02], [15, 82, .58], [35, 91, .78], [78, 90, .61]],
+        [[29, 64, .8], [53, 61, .78], [78, 73, .71], [50, 88, .95], [18, 87, .63], [75, 93, .54]]
+      ][variant];
+      return oval(50, 74, 48, 19, '#74973e') + oval(50, 76, 43, 15, '#4d793f') +
+        repeat(13, () => oval(8 + random(84), 71 + random(21), 2 + random(8), 3, random() > .6 ? '#93b84a' : '#587b32')) +
+        stands.map(([left, top, size], index) => oval(left + 3, top - 1, 18 * size, 4 * size, '#375739') + stamp(`fir-${(index + variant) % 3}`, left, top, size)).join('') +
+        stamp('blades', 4, 91, .93) + stamp('blades', 60, 97, 1.1) + stamp('stone', 81, 88, .61);
+    }
+
+    function peak() {
+      return path('M2 82 14 63 19 51 25 47 34 28 39 26 47 7 51 3 56 13 63 19 70 34 76 39 82 55 98 79 88 85 75 84 63 89 42 85 23 89 15 84Z', '#8b9090', '#525044', 2.9) +
+        path('M4 81 16 62 21 52 27 49 38 29 49 9 48 37 40 49 38 64 29 72 20 85 15 81Z', '#e2d4ad') +
+        path('M51 9 60 21 69 36 74 40 80 56 95 78 85 76 74 68 75 77 65 66 55 49 61 69 54 64 47 46 51 35Z', '#646d79') +
+        path('M53 42 57 44 66 56 60 42 68 47 59 28 53 24ZM40 82 46 62 49 55 49 72 56 81 49 79Z', '#b0b0a3') +
+        path('M18 78 32 51 30 62ZM26 83 41 56 36 73ZM44 82 48 71 47 84Z', '#b09d7c') +
+        path('M27 46 35 29 40 27 48 8 51 5 56 15 62 20 69 35 76 44 65 38 66 44 57 36 54 41 49 33 39 49 39 40 34 45 35 38Z', '#fdf8e5', '#656769', 1.6) +
+        path('M51 7 56 17 61 20 68 36 61 31 62 36 56 30 54 36 50 29 44 37 49 24Z', '#bdced3') +
+        line('M62 52 70 66M80 63 85 74M39 70 33 80M19 62 16 70M43 50 41 58', '#535b62', 1.8) +
+        path('M51 8 47 23 39 30 44 23Z', '#fff');
+    }
+
+    function ridge(variant) {
+      return oval(51, 82, 47, 11, '#779344') + oval(47, 84, 40, 7, '#6d773d') +
+        (variant ? stamp('peak', 29, 16, .72, .78) + stamp('peak', 1, 0, .82, .99) :
+          stamp('peak', 0, 21, .68, .71) + stamp('peak', 22, 0, .79, .97)) +
+        stamp('stone', 7, 82, .7) + stamp('stone', 63, 81, 1.1) + stamp('stone', 84, 78, .8) +
+        stamp('blades', 14, 92, .75) + stamp('blades', 52, 94, .78);
+    }
+
+    function roof(color, halfWidth, height) {
+      const [dark, mid, bright] = color;
+      return at(0, 0,
+        path('M-17 0Q-7-10 0-32 7-10 17 0L13 3H-13Z', mid, '#3c3941', 2.4) +
+        path('M0-30Q2-11-4-1H15Q7-10 0-30', dark) +
+        path('M-12-2Q-6-11-1-26L-4-11-8-2Z', bright) +
+        line('M-14 0H14', '#302e3c', 2) + line('M-10-6H-2M-6-13H-1', bright, 1.6) +
+        oval(0, -32, 2.2, 2.4, '#face56'), halfWidth / 17, height / 32);
+    }
+    const blueRoof = ['#173c73', '#2d71bd', '#74c7f0'];
+    const redRoof = ['#8b3027', '#d54529', '#ff9260'];
+    const armies = {
+      ally: { label: '我方', colors: blueRoof },
+      enemy: { label: '敌方', colors: redRoof }
+    };
+    function riderMount(colors) {
+      const [shade, cloth, light] = colors;
+      const ink = '#382736';
+      return path('M28 48Q8 37 6 63L14 57 9 72Q19 69 26 55M26 59 20 78H30L39 62M57 63 67 79H76L70 56Z', '#533438', ink, 3) +
+        path('M21 56Q24 42 43 48L57 47Q55 36 71 27L76 33 86 28 84 41 94 54Q93 65 83 62L73 56 70 68 63 70 62 80H51L53 68H39L33 80H23L28 66Q19 64 21 56Z', '#b36537', ink, 3.5) +
+        path('M59 56Q63 36 74 37L67 45 62 63 39 65 30 72 34 62Z', '#87432b') +
+        path('M56 48Q55 33 70 27L75 39 68 37 70 43 61 42 63 49Z', '#4b2b31', ink, 2) +
+        path('M31 48H57L53 64 41 69 30 61Z', cloth, shade, 2.7) + line('M32 58 41 63 53 59', '#ffdc7f', 2.6) +
+        path('M70 32 84 36 85 44 75 41Z', light, shade, 2) + oval(78, 46, 2.6, 3, ink) +
+        path('M81 56 89 50 94 54Q92 65 83 61Z', '#ffd39c', ink, 2) + oval(90, 55, 1.7, 1.4, ink) +
+        line('M70 42 81 57Q60 65 50 46M25 76H33M53 76H62', ink, 3);
+    }
+
+    function soldier(type, colors) {
+      const [shade, cloth, light] = colors;
+      const ink = '#302639', gold = 'url(#gold)', steel = 'url(#steel)';
+      const knight = type === 'knight', spear = type === 'spear', archer = type === 'archer';
+      const mage = type === 'mage', healer = type === 'healer';
+      const robe = healer ? '#fff8de' : mage ? '#7241a4' : archer ? '#318761' : cloth;
+      const hair = healer ? '#f2ba52' : mage ? '#4a3263' : archer ? '#a04b29' : '#583533';
+      const cloak = path('M44 40Q27 36 19 56L7 70 22 69 19 75 48 68Z', cloth, ink, 3) +
+        path('M36 44 22 64 13 67 23 54Z', light) + line('M17 67 27 64', '#ffdd8d', 2.5);
+      const boots = path('M32 64 30 72Q21 80 35 80H43L46 67 50 78H68Q70 71 61 70L59 62Z', '#543840', ink, 3);
+      const coat = path('M34 42 56 41Q66 48 64 57L70 70Q48 78 24 69L31 53Z', robe, ink, 3.3) +
+        path('M31 50 43 47 37 69 27 67Z', shade) + path('M46 49 53 49 58 70 46 71Z', healer ? '#6dcbaf' : light) +
+        line('M31 60Q47 65 63 59', '#69402c', 5) + path('M45 59H53V65H45Z', gold, ink, 1.6) +
+        path('M23 50Q26 39 39 46L36 56 22 57Z', steel, ink, 2.5);
+      const face = path('M24 32Q20 12 45 12T66 34L63 49 55 45 34 47 23 51Z', hair, ink, 3) +
+        path('M29 27 40 23 62 25Q71 46 49 49 30 49 29 36Z', '#ffcc93', ink, 2.8) +
+        path('M31 32 35 40 43 46 34 44Z', '#df8556') + path('M29 25 55 20 64 30 53 27 45 33 45 27 33 36Z', hair) +
+        oval(45, 37, 2.7, 4.1, ink) + oval(59, 36.5, 2.5, 3.9, ink) + oval(46, 35.6, .9, 1.2, '#fff') +
+        oval(39, 41, 3.7, 1.9, '#f29466') + line('M51 43H55', '#884538', 1.6);
+      const scarf = path('M29 42Q47 53 62 44L61 52 45 56 29 50Z', cloth, ink, 2.5) +
+        path('M46 51 51 48 55 52 51 57Z', gold, '#784825', 1.5);
+      let head, weapon;
+      if (mage) {
+        head = path('M22 23 33 8 62 3 54 13 66 26 79 32Q42 24 9 34L13 27Z', '#694299', ink, 3.4) +
+          path('M24 22 35 11 53 7 41 15 39 22Z', '#b57cdb') + line('M23 24 42 20 61 23', '#ffce65', 3.7) +
+          path('M41 23 47 16 53 23 47 29Z', light, ink, 2) + oval(57, 7, 3, 3, '#ffe88c');
+      } else if (healer || archer) {
+        head = path('M17 46 20 24Q22 12 42 6L57 11Q71 16 68 32L53 22 34 28 29 48Z', robe, ink, 3.4) +
+          path('M21 43 24 24 37 13 29 29 27 44Z', healer ? '#bcdfce' : '#71b74b') +
+          line('M30 35 34 27 53 21 66 29', '#ffd479', 2.5) +
+          (healer ? path('M43 17 49 10 55 17 49 24Z', '#30b695', '#825534', 2) :
+            path('M25 27Q6 21 9 5L23 12 21 16 28 15Z', light, ink, 2.5));
+      } else {
+        head = path('M39 18Q34 7 16 16 20 1 40 5L49 16Z', cloth, ink, 3) +
+          path('M22 39 20 28Q22 10 43 11 63 9 69 28L34 30 33 43 26 46Z', steel, ink, 3.4) +
+          path('M24 28 32 18 39 14 35 28 29 40 26 42Z', '#7794ac') +
+          line('M23 29Q44 23 69 28', shade, 5) + line('M24 27Q43 22 68 26', light, 2.2) +
+          path(spear ? 'M42 26 50 5 57 26 50 32Z' : 'M42 12 50 10 55 26 49 30Z', gold, '#78502f', 1.8);
+      }
+      if (archer) {
+        weapon = line('M72 14 53 49 72 78', '#fff9dc', 2.4) + line('M72 14Q102 47 72 78', ink, 8) +
+          line('M72 14Q102 47 72 78', '#f2b347', 4) + line('M56 50 92 47', ink, 3.5) +
+          path('M85 41 97 47 85 53Z', steel, ink, 2.3);
+      } else if (mage || healer || spear) {
+        weapon = line('M70 76 82 21', ink, 7) + line('M70 76 82 21', '#e2a64d', 3.3);
+        if (spear) {
+          weapon += path('M74 23 86 3 88 25 79 31Z', steel, ink, 2.8) + line('M79 26 85 11', '#6785a7', 2) +
+            path('M78 28 94 33 88 35 93 43 77 36Z', cloth, ink, 2);
+        } else if (mage) {
+          weapon += path('M70 19 82 5 93 17 81 34Z', '#66f5eb', ink, 3) +
+            path('M82 8 90 17 81 29 85 18Z', '#527de3') + line('M71 27 79 34 90 28', '#ffda68', 4);
+        } else {
+          weapon += path('M77 6H87V15H95V25H86V34H76V25H68V15H77Z', '#68edbb', ink, 3) +
+            path('M76 20 82 14 88 20 82 26Z', '#fffadb');
+        }
+      } else {
+        weapon = path('M59 53 85 17 95 11 93 26 67 60Z', steel, ink, 3.2) + path('M64 54 91 18 89 26 67 58Z', '#7cb4da') +
+          path('M54 48 59 45 78 60 74 66Z', gold, ink, 2.6);
+      }
+      const grip = archer ? 84 : mage || healer || spear ? 74 : 62;
+      const hand = path(archer ? 'M62 51 78 45 83 53 65 61Z' : 'M58 54 70 49 78 58 64 65Z', cloth, ink, 2.7) +
+        oval(grip, archer ? 49 : 56, 6.5, 6.5, ink) + oval(grip, archer ? 48 : 55, 4.4, 4, '#ffca83');
+      const shield = path('M13 48 29 44 44 50Q43 71 27 77 13 70 13 48Z', gold, ink, 3) +
+        path('M18 52 28 49 39 53Q38 66 28 71 18 65 18 52Z', cloth, shade, 2) +
+        path('M28 51 31 57 37 60 31 62 28 68 25 62 20 60 25 57Z', '#fff1a3');
+      const figure = cloak + boots + coat + face + head + scarf + weapon + hand;
+      if (knight) return at(2, 0, figure, .8) + riderMount(colors);
+      return figure + (type === 'sword' || spear ? shield : '');
+    }
+
+    function makeUnitArt() {
+      const figures = Object.entries(armies).map(([side, army]) => Object.keys(unitTypes).map(type =>
+        define(`${side}-${type}`, soldier(type, army.colors))).join('')).join('');
+      find('#paint').insertAdjacentHTML('beforeend', gradient('steel', '#fffdf1', '#8eaec5') + figures);
+    }
+
+    function healthBar(unit) {
+      const ratio = Math.max(0, Math.min(1, unit.hp / unit.maxHp));
+      const color = ratio <= .25 ? '#ff594b' : ratio <= .5 ? '#ffc13e' : '#5ddb75';
+      return { ratio, color };
+    }
+
+    function unitPiece(unit) {
+      const [shade, cloth, light] = armies[unit.side].colors;
+      const { ratio, color } = healthBar(unit);
+      const base = oval(50, 79, 45, 13, '#36292266') + oval(50, 76, 43, 15, '#342331') +
+        oval(50, 76, 40, 12.5, shade) + oval(50, 73, 40, 12, light) + oval(50, 73, 37, 9, cloth);
+      const figure = `${unit.side}-${unit.type}`;
+      const mark = unit.acted ? oval(81, 16, 13, 13, '#263537') + line('M74 16 79 21 88 11', '#fffbe5', 4) : '';
+      return `<g class="unit ${unit.side}${unit.acted ? ' acted' : ''}" data-id="${unit.id}" transform="translate(${unit.col * 100} ${unit.row * 100})">
+        <g class="miniature">${base}${unit.side === 'ally' ? stamp(figure) : stamp(figure, 100, 0, -1, 1)}</g>${mark}
+        <rect x="12" y="84" width="76" height="12" rx="4" fill="#29242a"/>
+        <rect class="hp-fill" x="15" y="87" width="${round(70 * ratio)}" height="6" rx="2" fill="${color}"/>
+      </g>`;
+    }
+
+    function drawUnits(focus = selected) {
+      find('#units').innerHTML = units.filter(unit => unit.hp > 0).map(unitPiece).join('');
+      if (focus) inspect(focus);
+    }
+
+    function pennant(colors) {
+      return line('M0 3V-23', '#51311c', 2.3) + path('M1-22C13-29 16-15 30-21L24-14 30-9C17-3 12-17 1-10Z', colors[1], colors[0], 1.8) +
+        path('M2-21Q10-24 15-18L13-16Q6-20 2-17Z', colors[2]) + oval(0, -24, 2.2, 2.2, '#ffdc73');
+    }
+    function tower(colors, tall) {
+      const wall = '#534537';
+      return path('M-13 0V-32L-16-37V-44H16V-37L13-32V0Z', '#f5e3bd', wall, 2.6) +
+        path('M4-42H15V-37L12-32V-1H4Z', '#ada091') + path('M-12-33H12V-29H-12Z', '#c0ac8b') +
+        line('M-14-36H14M-8-23V-20M0-24V-17M8-24V-20', wall, 2.4) +
+        line('M-10-13H-6M6-10H11M-2-6H2', '#c1aa89', 2.1) +
+        at(0, -43, roof(colors, 18, tall ? 37 : 25));
+    }
+    function fortress(colors) {
+      return oval(51, 86, 50, 10, '#66783d') +
+        path('M2 79H96L100 89 82 93 17 93 0 89Z', '#bcae8c', '#544631', 2.3) +
+        at(50, 25, pennant(colors), 1.09) +
+        path('M27 73V32H34V38H41V32H48V38H55V32H62V38H68V32H74V72Z', '#fff0cc', '#473b32', 2.6) +
+        path('M56 41H73V69H56Z', '#b5a493') + line('M29 43H72M44 50V56M56 50V56', '#51423a', 3.5) +
+        at(18, 87, tower(colors), .82, .81) + at(83, 87, tower(colors), .82, .81) +
+        path('M27 89V61H34V66H41V61H48V66H54V61H61V66H68V61H75V89Z', '#ebd3a5', '#544132', 2.5) +
+        path('M29 83H73V88H29Z', '#b69b77') + line('M28 71H74', '#8b795e', 2) +
+        path('M40 90V82A11 11 0 0 1 62 82V90Z', '#453127', '#594836', 2) +
+        path('M44 89V82A7 7 0 0 1 58 82V90Z', '#83532e') + line('M51 76V89M45 82H57', '#57371d', 1.9) +
+        line('M31 76H35M66 80H71M34 85H37', '#957951', 2) +
+        path('M40 90H61L69 97H32Z', '#ecd5aa', '#675340', 1.8) + line('M37 94H65', '#aa8c66', 1.6);
+    }
+
+    function footbridge() {
+      const post = oval(2, 3, 6, 4, '#513623') + path('M-4 3V-13H5V3Q2 7-4 3', '#ad602a', '#603619', 2) +
+        line('M-1 2V-11', '#eda95a', 2) + oval(0, -13, 5.6, 4, '#573319') + oval(0, -13, 4, 2.5, '#f2b665');
+      const rail = line('M0-10Q26 0 51-12Q74 0 101-10', '#613818', 4.5) +
+        line('M0-11Q26-2 51-13Q74-2 101-11', '#edc076', 1.7) + post + at(50, -3, post) + at(100, 0, post);
+      return oval(50, 63, 54, 28, '#163f5366') + path('M-6 33Q50 22 106 33V81Q50 73-6 81Z', '#78421c', '#4f301c', 3) +
+        repeat(11, index => {
+          const top = 34 - Math.sin(index * Math.PI / 10) * 6;
+          return at(-6 + index * 10.2, top, path('M0 0H10V40L9 42H0Z', ['#d18a41', '#eca651', '#de9345'][index % 3], '#743d1e', 1.7) +
+            line('M2 2V38M3 3H7', '#ffd287', 1.6) + line(`M7 ${index % 4 * 6 + 6}v10`, '#af622b', 1.1) +
+            oval(5, 5, 1.3, 1.5, '#51392c') + oval(5, 36, 1.3, 1.5, '#51392c'));
+        }) + at(0, 34, rail) + at(0, 76, rail);
+    }
+    function makeArt() {
+      find('#paint').insertAdjacentHTML('beforeend',
+        gradient('water', '#57c4cb', '#4199c4') + gradient('sky', '#73c0d5', '#ffefb8') +
+        gradient('meadow', '#c8db70', '#80ad49') + gradient('brass', '#ffeab0', '#b27834') +
+        define('fir-0', fir(['#274b30', '#21583b', '#34824b', '#65aa4d', '#a4d855'])) +
+        define('fir-1', fir(['#234735', '#1e5344', '#2a7860', '#58a459', '#a1cf59'])) +
+        define('fir-2', fir(['#34552d', '#346735', '#569343', '#8bbb47', '#d5df69'])) +
+        define('blades', path('M0 0Q-1-6-5-8L1-4 2-12 4-4Q6-8 10-8L6 0Z', '#558433') + line('M3-3 3-8M-6-2-9-6', '#ddef86', 1.5)) +
+        define('stone', path('M0 8 4 1 11 0 17 8 12 11H3Z', '#8e927a', '#646543', 1.2) + path('M2 7 5 2 11 1 9 6Z', '#e2d4af')) +
+        define('flower', path('M0-1V-8', 'none', '#5a9034', 1.6) + oval(0, -9, 3, 2.6, '#fffada') + oval(1, -9, 1.6, 1.5, '#ffbf2a')) +
+        define('peak', peak()) + define('mountain-0', ridge(0)) + define('mountain-1', ridge(1)) +
+        repeat(3, index => define('forest-' + index, woods(index))) +
+        define('home', fortress(blueRoof)) + define('enemy', fortress(redRoof)) + define('bridge', footbridge()));
+    }
+
+    function grassland() {
+      const random = randomSource(702);
+      const shades = ['#b7d878', '#b9d878', '#bfdb7b', '#b2d16d', '#adcF69', '#b0d471'];
+      const turf = tiles.map(({ col, row }) => {
+        const shade = shades[(row + col) % 2 * 3 + Math.floor(random(3))];
+        return at(col * 100, row * 100,
+          `<rect width="100.4" height="100.4" fill="${shade}"/>` +
+          repeat(6, index => oval(random(102), random(103), 5 + random(17), 1.4 + random(5), index % 2 ? '#ebf48d38' : '#7eb64738')) +
+          repeat(16, index => oval(random(100), random(100), .7 + random(2.4), .8 + random(.8), index % 2 ? '#f9fbb98c' : '#669c367c')) +
+          repeat(3, index => stamp('blades', 5 + 30 * index + random(22), 10 + random(87), round(.35 + random(.45)))) +
+          (random() < .5 ? at(10 + random(64), 17 + random(79), stamp('flower', 0, 1, .78) + stamp('flower', 7, 4, .58) + stamp('flower', 10, -4, .55)) : '') +
+          (random() < .25 ? stamp('stone', 12 + random(68), 10 + random(80), .47) : ''));
+      }).join('');
+      const trails = 'M251 760C252 706 309 699 337 645S442 620 510 645 602 658 674 650 784 662 845 629 929 567 940 495 924 394 951 340 963 307 954 264M253 753C258 686 229 605 250 549S214 399 294 365 435 357 548 352 677 369 748 343 812 333 880 314 912 290 949 270';
+      return turf + line(trails, '#a9b351', 22) + line(trails, '#d2bd70', 18) + line(trails, '#e4ce82', 13) +
+        `<path d="${trails}" stroke="#f6dd97" fill="none" stroke-dasharray="2 8 4 16" stroke-width="5"/>`;
+    }
+
+    function river() {
+      const random = randomSource(3294);
+      const course = [[650, -40], [650, 250], [550, 250], [550, 550], [750, 550], [750, 850], [650, 850], [650, 1040]];
+      const points = [course[0]];
+      function straight(end) {
+        const [left, top] = points.at(-1);
+        const steps = Math.ceil(Math.hypot(end[0] - left, end[1] - top) / 4);
+        for (let index = 1; index <= steps; index++) points.push([left + (end[0] - left) * index / steps, top + (end[1] - top) * index / steps]);
+      }
+      for (let index = 1; index < course.length - 1; index++) {
+        const [left, top] = course[index];
+        const toward = ([nextX, nextY]) => [Math.sign(nextX - left) * 49, Math.sign(nextY - top) * 49];
+        const [inX, inY] = toward(course[index - 1]);
+        const [outX, outY] = toward(course[index + 1]);
+        straight([left + inX, top + inY]);
+        for (let step = 1; step <= 21; step++) {
+          const angle = step * Math.PI / 42;
+          const along = 1 - Math.sin(angle), across = 1 - Math.cos(angle);
+          points.push([left + inX * along + outX * across, top + inY * along + outY * across]);
+        }
+      }
+      straight(course.at(-1));
+      const banks = points.map(([left, top], index) => {
+        const [startX, startY] = points[Math.max(0, index - 1)];
+        const [endX, endY] = points[Math.min(points.length - 1, index + 1)];
+        const angle = Math.atan2(endY - startY, endX - startX);
+        const offset = Math.sin(index * .17) * 2.5 + Math.sin(index * .39) * 1.5;
+        const depth = 38 + Math.cos(index * .21) * 2 + random(2.4);
+        return (side, margin) => {
+          const delta = side * (depth + margin) + offset;
+          return [round(left + Math.sin(angle) * delta), round(top - Math.cos(angle) * delta)];
+        };
+      });
+      const band = (margin, fill) => path(`M${banks.map(point => point(1, margin)).join(' ')} ${banks.map(point => point(-1, margin)).reverse().join(' ')}Z`, fill);
+      const surface = band(9, '#799a46') + band(6, '#b49055') + band(4, '#f0d189') + band(1, '#ebf1c0') +
+        band(0, '#73d9cb') + band(-4, 'url(#water)') + band(-11, '#388fbe61') + band(-21, '#2683ba42');
+      const froth = [-1, 1].map(side => `<path d="M${banks.map(point => point(side, -2)).join(' ')}" fill="none" stroke="#e6ffed" stroke-width="2.8" stroke-dasharray="13 7 5 15 20 6"/>`).join('');
+      const ripples = repeat(190, index => {
+        const [left, top] = banks[Math.floor(random(banks.length))](index % 2 ? 1 : -1, -12 - random(31));
+        return at(left, top, line('M-8 0Q-4-3 0 0T9 0', index % 3 ? '#bcf6eb91' : '#f2ffea', 2), round(.3 + random(.8)));
+      });
+      return surface + froth + ripples + repeat(54, index => {
+        const [left, top] = banks[Math.floor(random(banks.length))](index % 2 ? 1 : -1, random(11) - 1);
+        return index % 3 ? stamp('stone', left - 4, top - 3, round(.3 + random(.5))) : stamp('blades', left, top, .91);
+      });
+    }
+
+    function drawField() {
+      find('#ground').innerHTML = grassland();
+      find('#river').innerHTML = river();
+      const grid = repeat(columns - 1, index => `M${(index + 1) * 100} 0v1000`) + repeat(rows.length - 1, index => `M0 ${(index + 1) * 100}h1200`);
+      find('#grid-lines').innerHTML = at(1.4, 1.4, line(grid, '#ffffbe4a', 1.5)) + line(grid, '#3d562d80', 1.75);
+      const random = randomSource(238);
+      find('#landmarks').innerHTML = tiles.map(({ col, row, code }) => {
+        const left = col * 100, top = row * 100;
+        switch (code) {
+          case 'F': return stamp(`forest-${Math.floor(random(3))}`, left, top);
+          case 'M': return stamp(`mountain-${Math.floor(random(2))}`, left, top);
+          case 'B': return stamp('bridge', left, top);
+          case 'H': return stamp('home', left - 3, top - 11, 1.06, 1.09);
+          case 'E': return stamp('enemy', left - 3, top - 11, 1.06, 1.09);
+          default: return '';
+        }
+      }).join('');
+    }
+
+    function drawFrame() {
+      const trim = (offset, stroke, weight) => `<rect x="${offset}" y="${offset}" width="${1276 - 2 * offset}" height="${1076 - 2 * offset}" fill="none" rx="${Math.max(0, 13 - offset)}" stroke="${stroke}" stroke-width="${weight}"/>`;
+      const corner = path('M2 48V14Q2 2 14 2H48L43 10 37 10 37 21 21 37 10 37 10 43Z', 'url(#brass)', '#422912', 2) +
+        path('M6 35V9L10 6H36L29 12V20L21 29H12Z', '#936035', '#ffdb89', 1.4) +
+        path('M18 8 28 18 18 28 8 18Z', '#ffdc86', '#5c341f', 1.7) + path('M18 13 23 18 18 23 13 18Z', '#346461', '#4d371c', 1.2);
+      const colLabels = repeat(columns, index => `<text x="${88 + index * 100}" y="27">${String.fromCharCode(65 + index)}</text>`);
+      const rowLabels = repeat(rows.length, index => `<text x="20" y="${95 + index * 100}">${index + 1}</text>`);
+      find('#frame').innerHTML = trim(19, '#432614', 38) + trim(5, '#bd8449', 4) + trim(8, '#70411e', 3) + trim(20, '#603e28', 23) +
+        trim(10, '#ae7543', 1.6) + trim(31, '#3e2416', 3) + trim(34, '#deaa5c', 3.6) + trim(36, '#fff0a3', 1.5) + trim(38, '#522f1c', 2.4) +
+        at(0, 0, corner) + at(1276, 0, corner, -1, 1) + at(0, 1076, corner, 1, -1) + at(1276, 1076, corner, -1) +
+        `<g id="coordinates" text-anchor="middle" fill="#ffe5ac" font-size="21" font-family="Georgia,serif" font-weight="bold">${colLabels}${rowLabels}${at(0, 1036, colLabels)}${at(1236, 0, rowLabels)}</g>`;
+    }
+
+    function drawAtlas() {
+      const random = randomSource(492);
+      const ink = '#95632e';
+      const contours = repeat(9, index => {
+        const edge = 'M-20 515Q34 480 80 509C189 575 90 338 215 299S332 274 367 166 519 58 579 22';
+        return at(-index * 13, -index * 21, line(edge, ink, index % 3 ? 1 : 2));
+      });
+      const rose = `<g transform="translate(54 733) rotate(-12)">
+        <circle r="98" stroke="${ink}" fill="none"/><circle r="92" stroke="${ink}" stroke-width="3" fill="none"/>
+        <circle r="70" stroke="${ink}" stroke-width="2" stroke-dasharray="1 4" fill="none"/>
+        ${repeat(16, index => `<g transform="rotate(${index * 22.5})">${at(0, 0, path('M-13-21 0-122 13-21 0 0Z', 'none', ink, 1.6) + path('M0 0V-122L13-21Z', ink), index % 2 ? .45 : index % 4 ? .72 : 1)}</g>`)}
+        <circle r="14" stroke="${ink}" stroke-width="3" fill="#e4c888"/></g>`;
+      const foothills = repeat(34, index => {
+        const crest = line('M0 52 13 38 19 34 29 16 36 12 41 0 53 19 60 22 66 36 79 51M22 32 32 27 35 18 43 19 50 16M39 29 46 24 43 31 51 25 48 35 56 30 51 40 59 33 55 43 63 39 60 46 70 43', ink, 1.6);
+        return at(1180 + random(269), 86 + index * 9, crest, round(.48 + random(.93)));
+      });
+      const woodland = repeat(88, index => at(-45 + random(300), 140 + index * 2.7, line('M0 0V-8M-10-8-5-16-8-16-3-24-5-24 0-34 5-24 3-24 8-16 5-16 10-8Z', ink, 1.6), round(.45 + random(.55))));
+      find('.atlas').innerHTML = `<g fill="none" opacity=".55" stroke-linecap="round" stroke-linejoin="round">${contours}${at(1440, 930, contours, -1)}${foothills}${woodland}${rose}
+        <path d="M-17 873C69 853 11 791 120 758S190 514 60 444 125 288 78 202 29 109 89 43M1401 990C1475 754 1277 830 1376 647S1398 477 1495 433" stroke="${ink}" stroke-width="3" stroke-dasharray="10 10"/>
+        <path d="M0 896 679 143M1440 532 502 900M0 456 700 0M774 900 0 586M1030 900 1440 273" stroke="${ink}" stroke-width=".9"/>
+        ${repeat(55, () => oval(random(1440), random(900), random(1.5), random(1.6), ink))}</g>`;
+    }
+
+    function citadel(colors) {
+      const turret = tower(colors, true);
+      const masonry = '#624f39';
+      const wall = (width, height, count) => path(`M0 0V${-height}${`h${width / count / 2}v5h${width / count / 2}v-5`.repeat(count)}V0Z`, '#fff1c7', masonry, 2) +
+        path(`M0-3H${width}V-14H0Z`, '#d3b687') + line(`M0 ${10 - height}h${width}`, '#ae946c', 2) +
+        repeat(count, index => line(`M${round((index + .45) * width / count)} ${16 - height}v6`, masonry, 2.8));
+      return at(166, 127, turret, .84, 1.04) + at(247, 130, turret, .9, .95) +
+        at(199, 125, turret, 1.26, 1.19) + at(199, 30, pennant(colors), 1.07) +
+        at(159, 141, wall(83, 53, 6)) + at(212, 135, turret, .86, .94) +
+        at(147, 146, wall(107, 33, 8)) + at(141, 144, turret, .88, .89) +
+        at(261, 144, turret, .88, .89) + at(178, 149, wall(46, 44, 4)) +
+        path('M189 149V135A12 12 0 0 1 213 135V149Z', '#77543a', masonry, 2) +
+        path('M192 149V136A9 9 0 0 1 210 136V149Z', '#342e27') +
+        at(174, 149, tower(colors), .78, .93) + at(229, 149, tower(colors), .78, .93) +
+        at(141, 74, pennant(colors), .68) + at(261, 74, pennant(colors), .68) +
+        path('M197 108H206V116L201 121 197 116Z', colors[1], colors[0]);
+    }
+
+    function landscape(code) {
+      const random = randomSource(384);
+      const wet = code === 'R' || code === 'B';
+      const castle = code === 'E' || code === 'H';
+      const clouds = path('M-12 27Q4 15 21 26C32 3 70 4 79 31Q90 23 100 36 122 32 134 43H-12ZM250 54Q256 49 269 48 272 35 288 39C290 16 317 10 330 27Q352 5 372 26 397 16 407 39V54Z', '#fffae4') +
+        path('M0 38Q18 26 33 37 52 27 66 40H88L79 44H0ZM252 57Q283 41 300 50 316 34 338 46 351 38 373 51H409V59Z', '#ebe8ca');
+      const sky = `<rect width="400" height="220" fill="url(#sky)"/>` + oval(113, 59, 26, 26, '#fff8c7') + clouds +
+        line('M104 28H146M71 53H111M304 65H368M242 28H266', '#fffceeaf', 2.5) +
+        line('M82 64Q88 63 91 68 93 62 100 61M109 51Q114 51 116 55 118 52 122 51M286 29Q290 29 292 32 295 27 300 28', '#345965', 1.7);
+      const ranges = path('M0 94 31 71 50 81 95 58 146 90 192 65 259 85 321 61 362 74 400 51V160H0Z', '#8cb5ba') +
+        path('M0 88 45 57 59 75 68 78 96 105 135 73 183 104 246 89 270 102 286 77 311 56 318 63 330 67 386 98 400 92V170H0Z', '#57899b') +
+        path('M15 82 45 57 39 76 28 78 20 93ZM272 99 290 76 311 56 307 79 299 75Z', '#93babb') +
+        path('M28 71 45 57 60 77 48 70 46 75 42 68ZM287 78 311 56 318 63 331 67 346 78 321 72 325 78 309 66 304 74 303 69Z', '#fffadc') +
+        path('M0 84 33 92 64 101 101 92 125 94 167 106 232 97 267 109 310 94 330 99 373 78 400 83V156H0Z', '#447f77');
+      const pines = repeat(100, index => {
+        const left = index * 4.1;
+        const top = 121 + 14 * Math.sin(left / 80) + 8 * Math.sin(left / 32);
+        return at(left, top, path('M-7 0-3-9-6-9-2-18-4-18 0-32 4-18 2-18 6-9 3-9 7 0Z', '#326d60'), round(.43 + random(.58)));
+      });
+      const hills = path('M0 109Q41 101 110 121T270 110Q328 87 400 105V220H0Z', '#52864c') +
+        path('M0 114Q61 103 147 132 225 158 348 112L400 114V220H0Z', '#a2c258') +
+        path('M0 127 76 117 102 123 50 130 25 140ZM400 116 303 122 256 140 361 130Z', '#d9de77') +
+        path('M0 161Q98 119 207 138T400 137V220H0Z', 'url(#meadow)');
+      const grounds = repeat(110, index => oval(random(400), 143 + random(68), random(8), random(1.6), index % 2 ? '#f7e98d88' : '#5c943666'));
+      let focal = '';
+      if (castle) {
+        focal = path('M80 168 105 159 112 143 135 138 231 130 283 143 324 161 281 155 269 161 249 156 179 152 119 162Z', '#877750') +
+          path('M86 165 111 146 164 149 143 156 125 155ZM223 153 236 141 280 143 308 156 261 151Z', '#c6ae79') +
+          citadel(code === 'H' ? blueRoof : redRoof) +
+          path('M194 148H209C202 162 256 155 253 172S165 177 212 220H146C97 171 244 185 231 170S176 162 194 148Z', '#f6da89') +
+          path('M222 164Q233 169 227 175 256 164 222 164M202 182Q133 185 156 210 157 187 202 182', '#cc9b58');
+      } else if (wet) {
+        focal = path('M175 120H209Q274 131 248 137T205 147Q236 157 306 160L370 220H50Q90 163 171 148C190 140 210 137 229 134S178 125 175 120Z', 'url(#water)', '#ffe2a1', 4) +
+          repeat(35, index => at(158 + random(108), 157 + random(50), line('M-7 0Q-2-2 1 0H7', index % 2 ? '#a9efdc' : '#fbfff1', 1.8))) +
+          (code === 'B' ? at(117, 77, stamp('bridge'), 1.67, 1.24) : '');
+      } else if (code === 'M') {
+        focal = stamp('peak', 76, 40, 1.35, 1.3) + stamp('peak', 188, 36, 1.35, 1.3) + stamp('peak', 112, 5, 1.75);
+      } else if (code === 'F') {
+        focal = repeat(12, index => stamp(`fir-${index % 3}`, 95 + (index % 6) * 41 + random(15), 148 + Math.floor(index / 6) * 34, round(1.2 + random(.68))));
+      } else {
+        focal = path('M173 130Q245 131 281 159L256 156Q201 135 173 130Z', '#f4de86') +
+          repeat(45, () => stamp('flower', 72 + random(267), 156 + random(46), round(.35 + random(.66))));
+      }
+      const trees = repeat(18, index => {
+        const left = (index % 2 ? 400 : 0) + (index % 2 ? -1 : 1) * (130 - index * 7.7);
+        return stamp(`fir-${index % 3}`, left, 155 + index * 2 + random(12), round(.46 + index * .091 + random(.42)));
+      });
+      const foreground = path('M0 150Q40 176 91 178 102 171 154 203L190 220H0ZM400 147Q350 188 317 178L281 186 242 220H400Z', '#427a41') +
+        repeat(120, index => {
+          const offset = random(140);
+          const left = index % 2 ? 400 - offset : offset;
+          const top = 168 + offset * .22 + random(33);
+          return stamp(index % 3 ? 'blades' : 'flower', left, top, round(.65 + random(.9)));
+        });
+      find('#landscape').innerHTML = `<g stroke-linejoin="round" stroke-linecap="round">${sky}${ranges}${pines}${hills}${grounds}${focal}${trees}${foreground}</g>`;
+    }
+
+    function buildLegend() {
+      const patch = path('M2 73Q9 55 25 56 38 43 54 53 75 50 82 62 99 65 98 76L82 81 76 86 52 87 42 91 28 85 15 86Z', '#93b84c', '#638331', 2) + oval(51, 67, 39, 12, '#bdd964');
+      const stream = path('M3 73 19 51 43 57 60 42 95 47 99 72 80 70 65 86 20 82Z', '#99b94e', '#608039', 2) +
+        path('M16 79Q51 71 41 60T62 37L92 41Q57 53 68 63T51 92Z', '#4aacca', '#347d9a', 2) +
+        line('M36 81Q56 78 54 72M52 55Q48 46 70 42M58 64L57 61', '#c7fff2', 3) + stamp('stone', 8, 68, .9) + stamp('stone', 68, 73, .8) + stamp('blades', 80, 67, 1.3);
+      const art = {
+        '.': patch + stamp('blades', 43, 69, 2.65) + stamp('blades', 23, 73, 1.24) + stamp('flower', 65, 68, 1.5) + stamp('flower', 73, 71, 1.17) + stamp('blades', 57, 81, .87),
+        F: stamp('forest-0'), M: stamp('mountain-1'), R: at(-8, -17, stream, 1.17),
+        B: path('M17 11H80L88 92H12Z', '#52b5ce') + line('M21 14H36M41 86H61M57 17H74', '#e3ffed', 3) + stamp('bridge'), H: stamp('home')
+      };
+      find('.terrain-list').innerHTML = Object.entries(terrain).map(([kind, info]) =>
+        `<button class="terrain-key" data-kind="${kind}" title="定位${info.name}"><svg viewBox="-8 -4 116 108" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${art[kind]}</svg>${info.name}</button>`).join('');
+    }
+
+    function buildTypeGuide() {
+      find('#advantage-rule').textContent = `兵种克制：箭头左侧攻击右侧时，攻击力 +${advantageBonus}。其他配对无加成。`;
+      find('#type-guide').innerHTML = Object.values(unitTypes).map(stats =>
+        `<span>${stats.role} → ${unitTypes[stats.strongAgainst].role}</span>`).join('');
+    }
+
+    function canWait(unit) {
+      return unit?.side === 'ally' && (unit.waiting ? !order : !unit.acted && order?.unit === unit);
+    }
+
+    function showUnit(tile) {
+      const unit = unitAt(tile);
+      const card = find('#unit-card');
+      card.hidden = !unit;
+      find('.details').classList.toggle('has-unit', !!unit);
+      boardInput.setAttribute('aria-describedby', unit ? 'unit-card' : 'terrain-name coordinate');
+      if (!unit) return;
+      card.dataset.side = unit.side;
+      card.classList.toggle('acted', unit.acted);
+      find('.portrait').innerHTML = stamp(`${unit.side}-${unit.type}`);
+      find('.unit-side').textContent = armies[unit.side].label + (unit.leader ? '主将' : '单位') + (unit.acted ? ' · 已行动' : '');
+      find('#unit-name').textContent = unit.name;
+      find('.unit-role').innerHTML = `${unit.role}<small>Lv.${unit.level}</small>`;
+      const { ratio, color } = healthBar(unit);
+      find('#unit-hp').textContent = `${unit.hp} / ${unit.maxHp}`;
+      find('#hp-meter').style.width = `${ratio * 100}%`;
+      find('#hp-meter').style.backgroundColor = color;
+      const values = { 攻击: unit.atk, 防御: unit.def, 速度: unit.spd, 移动: unit.move, 射程: rangeLabel(unit) };
+      find('.unit-values').innerHTML = Object.entries(values).map(([label, value]) => `<div>${label}<b>${value}</b></div>`).join('');
+      const target = unitTypes[unit.strongAgainst];
+      const threat = Object.values(unitTypes).find(stats => stats.strongAgainst === unit.type);
+      find('.matchups').innerHTML = `<span>克制 <b>${target.role} 攻+${advantageBonus}</b></span><span>受制于 <b>${threat.role}</b></span>`;
+      const info = terrain[tile.kind];
+      find('.unit-terrain').innerHTML = `<b>${tile.label} · ${info.name}</b>移耗 ${info.cost}　防御 ${info.defense ? '+' : ''}${info.defense}%`;
+      find('#wait').hidden = !canWait(unit);
+      find('#wait').textContent = unit.waiting ? '撤销待机' : '待机';
+      find('#unit-status').hidden = canWait(unit);
+      find('#unit-status').textContent = unit.acted ? '已行动' : unit.side === 'enemy' ? '敌方单位' : '查看中';
+    }
+
+    let selected, order, hovered, press;
+    function rangeLabel(unit) {
+      return unit.minRange === unit.maxRange ? unit.minRange : `${unit.minRange}–${unit.maxRange}`;
+    }
+    function rangeCell(tile, attack) {
+      const kind = attack ? 'attack' : 'move';
+      const frame = `<rect class="zone ${kind}-zone" data-tile="${tile.label}" x="4" y="4" width="92" height="92" rx="7"/>`;
+      const mark = attack
+        ? line('M10 30V10H30M70 10H90V30M90 70V90H70M30 90H10V70', '#a9201e', 5)
+        : path('M50 41 59 50 50 59 41 50Z', '#e4feff', '#1566a5', 3);
+      return at(tile.col * 100, tile.row * 100, frame + mark);
+    }
+    function drawRanges() {
+      let markup = '';
+      if (order) {
+        const { unit, routes, destination, direct } = order;
+        const origin = tileOf(unit);
+        const showMoves = unit.side === 'ally' && !direct;
+        if (showMoves) {
+          for (const tile of routes.keys()) if (tile !== origin) markup += rangeCell(tile, false);
+        }
+        const origins = direct ? [origin] : destination ? [destination] : routes.keys();
+        for (const tile of attackRange(unit, origins)) {
+          if (destination || (tile !== origin && !(showMoves && routes.has(tile)))) markup += rangeCell(tile, true);
+        }
+        if (origin !== selected) {
+          markup += at(origin.col * 100, origin.row * 100, '<rect x="3" y="3" width="94" height="94" rx="12" fill="none" stroke="#fff298" stroke-width="6"/>');
+        }
+      }
+      find('#ranges').classList.toggle('preview', !!order?.destination);
+      find('#ranges').innerHTML = markup;
+      drawRoute(order?.destination);
+    }
+    function drawRoute(tile) {
+      const route = order?.routes.get(tile);
+      const layer = find('#route');
+      if (!route?.cost || order.unit.side !== 'ally') {
+        layer.innerHTML = '';
+        return;
+      }
+      const points = route.path.map(step => `${step.col * 100 + 50} ${step.row * 100 + 50}`);
+      const track = `M${points.join('L')}`;
+      const previous = route.path.at(-2);
+      const angle = Math.atan2(tile.row - previous.row, tile.col - previous.col) * 180 / Math.PI;
+      const arrow = path('M24 0-13-21-6 0-13 21Z', '#fff6a2', '#66451d', 5);
+      layer.innerHTML = line(track, '#3f381f', 14) + line(track, '#ffda63', 8) +
+        `<g transform="translate(${points.at(-1)}) rotate(${angle})">${arrow}</g>`;
+    }
+    function showOrder(hoverTile) {
+      const unit = order?.unit;
+      const title = find('#order-title'), note = find('#order-note');
+      const destination = order?.destination;
+      find('#order-icon').setAttribute('href', order?.direct || unit?.side === 'enemy' || unit?.moveOrigin ? '#target' : '#boot');
+      const toggle = find('#toggle-range');
+      toggle.hidden = !unit || !!destination || !!unit.moveOrigin;
+      toggle.setAttribute('aria-pressed', String(!!order?.direct));
+      toggle.textContent = order?.direct ? (unit.side === 'ally' ? '移动范围' : '威胁范围') : '原地射程';
+      const undo = find('#undo-move');
+      undo.hidden = !unit?.moveOrigin || unit.side !== 'ally';
+      undo.disabled = !!unit?.moveOrigin && !!unitAt(unit.moveOrigin);
+      find('#cancel-order').hidden = !unit;
+      find('#confirm-move').hidden = !destination;
+      if (!unit) {
+        title.textContent = `${selected.label} · ${terrain[selected.kind].name}`;
+        note.textContent = unitAt(selected)?.waiting ? '已待机，可在单位卡撤销' : '点选棋子查看行动范围';
+      } else if (order.direct) {
+        title.textContent = `${unit.name} · 射程 ${rangeLabel(unit)} 格`;
+        note.textContent = '红格为原地攻击范围';
+      } else if (unit.side === 'enemy') {
+        title.textContent = `${unit.name} · 敌军威胁`;
+        note.textContent = '红格为敌军移动后可攻击的位置';
+      } else if (destination) {
+        title.textContent = `${unit.name} → ${destination.label} · ${terrain[destination.kind].name}`;
+        note.textContent = `移耗 ${order.routes.get(destination).cost}/${unit.move} · 红框为落点射程`;
+      } else if (unit.moveOrigin) {
+        title.textContent = `${unit.name} · 已移至 ${tileOf(unit).label}`;
+        note.textContent = undo.disabled ? '原位被占，暂不能撤回' : '红框为当前射程，可待机';
+      } else if (order.routes.get(hoverTile)?.cost) {
+        title.textContent = `${unit.name} → ${hoverTile.label} · ${terrain[hoverTile.kind].name}`;
+        note.textContent = `移耗 ${order.routes.get(hoverTile).cost}/${unit.move} · 点选预览射程`;
+      } else {
+        title.textContent = `${unit.name} · ${tileOf(unit).label}　移动力 ${unit.move}`;
+        note.textContent = selected === tileOf(unit) ? (order.routes.size > 1 ? '点蓝格预览路线与落点射程' : '没有可达空格，可原地待机') :
+          unitAt(selected) ? '此处有单位，按回车改选' :
+          selected.kind === 'R' ? '河流不可通行，请从木桥渡河' : '超出移动范围，请改选蓝格';
+      }
+    }
+    function inspect(tile) {
+      const unit = unitAt(tile);
+      order = unit && !unit.acted ? { unit, routes: movementRange(unit) } : null;
+      selectTile(tile);
+    }
+    function cancelOrder() {
+      if (!order) return;
+      if (order.direct || selected !== tileOf(order.unit)) {
+        inspect(tileOf(order.unit));
+        return;
+      }
+      order = null;
+      selectTile(selected);
+    }
+    function chooseTile(tile, browsing = false) {
+      if (!tile) return;
+      if ((!browsing && unitAt(tile)) || order?.unit.side !== 'ally' || order.unit.moveOrigin) {
+        inspect(tile);
+        return;
+      }
+      order.destination = !order.direct && order.routes.get(tile)?.cost ? tile : null;
+      selectTile(tile);
+    }
+    function moveUnit(undo) {
+      if (!order || order.unit.side !== 'ally') return;
+      const { unit, destination } = order;
+      const target = undo ? unit.moveOrigin : destination;
+      if (!target || unit.acted || unit.hp <= 0 || unitAt(target)) return;
+      const route = undo ? null : movementRange(unit).get(target);
+      if (!undo && !route?.cost) return;
+      unit.moveOrigin = undo ? null : tileOf(unit);
+      unit.col = target.col;
+      unit.row = target.row;
+      drawUnits(target);
+      if (route && window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
+        const piece = find(`#units [data-id="${unit.id}"]`);
+        const frames = route.path.map(step => ({ transform: `translate(${step.col * 100}px, ${step.row * 100}px)` }));
+        piece?.animate?.(frames, { duration: Math.min(420, frames.length * 75), easing: 'ease-in-out' });
+      }
+      boardInput.focus({ preventScroll: true });
+    }
+    function selectTile(tile) {
+      if (!tile) return;
+      hovered = null;
+      find('#hover').setAttribute('visibility', 'hidden');
+      const { kind, code, label, col, row } = tile;
+      const info = terrain[kind];
+      find('#cursor').setAttribute('transform', `translate(${col * 100} ${row * 100})`);
+      find('#coordinate').textContent = label;
+      if (selected?.code !== code) {
+        landscape(code);
+        find('#terrain-name').textContent = info.name;
+        find('#description').textContent = code === 'E' ? info.text.replace('我方', '敌方') : info.text;
+        find('.owner').style.display = kind === 'H' ? 'block' : 'none';
+        find('.owner').style.color = code === 'E' ? '#b33d29' : '#265e9b';
+        find('#cost').textContent = info.cost;
+        find('#defense').textContent = info.defense === null ? '—' : `${info.defense ? '+' : ''}${info.defense}%`;
+        document.querySelectorAll('.terrain-key').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.kind === kind)));
+      }
+      selected = tile;
+      showUnit(tile);
+      drawRanges();
+      showOrder();
+    }
+    const boardInput = find('.board-input');
+    function bindAction(selector, action) {
+      const button = find(selector);
+      button.addEventListener('click', event => {
+        if (button.hidden || button.disabled || event.detail > 1) return;
+        action();
+      });
+      button.addEventListener('keydown', event => {
+        if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+      });
+    }
+    bindAction('#toggle-range', () => {
+      order.direct = !order.direct;
+      selectTile(tileOf(order.unit));
+    });
+    bindAction('#cancel-order', () => {
+      cancelOrder();
+      boardInput.focus({ preventScroll: true });
+    });
+    bindAction('#confirm-move', () => moveUnit(false));
+    bindAction('#undo-move', () => moveUnit(true));
+    bindAction('#wait', () => {
+      const unit = unitAt(selected);
+      if (!canWait(unit)) return;
+      unit.waiting = !unit.waiting;
+      unit.acted = unit.waiting;
+      drawUnits();
+    });
+    function tileAt(event) {
+      const bounds = boardInput.getBoundingClientRect();
+      const col = Math.floor((event.clientX - bounds.left) / bounds.width * columns);
+      const row = Math.floor((event.clientY - bounds.top) / bounds.height * rows.length);
+      return rows[row]?.[col] && tiles[row * columns + col];
+    }
+    function showHover(tile) {
+      if (tile === hovered) return;
+      hovered = tile;
+      const hover = find('#hover');
+      hover.setAttribute('visibility', tile && selected !== tile ? 'visible' : 'hidden');
+      if (tile) hover.setAttribute('transform', `translate(${tile.col * 100} ${tile.row * 100})`);
+      if (order?.unit.side === 'ally' && !order.direct && !order.destination) {
+        drawRoute(tile);
+        showOrder(tile);
+      }
+    }
+    boardInput.addEventListener('pointerdown', event => {
+      press = {
+        tile: tileAt(event), left: event.clientX, top: event.clientY,
+        blocked: event.isPrimary === false || event.button > 0
+      };
+    });
+    boardInput.addEventListener('pointermove', event => {
+      if (press && Math.hypot(event.clientX - press.left, event.clientY - press.top) > 10) press.blocked = true;
+      if (event.pointerType !== 'touch') showHover(tileAt(event));
+    });
+    boardInput.addEventListener('pointercancel', () => {
+      if (press) press.blocked = true;
+      showHover(null);
+    });
+    boardInput.addEventListener('pointerleave', () => showHover(null));
+    boardInput.addEventListener('click', event => {
+      const tile = tileAt(event);
+      const start = press;
+      press = null;
+      if (!tile || event.detail > 1 || event.button > 0 || start?.blocked || (start && start.tile !== tile)) return;
+      chooseTile(tile);
+    });
+    boardInput.addEventListener('contextmenu', event => {
+      event.preventDefault();
+      cancelOrder();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !order || find('#guide').open || find('#settings').open) return;
+      event.preventDefault();
+      if (!event.repeat) cancelOrder();
+    });
+    boardInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (order?.destination) moveUnit(false);
+        else chooseTile(selected);
+        return;
+      }
+      const changes = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+      if (!Object.hasOwn(changes, event.key)) return;
+      event.preventDefault();
+      const [across, down] = changes[event.key];
+      const col = selected.col + across, row = selected.row + down;
+      if (rows[row]?.[col]) chooseTile(tiles[row * columns + col], true);
+    });
+    find('.terrain-list').addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      const matches = tiles.filter(tile => tile.kind === button.dataset.kind);
+      order = null;
+      selectTile(matches.find(tile => tile.index > selected.index) || matches[0]);
+    });
+    document.querySelectorAll('[data-dialog]').forEach(button => {
+      const modal = document.getElementById(button.dataset.dialog);
+      button.addEventListener('click', () => modal.showModal());
+      modal.querySelector('button').addEventListener('click', () => modal.close());
+      modal.addEventListener('click', event => { if (event.target === modal) modal.close(); });
+    });
+    find('#grid-toggle').addEventListener('change', event => find('.board').classList.toggle('no-grid', !event.target.checked));
+    find('#coord-toggle').addEventListener('change', event => find('.board').classList.toggle('no-coords', !event.target.checked));
+    makeArt();
+    makeUnitArt();
+    drawAtlas();
+    drawField();
+    drawUnits();
+    drawFrame();
+    buildLegend();
+    buildTypeGuide();
+    const leader = units.find(unit => unit.side === 'ally' && unit.leader);
+    inspect(tileOf(leader));
+  </script>
+</body>
+</html>
