@@ -392,6 +392,21 @@ nav [data-open="crew"]{position:relative}
 .stormPlan .spread{flex-wrap:wrap}.stormPlan h3{color:#783721}.stormPlan p{line-height:1.48;color:#725044}.stormPlan small{line-height:1.5}.stormPlan strong{color:#156150}.stormPlan .choice{border-top:1px dashed #dda66d;display:grid;gap:5px;padding-top:8px}.stormPlan .choice:first-child{border:0;padding:0}.stormPlan .spread>b{font-size:14px;color:#993f30}
 .stormGrid{display:grid;grid-template-columns:1.5fr repeat(3,1fr);text-align:center;align-items:center;gap:5px 2px;font-size:14px}.stormGrid :nth-child(4n+1){text-align:left}.stormGrid b{color:#a1422d}.stormGrid small{font-size:12px}.stormGrid strong{color:#126355}.stormPlan .track{width:100%;height:9px;background:#f8dfb9}.stormPlan .track i{background:#319582}
 @media(max-width:359px){.stormTop>div{padding-left:10px}.stormCard h3{font-size:20px}.stormCard small,.stormTrack div{font-size:12px}.stormCard strong{font-size:13px}.stormLink svg{width:47px}.stormPlan{padding:9px}.stormGrid{font-size:13px}}
+#inside .guildLink{color:#ffe6ac;background:linear-gradient(105deg,#5d263a,#9d3940);border-color:#602137;justify-content:space-between;box-shadow:inset 0 2px #da7858,0 2px #562439;gap:4px}
+.guildLink span{font-size:13px;color:#ffebbc}.guildLink span:first-child{font-size:15px}.guildLink strong{color:#fff7d0}
+.guildSky{background:radial-gradient(ellipse at 85% 0%,#733f52,transparent 65%),linear-gradient(#222339,#184953);border:2px solid #442538;border-radius:15px;color:#ffedbc;padding:10px;display:grid;gap:7px;box-shadow:inset 0 2px #988270}
+.guildSky .spread{flex-wrap:wrap;font-size:13px}.guildSky .spread b{color:#99f0d6}.guildSky small{font-size:13px;line-height:1.5}.guildSky strong{font-size:16px;color:#ffdb87}
+.guildRow,.guildStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.guildRow button{display:grid;min-width:0;gap:2px;line-height:1.25;background:#17192d77;border:1.5px solid #efcb9952;border-radius:10px;color:#fff4d3;font-size:15px;padding:3px 0 6px}
+.guildRow svg{width:100%;max-height:87px;display:block;margin:auto}.guildRow button[aria-pressed=true]{border-color:#ffdc83;background:#ffdb8530;box-shadow:inset 0 0 0 1px #ffdc83}.guildRow small{color:#97ecd7;font-size:12px}.guildRow button[aria-pressed=true] small{color:#ffdb83}
+.guildPaper{border:2px solid #dfa45e}.guildPaper .spread{flex-wrap:wrap;font-size:14px}.guildPaper p{color:#774735;line-height:1.5}.guildPaper small{line-height:1.5;color:#895032}.guildPaper strong,.guildPaper h3{color:#166453}.guildPaper hr{margin:0;border:0;border-top:1px dashed #d4a063}
+.guildTerms{display:grid;gap:5px;border-radius:10px;background:#fbe7bc;padding:9px;font-size:14px;line-height:1.45}
+.guildPass{background:linear-gradient(100deg,#bde7c8,#e4f3cf);border-radius:9px;display:grid;grid-template-columns:minmax(0,1fr) auto;color:#19534d;align-items:center;border:1px solid #5b9a84;font-size:14px}
+.guildPass div{padding:8px}.guildPass small{display:block;color:#2c5a52;font-size:12px}.guildPass>b{border-left:2px dashed #539581;padding:9px;display:grid;text-align:center;gap:2px;font-size:17px}.guildPass b small{font-size:12px}
+.guildStats{text-align:center}.guildStats div{display:grid;gap:1px;border-radius:9px;background:#f9e8c2;padding:6px 1px}.guildStats b{font:900 18px/1.2 Arial;color:#7e342d}.guildStats small{font-size:12px}
+.guildMeter{background:#ebc89b;height:8px;border-radius:6px;overflow:hidden}.guildMeter i{display:block;height:100%;background:linear-gradient(90deg,#23867a,#5ab78b);border-radius:6px}
+.guildTrouble{background:#ffe6ca;border:2px solid #b24432}.guildTrouble h3,.guildTrouble strong{color:#a13729}.guildTrouble button{justify-content:space-between;flex-wrap:wrap}.guildTrouble button small{color:#753321}
+.guildBill{background:#fff4d7}.guildBill .spread>b{color:#942e33}.guildBill .spread>strong{font-size:18px;font-variant-numeric:tabular-nums}
+@media(max-width:370px){.guildSky{padding:8px}.guildSky .spread,.guildSky small,.guildLink span,.guildPaper small{font-size:12px}.guildRow button{font-size:13px}.guildRow svg{max-height:66px}.guildPass div,.guildPass>b{padding:6px}.guildPaper .spread,.guildPass,.guildTerms{font-size:13px}#inside .guildTrouble button{padding:5px 6px;gap:3px}}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
@@ -824,7 +839,13 @@ const Market=(()=>{
   const vendor=owner=>({owner,capital:180,booths:1,tier:0,dish:0,age:0,move:0,profit:0});
   const contestState=()=>({vendors:shops.map(()=>vendor(0)),turn:-1,mode:0,elapsed:0,lost:0,saved:0,totalLost:0,totalSaved:0,history:[]});
   const brandState=()=>({reviewed:-1,declined:0,live:[],archive:[],books:partners.map(()=>({signed:0,lost:0,trained:0,cuts:[0,0,0]}))});
-  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),contest:contestState(),civic:civicState(),brand:brandState(),activity:activityState(),hiring:hiringDesk(),storm:stormRecord()});
+  const neighbors=[
+    {name:'听雨茶馆',host:'陈掌柜',mark:'茶',pass:'续杯券',line:'下工来碗热茶，帮我把歇脚的客人招待好。',kinds:[1,4],theme:2,task:'收下四星以上好评',goal:6,fee:48,bonus:86},
+    {name:'折页书店',host:'小萤',mark:'书',pass:'藏书票',line:'看完绘本再来吃，两个人分着吃才香。',kinds:[0,6],theme:1,task:'卖出双份或跨摊套餐',goal:4,fee:52,bonus:98},
+    {name:'花影戏院',host:'郁班主',mark:'戏',pass:'看台票',line:'散场人多，凭票来吃宵夜，别让客人等跑了！',kinds:[2,5],theme:0,task:'接待到店客人',goal:9,fee:60,bonus:112}
+  ];
+  const guildState=()=>({trust:neighbors.map(()=>0),book:null,last:null});
+  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),contest:contestState(),civic:civicState(),brand:brandState(),activity:activityState(),hiring:hiringDesk(),storm:stormRecord(),guild:guildState()});
   function remember(game,index,kind,stars){
     const guest=game.lane.book[index];
     if(kind!==patrons[index][1])return;
@@ -1632,6 +1653,85 @@ const Market=(()=>{
     }
     return {sky,weather,flow,recovery,rate:flow*weather*recovery}
   }
+  const guildSpan=180,printFee=48,peaceFee=32,passLimit=12;
+  const guildDispute=book=>!!book&&book.other>=0&&book.inbound>=3&&!book.ruling;
+  function guildTask(id,stalls){
+    const shop=neighbors[id],scale=[1,1,1,3,7,12][stalls];
+    return {goal:shop.goal*scale,send:4*scale,bonus:shop.bonus+16*Math.max(0,stalls-2)}
+  }
+  function guildSeat(trust,id,night){
+    const others=trust.map((value,index)=>value&&index!==id?index:-1).filter(index=>index>=0);
+    return others.length?others[night%others.length]:-1
+  }
+  function guildOffer(game,id){
+    const {trust,book,last}=game.lane.guild,night=nightIndex(game),shop=neighbors[id];
+    const other=guildSeat(trust,id,night),rank=brandRank(game,game.seconds).level;
+    const block=openCount(game)<2?'再开一摊后可结盟':book?'本街正在互推':!trust[id]?'先与'+shop.name+'结盟':last?.night===night?'本夜已办过互推':'';
+    return {shop,night,other,rank,block,reach:4+trust[id]*2+(other>=0?2:0),theme:activityCurrent(game)?.type===shop.theme}
+  }
+  function guildAct(game,action,id,night,district){
+    if(district!==game.district||!integer(id,0,neighbors.length-1)||openCount(game)<2)return false;
+    const guild=game.lane.guild,{trust,book}=guild;
+    if(book){
+      const ruling=['host','share','back'].indexOf(action)+1;
+      if(!ruling||!guildDispute(book)||book.id!==id||night!==book.night||game.seconds>=book.start+guildSpan)return false;
+      if(ruling===1){if(game.coins<peaceFee)return false;pay(game,'promo',peaceFee)}
+      book.ruling=ruling;
+      trust[book.other]=clamp(trust[book.other]+(ruling===3?-1:1),1,4);
+      return true
+    }
+    const offer=guildOffer(game,id);
+    if(night!==offer.night)return false;
+    if(action==='join'){
+      if(trust[id]||game.coins<offer.shop.fee)return false;
+      pay(game,'promo',offer.shop.fee);trust[id]=1;return true
+    }
+    const pass=action==='pass';
+    if(offer.block||!pass&&action!=='link'||pass&&game.coins<printFee)return false;
+    if(pass)pay(game,'promo',printFee);
+    guild.book={id,night,start:game.seconds,other:offer.other,rank:offer.rank,stalls:openCount(game),pass,ruling:0,inbound:0,outbound:0,issued:0,redeemed:0,done:0,festive:0};
+    return true
+  }
+  function guildShare(book){
+    const {goal,send,bonus}=guildTask(book.id,book.stalls),conflict=guildDispute(book);
+    const success=book.done>=goal&&book.outbound>=send&&!conflict;
+    const credits=[Math.min(12,book.inbound)*4,Math.min(12,book.outbound)*3,book.redeemed*12,Math.min(12,book.festive)*3,success?bonus:0];
+    const pool=credits.reduce((sum,value)=>sum+value,0);
+    const rate=conflict?0:50+book.rank*5+(book.other>=0?10:0)-(book.ruling===2?10:0);
+    const amount=Math.floor(pool*rate/100),paid=(book.pass?printFee:0)+(book.ruling===1?peaceFee:0);
+    return {success,pool,credits,rate,amount,paid,net:amount-paid}
+  }
+  function closeGuild(game){
+    const guild=game.lane.guild,{book,trust}=guild;
+    if(!book||game.seconds<book.start+guildSpan)return;
+    const {success,amount}=guildShare(book);
+    if(amount)receiveCash(game,'rewards',amount);
+    trust[book.id]=clamp(trust[book.id]+(success?1:guildDispute(book)?-1:0),1,4);
+    for(const shop of game.shops)for(const order of shop.tickets)delete order.stub;
+    guild.last=book;guild.book=null
+  }
+  function guildReach(game,book=game.lane.guild.book){
+    if(!book||game.offHours||guildDispute(book))return 0;
+    const theme=activityCurrent(game)?.type===neighbors[book.id].theme;
+    return 4+game.lane.guild.trust[book.id]*2+(book.other>=0&&book.ruling!==3?2:0)+(theme?6:0)+(book.ruling===1?4:0)
+  }
+  function issueStub(game,order){
+    const book=game.lane.guild.book;
+    if(!book||guildDispute(book))return;
+    const shop=neighbors[book.id],match=shop.kinds.includes(order.kind);
+    const number=match&&book.pass&&book.issued<passLimit?++book.issued:0;
+    if(number)order.quote=Math.max(1,order.quote-1);
+    order.stub={night:book.night,number,theme:match&&activityCurrent(game)?.type===shop.theme}
+  }
+  function guildSale(game,stub,kind,stars,portions){
+    const book=game.lane.guild.book;
+    if(!book||book.night!==stub.night)return;
+    if(!neighbors[book.id].kinds.includes(kind)){book.outbound++;return}
+    book.inbound++;
+    if(stub.number)book.redeemed++;
+    if(stub.theme)book.festive++;
+    if([stars>=4,portions>1,true][book.id])book.done++
+  }
   const opposite=[3,2,1,0,5,4,7,6];
   const termFans=[0,6,1,7,2,3,7,1,2,5,0,6,4,3,5,0,2,7,4,2,5,6,1,4];
   const focusTime=90;
@@ -1649,10 +1749,12 @@ const Market=(()=>{
   }
   function audience(game,index,focus=game.shops[index].audience.focus){
     const base=mix(game),fan=seasonalFan(game,index);
-    if(focus<0&&fan<0)return {base,weights:base,total:100,fan,focus};
+    const book=game.lane.guild.book,bonus=book?guildReach(game,book):0;
+    if(focus<0&&fan<0&&!bonus)return {base,weights:base,total:100,fan,focus};
     const weights=base.map((weight,kind)=>{
       const reach=focus<0?1:kind===focus?1.7:opposite[focus]===kind?0.5:0.88;
-      return weight*(kind===fan?1.35:1)*reach
+      const extra=bonus&&neighbors[book.id].kinds.includes(kind)?bonus/2:0;
+      return (weight+extra)*(kind===fan?1.35:1)*reach
     });
     return {base,weights,total:weights.reduce((sum,weight)=>sum+weight,0),fan,focus}
   }
@@ -1960,7 +2062,7 @@ const Market=(()=>{
   }
   function sell(game,index,perfect,manual,managed=false){
     const shop=game.shops[index],amount=shop.queue.shift();
-    const {quote,kind,side,left,limit,special,regular,custom,term,dish,bonus}=shop.tickets.shift();
+    const {quote,kind,side,left,limit,special,regular,custom,term,dish,bonus,stub}=shop.tickets.shift();
     const favorite=!game.shops[4].level||special||term!==undefined||side!==undefined||guests[kind].taste[index]>=93;
     let stars=perfect||favorite&&left>=limit*.5?5:left>=limit*.2?4:3;
     if(lit(game)){
@@ -1998,6 +2100,7 @@ const Market=(()=>{
     if(perfect)game.perfect++;
     if(manual)game.manual++;
     relaySale(game,index);
+    if(stub)guildSale(game,stub,kind,stars,amount+Number(side!==undefined));
     noteSale(game,amount+Number(side!==undefined),coins,index);
     credit(game,coins,game.district,managed);return {index,coins,perfect,amount,manual,kind,side,stars,special,regular,custom,term,dish,bonus,sealed,prize,district:game.district,managed,photo}
   }
@@ -2067,6 +2170,7 @@ const Market=(()=>{
     }
   }
   function serveStreet(game,elapsed,random,onSale,onLeave,managed){
+    if(game.lane.guild.book)closeGuild(game);
     const state=storm(game);
     if(state.closed){if(game.tour.run)welcomeTour(game);return}
     if(state.cover===2&&game.seconds>=state.end)elapsed-=Math.max(0,Math.min(30,state.end-game.seconds+elapsed));
@@ -2105,7 +2209,7 @@ const Market=(()=>{
             else if(profile.fan>=0&&random()<(profile.fan===kind?0.65:0.45))enqueue(game,index,1,kind,null,false,calendar(game));
             else if(offer.ready&&random()<.32)enqueue(game,index,1,kind,offer);
             else enqueue(game,index,random()<guests[kind].pair?2:1,kind);
-            if(shop.queue.length>before)shop.audience.joined[kind]++
+            if(shop.queue.length>before){shop.audience.joined[kind]++;issueStub(game,shop.tickets.at(-1))}
           }
         }
       }
@@ -2118,7 +2222,7 @@ const Market=(()=>{
   }
   const storageKey='alley-lights:1';
   function save(game,storage,now=Date.now()){
-    storage.setItem(storageKey,JSON.stringify({stamp:now,streetVersion:18,game}))
+    storage.setItem(storageKey,JSON.stringify({stamp:now,streetVersion:19,game}))
   }
   function offline(game,absence){
     const time=clamp(Math.floor(absence),0,14400);
@@ -2391,6 +2495,32 @@ const Market=(()=>{
       return integer(lost,0,limit)&&lost<=shop.waste-shop.expired-shop.roadLoss
     })
   }
+  function validGuild(street,seconds){
+    const guild=street.lane.guild;
+    if(!guild||!Array.isArray(guild.trust)||guild.trust.length!==neighbors.length||
+      !guild.trust.every(level=>integer(level,0,openCount(street)>=2?4:0)))return false;
+    const {book,last,trust}=guild;
+    function validBook(deal,closed){
+      if(deal===null)return true;
+      const {night,start,id,other,rank,pass,ruling,inbound,outbound,issued,redeemed,done,festive}=deal;
+      return nonnegative(start)&&start<=seconds&&night===Math.floor(start/nightLength)&&closed===(start+guildSpan<=seconds)&&
+        integer(id,0,2)&&trust[id]&&integer(other,-1,2)&&other!==id&&(other<0||trust[other])&&integer(deal.stalls,2,openCount(street))&&integer(rank,0,Math.min(3,deal.stalls-2))&&
+        typeof pass==='boolean'&&integer(ruling,0,other>=0&&inbound>=3?3:0)&&integer(inbound,0,10000)&&integer(outbound,0,10000)&&
+        integer(issued,0,pass?passLimit:0)&&integer(redeemed,0,Math.min(inbound,issued))&&(!pass||issued===passLimit||redeemed===inbound)&&
+        integer(done,0,inbound)&&(id!==2||done===inbound)&&integer(festive,0,inbound)
+    }
+    if(!validBook(last,true)||!validBook(book,false)||book&&last&&(book.night<=last.night||book.start<last.start+guildSpan))return false;
+    if(book&&book.other!==guildSeat(trust,book.id,book.night))return false;
+    const numbers=new Set();
+    for(const shop of street.shops)for(const order of shop.tickets??[]){
+      const stub=order?.stub;if(stub===undefined)continue;
+      if(!book||!shop.level||!validTicket(order)||!integer(order.kind,0,guests.length-1)||stub.night!==book.night||typeof stub.theme!=='boolean')return false;
+      const match=neighbors[book.id].kinds.includes(order.kind);
+      if(!integer(stub.number,0,match?book.issued:0)||!match&&stub.theme||match&&book.pass&&!stub.number&&book.issued<passLimit)return false;
+      if(stub.number){if(numbers.has(stub.number))return false;numbers.add(stub.number)}
+    }
+    return !book||numbers.size+book.redeemed<=book.issued
+  }
   function validStreet(game,seconds=game.seconds){
     const book=game.lane.book;
     if(book.filter(guest=>guest.prepared).length>1)return false;
@@ -2413,7 +2543,7 @@ const Market=(()=>{
     const clean=game.lane.hygiene;
     if(!clean||!nonnegative(clean.score)||clean.score>100||!integer(clean.checks,0,Number.MAX_SAFE_INTEGER)||!integer(clean.violations,0,clean.checks)||!nonnegative(clean.last)||!nonnegative(clean.next)||!integer(clean.fine,0,Number.MAX_SAFE_INTEGER)||!integer(clean.remediated,0,Number.MAX_SAFE_INTEGER)||typeof clean.notice!=='string'||!nonnegative(clean.penaltyUntil))return false;
     if(!Array.isArray(game.shops)||game.shops.length!==5||!integer(game.active,0,4)||!game.shops[game.active]?.level)return false;
-    if(!validActivity(game,seconds)||!validStorm(game,seconds))return false;
+    if(!validActivity(game,seconds)||!validStorm(game,seconds)||!validGuild(game,seconds))return false;
     if(!integer(game.featured,-1,4)||game.featured>=0&&!game.shops[game.featured].level)return false;
     const {owned,theme,listed,served}=game.lane.calendar;
     if(!Array.isArray(owned)||owned.length!==4||!owned.every(flag=>typeof flag==='boolean')||!integer(theme,-1,3)||theme>=0&&!owned[theme])return false;
@@ -2473,6 +2603,7 @@ const Market=(()=>{
         if(!game.shops[game.active]?.level)game.active=0;
         if(!game.shops[game.featured]?.level)game.featured=-1;
         for(const shop of game.shops)shop.audience=guestLog();
+        game.lane.guild=guildState();
         const keepHere=validStreet(game);
         for(const [index,shop] of parked.shops.entries()){
           if(!keepHere){shop.queue=game.shops[index].queue;shop.tickets=game.shops[index].tickets}
@@ -2488,7 +2619,7 @@ const Market=(()=>{
           const now=game.branch||district===game.district?game.seconds:0;
           if(shop.stock)shop.lots.push({qty:shop.stock,until:now+life({...shop,cold:shop.cold??0},index)})
         }
-      }else if(![7,8,9,10,11,12,13,14,15,16,17,18].includes(data.streetVersion)||data.game.trade===undefined||data.game.invoice===undefined)return empty;
+      }else if(!integer(data.streetVersion,7,19)||data.game.trade===undefined||data.game.invoice===undefined)return empty;
       if((data.streetVersion??0)<14){
         game.tour=tourState();
         for(const street of game.streetStates)for(const shop of street.shops)shop.samples=shop.roadLoss=shop.fares=0
@@ -2517,7 +2648,7 @@ const Market=(()=>{
         street.lane.book??=guestBook();
         street.lane.book=street.lane.book.map((guest,index)=>({...guestBook()[index],...guest}))
         const lane=street.lane;
-        street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),storm:data.streetVersion>=18?lane.storm:stormRecord()};
+        street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState()};
         if(street===game.streetStates[game.district])game.lane=street.lane
       }
       if(data.game.accounts===undefined)game.accounts=accounts(game);
@@ -2554,6 +2685,7 @@ const Market=(()=>{
     Object.assign(game,fresh(),keep,{lastTap:-1,lastCall:-1,chain:0,cooldown:0,pending:0,lastStory:0,outcome:null});initStreetStates(game);game.finance=newFinance(game);return true
   }
   return {recruits,hiringPeriod,batchAt,referral,identity,staffName,vacancies,caseCard,interview,tryShift,trialLength,trialPay,expires,releaseVisit,offerTerms,offerRates,wageRisk,propose,
+    neighbors,guildSpan,printFee,peaceFee,passLimit,guildDispute,guildTask,guildOffer,guildAct,guildShare,guildReach,
     storm,stormWindow,prepareStorm,stormLoss,stormRate,returnRate,stormBatch,
     position,focusTime,opposite,termFans,timetable,audienceSource,audience,patience,affinityFor,
     newFinance,financeLimit,financeReport,cashOutlook,validFinance,tourStops,tourGap,tourOffer,tourResult,dispatchTour,styles,slots,setPerks,ensemble,fitting,furnish,seatTime,photoStatus,photoGap,exposure,reachTime,
@@ -3677,6 +3809,10 @@ function bubble(amount,progress){
   }else if(order.dish!==undefined){
     serving(-30,-18,.58);text('×'+amount,26,-20,21,'#612b2d');text(Market.cookbooks[active][2][order.dish],0,3,15,'#26665f')
   }else{serving(-23,-11,.83);text('×'+amount,29,-8,30,'#612b2d',null,'900')}
+  if(order.stub?.number){
+    move(-55,-38,1,-.18);rect(-15,-13,54,24,'#216966',6,ink,2);
+    text('联票'+order.stub.number,12,-1,14,'#fff6b5');back()
+  }
   if(progress){rect(-44,13,88,7,ink,4);rect(-43,14,86*progress,5,'#ff9d1c',3)}back()
 }
 const scenery=document.createElement('canvas');
@@ -4577,6 +4713,118 @@ function updateStorm(){
     return shop.level?`<span>${Market.shops[index][0]}</span><span>${Market.reserved(shop)}</span><strong>${Market.available(shop)}</strong><b>${lost}</b>`:''
   }).join('')
 }
+titles.guild=['街区商户联盟','shop'];
+let guildChoice=0;
+function guildFacade(id){
+  const [paint,light,awning]=[['#22857a','#8cdbad','#185853'],['#4c699e','#a4d7f3','#3a416c'],['#c43b44','#ffac63','#782547']][id];
+  const fronts=[
+    `<path d="M33 67h42l-6 13H39z" fill="#67b89c"/><path d="M39 62q-2 19 15 19t15-19z" fill="#fff9cd"/><path d="M42 69q12 7 24 0M35 81h38" stroke="#247472"/>
+     <path d="M46 59q-5-4 0-9m9 9q6-5 1-9m8 9q-4-4 0-7" stroke="#fffbd8" fill="none"/><path d="M24 74q-10-10 1-20 9 11-1 20m60 0q-9-9 0-20 10 11 0 20" fill="#418d61"/>`,
+    `<path d="M24 57h10v20H24zm50-2h7v22h-7z" fill="#ca5354"/><path d="M18 54h6v23h-6zm64 6 6-2 5 17-6 2z" fill="#568575"/>
+     <path d="M34 58q10-4 20 3 10-7 20-3v20q-11-3-20 4-9-7-20-4z" fill="#fffbd9"/><path d="M54 61v21m-15-17 10 2m-10 4 10 2m10-6 10-2m-10 8 10-2" stroke="#a66f59"/>`,
+    `<path d="M16 44h76v38H16z" fill="#6d334b"/><path d="M14 45q40 26 80 0v37H78l4-17q-11 2-28-11-17 13-28 11l4 17H14z" fill="#ed4b43"/>
+     <path d="M39 69q0-14 15-9 15-5 15 9l-6 10H45z" fill="#ffefb6"/><path d="m46 67 5 3m11-3-5 3m-5 5h4" stroke="#733144"/><path d="M21 64h8m50 0h8" stroke="#ffce64"/>`
+  ];
+  const lamps=[12,96].map(center=>`<g transform="translate(${center} 0)"><path d="M0 37v27" stroke="#ffc762"/><rect x="-6" y="42" width="12" height="17" rx="5" fill="#fb6841"/><path d="M0 46v9" stroke="#ffda65"/></g>`).join('');
+  return `<svg viewBox="0 0 108 92" aria-hidden="true" stroke="#482536" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="54" cy="86" rx="49" ry="4" fill="#180f25" opacity=".65"/><path d="M13 34h82v49H13z" fill="${paint}"/><path d="M18 44h72v36H18z" fill="#ffba54"/>
+    <path d="M32 45h44v35H32z" fill="#ffdf85"/><path d="M11 81h86v5H11z" fill="#d17a46"/>${fronts[id]}
+    <path d="M7 36h94l-4 9H11z" fill="${awning}"/><path d="M3 26q18 2 26-13h50q8 15 26 13l-7 12H10z" fill="${paint}"/>
+    <path d="M9 32h90M24 22l-6 9m15-15-6 15m48-15 6 15m3-9 6 9" stroke="${light}" fill="none"/>
+    <path d="M24 12h60M21 9l3 3m60 0 3-3" stroke="#ffd897"/>${lamps}
+    <rect x="38" y="8" width="32" height="34" rx="6" fill="#ffde8c"/><rect x="41" y="11" width="26" height="28" rx="4" fill="${awning}" stroke="none"/>
+    <text x="54" y="32" font-size="21" font-family="serif" font-weight="900" text-anchor="middle" fill="#ffedbd" stroke="none">${Market.neighbors[id].mark}</text></svg>`
+}
+function guildLabel(){
+  const {book,last,trust}=game.lane.guild;
+  if(Market.guildDispute(book))return '争位待调解';
+  if(book)return Market.neighbors[book.id].mark+' · '+guildLeft(book)+' 秒';
+  if(last?.night===Market.nightIndex(game))return '分红 '+Market.guildShare(last).amount+' 金';
+  return trust.some(Boolean)?'今夜可互推':'茶馆 · 书店 · 戏院'
+}
+const guildLeft=book=>Math.ceil(book.start+Market.guildSpan-game.seconds);
+const guildLink=()=>button(`<span>街区商户联盟</span><span>${guildLabel()}　›</span>`,'guild',game.active,false,'soft guildLink');
+const guildKinds=shop=>shop.kinds.map(kind=>Market.guests[kind].name).join('、');
+function guildStreet(){
+  const {trust,book}=game.lane.guild;
+  const row=Market.neighbors.map((shop,id)=>`<button data-do="guildPick" data-index="${id}" aria-pressed="${guildChoice===id}">${guildFacade(id)}${shop.name}<small>${book?.id===id?'主推':book?.other===id?'同席':trust[id]?'情谊':'未结盟'}${trust[id]?' '+trust[id]+'/4':''}</small></button>`).join('');
+  return `<section class="guildSky" id="guildSky" data-street="${game.district}" data-night="${book?.night??Market.nightIndex(game)}" data-state="${guildKey()}">
+    <div class="spread"><strong>${Market.districts[game.district]} · 第 ${Market.nightIndex(game)+1} 夜</strong><b>${book?'<span id="guildClock"></span>':'点店面看夜约'}</b></div>
+    <div class="guildRow">${row}</div></section>`
+}
+function guildInvite(id){
+  const {book,trust}=game.lane.guild,{shop,other,rank,block,reach,theme}=Market.guildOffer(game,id);
+  const task=Market.guildTask(id,Market.openCount(game));
+  const invited=trust[id],fee=shop.fee,locked=Market.openCount(game)<2;
+  const join=button(locked?'再开一摊后可结盟':`与${shop.name}结盟 · ${fee} 金`,'guildjoin',id,locked||game.coins<fee);
+  const pact=block?note(block+'，暂不可开新约。'):`<div class="duo">${button('免费互推','guildlink',id,false,'soft')}${button(`联票 ${Market.printFee} 金`,'guildpass',id,game.coins<Market.printFee)}</div>`;
+  return `<section class="entry guildPaper"><div class="spread"><h3>${shop.name} · ${shop.host}</h3><b class="badge">${Market.activityTypes[shop.theme].name}${theme?'联动中':'搭档'}</b></div>
+    <p>“${shop.line}”</p><div class="guildTerms"><strong>主招${guildKinds(shop)} · 其余客人荐回邻店</strong>
+    <span>${shop.task} ${task.goal} 组，再回荐 ${task.send} 组，公账加 ${task.bonus} 金。目标按开场摊数锁定。</span></div>
+    <div class="guildPass"><div><strong>小吃 ＋ ${shop.pass}</strong><small>前 ${Market.passLimit} 组目标新单每份减 1 金<br>成交核票，每组入公账 12 金</small></div><b>联票<small>印制 ${Market.printFee} 金</small></b></div>
+    ${book?'':invited?pact:join}
+    <small>${book?'本场结束后才能签约。':!invited?'仅付一次盟金，长驻本街。结盟后再选免费互推或付费联票。':`新约 ${Market.guildSpan} 秒 · 来客权重 +${reach+(theme?6:0)} · 我方分 ${50+rank*5+(other>=0?10:0)}%`}</small>
+    ${!book&&other>=0?`<small>${Market.neighbors[other].name}同席，分成多 10 点；第 3 组目标客成交时会争海报位，须调解才能分红。</small>`:''}</section>`
+}
+function guildConflict(book){
+  const main=Market.neighbors[book.id],other=Market.neighbors[book.other];
+  return `<section class="entry guildPaper guildTrouble"><div class="spread"><h3>海报抢位 · 待调解</h3><b>分红暂停</b></div>
+    <p>${other.host}：“说好一起引客，怎么只挂了${main.name}的招牌？”</p>
+    <small>新客暂停互推，已发票照常核销。到期未调解，本场不分红，主推店情谊 −1。</small>
+    ${button(`加印双招牌 <small>${Market.peaceFee} 金 · 权重 +4</small>`,'guildhost',book.id,game.coins<Market.peaceFee)}
+    ${button('轮流挂 <small>免费 · 分成 −10 点</small>','guildshare',book.id,false,'soft')}
+    ${button('保主位 <small>免费 · 权重 −2</small>','guildback',book.id,false,'soft')}
+    <small>前两项让${other.name}情谊 +1，保主位则 −1。情谊在 1 至 4 之间。</small></section>`
+}
+function guildReceipt(book,closed){
+  const shop=Market.neighbors[book.id],share=Market.guildShare(book),issue=Market.guildDispute(book);
+  const status=issue?closed?'争位未解':'暂停分红':share.success?'任务达成':closed?'未达标':'进行中';
+  const task=Market.guildTask(book.id,book.stalls);
+  const meters=[[shop.task,book.done,task.goal],['向邻店回荐',book.outbound,task.send]].map(([name,count,goal])=>
+    `<div class="spread"><span>${name}</span><strong>${Math.min(goal,count)} / ${goal} 组</strong></div><div class="guildMeter"><i style="width:${Math.min(100,count/goal*100)}%"></i></div>`).join('');
+  const money=share.net>=0?'+'+share.net:share.net;
+  return `<section class="entry guildPaper guildBill"><div class="spread"><h3>${closed?'第 '+(book.night+1)+' 夜结单':shop.name} · ${book.pass?'联合套票':'免费互推'}</h3><b>${status}</b></div>
+    <small>${closed?shop.name+' · ':''}${guildKinds(shop)}算引进，其他客群算回荐。${closed?'':`当前权重 +${Market.guildReach(game)}`}</small>
+    <div class="guildStats"><div><small>引进成交</small><b>${book.inbound}</b></div><div><small>回荐成交</small><b>${book.outbound}</b></div><div><small>主题联动</small><b>${book.festive}</b></div></div>
+    ${meters}<small>按 ${book.stalls} 摊签约。两项都完成且无争议，公账 +${task.bonus} 金，主推店情谊 +1。</small>
+    ${book.pass?`<div class="guildPass"><div><strong>小吃 ＋ ${shop.pass}</strong><small>已发 ${book.issued} / ${Market.passLimit} 张 · 核销入池 ${book.redeemed*12} 金</small></div><b>${book.redeemed}<small>已核销</small></b></div>`:''}
+    <hr><div class="spread"><span>公账 ${share.pool} × ${share.rate}%</span><strong>${closed?'到账':'预分'} ${share.amount} 金</strong></div>
+    <small>${share.credits.map((value,index)=>['引进','回荐','联票','主题','任务'][index]+' '+value).join(' · ')}</small>
+    <small>签约品牌 ${Market.brandRanks[book.rank]}${book.ruling?' · '+['','双招牌','轮流挂','保主位'][book.ruling]:''}。印制和调解 −${share.paid}，分红净额 ${money} 金，未扣盟金和票面让利。</small></section>`
+}
+function guildKey(){
+  const {book,last,trust}=game.lane.guild;
+  return [game.district,Market.openCount(game),Market.nightIndex(game),guildChoice,...trust,book?.start,book?.ruling,Market.guildDispute(book),last?.start,Market.activityCurrent(game)?.type,book?'':Market.brandRank(game,game.seconds).level].join(':')
+}
+function guildPage(){
+  const {book,last}=game.lane.guild;
+  const receipt=book||last?.night===Market.nightIndex(game)&&last;
+  const preview=receipt&&guildChoice!==receipt.id;
+  return guildStreet()+(Market.guildDispute(book)?guildConflict(book):'')+
+    (preview?guildInvite(guildChoice):'')+
+    (receipt?`<div id="guildBill">${guildReceipt(receipt,!book)}</div>`:'')+
+    (!book&&!preview?guildInvite(guildChoice):'')+
+    `<section class="entry guildPaper"><h3>互推怎样分账？</h3>
+      <p>每街每夜开一场，${Market.guildSpan} 营业秒后自动分红。全街新单成交才计组，原队、赠单、巡演和离线不计。引进含本来就会来的目标客，不是净增量。过期不核票，排队保留优惠。</p>
+      <small>引进每组 +4、回荐 +3、匹配主题夜入队的引进客另 +3，各算前 12 组。分成一半，开场每级品牌多 5 点，同席再多 10 点，向下取整。</small>
+      <small>目标两群平分新增权重：基础 4，情谊每级 +2，同席 +2，匹配主题夜另 +6，再算主打和节气。多位盟友按夜轮流同席。</small>
+      <div class="duo">${button('客群定位','audience',game.active,false,'soft')}${button('主题夜','activity',0,false,'soft')}</div></section>`+
+    (last&&last!==receipt?guildReceipt(last,true):'')+button('查看品牌等级','brand',0,false,'soft')+button('返回街区','outing',0,false,'soft')
+}
+function updateGuild(){
+  const {book}=game.lane.guild,sky=find('#guildSky');
+  if(sky.dataset.state!==guildKey()){
+    show('guild');if(Market.guildDispute(book)||!book)find('#inside').scrollTop=0;return
+  }
+  if(book){
+    find('#guildClock').textContent=`${Market.guildDispute(book)?'待调解':'结单还剩'} ${guildLeft(book)} 秒`;
+    const bill=find('#guildBill'),key=[book.inbound,book.outbound,book.issued].join(':');
+    if(bill.dataset.count!==key){if(bill.dataset.count)bill.innerHTML=guildReceipt(book,false);bill.dataset.count=key}
+  }
+  for(const [action,fee] of [['host',Market.peaceFee],['pass',Market.printFee],['join',Market.neighbors[guildChoice].fee]]){
+    const control=find(`[data-do="guild${action}"]`);if(control)control.disabled=Market.openCount(game)<2||game.coins<fee
+  }
+}
 titles.audience=['客群定位','team'];
 let guestChoice=0;
 const guestNotes=['留着车钱，和同桌分一串。','趁热打包，还得赶末班车。','街角那家闻起来好特别！','来份海鲜，给朋友也添一盘。','交班前得吃饱，面要双份。','拍完夜景，想来点亮晶晶的。','两把小勺，甜汤别太烫。','再跑一圈，来碗清爽的！'];
@@ -4603,7 +4851,8 @@ function updateAudience(){
   board.dataset.state=forecastKey();
   const current=Market.audience(game,index),draft=Market.audience(game,index,guestChoice),guest=Market.guests[guestChoice];
   const opposite=Market.guests[Market.opposite[guestChoice]],slot=Market.hour(game)%8,wait=Math.ceil(log.until-game.seconds);
-  find('#guestSource').textContent=`${Market.audienceSource(game)}${current.fan<0?'':' · '+Market.guests[current.fan].name+'追节气'} · 占比取整，点头像试算`;
+  const reach=Market.guildReach(game);
+  find('#guestSource').textContent=`${Market.audienceSource(game)}${current.fan<0?'':' · '+Market.guests[current.fan].name+'追节气'}${reach?' · '+Market.neighbors[game.lane.guild.book.id].name+'互推 +'+reach:''} · 占比取整，点头像试算`;
   board.querySelectorAll('.guestRail button').forEach((item,kind)=>{
     item.setAttribute('aria-pressed',kind===guestChoice);item.querySelector('b').textContent=guestShare(current,kind)
   });
@@ -5266,7 +5515,7 @@ function incomeView(sheet){
     financeRow('进货',-goods,[['自采含赊购',-page.stock],['配送',-page.delivery],['离线补货',-page.offlineStock],['签约',-page.supplier],['账费与滞纳',-page.interest],['试菜',-page.lab]])+
     financeRow('人工',-labor,[['试工签约与升级',-page.staff],['进修',-page.training],['挽留',-page.bonus]])+
     financeRow('维护',-maintenance,[['续灯',-page.lights],['整改与防灾',-page.cleaning],['罚款',-page.fines]])+
-    financeRow('活动',-activities,[['主题夜',-page.theme],['巡演',-page.tour],['争客',-page.promo],['街头事件',-page.event]])+
+    financeRow('活动',-activities,[['主题夜',-page.theme],['巡演',-page.tour],['争客与联盟',-page.promo],['街头事件',-page.event]])+
     financeRow('加盟净损益',franchise,[['加盟费',page.joining],['分成',page.cuts],['督导',-page.coaching],['失押',-page.loss]])+
     financeRow('经营损益',profit,[['收入',income],['成本',-expenses]],true)+
     `<div class="finExplain">利润率 ${financePercent(margin===null?null:100*margin)} · 进货即列成本，不按售出摊销。活动预付当夜记，损耗不再扣。<br>账本「货费与路费」本夜增量 ${pretty(goods+page.tour)}，含巡演 ${pretty(page.tour)}。扩建与奖励见现金流。</div></section>`
@@ -5284,7 +5533,7 @@ function forecastView(sheet){
 function cashView(sheet){
   const {page,start,end,profit,capital,payable,pledge,change,franchise}=sheet;
   return (page.closing?'':forecastView(sheet))+`<section class="finPaper"><div class="finHeadline"><h3>钱包核对</h3><span>期初 ${pretty(start.cash)}</span></div>`+
-    financeRow('经营损益',profit)+financeRow('奖励与理赔',page.rewards)+
+    financeRow('经营损益',profit)+financeRow('奖励、理赔与分红',page.rewards)+
     financeRow('开摊与建设',-capital,[['开摊升级',-page.stalls],['冷藏扩仓',-page.equipment],['装修',-page.decor],['地标',-page.building]])+
     financeRow('赊款调整',payable,[['新增未付',page.borrowed],['已还',-page.repaid]])+
     financeRow('押金调整',-pledge,[['冻结',-page.pledged],['退回',page.released],['失押冲回',page.loss]])+
@@ -5365,6 +5614,9 @@ function ledgerPage(){
     game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button('开分店 · 下家永久收益 +'+((game.branch+1)*30)+'%','branch',0,false,'soft')
 }
 function livePanel(){
+  if(panel==='guild')return updateGuild();
+  const hint=find('.guildLink span:last-child');
+  if(hint)hint.textContent=guildLabel()+'　›';
   if(panel==='storm')return updateStorm();
   if(panel==='audience')return updateAudience();
   if(panel==='finance')return updateFinance();
@@ -5513,6 +5765,10 @@ function offlinePage(){
   return `<section class="entry receipt"><h3>留灯 ${Math.floor(away.time/60)} 分 ${away.time%60} 秒</h3><b class="cash">+ ${cash(away.coins)}</b>${split}<p>售出 ${short(away.portions)} 份 · 已扣配送 ${short(away.expense)} 金</p><small>金币已入账 · 本街${game.auto?'托管 62%':'未托管 18%'}${game.branch?' · 对岸 62%':''}</small></section>`+note('按晴天开市的普通单估算，最多 4 小时。先用余料，自动补货按常价配送。沿用离开时的在岗加成和口碑，不计临时效果。排队、排班和夜市时钟暂停，无隔夜损耗。翻倍仅为本地演示，关闭即取消。')+button('继续营业','close')+button(label,'watch',0,adRemaining>0,'soft')
 }
 function show(name,index=active){
+  if(name==='guild'&&panel!==name){
+    const {book,last,trust}=game.lane.guild;
+    guildChoice=book?.id??last?.id??Math.max(0,trust.findIndex(Boolean))
+  }
   if(name==='audience'&&(panel!==name||focusIndex!==index)){
     const {weights,focus}=Market.audience(game,index);
     guestChoice=focus<0?weights.indexOf(Math.max(...weights)):focus
@@ -5535,6 +5791,7 @@ function show(name,index=active){
   const [title,art]=titles[name];find('#heading').textContent=title;find('#emblem').innerHTML=icon(art);
   const pages={civic:civicPage,calendar:calendarPage,activity:activityPage,study:studyPage,supply:supplyPage,outing:outingPage,fair:fairPage,recipes:recipePage,fit:fitPage,traffic:trafficPage,hygiene:hygienePage,stock:stockPage,shops:shopPage,price:pricePage,crew:crewPage,goals:goalsPage,ledger:ledgerPage,settings:settingsPage,offline:offlinePage,branch:branchPage,event:eventPage,gift:giftPage};
   pages.warehouse=warehousePage;
+  pages.guild=guildPage;
   pages.audience=audiencePage;
   pages.storm=stormPage;
   pages.tour=tourPage;
@@ -5546,6 +5803,10 @@ function show(name,index=active){
   pages.meeting=meetingPage;
   pages.duel=duelPage;
   find('#inside').innerHTML=pages[name]?.()||'';
+  if(name==='guild')updateGuild();
+  if(name==='outing')find('#inside').insertAdjacentHTML('afterbegin',guildLink());
+  if(['brand','activity','audience'].includes(name))find('#inside').insertAdjacentHTML('beforeend',guildLink());
+  if(name==='traffic')find('.guestLink').insertAdjacentHTML('afterend',guildLink());
   if(name==='ledger'||name==='goals'||name==='branch')find('#inside').insertAdjacentHTML('afterbegin',journalLink());
   if(name==='ledger')find('#inside').insertAdjacentHTML('afterbegin',financeLink());
   if(name==='finance')updateFinance(true);
@@ -5590,6 +5851,14 @@ function show(name,index=active){
   (replacement||find('#panel')).focus({preventScroll:true})
 }
 function act(action,index){
+  if(action==='guild')return show('guild');
+  if(panel==='guild'&&action.startsWith('guild')){
+    if(action==='guildPick'){guildChoice=index;show('guild');find('#inside').scrollTop=0;return}
+    const key=action.slice(5),{night,street}=find('#guildSky').dataset;
+    if(!Market.guildAct(game,key,index,+night,+street)){toast('夜约已变或余额不足');return show('guild')}
+    guildChoice=index;refresh();show('guild');find('#inside').scrollTop=0;
+    toast(({join:'已结盟 · 请选择互推方式',link:'已开始互推',pass:'套票开印 · 按成交核销',host:'加印双招牌 · 恢复互推',share:'轮流挂海报 · 恢复互推',back:'保留主位 · 恢复互推'})[key]);return
+  }
   if(action==='storm')return show('storm',index);
   if(panel==='storm'&&action.startsWith('storm')){
     const key=action.slice(5),street=+find('#stormCard').dataset.street;
@@ -5987,6 +6256,11 @@ function update(now){
   game.streetStates.forEach((street,district)=>{
     const latest=street.lane.brand.archive[0];
     if(latest&&latest!==lastContracts[district])toast(Market.districts[district]+(latest.failed?'加盟店出事 · 客流受损，请查品牌页':'加盟店满期 · 已退保证金'))
+    const {last}=street.lane.guild;
+    if(last&&last.start+Market.guildSpan>game.seconds-elapsed&&last.start+Market.guildSpan<=game.seconds){
+      const amount=Market.guildShare(last).amount;
+      toast(`${Market.districts[district]}联盟结单 · ${amount?'分红 +'+amount+' 金':'本场无分红'}`)
+    }
   });
   if(collecting){
     if(panel==='branch')show('branch');
@@ -6029,7 +6303,13 @@ function update(now){
     const trip=game.branch&&Market.relay(game),notify=trip&&(trip.step==='ready'||trip.step==='ship'&&game.district===trip.source);
     if(notify&&!find('#outing').classList.contains('dot')&&!panel)toast(trip.step==='ready'?'夜渡接力成功 · 点街区领奖':'夜渡首程完成 · 去进货页接力调拨');
     const civic=game.lane.civic;
-    find('#outing').classList.toggle('dot',!!notify||civic.stage===3&&civic.party<0||!!civic.stage&&!Market.lit(game));
+    const dispute=Market.guildDispute(game.lane.guild.book)?game.district:game.streetStates.findIndex(street=>Market.guildDispute(street.lane.guild.book));
+    if(dispute>=0){
+      if(dispute===game.district)find('#outing span').textContent='调解';
+      if(find('#outing').dataset.dispute!==String(dispute)&&panel!=='guild')toast(`${Market.districts[dispute]}盟友争位 · 去街区调解`)
+    }
+    find('#outing').dataset.dispute=dispute;
+    find('#outing').classList.toggle('dot',dispute>=0||!!notify||civic.stage===3&&civic.party<0||!!civic.stage&&!Market.lit(game));
     if(game.until>game.seconds)effects.push(game.buff+' '+Math.ceil(game.until-game.seconds)+'s');
     if(game.double>game.seconds)effects.push('收益翻倍 '+Math.ceil(game.double-game.seconds)+'s');
     if(game.lane.civic.until>game.seconds&&!effects.length)effects.push((Market.lit(game)?'庆典 ':'庆典停用 ')+Math.ceil(game.lane.civic.until-game.seconds)+'s');
