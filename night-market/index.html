@@ -705,7 +705,7 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
   .large #inside .mailHead span{font-size:15px}.large #inside .mailPaper p{line-height:1.48}.large #inside .mailPrompt{font-size:15px}
 }
 #inside .galaLink,.laurelHead{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:8px 12px;color:#fff2c5;background:linear-gradient(115deg,#552444,#81374a 58%,#a44839);border:2px solid #52223c;box-shadow:inset 0 0 0 2px #ffc15c4d,0 2px #672a39;border-radius:13px}
-.galaLink span:last-child,.laurelHead span{color:#ffdd8f;font-size:14px}.galaDesk{min-width:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.galaLink span:last-child,.laurelHead span{color:#ffdd8f;font-size:14px}.galaDesk{min-width:0;display:grid;gap:6px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
 .galaCover{border-radius:16px;border:2px solid #472339;overflow:hidden;background:#43243e;color:#ffeaac;box-shadow:0 3px #ae5c40;text-align:center}
 .galaArt{width:100%;display:block}.galaCover>div{padding:7px 5px 11px;background:linear-gradient(105deg,#412440,#763048,#412440);border-top:2px solid #f0ae56}
 .galaCover small,.galaStory small{font-size:13px;font-weight:800;letter-spacing:.05em}.galaCover h3{color:#fff1bf;font-size:22px;margin-top:3px;letter-spacing:.08em;text-shadow:0 2px #582338}
@@ -714,6 +714,7 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
 .galaStats,.galaHosts,.laurelTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.galaStats{background:#204953;border-radius:13px;padding:10px 4px;text-align:center;color:#ffedc2;font-size:12px}.galaStats b{display:block;font-size:15px;color:#ffd17b;margin-top:2px}.galaStats span+span{border-left:1px solid #ffffff46}
 #inside .galaDesk button{min-height:48px;white-space:normal;line-height:1.4}#inside .galaDesk .primary{font-size:16px;padding:8px}
 #inside .galaHosts button,#inside .laurelTabs button{padding:5px 2px;font-size:15px;gap:1px;min-width:0}
+.galaHosts small{grid-column:1/-1;text-align:center;color:#78332b;font-weight:700}
 #inside .galaOption{display:grid;grid-template-columns:1fr auto;text-align:left;padding:11px 13px;background:#fff9e2;gap:4px;border-color:#ba7544}
 .galaOption b{color:#752939;font-size:17px}.galaOption span{color:#1b665b;font-size:14px}.galaOption small{grid-column:1/-1;color:#6d4531;font-size:14px}#inside .galaOption:disabled{opacity:1;background:#f3dfbd}
 .laurelHead{min-height:52px;font-size:19px}.laurelHead span{font-size:17px}#inside .laurelTabs button{flex-direction:column;border-radius:11px}#inside .laurelTabs [aria-pressed=true]{color:#fff2c2;background:#206357;border-color:#26443d;box-shadow:inset 0 0 0 2px #ffdb922b,0 2px #1b3f3c}
@@ -721,6 +722,12 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
 .large #inside .galaDesk :is(small,span,.galaStats b){font-size:16px}.large #inside .galaDesk .primary{font-size:18px}.large #inside .galaLink{font-size:17px;padding-inline:7px}.large #inside .galaDesk button{min-height:52px}
 .contrast #inside .laurelTabs [aria-pressed=true]{background:#183e61;outline:2px solid #183e61}.contrast .laurelRow.stamped span{color:#12427b}
 @media(max-width:360px){.galaStory{padding:10px 12px}.galaStory p{font-size:14px}.galaCover h3{font-size:19px}.laurelRow{gap:5px;grid-template-columns:32px minmax(0,1fr) auto}.galaHosts,.laurelTabs{gap:5px}.large #inside .laurelRow span{font-size:14px}.large #inside .galaHosts button{font-size:16px}.galaDesk{gap:8px}}
+@media(max-height:640px) and (max-width:480px){
+  #inside:has(.galaDesk){padding-block:6px}.galaDesk{gap:6px}
+  .galaCover>div{padding:4px 5px 6px}.galaCover h3{margin:0;line-height:1.25}
+  .galaStory{padding:7px 10px}.galaStory h3{margin:1px 0 3px}.galaStory p{line-height:1.5}
+}
+.vaultRow.live.bad>b{color:#903b28}.vaultRow.live.bad>i{background:#a43828}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
@@ -3063,10 +3070,12 @@ const Market=(()=>{
   const storageKey='alley-lights:1';
   const serialize=(game,stamp)=>JSON.stringify({stamp,streetVersion:25,game});
   function save(game,storage,now=Date.now()){
-    storage.setItem(storageKey,serialize(game,now))
+    const district=Object.hasOwn(game,'district')?game.district:game.streetStates?.findIndex(street=>street?.shops===game.shops);
+    const snapshot=Object.hasOwn(game,'district')?game:Number.isInteger(district)&&district>=0&&district<=1?{...game,district}:game;
+    storage.setItem(storageKey,serialize(snapshot,now))
   }
   function offline(game,absence){
-    const time=clamp(Math.floor(absence),0,14400);
+    const time=Number.isFinite(absence)?clamp(Math.floor(absence),0,14400):0;
     if(time<30)return {time:0,coins:0};
     const streets=[offlineStreet(game,time,false)];
     if(game.branch)streets.push(across(game,()=>offlineStreet(game,time,true)));
@@ -3483,7 +3492,9 @@ const Market=(()=>{
     return grounds===page.grounds&&fines<=page.fines&&redress===page.redress
   }
   function validGame(game){
-    if(![game.coins,game.earned,game.seconds,game.nextEvent,game.until,game.double,game.sold,game.perfect,game.manual,game.autoFloor].every(nonnegative))return false;
+    if(![game.seconds,game.nextEvent,game.until,game.double].every(nonnegative)||game.seconds>1e10||
+      ![game.coins,game.earned,game.events,game.sold,game.perfect,game.manual,game.autoFloor].every(value=>integer(value,0,Number.MAX_SAFE_INTEGER))||
+      ![game.auto,game.adFree].every(flag=>typeof flag==='boolean'))return false;
     if(!integer(game.active,0,4)||!integer(game.goal,0,goals.length)||!integer(game.branch,0,branchLimit))return false;
     if(typeof game.switched!=='boolean'||typeof game.adjusted!=='boolean')return false;
     if(!integer(game.district,0,game.branch?1:0))return false;
@@ -3621,6 +3632,8 @@ const Market=(()=>{
       if(!validKitchen(shop,index)||!validCraft(shop,index)||!validAudience(shop,seconds))return false;
       if(shop.bundle!==undefined&&(typeof shop.bundle!=='boolean'||shop.bundle&&!(shop.level&&game.shops[recipes[index][1]].level)))return false;
       if(!Array.isArray(shop.queue)||shop.queue.length>5)return false;
+      if(shop.tickets!==undefined&&(!Array.isArray(shop.tickets)||shop.tickets.length!==shop.queue.length||
+        !shop.tickets.every(order=>validTicket(order)&&(order.kind===undefined||integer(order.kind,0,guests.length-1)))))return false;
       let regular=false;
       for(const [position,amount] of shop.queue.entries()){
         const order=shop.tickets?.[position];
@@ -3645,7 +3658,7 @@ const Market=(()=>{
       }
     }
     return game.shops.every((shop,index)=>integer(shop.level,index?0:1,12)&&integer(shop.price,-2,6)&&
-      (!shop.level||!index||game.shops[index-1].level)&&[shop.sales,shop.progress,shop.wait,shop.lost??0,shop.turned??0,shop.full??0].every(nonnegative)&&
+      (!shop.level||!index||game.shops[index-1].level)&&integer(shop.sales,0,Number.MAX_SAFE_INTEGER)&&[shop.progress,shop.wait,shop.lost??0,shop.turned??0,shop.full??0].every(nonnegative)&&
       shop.queue.every(amount=>amount===1||amount===2)&&
       (shop.stock===undefined||integer(shop.stock,reserved(shop),shop.level?Number.MAX_SAFE_INTEGER:0))&&
       (shop.restock===undefined||typeof shop.restock==='boolean')&&
@@ -3658,7 +3671,11 @@ const Market=(()=>{
   function readSave(raw){
     const empty=null;
     try{
-      const data=JSON.parse(raw);if(!data)return empty;
+      const data=JSON.parse(raw);
+      if(!integer(data?.stamp,0,8640000000000000)||!Array.isArray(data.game?.shops)||
+        data.streetVersion!==undefined&&!integer(data.streetVersion,1,25))return empty;
+      if(data.streetVersion>=2&&(!Array.isArray(data.game.streetStates)||
+        !['coins','earned','seconds','branch','district'].every(key=>Object.hasOwn(data.game,key))))return empty;
       const game={...fresh(),...data.game};
       game.muted=game.muted!==false;
       game.soundLevels=defaultLevels.map((fallback,index)=>{
@@ -3730,7 +3747,7 @@ const Market=(()=>{
         if(street===game.streetStates[game.district])game.lane=street.lane
       }
       if(data.game.accounts===undefined)game.accounts=accounts(game);
-      if(!Number.isFinite(data.stamp)||!validGame(game))return empty;
+      if(!validGame(game))return empty;
       if((data.streetVersion??0)<25)game.board=newBoard();
       else if(!data.game.board||!validBoard(game))return empty;
       if((data.streetVersion??0)<24)game.legacy=newLegacy();
@@ -3747,8 +3764,8 @@ const Market=(()=>{
         shop.lost??=0;shop.turned??=0;shop.full??=0;
         shop.tickets=shop.queue.map((_,position)=>{
           const order=shop.tickets?.[position];
-          if(validTicket(order)){
-            if(!integer(order.kind,0,guests.length-1))order.kind=0;
+          if(order){
+            order.kind??=0;
             return order
           }
           return ticket(price(street,index),position)
@@ -3786,21 +3803,18 @@ const Market=(()=>{
     try{
       if(typeof raw!=='string'||raw.length>codeLimit)return null;
       const data=JSON.parse(raw);
-      if(!safeFields(data)||data.streetVersion!==25||!integer(data.stamp,0,8640000000000000))return null;
+      if(!safeFields(data)||data.streetVersion!==25)return null;
       const {game}=data;
       const base=fresh(),optional=['chain','cooldown','lastCall','lastTap','lastStory','pending','outcome','deadline'];
       if(!Object.keys(game).every(key=>Object.hasOwn(base,key)||optional.includes(key))||
-        ![game.auto,game.muted,game.adFree].every(flag=>typeof flag==='boolean')||
-        ![game.coins,game.earned,game.events,game.sold,game.manual,game.perfect,game.autoFloor].every(Number.isSafeInteger)||
-        game.events<0||game.seconds>1e10||game.perfect>game.manual||game.manual>game.sold||game.autoFloor>game.earned||
+        game.perfect>game.manual||game.manual>game.sold||game.autoFloor>game.earned||
         !integer(game.chain??0,0,6)||!integer(game.lastStory??0,0,stories.length)||
         !integer(game.pending??0,0,stories.length)||!nonnegative(game.cooldown??0)||
         game.cooldown>game.seconds+.451||!nonnegative(game.deadline??0)||game.pending&&game.deadline>game.seconds+22.001||
         ![game.lastCall??-1,game.lastTap??-1].every(value=>Number.isFinite(value)&&value>=-1&&value<=game.seconds)||
         game.buff!==''&&!stories.some(story=>story[4]===game.buff||story[5]===game.buff))return null;
       const saved=readSave(raw);
-      if(!saved||serialize(saved.game,saved.stamp)!==raw||
-        !game.streetStates.every(street=>street.shops.every(shop=>Number.isSafeInteger(shop.sales)&&typeof shop.restock==='boolean')))return null;
+      if(!saved||serialize(saved.game,saved.stamp)!==raw)return null;
       return saved
     }catch{return null}
   }
@@ -7431,7 +7445,7 @@ function galaVerses(book){
   const greeting=['“当年我问，明儿还来吗？你说来。今天换我答你：来，还来。”','“第一次端碗，我的大拇指泡进了汤里。今晚您只管坐着，碗我端稳了。”','“从前收最后一班船，我划向一盏灯。今天两岸都是，我倒不知往哪儿靠了。”'];
   return [
     galaStory('壹　·　开市灯','借一粒旧火',`有人从木箱里捧出一截蜡头。${first?`第一家店交棒那晚，账上记着 ${pretty(first.earned)} 金。`:'旧账的头几页散了，没人肯凭空添上一笔。'}纸上没记的是，那夜风大，半条巷子的人伸出手，一起护过这粒火。`),
-    galaStory('贰　·　百味灯','桌子一直摆到桥上',`${record}今夜不卖。第一碗盛给最早来摆摊的人，第二碗搁在你面前。还有一盏灯，得请人替你点。`),
+    galaStory('贰　·　百味灯','桌子一直摆到桥上',`${record}今夜不卖。第一碗盛给最早来摆摊的人，第二碗搁在你面前。最后一灯，请谁点？`),
     galaStory(`叁　·　团圆灯　 /　${galaHosts[book.host]}`, '两岸灯明',`${greeting[book.host]}<br>河上的烟花慢了一拍才响。你把最后一本账合上。有人问，明天不当掌柜，想做什么？`)
   ]
 }
@@ -7444,7 +7458,7 @@ function galaEnd(book){
   ][ending];
   const guest=['老街坊在长凳上给你挪了一个位子。','灶边伙计把你的旧围裙洗好，叠成一个方块。','摆渡人把一张终身船票塞进你手心。'][book.host];
   return galaCover(3,`退休手记　·　第 ${store+1} 店　 /　${['一','二','三'][ending]}之三`,Market.curtainCalls[ending][0],ending)+
-    galaStory('散席以后',details[0],guest+details[1])+galaStats(book)+button('继续经营 · 回到摊前','close')+
+    galaStory('散席以后',details[0],guest+details[1])+button('继续经营 · 回到摊前','close')+galaStats(book)+
     button(`大典留影 · 已收录 ${book.ends.length}/3 个结局`,'galaHome',0,false,'soft')+note('退休只写入手记。摊位、队列、伙计、金币和交棒资格不变。')
 }
 function galaRetire(book){
@@ -7474,7 +7488,7 @@ function galaHome(book){
   const banner=galaCover(lights,`${Market.districts[book.district]}　·　第 ${book.night+1} 夜　 /　${lights} 灯`,['','一灯照旧摊','二灯映长桌','三灯照两岸'][lights]);
   if(replay)return banner+galaStats(book)+verses.join('')+galaBack();
   if(lights===1)return banner+verses[0]+button('点亮百味灯 · 开席','galaLight',1)+galaStats(book);
-  if(lights===2)return banner+verses[1]+`<div class="galaHosts">${galaHosts.map((host,id)=>button(host,'galaGuest',id,false,'soft')).join('')}</div>`+note('选一人点团圆灯。致辞和手记会记住这位嘉宾，不能改邀，不限制结局。');
+  if(lights===2)return banner+verses[1]+`<div class="galaHosts"><small>嘉宾选定后不能改邀，不限制结局。</small>${galaHosts.map((host,id)=>button(host,'galaGuest',id,false,'soft')).join('')}</div>`;
   return banner+verses[2]+button(book.ends.length?`退休手记 · ${book.ends.length}/3　查看与续写`:'掌柜退休 · 选择后日谈','galaRetire')+button('回放大典 · 三灯长卷','galaReplay',0,false,'soft')
 }
 function galaTotal(groups){
@@ -7583,7 +7597,8 @@ function slotTime(stamp){
 }
 function slotRow(index,row,action='',label=''){
   const live=index===saves.current,record=row.saved,town=live?game:record?.game;
-  const kind=live?'live':town?'':row.raw===null?'blank':'bad';
+  const kind=live?(saveOk?'live':'live bad'):town?'':row.raw===null?'blank':'bad';
+  if(live&&!saveOk)label=saves.damaged?'原档锁定':'未保存';
   const headline=town?`第 ${town.branch+1} 店 · ${Market.districts[town.district]}`:kind==='bad'?'无法读取':'空档位';
   const detail=town?`第 ${Market.nightIndex(town)+1} 夜 · 营业额 ${short(town.earned)} 金`:
     kind==='bad'?'损坏或版本不兼容':'从 80 金和烤串车起步';
@@ -7598,7 +7613,7 @@ function vaultRows(){
   })
 }
 function vaultDesk(){
-  const blocked=saves.damaged?'原档损坏或不兼容，已锁定。当前为临时进度，切槽前请先导出。':!saveOk?'自动保存失败。请先导出备份，检查空间、权限或其他打开的页面。':'';
+  const blocked=saves.damaged?'原档无法读取，已保留原文。当前进度只在本页，切槽或关闭前请导出存档码。若有备份，请导入其他槽位。':!saveOk?'自动保存失败。请先导出备份，检查空间、权限或其他打开的页面。':'';
   return `<div class="vaultBanner">${chestArt}<div><h3>掌柜的存档匣</h3><small>三份独立生意 · 只存本机</small></div></div>`+
     (blocked?note(`<span class="vaultWarn">${blocked}</span>`):'')+
     vault.rows.map((row,index)=>{
@@ -7628,9 +7643,14 @@ function vaultTransfer(){
   if(view==='targets')return transferPreview()+`<h3>选择写入位置 · ${saves.current+1} 号档不变</h3>`+
     rows.map((item,slot)=>item?slotRow(slot,item,'vaultTarget',item.raw===null?'存入 ›':'替换 ›'):'').join('')+back;
   const target=slotRow(index,row),empty=row.raw===null;
-  if(view==='pick')return target+note(row.saved?'继续时先保存当前档，再切换并重载。离线满 30 秒起算，最多 4 小时。':empty?'从第一家店重新起步。当前档留在原槽，可随时切回。':'这个槽位无法载入。请先检查是否用了较新版本。')+
-    (row.saved||empty?button(empty?'开一份新档':`切换到 ${index+1} 号档`,'vaultSwitch',index):'')+
-    (!empty?button('清空此槽…','vaultErase',index,false,'soft'):'')+back;
+  if(view==='pick'){
+    const switchable=row.saved||empty;
+    const hint=!switchable?'这个槽位无法载入。请先检查是否用了较新版本。':
+      saves.damaged?'<b class="vaultWarn">切槽会丢弃本页临时进度。</b>原档仍锁定，若要保留本页进度，请先返回导出存档码。':
+      empty?'从第一家店重新起步。当前档留在原槽，可随时切回。':'继续时先保存当前档，再切换并重载。离线满 30 秒起算，最多 4 小时。';
+    return target+note(hint)+(switchable?button(empty?'开一份新档':`切换到 ${index+1} 号档`,'vaultSwitch',index):'')+
+      (!empty?button('清空此槽…','vaultErase',index,false,'soft'):'')+back
+  }
   const erase=view==='erase',verb=erase?'清空':empty?'写入':'覆盖';
   return (erase?'':transferPreview())+`<h3>确认${verb} ${index+1} 号档？</h3>`+target+
     note(empty?'写入后仍在原档经营，点目标档即可切换。':`<b class="vaultWarn">原进度将被清除，无法撤销。</b>不会影响正在经营的 ${saves.current+1} 号档。`)+
