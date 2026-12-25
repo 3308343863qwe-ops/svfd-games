@@ -817,6 +817,22 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
 .large #inside .petDesk :is(p,small,button,b){font-size:16px;white-space:normal}.large #inside .petLink{font-size:16px}
 @media(min-width:780px){#veil #panel:has(.petDesk){width:min(100%,812px);max-height:min(94dvh,810px)}.petGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.petDesk .entry{padding:15px}.petDesk p{font-size:15px}.petDesk .entry small{font-size:14px}}
 @media(max-width:359px){.petDesk,.petGrid,.petColumn{gap:7px}.petSky{min-height:102px}.petSky h3{font-size:25px}.petSky small{font-size:12px}.petBond{padding:6px 8px}.petBond i{font-size:18px}.petBond span{gap:1px}.petDesk .entry{padding:9px;gap:7px}.petLink .petPic{width:30px;height:32px}#inside .petLink{padding-inline:6px}}
+#inside .fmLink{justify-content:space-between;flex-wrap:wrap;gap:3px 8px;background:linear-gradient(115deg,#19384b,#226f70);border-color:#233442;color:#fff1c7;box-shadow:inset 0 2px #76bfad,0 2px #663d42;min-height:50px}
+.fmLink span:before{content:'▏▎▍';letter-spacing:-3px;color:#ffba61;margin-right:6px}.fmLink strong{font-size:14px;color:#ffda86}
+.fmDesk,.fmGrid,.fmStack{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+.fmSky{display:grid;align-items:center;grid-template-columns:55% 45%;position:relative;isolation:isolate;min-height:132px;padding:10px 0 10px 14px;background:radial-gradient(circle at 84% 94%,#ef8861,transparent 49%),linear-gradient(140deg,#173248 25%,#257374);border:2px solid #263246;border-radius:16px;box-shadow:inset 0 2px #ffffff31,0 2px #773d42;color:#ffedbe;overflow:hidden}
+.fmSky.alert{background:radial-gradient(circle at 80% 98%,#e77d50,transparent 55%),linear-gradient(130deg,#412a44,#912e3e)}
+.fmSky:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 3px,#ffefae09 3px 4px);z-index:-1}
+.fmSky h3{font-size:clamp(21px,6.6vw,28px);color:#fff3ca;text-shadow:0 2px #162238;line-height:1.3;margin:5px 0 9px}.fmArt{width:109%;margin-left:-10%;z-index:-1}
+.fmSky small{color:#a1ead7;font-size:13px;font-weight:800;letter-spacing:.6px}.fmSky strong{display:inline-block;background:#ffda86;color:#492039;padding:4px 8px;font-size:14px;border-radius:6px;line-height:1.25}
+.fmDesk .entry{min-width:0;align-content:start;gap:9px;padding:12px;grid-template-columns:minmax(0,1fr)}.fmDesk .entry h3{color:#713a33;line-height:1.4;font-size:17px}.fmDesk p{color:#653a31;font-size:15px;line-height:1.5}.fmDesk .entry small{font-size:13px;line-height:1.5;color:#805039}
+.fmTime,.fmFeed>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;font-size:14px}.fmTime{border-bottom:1px dashed #bd885c;color:#185654;padding-bottom:8px;font-weight:800;font-variant-numeric:tabular-nums}.fmCard.alert{background:#ffe6d0;border-color:#bc5042}.fmCard.alert :is(.fmTime,h3){color:#8d2c37}
+.fmFeed{background:#ffecc5;border-radius:10px;padding:6px 10px}.fmFeed>div{padding:5px 0;color:#683b31}.fmFeed>div+div{border-top:1px dashed #c99c66}.fmFeed span{color:#16605c;font-weight:700}
+.fmBars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;color:#845441;font-weight:700;font-size:13px}.fmBars .lit{color:#1a6257}.fmBars span{display:flex;gap:3px;margin:0 0 5px}.fmBars i{background:#e9d2aa;height:12px;flex:1;border-radius:3px;box-shadow:inset 0 1px #54243733}.fmBars i.on{background:#268571}.fmBars div:last-child i.on{background:#ec8a29}
+.fmPick{display:flex;gap:6px;flex-wrap:wrap}.fmPick button{flex:1 0 auto}#inside .fmPick [aria-pressed=true]{background:#21605f;color:#fff2cb;border-color:#17434a}
+#inside .fmDesk button{white-space:normal;line-height:1.35;min-height:46px;padding:6px;font-size:15px}.large #inside .fmDesk :is(button,p,small,b,span,strong,.fmBars){font-size:16px}
+@media(min-width:780px){#veil #panel:has(.fmDesk){width:min(100%,794px);max-height:min(94dvh,810px)}.fmGrid{grid-template-columns:1.04fr 1fr;gap:13px}.fmDesk .entry{padding:14px}.fmSky{min-height:155px}.fmArt{width:115%;margin-left:-16%}}
+@media(max-width:359px){.fmSky{min-height:107px;padding-left:9px}.fmSky small{letter-spacing:0;font-size:12px}.fmSky strong{font-size:13px}.fmDesk .entry{padding:9px}.fmBars{font-size:12px}.fmLink span:before{display:none}}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
@@ -2216,6 +2232,81 @@ const Market=(()=>{
     }
     return {level,rank,state,crisis}
   }
+  const airTime=90,echoTime=60,visitTime=30,replyFee=48;
+  const radioPoints=run=>run.rank+run.good+run.photo*3+run.friend;
+  const radioEnd=run=>run.at+airTime+echoTime;
+  const radioVisit=run=>run.invited!==null&&run.samples<3&&!run.issue;
+  function radioRate(run,index){
+    if(run.issue)return run.reply?0:-10;
+    const points=radioPoints(run);
+    return (points>=9?8:points>=6?5:points>=3&&run.index===index?4:0)+(run.samples===3?4:0)
+  }
+  function radioFlow(game,index){
+    const run=game.lane.radio;
+    return !run||game.offHours||game.seconds>=radioEnd(run)?1:1+radioRate(run,index)/100
+  }
+  function radioInfo(game){
+    const now=game.seconds,night=nightIndex(game),run=game.lane.radio;
+    const same=run&&Math.floor(run.at/nightLength)===night;
+    const remaining=(night+1)*nightLength-now,open=!same&&remaining>=airTime+echoTime;
+    const live=!!run&&now<radioEnd(run),points=run?radioPoints(run):0;
+    const phase=!live?open?'ready':same?'done':'late':run.issue?run.reply?'fixed':run.promise?'repair':'issue':
+      radioVisit(run)?'visit':run.samples===3?'hit':now>=run.at+airTime?'echo':points>=6&&!run.declined?'offer':'air';
+    const deadline=!live?0:phase==='visit'?run.invited+visitTime:['air','offer'].includes(phase)?run.at+airTime:radioEnd(run);
+    const token=[game.branch,game.district,night,run?.at,phase].join(':');
+    return {run,live,open,phase,points,token,seconds:Math.max(0,Math.ceil(deadline-now)),end:live?Math.ceil(radioEnd(run)-now):0,
+      rate:live?radioRate(run,run.index):0,other:live?radioRate(run,-1):0}
+  }
+  function radioAct(game,action,index,token){
+    const {run,phase,token:current}=radioInfo(game);
+    if(token!==current||!integer(index,0,4)||!game.shops[index].level)return false;
+    if(action==='start'&&phase==='ready'){
+      const {level,crisis}=brandRank(game,game.seconds);
+      game.lane.radio={at:game.seconds,index,rank:level,good:0,photo:Number(photoStatus(game,index).left>0),friend:0,bad:0,declined:false,invited:null,samples:0,five:false,
+        issue:crisis?'brand':'',promise:false,proof:0,reply:''};
+      return true
+    }
+    if(!run||run.index!==index)return false;
+    if(action==='invite'&&phase==='offer')run.invited=game.seconds;
+    else if(action==='skip'&&phase==='offer')run.declined=true;
+    else if(action==='promise'&&phase==='issue')run.promise=true;
+    else if(action==='pay'&&(phase==='issue'||phase==='repair')&&game.coins>=replyFee){
+      pay(game,'promo',replyFee);run.reply='paid'
+    }else return false;
+    return true
+  }
+  function radioCheck(game){
+    const run=game.lane.radio;
+    if(run&&radioVisit(run)&&game.seconds>=run.invited+visitTime)run.issue='slow'
+  }
+  function radioReview(game,index,stars,photo=false){
+    const run=game.lane.radio;
+    if(!run||run.index!==index||game.seconds>=radioEnd(run))return;
+    if(run.issue){
+      if(run.promise&&!run.reply){
+        run.proof=stars>=4?run.proof+1:0;
+        if(run.proof===5)run.reply='kept'
+      }
+      return
+    }
+    const visiting=radioVisit(run);
+    if(!visiting&&game.seconds>=run.at+airTime)return;
+    if(stars<4){
+      if(visiting)run.issue='miss';
+      else if(++run.bad===2)run.issue=['','wait','stock','cold'][stars];
+      return
+    }
+    if(game.seconds<run.at+airTime){
+      run.good=Math.min(9,run.good+1);
+      if(photo)run.photo=1;
+      const guest=game.lane.book[index];
+      if(guest.prepared&&guest.buzz)run.friend=2
+    }
+    if(visiting){
+      run.samples++;if(stars===5)run.five=true;
+      if(run.samples===3&&!run.five)run.issue='plain'
+    }
+  }
   function brandRisk(street,rank,id,trained,count){
     return clamp(partners[id].risk+(count-1)*3+(rank.clean<90?5:0)+(rank.mean<4.2?4:0)+(!lit(street)?10:0)-(trained?11:0),1,60)
   }
@@ -2256,7 +2347,9 @@ const Market=(()=>{
         post(game,'loss',partners[id].bond);book.lost++;
         const health=game.lane.hygiene;
         health.score=Math.max(20,health.score-10);health.notice='加盟店食安投诉 · 本街连带扣分';
-        for(const shop of game.shops)if(shop.level)review(shop,2)
+        for(const shop of game.shops)if(shop.level)review(shop,2);
+        const run=game.lane.radio;
+        if(run&&!run.issue&&game.seconds<radioEnd(run))run.issue='brand'
       }else{
         receiveCash(game,'cuts',royalty(id,level));book.cuts[level-1]++;deal.paid++;
         if(deal.paid<cutCount)continue;
@@ -2847,7 +2940,7 @@ const Market=(()=>{
     const free=choiceFree(shop);
     if(free&&amount>free&&amount>plainFree(shop))amount=1;
     const choice=free>=amount;
-    if(amount>available(shop)){unavailable(shop);return}
+    if(amount>available(shop)){unavailable(shop);radioReview(game,index,2);return}
     const order=ticket(set?set.quote:price(game,index),shop.queue.length,kind);
     if(special){order.special=true;order.quote=specialQuote(game,index)}
     if(seasonal){order.term=seasonal.term;order.quote=seasonal.quote}
@@ -3050,7 +3143,7 @@ const Market=(()=>{
     const event=has(game,'雨巷')?1.7:has(game,'打卡潮')?.46:has(game,'借伞')?.75:has(game,'放学潮')?1/1.4:has(game,'花灯客')?.8:1;
     const lanterns=fairOpen(game)?festivalFlow:1;
     const hygieneState=game.lane.hygiene,penalty=hygieneState.penaltyUntil>game.seconds&&hygieneState.score<55?.96:1;
-    return shops[index][4]*event/(reach*appeal(game,index)*climate(game,index).rate*seasonFlow(game,index)*wordOfMouth(game.shops[index],game.lane.book[index])*hygieneFlow(hygieneState)*penalty*lanterns*retained*relayFlow(game)*landmarkFlow(game)*brandFlow(game)*siteFlow(game,index))
+    return shops[index][4]*event/(reach*appeal(game,index)*climate(game,index).rate*seasonFlow(game,index)*wordOfMouth(game.shops[index],game.lane.book[index])*hygieneFlow(hygieneState)*penalty*lanterns*retained*relayFlow(game)*landmarkFlow(game)*brandFlow(game)*siteFlow(game,index)*radioFlow(game,index))
   }
   const hireCost=(game,index)=>Math.round(workers[index][2]*(game.lane.staff[index].alumni?.level*2||2.25**game.crew[index]));
   function hire(game,index){
@@ -3188,6 +3281,7 @@ const Market=(()=>{
     review(shop,stars);
     remember(game,index,kind,stars);
     const photo=snapshot(game,index,kind,stars);
+    if(game.lane.radio)radioReview(game,index,stars,photo);
     if(walk)walkSale(game,index,kind,stars);
     if(dish!==undefined){
       const record=shop.lab.notes[dish];record.sold++;
@@ -3261,6 +3355,8 @@ const Market=(()=>{
     }
     advanceRoster(game,elapsed);
     game.seconds+=elapsed;
+    if(game.lane.radio)radioCheck(game);
+    if(game.branch&&game.streetStates[1-game.district].lane.radio)across(game,()=>radioCheck(game));
     if(nightIndex(game)!==game.finance.pages.at(-1).night)rollFinance(game);
     if(game.lane.walk.run)advanceWalk(game);
     if(game.branch&&game.streetStates[1-game.district].lane.walk.run)across(game,()=>advanceWalk(game));
@@ -3327,6 +3423,7 @@ const Market=(()=>{
         shop.tickets.splice(position,1);shop.queue.splice(position,1);shop.lost++;
         expire(shop,game.seconds);
         review(shop,1);
+        if(game.lane.radio)radioReview(game,index,1);
         if(!position)shop.progress=0;
         onLeave?.(index,position)
       }
@@ -3342,7 +3439,7 @@ const Market=(()=>{
           if(amount)buy(game,index,amount,true)
         }
         if(shop.queue.length>=5)shop.full++;
-        else if(!available(shop))unavailable(shop);
+        else if(!available(shop)){unavailable(shop);radioReview(game,index,2)}
         else{
           const kind=drawGuest(profile,random),before=shop.queue.length;
           const guided=profile.crowd?.includes(kind);
@@ -3973,6 +4070,25 @@ const Market=(()=>{
     return integer(night,0,Math.floor(seconds/nightLength))&&integer(links,0,7)&&fairs[night%4].host===index&&
       street.lane.calendar.fairs?.[night%4]?.night===night&&seconds<(night+1)*nightLength+order.limit
   }
+  function validRadio(street,seconds){
+    const run=street.lane.radio;
+    if(run===undefined)return true;
+    if(!run||!nonnegative(run.at)||run.at>seconds||run.at%nightLength>nightLength-airTime-echoTime||
+      !integer(run.index,0,4)||!street.shops[run.index].level||!integer(run.rank,0,brandGates.length)||
+      !integer(run.good,0,9)||!integer(run.photo,0,1)||run.photo&&!street.shops[run.index].look.shots||
+      ![0,2].includes(run.friend)||run.friend&&(!run.good||street.lane.book[run.index].met!==2)||
+      !integer(run.bad,0,2)||typeof run.declined!=='boolean'||!integer(run.samples,0,3)||typeof run.five!=='boolean'||
+      !['','stock','cold','wait','miss','plain','slow','brand'].includes(run.issue)||
+      typeof run.promise!=='boolean'||!integer(run.proof,0,5)||!['','paid','kept'].includes(run.reply))return false;
+    const invited=run.invited!==null;
+    if(invited&&(!nonnegative(run.invited)||run.invited<run.at||run.invited>=run.at+airTime||run.invited>seconds||run.declined)||
+      (invited||run.declined)&&radioPoints(run)<6||!invited&&run.samples||run.five&&!run.samples)return false;
+    if((run.bad===2)!==['stock','cold','wait'].includes(run.issue)||
+      (run.issue==='plain')!==(run.samples===3&&!run.five)||
+      ['slow','miss'].includes(run.issue)&&(!invited||run.samples===3)||
+      run.issue==='slow'&&seconds<run.invited+visitTime||radioVisit(run)&&seconds>=run.invited+visitTime)return false;
+    return !((run.promise||run.reply)&&!run.issue||run.proof&&!run.promise||(run.proof===5)!==(run.reply==='kept'))
+  }
   function validStreet(game,seconds=game.seconds){
     const book=game.lane.book;
     if(book.filter(guest=>guest.prepared).length>1)return false;
@@ -3995,7 +4111,7 @@ const Market=(()=>{
     const clean=game.lane.hygiene;
     if(!clean||!nonnegative(clean.score)||clean.score>100||!integer(clean.checks,0,Number.MAX_SAFE_INTEGER)||!integer(clean.violations,0,clean.checks)||!nonnegative(clean.last)||!nonnegative(clean.next)||!integer(clean.fine,0,Number.MAX_SAFE_INTEGER)||!integer(clean.remediated,0,Number.MAX_SAFE_INTEGER)||typeof clean.notice!=='string'||!nonnegative(clean.penaltyUntil))return false;
     if(!Array.isArray(game.shops)||game.shops.length!==5||!integer(game.active,0,4)||!game.shops[game.active]?.level)return false;
-    if(!validActivity(game,seconds)||!validStorm(game,seconds)||!validGuild(game,seconds))return false;
+    if(!validActivity(game,seconds)||!validStorm(game,seconds)||!validGuild(game,seconds)||!validRadio(game,seconds))return false;
     if(!integer(game.featured,-1,4)||game.featured>=0&&!game.shops[game.featured].level)return false;
     const {owned,theme,listed,served}=game.lane.calendar;
     if(!validFairs(game,seconds))return false;
@@ -4119,6 +4235,7 @@ const Market=(()=>{
         street.lane.book=street.lane.book.map((guest,index)=>({...guestBook()[index],...guest}))
         const lane=street.lane;
         street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy(),walk:data.streetVersion>=22?lane.walk:walkBook()};
+        if(lane.radio!==undefined)street.lane.radio=lane.radio;
         if(street===game.streetStates[game.district])game.lane=street.lane
       }
       if(data.game.accounts===undefined)game.accounts=accounts(game);
@@ -4405,6 +4522,7 @@ const Market=(()=>{
     brandRanks,brandGates,partners,brandPeriod,cutPeriod,cutCount,crisisTime,brandRank,brandAccount,brandFlow,brandRisk,signName,royalty,applications,decide,coach,nextCut,
     moves,vendorName,rivalStyle,rivalDishes,challenge,respond,roundTime,landmarks,plans,partyTimes,prestige,project,build,upkeep,renew,lit,celebrate,landmarkFlow,
     sizes,storeNames,storeSizes,storeCost,room,life,expandStore,creditNames,ceilings,termsDue,rates,grade,quote,settle,debt,
+    airTime,echoTime,visitTime,replyFee,radioInfo,radioAct,radioFlow,
     pets,petHearts,petPurses,petInfo,petAct,
     fairs,fairLinks,fairRates,fairBase,fairInfo,fairYear,startFair,sendSoup,
     calendar,seasons,terms,seasonFlow,listDish,dress,sealGoal,termLength,patrons,prepare,links,pairing,partner,affinity,stayCost,retain,milestones,crewSteps,ranks,paths,rank,lesson,train,ability,warmup,statement,relay,relayGoal,relayReward,relayCargo,relayFlow,claimRelay,rivals,rival,competition,specials,festival,feature,specialQuote,festivalGoal,festivalFlow,suppliers,contract,bids,bargain,signDeal,lockedCost,spot,nightIndex,activityTypes,activityChannels,activityCost,activityCurrent,activityFlow,planActivity,
@@ -6041,6 +6159,99 @@ let panel='',focusIndex=0,returnFocus;
 titles.outing=['夜市街区','map'];titles.fair=['星河灯会','lamp'];
 titles.calendar=['四时食单','moon'];
 titles.fairs=['四季大集','moon'];
+titles.radio=['街头广播站','lamp'];
+const radioHead={ready:'今晚播哪摊？',late:'明晚再会',air:'街坊传声',offer:'网红来电',visit:'探店进行中',hit:'好评上热榜',echo:'街巷回响',issue:'听众质疑',repair:'兑现承诺',fixed:'风波平息',done:'本夜收播'};
+const radioReason={stock:'“来回跑了两趟，都说卖光了。” · 缺料',wait:'“排到末班车都走了。” · 客人离队',cold:'“端上来时，热气都没了。” · 三星单',miss:'“镜头外也有人在等呀。” · 探店遇冷',slow:'“等到收音都没出齐三单。” · 探店超时',plain:'“三份都尝了，少一口惊喜。” · 未见五星',brand:'“隔壁挂着同一块招牌，出什么事了？” · 品牌风波'};
+function radioArt(){
+  const grille=Array.from({length:11},(_,line)=>{
+    const half=Math.sqrt(32**2-((line-5)*5.9)**2);
+    return `<path d="M${80-half} ${90+(line-5)*5.9}h${half*2}"/>`
+  }).join('');
+  const dial=Array.from({length:18},(_,tick)=>`M${131+tick*3.1} 73v${tick%4?4:8}`).join('');
+  return `<svg class="fmArt" viewBox="0 0 236 162" fill="none" aria-hidden="true">
+    <path d="M0 153V114H12V91H28V66H54V145H186V76H203V57H216V92H232V153" fill="#17354a"/>
+    <path d="M19 99v6m16-34v7m9-7v7m-9 5v6m175-26v7m0 6v7m12 17v6M14 116v7" stroke="#ffa35d" stroke-width="4"/>
+    <path d="M10 33q10 0 10-10 0 10 10 10-10 0-10 10 0-10-10-10M104 15q6 0 6-7 0 7 6 7-6 0-6 7 0-7-6-7" fill="#fff3ba"/>
+    <path d="M177 13q18 0 26 20m-26-10q11 0 15 12m-15-2q5 0 6 5" stroke="#ffd073" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="119" cy="148" rx="109" ry="9" fill="#152536" opacity=".7"/>
+    <g transform="rotate(-5 112 90)" stroke="#302238" stroke-width="4" stroke-linejoin="round">
+      <path d="m103 51-59-46" stroke="#ffe4a5"/><circle fill="#fc8c60" cx="44" cy="5" r="5"/>
+      <path d="M76 51V33q0-10 10-10h63q10 0 10 10v18" stroke-width="12"/><path d="M76 49V33q0-10 10-10h63q10 0 10 10v16" stroke="#ec9662" stroke-width="5"/>
+      <path d="M48 132v12h17v-12m95 0v12h17v-12" fill="#e37b4e"/>
+      <rect x="27" y="44" width="181" height="95" rx="14" fill="#bb4942"/><rect x="34" y="40" width="174" height="93" rx="13" fill="#ff9057"/>
+      <rect x="42" y="48" width="158" height="77" rx="9" fill="#ffda8c" stroke="#fff3b5" stroke-width="3"/>
+      <circle cx="80" cy="90" r="34" fill="#51364b" stroke="#a95342"/><g stroke="#e9955c" stroke-width="2.6" stroke-linecap="round">${grille}</g>
+      <rect x="123" y="60" width="68" height="26" rx="4" fill="#256465"/><path d="${dial}" stroke="#ffdf94" stroke-width="1.6"/><path d="M129 68h55" stroke="#9de0cb" stroke-width="2"/><path d="M151 63v20" stroke="#ff7450" stroke-width="3"/>
+      <circle cx="174" cy="105" r="13" fill="#ce5446"/><path d="m174 102 6-6" stroke="#ffedae" stroke-linecap="round"/>
+      <path d="M125 100h28m-28 7h28m-28 7h18" stroke-linecap="round" stroke="#984738" stroke-width="3"/>
+    </g></svg>`
+}
+function radioControls(state,index){
+  const {phase,run}=state,name=Market.shops[index][0];
+  const action=(label,key,blocked=false,style='primary')=>button(label,'fm'+key,index,blocked,style);
+  const serve=button('去'+name+'出餐','select',index);
+  if(phase==='ready'){
+    const options=game.shops.map((shop,position)=>shop.level?`<button class="soft" data-do="radio" data-index="${position}" aria-pressed="${position===index}">${Market.shops[position][0]}</button>`:'').join('');
+    return `<h3>点名主摊 · 每街每夜一期</h3>${Market.openCount(game)>1?`<div class="fmPick">${options}</div>`:''}
+      <p>${Market.brandRank(game,game.seconds).crisis?'品牌风波未平，现在开播会立即引发质疑。':'收集 90 秒口碑，再传 60 秒。两次差评会让本街客流降 10%。'}</p>
+      ${action(name+' · 免费开播','Start')}`
+  }
+  if(phase==='late')return '<h3>今夜时段已满</h3><p>开播需留出 150 秒。下夜开市再来，不扣费用。</p>';
+  if(phase==='done')return `<h3>收听小结 · ${name}</h3><p>${run.issue?radioReason[run.issue]+'。'+(run.reply?'已回应，客流回稳。':'未解决，影响随收播结束。'):run.samples===3?'阿岚发出探店好评，本街收获推荐。':'街坊把这一期传到了'+(state.points>=9?'整条街':state.points>=6?'邻摊':state.points>=3?'摊前':'几位听众耳边')+'。'}</p><small>下夜可再播，声量不结转。</small>`;
+  if(phase==='issue'||phase==='repair')return `<h3>听众热线 · 本街 −10%</h3><p>${radioReason[run.issue]}</p>
+    ${phase==='issue'?action('公开承诺 · 连收 5 单好评','Promise'):`<b>连续四星以上 ${run.proof} / 5 · 差评重计</b>${serve}`}
+    ${action('立即补偿 · '+Market.replyFee+' 金','Pay',game.coins<Market.replyFee,'soft')}
+    <small>回应成功只撤销广播减成，不恢复增益。${game.coins<Market.replyFee?'余额不足。':''}不处理则持续到收播。</small>`;
+  if(phase==='fixed')return `<h3>${run.reply==='paid'?'补偿已送达 · −48 金':'承诺兑现 · 连收五单好评'}</h3><p>“下次我还带朋友来。” 广播影响归零，原有评价和品牌风波不变。</p>${serve}`;
+  if(phase==='offer')return `<h3>网红探店 · 阿岚的夜宵簿</h3><p>“让我跟拍三单吧！” 30 秒内主摊三单全四星以上，至少一单五星，本街再 +4%。</p><small>超时、未达标或拍摄中一次差评即引发质疑。</small>
+    <div class="duo">${action('接待探店','Invite')}${action('只播街声','Skip',false,'soft')}</div>`;
+  if(phase==='visit')return `<h3>阿岚跟拍 · ${run.samples} / 3 单</h3><p>三单都要四星以上 · ${run.five?'五星已拍到':'还缺一单五星'}。镜头里别让客人空手走。</p>${serve}`;
+  if(phase==='hit')return `<h3>阿岚推荐 · 本街再 +4%</h3><p>“${name}前的灯一亮，连跑夜班的人都愿意绕个弯。”</p>${game.seconds<run.at+Market.airTime?'<small>采集期还没结束，差评仍会引发质疑。</small>':''}${serve}`;
+  if(phase==='echo')return `<h3>话筒交给街坊</h3><p>采集结束，声量锁定。${run.declined?'这回没接探店，留个座给老街坊。':'街坊还在传这一期的故事。'}</p>${serve}`;
+  return `<h3>${name} · 直播中</h3><p>${run.declined?'已婉拒阿岚，继续积累街坊口碑。':'每笔四星以上成交 +1 声量，攒到 6 点可接网红探店。'}</p>${serve}`
+}
+function radioKey(state,index){
+  return [state.token,JSON.stringify(state.run),game.coins>=Market.replyFee,game.lane.book[index].buzz>0,state.live&&game.seconds<state.run.at+Market.airTime,
+    state.open&&[Market.photoStatus(game,index).left>0,Market.brandRank(game,game.seconds).level,Market.brandRank(game,game.seconds).crisis>0]].join('|')
+}
+function radioPage(){
+  const state=Market.radioInfo(game),{phase,live,run,rate,other}=state;
+  const index=live||phase==='done'?run.index:focusIndex;
+  const name=Market.shops[index][0],log=live||phase==='done'?run:null;
+  const rank=log?log.rank:Market.brandRank(game,game.seconds).level;
+  const photo=log?log.photo:Number(Market.photoStatus(game,index).left>0);
+  const points=log?state.points:rank+3*photo,good=log?.good??0;
+  const label=rate?(other?'本街':'主摊')+'客流 '+(rate>0?'+':'−')+Math.abs(rate)+'%':live?'客流无加减':phase==='ready'?'夜市之声':'非直播时段';
+  const source=game.lane.book[index],ready=source.prepared&&source.buzz>0;
+  const trail=game.district?['夜渡候船亭','船工茶棚','整座码头']:['巷口小板凳','转角茶馆','整条灯笼巷'];
+  const relay=log?.issue?log.reply?'听众收到回音，热线恢复平静':'质疑盖过了推荐声':points>=3?'传到了'+trail[Math.min(2,Math.floor(points/3)-1)]:'还在等街坊传第一声';
+  const steps=['主摊 +4%','本街 +5%','本街 +8%'];
+  const bars=steps.map((text,step)=>`<div class="${points>=3*(step+1)?'lit':''}"><span>${[1,2,3].map(slot=>`<i class="${points>=3*step+slot?'on':''}"></i>`).join('')}</span>${3*(step+1)} · ${text}</div>`).join('');
+  return `<section class="fmDesk" data-token="${state.token}" data-key="${encodeURIComponent(radioKey(state,index))}">
+    <div class="fmGrid"><div class="fmStack"><div class="fmSky${rate<0?' alert':''}">
+    <div><small>FM 46 · ${Market.districts[game.district]}</small><h3>${radioHead[phase]}</h3><strong>${label}</strong></div>${radioArt()}</div>
+    <section class="entry fmCard${rate<0?' alert':''}">${live?`<div class="fmTime"><b>${name}</b><span id="fmClock">${radioClock(state)}</span></div>`:''}${radioControls(state,index)}</section></div>
+    <div class="fmStack"><section class="entry fmMeter"><h3>${log?'口碑接力':'开播预告'} · ${points} 声量</h3><div class="fmBars">${bars}</div>
+    ${log?`<b>${relay}</b>`:''}<p>四星以上 +${good} / 9${log?`　差评 ${log.bad} / 2`:''}</p>
+    <div class="fmFeed"><div><b>顾客晒照</b><span>${photo?'接力 +3':'传播中可接力 +3'}</span></div>
+    <div><b>${Market.patrons[index][0]}</b><span>${log?.friend?'转述 +2':ready?'等一单好评 +2':'专属常客可转述 +2'}</span></div>
+    <div><b>品牌背书</b><span>${Market.brandRanks[rank]} +${rank}</span></div></div>
+    <small>三档取最高，6 点起覆盖本街。开播锁定品牌等级。传播中的晒照、专属常客有口碑时的主摊好评，各接力一次。</small></section>
+    <section class="entry fmRules"><h3>听众守则</h3><small>主摊缺料、等跑或三星各算一次差评。采集期累计两次、探店失利或本街品牌出事，均会引发质疑。两街各自在线计单，离线暂停。仅游戏内传播。</small></section></div></div>
+    <div class="duo">${button('装修晒照','fit',index,false,'soft')}${button('街区品牌','brand',index,false,'soft')}${button('常客名单','fmBook',index,false,'soft')}${button('夜市街区','outing',0,false,'soft')}</div></section>`
+}
+function radioClock(state){
+  return `${state.phase==='visit'?'跟拍':state.phase==='offer'?'来电':state.phase==='air'?'采集':'收播'}剩 ${state.seconds} 秒`
+}
+function updateRadio(){
+  const state=Market.radioInfo(game),desk=find('.fmDesk');
+  if(desk.dataset.key!==encodeURIComponent(radioKey(state,focusIndex)))return show('radio',focusIndex);
+  if(state.live)find('#fmClock').textContent=radioClock(state)
+}
+function radioLink(){
+  const state=Market.radioInfo(game),label=state.live?radioHead[state.phase]:state.open?'选摊开播':radioHead[state.phase];
+  return `<button class="soft fmLink" data-do="radio" data-index="${state.live?state.run.index:active}" data-key="${state.token}"><span>街头广播站</span><strong>${label} ›</strong></button>`
+}
 titles.pets=['夜市伙伴','hand'];
 function petArt(id,full=false){
   const fur=id?'#fff1cd':'#ffa53f',collar=id?'#36c1af':'#f05b46',ink='#482836';
@@ -9062,7 +9273,7 @@ function incomeView(sheet){
     financeRow('进货',-goods,[['自采含赊购',-page.stock],['配送',-page.delivery],['离线补货',-page.offlineStock],['签约',-page.supplier],['账费与滞纳',-page.interest],['试菜',-page.lab]])+
     financeRow('人工',-labor,[['试工签约与升级',-page.staff],['进修',-page.training],['挽留',-page.bonus]])+
     financeRow('维护',-maintenance,[['续灯',-page.lights],['整改、防灾与召回',-page.cleaning],['摊租与管理费',-page.grounds],['罚款',-page.fines],['摊位申诉退回',page.redress]])+
-    financeRow('活动',-activities,[['主题夜',-page.theme],['巡演',-page.tour],['争客与联盟',-page.promo],['街头事件',-page.event]])+
+    financeRow('活动',-activities,[['主题夜',-page.theme],['巡演',-page.tour],['争客、联盟与广播',-page.promo],['街头事件',-page.event]])+
     financeRow('加盟净损益',franchise,[['加盟费',page.joining],['分成',page.cuts],['督导',-page.coaching],['失押',-page.loss]])+
     financeRow('经营损益',profit,[['收入',income],['成本',-expenses]],true)+
     `<div class="finExplain">利润率 ${financePercent(margin===null?null:100*margin)} · 进货即列成本，不按售出摊销。活动预付当夜记，损耗不再扣。<br>账本「货费与路费」本夜增量 ${pretty(goods+page.tour)}，含巡演 ${pretty(page.tour)}。扩建与奖励见现金流。</div></section>`
@@ -9216,6 +9427,9 @@ function ledgerPage(){
     game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button(game.branch===Market.branchLimit?'分店已达上限':'开分店 · 下家总加成 +'+Market.branchBonus(game.branch+1)+'%','branch',0,false,'soft')
 }
 function livePanel(){
+  if(panel==='radio')return updateRadio();
+  const fmLink=find('.fmLink');
+  if(fmLink&&fmLink.dataset.key!==Market.radioInfo(game).token)fmLink.outerHTML=radioLink();
   if(panel==='pets')return updatePets();
   if(panel==='outing'||panel==='journal'){
     const link=find('.petLink');
@@ -9612,6 +9826,7 @@ function show(name,index=active){
   pages.walk=walkPage;
   pages.fairs=fairsPage;
   pages.pets=petsPage;
+  pages.radio=radioPage;
   pages.audience=audiencePage;
   pages.storm=stormPage;
   pages.tour=tourPage;
@@ -9637,7 +9852,8 @@ function show(name,index=active){
   if(name==='origin')updateOrigin();
   if(['stock','price','hygiene','lab','supply','warehouse'].includes(name))find('#inside').insertAdjacentHTML(name==='stock'?'afterbegin':'beforeend',originLink(index));
   if(name==='guild')updateGuild();
-  if(name==='outing')find('#inside').insertAdjacentHTML('afterbegin',petLink()+fairLink()+walkLink()+officeLink()+guildLink());
+  if(name==='outing')find('#inside').insertAdjacentHTML('afterbegin',radioLink()+petLink()+fairLink()+walkLink()+officeLink()+guildLink());
+  if(['fit','brand','traffic'].includes(name))find('#inside').insertAdjacentHTML('beforeend',radioLink());
   if(['civic','fit','audience','journal','traffic'].includes(name))find('#inside').insertAdjacentHTML('beforeend',walkLink());
   if(['hygiene','civic','brand','traffic','shops'].includes(name))find('#inside').insertAdjacentHTML('beforeend',officeLink());
   if(['brand','activity','audience'].includes(name))find('#inside').insertAdjacentHTML('beforeend',guildLink());
@@ -9701,6 +9917,17 @@ function show(name,index=active){
   (replacement||find('#panel')).focus({preventScroll:true})
 }
 function act(action,index){
+  if(action==='radio'){
+    const state=Market.radioInfo(game);
+    show('radio',state.live||state.phase==='done'?state.run.index:index);find('#inside').scrollTop=0;return
+  }
+  if(panel==='radio'&&action==='fmBook'){
+    show('traffic',index);find('#regulars').scrollIntoView({block:'start'});return
+  }
+  if(panel==='radio'&&action.startsWith('fm')){
+    if(!Market.radioAct(game,action.slice(2).toLowerCase(),index,find('.fmDesk').dataset.token))toast('节目已变化，请重新确认');
+    refresh();show('radio',index);find('#inside').scrollTop=0;return
+  }
   if(action==='pets'){
     show('pets',index);find('#inside').scrollTop=0;return
   }
@@ -10359,10 +10586,19 @@ function update(now){
     if(citation===game.district&&dispute!==game.district)find('#outing span').textContent='申诉';
     if(citation>=0&&find('#outing').dataset.citation!==String(citation)&&panel!=='office')toast(`${Market.districts[citation]}摊位违规 · 去街区申诉`);
     find('#outing').dataset.citation=citation;
-    find('#outing').classList.toggle('dot',citation>=0||dispute>=0||!!notify||civic.stage===3&&civic.party<0||!!civic.stage&&!Market.lit(game));
+    const air=game.lane.radio&&Market.radioInfo(game),call=air&&['issue','repair','offer'].includes(air.phase);
+    const signal=air?.live?air.token:'';
+    if(call&&citation!==game.district&&dispute!==game.district)find('#outing span').textContent=air.phase==='offer'?'探店':'回应';
+    if(!panel&&signal&&signal!==find('#outing').dataset.signal&&['offer','issue','hit','fixed'].includes(air.phase))toast('街头广播 · '+radioHead[air.phase]+(call?'，点街区查看':''));
+    find('#outing').dataset.signal=signal;
+    find('#outing').classList.toggle('dot',!!call||citation>=0||dispute>=0||!!notify||civic.stage===3&&civic.party<0||!!civic.stage&&!Market.lit(game));
     if(game.until>game.seconds)effects.push(game.buff+' '+Math.ceil(game.until-game.seconds)+'s');
     if(game.double>game.seconds)effects.push('收益翻倍 '+Math.ceil(game.double-game.seconds)+'s');
     if(game.lane.civic.until>game.seconds&&!effects.length)effects.push((Market.lit(game)?'庆典 ':'庆典停用 ')+Math.ceil(game.lane.civic.until-game.seconds)+'s');
+    if(air?.live&&(!effects.length||air.phase==='visit'||air.phase==='repair')){
+      const status=air.phase==='visit'?`跟拍 ${air.run.samples}/3`:air.phase==='repair'?`承诺 ${air.run.proof}/5`:radioHead[air.phase];
+      effects.splice(0,effects.length,`${status} · ${air.seconds}s`)
+    }
     if(game.board.run)effects.splice(0,effects.length,`账本 · ${Market.trials[game.board.run.id].name} ${raceSecs(game.board.run)}s`);
     const guide=effects.length?null:onboardingHint();
     const {lease}=game.lane.office;
