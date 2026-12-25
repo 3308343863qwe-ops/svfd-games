@@ -286,8 +286,9 @@
 
     .battle-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; padding: 2px 4px 14px; }
     .battle-head h2 { margin: 4px 0 0; font-size: 21px; letter-spacing: 0.08em; }
-    #runSeed { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; padding: 3px 7px; vertical-align: middle; border: 1px solid #376274; border-radius: 5px; background: #102c39; color: #a5edff; font: 600 12px/1.2 var(--mono); letter-spacing: .06em; white-space: nowrap; }
+    #runSeed { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; padding: 3px 7px; vertical-align: middle; border: 1px solid #376274; border-radius: 5px; background: #102c39; color: #a5edff; font: 600 12px/1.2 var(--mono); letter-spacing: .06em; white-space: nowrap; }
     #runSeed svg { width: 15px; height: 15px; transform: rotate(-12deg); }
+    #runSeed:hover, #runSeed:focus-visible { border-color: var(--cyan); color: white; }
     @media (max-width: 1220px) { #runSeed { display: none; } }
     .battle-head p { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
     .head-actions { display: flex; gap: 8px; align-items: center; }
@@ -1393,8 +1394,11 @@
     button.enemy-entry:not(.acting) { background: none; }
     button.enemy-entry:hover, button.enemy-entry:focus-visible { background: #82d5ff17; opacity: 1; }
     .archive-link { font-size: 14px; min-height: 42px; }
-    #briefArchive { position: absolute; right: 15px; top: 14px; padding-inline: 14px; background: #061323d9; border: 1px solid #d5bc85a6; border-radius: 8px; }
-    #resultArchive { margin: -14px 0 6px; }
+    .brief-links { position: absolute; right: 15px; top: 14px; display: flex; gap: 8px; }
+    .brief-links button { padding-inline: 14px; background: #061323d9; border: 1px solid #d5bc85a6; border-radius: 8px; }
+    #briefChallenge, #commandDialog #pauseChallenge { color: #a4effe; border-color: #5fc8dd99; background: #0c2a3dec; }
+    .result-links { display: flex; justify-content: center; gap: 23px; margin: -14px 0 6px; }
+    .result-links:has(#resultArchive[hidden]) { display: none; }
     #medalNotice { position: fixed; top: max(12px,env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 30; pointer-events: none; display: flex; align-items: center; gap: 9px; width: max-content; max-width: 96vw; padding: 6px 20px 6px 10px; font-size: 14px; font-weight: 700; color: #ffdf9a; background: linear-gradient(110deg,#433221,#142234 55%); border: 1px solid #d7b068; border-radius: 10px; box-shadow: 0 7px 28px #01091596; }
     #medalNotice .medal-art { width: 39px; }
     body:has(#archiveDialog[open]) { overflow: hidden; }
@@ -1508,8 +1512,9 @@
       .archive-tabs [aria-pressed="true"] { color: var(--gold); border-color: var(--gold); background: linear-gradient(transparent,#ffcd7714); }
     }
     @media (max-width: 520px) {
-      #briefArchive { top: 8px; right: 9px; min-height: 36px; font-size: 12px; padding-inline: 9px; gap: 5px; }
-      #resultArchive { margin: -9px 0 2px; }
+      .brief-links { top: 8px; right: 9px; gap: 5px; }
+      .brief-links button { min-height: 36px; font-size: 12px; padding-inline: 9px; gap: 5px; }
+      .result-links { margin: -9px 0 2px; }
       #archiveDialog { --gutter: 12px; }
       .archive-banner { height: 80px; }
       .archive-sea { top: 0; left: 50%; width: 100%; height: 100%; mask-image: linear-gradient(90deg, transparent 14%, black 41% 53%, transparent 72%); }
@@ -1544,6 +1549,128 @@
       .archive-banner { height: 58px; }
       .archive-banner h2 { font-size: 20px; }
       .archive-banner h2 + small, .archive-seal { display: none; }
+    }
+    @media (max-width: 690px) and (min-height: 541px), (max-width: 559px) {
+      .brief-links { flex-direction: column; }
+      #commandDialog.briefing .dialog-hero p { max-width: min(15em, 95vw - 150px); }
+    }
+    @media (max-width: 559px) and (max-height: 540px) {
+      .brief-links { flex-direction: row; }
+      .brief-links .symbol { display: none; }
+    }
+    body:has(#challengeDialog[open]) :is(#commandDialog, #choiceLayer) { visibility: hidden; }
+    body:has(#challengeDialog[open]) #commandDialog::backdrop { background: none; backdrop-filter: none; }
+    #challengeDialog {
+      --gold: #ffda93; --gutter: clamp(22px, 3vw, 36px);
+      width: min(860px, 95vw); max-width: none; max-height: calc(100dvh - 20px); padding: 0;
+      color: var(--text); background: linear-gradient(120deg,#142438,#0c1727 72%); border: 1px solid #af9162; border-radius: 18px;
+      box-shadow: 0 32px 110px #000d, 0 0 0 4px #081320c9, inset 0 0 0 1px #e1c89321;
+    }
+    #challengeDialog::backdrop { background: #020814a3; backdrop-filter: blur(3px); }
+    #challengeDialog button { cursor: pointer; }
+    #challengeDialog button:hover:not(:disabled) { filter: brightness(1.18); }
+    #challengeDialog button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    #challengeDialog h2, #challengeDialog h3, #challengeDialog p { margin: 0; }
+    .daily-hero { position: relative; isolation: isolate; display: grid; align-content: center; height: clamp(185px, 26vw, 230px); padding: 0 var(--gutter); text-shadow: 0 2px 6px #01122a; }
+    .daily-scene, .daily-hero::before { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+    .daily-hero::before { content: ''; z-index: -1; background: linear-gradient(90deg, #071326ef, #0a1930b8 28%, transparent 57%); }
+    .daily-kicker, .daily-date, .daily-stage h3, .daily-seed span, #startDaily, .code-title, .code-title h3, .code-field, .code-field button { display: flex; align-items: center; }
+    .daily-kicker { gap: 10px; color: var(--gold); font: 700 12px/1.3 var(--mono); letter-spacing: .21em; }
+    .daily-kicker svg { width: 26px; height: 26px; }
+    .daily-kicker::after { content: ''; width: 60px; height: 1px; background: linear-gradient(90deg,#f2c774,transparent); }
+    #challengeDialog h2 { font: 900 48px/1.4 'Noto Serif CJK SC', 'Songti SC', serif; color: #fff1ca; letter-spacing: .14em; margin: 7px 0 14px; }
+    .daily-date { gap: 11px; color: #e1f8ff; font-size: 14px; }
+    .daily-date svg { color: #91ddec; }
+    #dailyDate { font: 700 18px/1.3 var(--mono); letter-spacing: .05em; }
+    .daily-hero small { margin-top: 6px; font-size: 12px; color: #a7c2d5; letter-spacing: .05em; }
+    #closeChallenge { position: absolute; top: 16px; right: 17px; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid #a3c8de70; background: #041022ac; color: #e0f3ff; font: 24px/1 var(--sans); }
+    .daily-order { padding: 24px var(--gutter); display: grid; align-items: center; grid-template-columns: auto 1.4fr 1fr auto; gap: 16px; background: linear-gradient(110deg,#22374ebb,#19314a55), radial-gradient(ellipse at 8% 40%,#d19e4529,transparent 43%); border-top: 1px solid #ceac6d87; border-bottom: 1px solid #729aba4d; }
+    .daily-crest { width: 96px; filter: drop-shadow(0 4px 5px #020b1caa); }
+    .daily-stage h3 { gap: 12px; font: 900 23px/1.4 'Noto Serif CJK SC', serif; letter-spacing: .05em; }
+    .daily-rank { padding: 2px 7px; border: 1px solid #dec18180; border-radius: 5px; font: 600 12px/1.5 var(--sans); background: #b78a371c; color: var(--gold); }
+    .daily-stage #dailyGoal { margin-top: 6px; color: #b1c6d7; font-size: 13px; }
+    .daily-seed { padding-left: 28px; border-left: 1px solid #6587a14f; }
+    .daily-seed span { gap: 8px; font-size: 13px; color: #b1c6d7; }
+    .daily-seed svg { width: 16px; transform: rotate(-12deg); color: #8fd9ed; }
+    .daily-seed b { display: block; margin-top: 7px; font: 700 21px/1.2 var(--mono); letter-spacing: .06em; color: #b2edff; }
+    #startDaily { gap: 22px; justify-content: center; padding: 0 26px; min-height: 54px; color: #31210a; border: 1px solid #ffeab6; border-radius: 9px; background: linear-gradient(#ffe5a4,#ebb454); box-shadow: inset 0 0 0 3px #fff4c44d, 0 4px 22px #f3b54d24; font-weight: 900; font-size: 17px; letter-spacing: .1em; }
+    #startDaily svg { width: 23px; height: 23px; }
+    .challenge-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 27px 0 30px; }
+    .challenge-codes section { min-width: 0; padding: 0 var(--gutter); }
+    .challenge-codes section + section { border-left: 1px solid #6587a14f; }
+    .code-title { justify-content: space-between; min-height: 36px; margin-bottom: 12px; }
+    .code-title h3 { gap: 10px; color: #fff0ce; letter-spacing: .07em; font-size: 17px; }
+    .code-title svg { color: var(--gold); width: 20px; height: 20px; }
+    .code-title [role="group"] { padding: 2px; border: 1px solid #38536b; border-radius: 8px; background: #081524; }
+    .code-title button { border: none; border-radius: 5px; background: none; color: #9eb6c9; font-size: 13px; min-height: 30px; padding: 0 15px; }
+    .code-title button[aria-pressed="true"] { color: #b5f3ff; font-weight: 700; background: #21465b; box-shadow: inset 0 0 0 1px #488097; }
+    .code-field { background: #081523; border: 1px solid #395875; border-radius: 9px; padding: 4px; }
+    .code-field:focus-within { border-color: #7cdef9; box-shadow: 0 0 10px #76e6fa1a; }
+    .code-field input { color: #ebf8ff; width: 0; flex: 1; min-width: 0; padding: 0 10px; height: 40px; outline: 0; background: none; border: none; font: 16px/1.4 var(--mono); }
+    .code-field input::placeholder { font: 14px var(--sans); color: #879eb4; }
+    #shareCode { color: #b3f1ff; font-weight: 700; letter-spacing: .035em; }
+    .code-field button { min-height: 40px; gap: 7px; padding: 0 14px; font-size: 14px; font-weight: 700; background: #163e52; border: 1px solid #40798d; color: #acf1ff; border-radius: 6px; }
+    #joinChallenge:disabled { color: #9fb2c3; background: #1b2c3e; border-color: #304860; cursor: default; }
+    .challenge-codes #shareHint, .challenge-codes #joinHint { margin-top: 10px; color: #a1b9ce; font-size: 13px; line-height: 1.6; }
+    .challenge-codes .code-field:has([aria-invalid="true"]) + #joinHint { color: #ffad93; }
+    @media (max-width: 810px) {
+      #challengeDialog { --gutter: 18px; }
+      .daily-order { gap: 10px; }
+      .daily-crest { width: 72px; }
+      .daily-seed { padding-left: 18px; }
+      #startDaily { padding: 0 16px; gap: 12px; }
+      .code-field button { padding-inline: 10px; }
+      .code-field input { padding-inline: 6px; }
+      #shareCode { font-size: 15px; letter-spacing: 0; }
+    }
+    @media (max-width: 680px) {
+      #challengeDialog { width: min(95vw,460px); --gutter: 17px; border-radius: 14px; }
+      .daily-hero { height: clamp(138px, 40vw, 178px); }
+      .daily-hero::before { background: linear-gradient(90deg,#071327ed,#0a193098 42%,transparent 70%); }
+      .daily-kicker { gap: 6px; font-size: 10px; letter-spacing: .12em; }
+      .daily-kicker svg { width: 21px; height: 21px; }
+      .daily-kicker::after, .daily-crest { display: none; }
+      #challengeDialog h2 { font-size: 31px; margin: 5px 0 9px; }
+      .daily-date { gap: 7px; font-size: 12px; }
+      #dailyDate { font-size: 15px; }
+      #closeChallenge { top: 9px; right: 10px; }
+      .daily-order { grid-template-columns: 1fr auto; gap: 17px 4px; padding-block: 18px; }
+      .daily-stage h3 { font-size: 20px; gap: 8px; }
+      .daily-stage #dailyGoal { font-size: 12px; }
+      .daily-seed b { font-size: 18px; }
+      #startDaily { grid-column: span 2; min-height: 48px; }
+      .challenge-codes { grid-template-columns: 1fr; padding-block: 0; }
+      .challenge-codes section { padding-block: 15px 17px; }
+      .challenge-codes section + section { border-left: none; border-top: 1px solid #6587a14f; }
+      .code-title { min-height: 28px; margin-bottom: 9px; }
+      .code-title button { min-height: 33px; }
+      .code-field input, #shareCode { font-size: 16px; }
+      .challenge-codes #shareHint, .challenge-codes #joinHint { font-size: 12px; margin-top: 7px; }
+    }
+    @media (max-width: 350px), (max-width: 680px) and (max-height: 650px) {
+      #challengeDialog { --gutter: 12px; }
+      .daily-hero { height: 124px; }
+      .daily-order { padding-block: 11px; gap: 12px 4px; }
+      .daily-seed { padding-left: 10px; }
+      .daily-stage h3 { font-size: 18px; }
+      .code-field input, #shareCode { font-size: 14px; }
+      .challenge-codes section { padding-block: 9px 11px; }
+    }
+    @media (min-width: 681px) and (max-height: 560px) {
+      #challengeDialog { --gutter: 18px; }
+      .daily-hero { height: clamp(114px, 100dvh - 246px, 178px); }
+      .daily-scene { width: min(100%, 540px); left: auto; mask-image: linear-gradient(90deg,transparent,black 34%); }
+      .daily-kicker { font-size: 10px; }
+      .daily-kicker svg { width: 19px; height: 19px; }
+      #challengeDialog h2 { font-size: 26px; margin: 1px 0 3px; }
+      .daily-hero small { margin-top: 2px; }
+      .daily-order { padding-block: 10px; }
+      .daily-crest { width: 69px; }
+      .daily-stage h3 { font-size: 20px; }
+      #startDaily { min-height: 46px; }
+      .challenge-codes { padding-block: 11px; }
+      .code-title { margin-bottom: 6px; }
+      .challenge-codes #shareHint, .challenge-codes #joinHint { margin-top: 5px; font-size: 12px; }
     }
   </style>
 </head>
@@ -1622,7 +1749,7 @@
         <div class="battle-head">
           <div class="battle-title">
             <div class="eyebrow" id="nightText">tactical overlay / night 03</div>
-            <h2><span id="stageTitle">旧港外环 · 堤岸防线</span><span id="runSeed" title="在新局地址中加上 seed 参数可复现开局"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="6" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="14" cy="14" r="1.7"/></svg><span id="seedText"></span></span></h2>
+            <h2><span id="stageTitle">旧港外环 · 堤岸防线</span><button id="runSeed" title="每日挑战与分享码"><svg class="symbol" aria-hidden="true"><use href="#dice"/></svg><span id="seedText"></span></button></h2>
             <p id="battleNote">清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。</p>
           </div>
           <div class="head-actions">
@@ -1798,12 +1925,16 @@
       <h2 id="commandTitle"></h2>
       <p>击退四波夜潮。城墙归零或小队全灭即失守。</p>
       <button id="closeCommand" aria-label="关闭">×</button>
-      <button id="briefArchive" class="archive-link" hidden><svg class="symbol" aria-hidden="true"><use href="#fieldBook"/></svg>成就与图鉴</button>
+      <nav class="brief-links" aria-label="战前选项">
+        <button id="briefChallenge" class="archive-link" title="每日挑战与分享码" hidden><svg class="symbol" aria-hidden="true"><use href="#calendar"/></svg>每日挑战</button>
+        <button id="briefArchive" class="archive-link" hidden><svg class="symbol" aria-hidden="true"><use href="#fieldBook"/></svg>成就与图鉴</button>
+      </nav>
     </div>
     <div id="pausePanel" hidden>
       <p id="pauseSummary"></p>
       <button class="primary" id="resumeBtn">继续战斗</button>
       <button id="saveBtn">保存进度</button>
+      <button id="pauseChallenge">每日挑战 · 分享码</button>
       <button id="pauseArchive">成就与图鉴</button>
       <button id="changeStage">战役地图 · 选择关卡</button>
       <button id="restartBtn">重新开始 · 选择难度</button>
@@ -1875,6 +2006,43 @@
       <span id="resumeLink" hidden><a id="resumeCampaign" href="index.html?stage=campaign"></a></span>
     </footer>
   </dialog>
+  <dialog id="challengeDialog" aria-labelledby="challengeTitle">
+    <header class="daily-hero">
+      <svg class="daily-scene" viewBox="0 0 860 230" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><use href="#nightWatch"/></svg>
+      <div class="daily-kicker"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#compass"/></svg>DAILY CHALLENGE</div>
+      <h2 id="challengeTitle">每日挑战</h2>
+      <div class="daily-date"><svg class="symbol" aria-hidden="true"><use href="#calendar"/></svg><time id="dailyDate"></time><span id="dailyWeekday"></span></div>
+      <small>北京时间 00:00 更新</small>
+      <button id="closeChallenge" aria-label="关闭每日挑战" autofocus>×</button>
+    </header>
+    <section class="daily-order" aria-label="今日战场">
+      <svg class="daily-crest" viewBox="0 0 132 96" aria-hidden="true"><use href="#castleCrest"/></svg>
+      <div class="daily-stage"><h3><span id="dailyStage"></span><span class="daily-rank">标准</span></h3><p id="dailyGoal"></p></div>
+      <div class="daily-seed"><span><svg class="symbol" aria-hidden="true"><use href="#dice"/></svg>今日种子</span><b id="dailySeed"></b></div>
+      <button id="startDaily"><span id="dailyAction"></span><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></button>
+    </section>
+    <div class="challenge-codes">
+      <section>
+        <div class="code-title">
+          <h3><svg class="symbol" aria-hidden="true"><use href="#shareNodes"/></svg>分享码</h3>
+          <div role="group" aria-label="选择分享内容"><button id="shareToday">今日</button><button id="shareRun">本局</button></div>
+        </div>
+        <div class="code-field">
+          <input id="shareCode" aria-label="挑战分享码" readonly spellcheck="false">
+          <button id="copyCode" aria-label="复制分享码"><svg class="symbol" aria-hidden="true"><use href="#copySheets"/></svg>复制</button>
+        </div>
+        <p id="shareHint" role="status"></p>
+      </section>
+      <section>
+        <div class="code-title"><h3><svg class="symbol" aria-hidden="true"><use href="#ticket"/></svg><label for="joinCode">加入挑战</label></h3></div>
+        <div class="code-field">
+          <input id="joinCode" aria-describedby="joinHint" placeholder="输入好友的分享码" maxlength="48" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button id="joinChallenge" disabled>载入挑战</button>
+        </div>
+        <p id="joinHint" role="status"></p>
+      </section>
+    </div>
+  </dialog>
   <dialog id="archiveDialog" aria-labelledby="archiveTitle" data-page="enemies">
     <header class="archive-banner">
       <svg class="archive-sea" viewBox="0 0 500 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#harborView"/></svg>
@@ -1906,7 +2074,10 @@
       <h2 id="choiceTitle"></h2>
       <p class="choice-sub" id="choiceSub"></p>
       <div id="choiceBody"></div>
-      <button id="resultArchive" class="archive-link" hidden><svg class="symbol" aria-hidden="true"><use href="#trophy"/></svg>成就与图鉴</button>
+      <div class="result-links">
+        <button id="resultArchive" class="archive-link" hidden><svg class="symbol" aria-hidden="true"><use href="#trophy"/></svg>成就与图鉴</button>
+        <button id="resultChallenge" class="archive-link" hidden><svg class="symbol" aria-hidden="true"><use href="#shareNodes"/></svg>分享码</button>
+      </div>
       <button id="otherStage" hidden>战役地图 · 选择关卡</button>
       <div class="choice-actions">
         <button class="confirm-reward" id="continueEndless" hidden>继续无尽 →</button>
@@ -2254,6 +2425,11 @@
       </g>
       <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
       <symbol id="fast" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 5l10 7-10 7zm10 0 10 7-10 7z"/></symbol>
+      <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h2m3 0h2m3 0h.1M7 18h2"/></symbol>
+      <symbol id="shareNodes" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol>
+      <symbol id="copySheets" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5Q16 3 14 3H5Q3 3 3 5V14Q3 16 5 16"/></symbol>
+      <symbol id="ticket" viewBox="0 0 24 24"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6ZM15 5v2m0 4v2m0 4v2"/></symbol>
+      <symbol id="dice" viewBox="0 0 20 20"><rect x="1.5" y="1.5" width="17" height="17" rx="4"/><g fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="14" cy="14" r="1.7"/></g></symbol>
       <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12ZM16 3v6m-3-3h6"/></symbol>
       <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.5 2.2Q12 12.3 12 13.5m0 3h.1"/></symbol>
       <symbol id="video" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path fill="currentColor" stroke="none" d="M10 8.2v7.6l6-3.8z"/></symbol>
@@ -2494,6 +2670,75 @@
         <path fill="#ffa473" d="m66 17-5 7 3 22-24-6v4l23 10 3 21Z"/><path fill="#ffde9d" d="m66 40 5 7-5 7-5-7Z"/>
         <path fill="none" stroke="#ff8966" stroke-width="3" d="m52 64 2 10m4-8 2 12m20-14-2 10m-4-8-2 12"/>
       </g>
+      <linearGradient id="watchSky" x2="0" y2="1">
+        <stop stop-color="#0a1833"/><stop offset=".35" stop-color="#21547c"/><stop offset=".62" stop-color="#4599aa"/><stop offset=".75" stop-color="#9ed5c9"/><stop offset="1" stop-color="#133155"/>
+      </linearGradient>
+      <radialGradient id="watchGlow"><stop stop-color="#fefff3"/><stop offset=".32" stop-color="#b4f3ed" stop-opacity=".43"/><stop offset="1" stop-color="#67e1ff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="watchMoon" x2=".3" y2="1"><stop stop-color="#fffde0"/><stop offset="1" stop-color="#e0f6e7"/></linearGradient>
+      <linearGradient id="watchAurora" x2=".2" y2="1"><stop stop-color="#69f1d5" stop-opacity="0"/><stop offset="1" stop-color="#6ef5d9" stop-opacity=".33"/></linearGradient>
+      <linearGradient id="watchWater" x2="0" y2="1"><stop stop-color="#76b9bb"/><stop offset=".4" stop-color="#346787"/><stop offset="1" stop-color="#102741"/></linearGradient>
+      <linearGradient id="watchSilk" x2="1" y2=".2"><stop stop-color="#3388a3"/><stop offset=".5" stop-color="#18506e"/><stop offset="1" stop-color="#163051"/></linearGradient>
+      <pattern id="watchStars" width="211" height="91" patternUnits="userSpaceOnUse" fill="#cdfaff">
+        <circle cx="8" cy="21" r=".9"/><circle cx="35" cy="48" r=".65"/><circle cx="85" cy="78" r="1"/><circle cx="150" cy="12" r="1"/><circle cx="144" cy="36" r=".6"/><circle cx="163" cy="58" r=".85"/><circle cx="118" cy="65" r=".6"/><circle cx="202" cy="79" r=".7"/><circle cx="190" cy="41" r=".8"/><circle cx="62" cy="17" r=".7"/><circle cx="77" cy="37" r=".6"/>
+        <path d="m112 19 1 3 3 1-3 .7-1 3-.7-3-3-.7 3-1zM17 61l.7 2.1 2.2.7-2.2.6L17 67l-.6-2.6-2-.6 2-.7Z"/>
+      </pattern>
+      <g id="watchTurret">
+        <path fill="#13213b" d="M-13 0h26l-3-45 4-5v-7H-14v7l4 5Z"/>
+        <path fill="#27506a" d="M-13 0h11v-48h-9Zm-1-56h12v6h-12Z"/>
+        <path fill="#0a182d" d="M-18-56-9-64-2-81 0-93l2 12 7 17 9 8Z"/>
+        <path fill="#376980" d="M-16-57-9-64-1-82l-3 19-4 6Z"/>
+        <path d="M-16-56h32m-28 8h22M0-91V-102" stroke="#f8d391" stroke-width="1.3"/>
+        <path fill="#fbc471" d="M0-100q9-4 19 0l-6 2 3 3q-10-3-16 1Zm-8 65v-5q1-4 3 0v5Zm11 2v-7q2-5 4 0v7Zm0 16v-6q2-4 4 0v6Z"/>
+      </g>
+      <g id="watchKeep">
+        <use href="#watchTurret" transform="translate(-30 0) scale(.71)"/>
+        <use href="#watchTurret" transform="translate(23 -2) scale(.78)"/>
+        <use href="#watchTurret" transform="translate(-7 -9) scale(1.12)"/>
+        <path fill="#101f36" d="M-58 4v-23h6v5h6v-5h7v5h7v-9h10v-6h8v6h8v-6h9v6h8v9h31v-6h8v29Z"/>
+        <path fill="#25415c" d="M-58 1v-12h29V2Zm29-21h13V1h-13Zm40 9h23V3H11Z"/>
+        <path fill="#ffda81" d="M-25-8v-6h3v6Zm-25 2h3v3h-3Zm8 0h3v3h-3Zm60 0h3v3h-3Zm7 0h3v3h-3ZM-10 1v-12q5-8 10 0V1Z"/>
+      </g>
+      <g id="watchFir">
+        <path d="m0-60 7 19-4-1 9 15-5-1 10 15-7-1L21 0H-21l12-16-8 3 10-16-5 2 9-16-4 2Z"/>
+      </g>
+      <g id="nightWatch">
+        <path fill="url(#watchSky)" d="M0 0h860v230H0Z"/>
+        <path fill="url(#watchAurora)" d="M83 0h495Q359 144 83 0M125 0q90 100 359 59Q263 126 125 43Zm392 0q191 78 343-12v61Q737 104 517 0Z"/>
+        <path fill="url(#watchStars)" d="M0 0h860v135H0Z"/>
+        <circle cx="599" cy="83" r="163" fill="url(#watchGlow)"/>
+        <g stroke="#c6fff1" fill="none"><circle cx="599" cy="83" r="56" opacity=".22"/><circle cx="599" cy="83" r="69" stroke-dasharray="1 4" opacity=".45"/></g>
+        <circle cx="599" cy="83" r="47" fill="url(#watchMoon)"/>
+        <path fill="#a4d9d9" opacity=".23" d="M560 74q6-28 34-33l8 6-7 3-3 7-11-2-7 10-2 12ZM598 118l23-9v-9l18-15q1 12-7 23l-14 12Z"/>
+        <g fill="#c6f6eb" opacity=".42"><path d="m320 96 88-5 30-7 64 2 22 5 60 4Zm203 9 70-5 17 3 40-11 23 3 57 14Z"/><path d="m261 67 62-4 18-6 75 9Zm357-6 98-6 32 4 106 3Z"/></g>
+        <path fill="#ddf6ff" d="m376 57 98-42-92 42zm99-5 50-22-46 22Z"/>
+        <path fill="#497f99" d="m202 172 92-57 65 12 85-53 28 17 16-3 48 44 25-5 24 16 65-56 39 22 30-31 31 4 54-34 56 40v97Z"/>
+        <path fill="#a0cdcf" d="m381 115 63-41 28 17 16-3 48 44-51-33 6 14-29-17-17-14-16 25 1-13Zm210 24 59-52 23 13-25-3-15 21 2-12zm133-51 80-40 43 31-44-19-25 18 5-11Z"/>
+        <path fill="#254963" d="m204 166 96-71 80 44 37-28 30 17 9-7 65 35 42 4 47-19 22-23 49 6 74-59 27 6 78-51v161H204Z"/>
+        <path fill="url(#watchWater)" d="M0 166h860v64H0Z"/>
+        <g fill="#caede1"><path d="m486 166 199 1-105 3zm59 8 89-2-48 4zm9 8 63-4-21 5zm-42 5 78-2-37 4zm23 6 87-4-60 6zm41 8 35-4-22 6zm-80 6 83-4-41 5zm22 9 75-4-59 6Z" opacity=".71"/>
+          <path d="M464 174h26m12 7h32m99 3h23m-204 9h33m-14 6h32m106 9h54m-23-31h34" stroke="#8ce2e1" stroke-width="1.7"/></g>
+        <path fill="#152e48" d="m0 74 296 30 68 34 32-4 23 11 35-8 27 18 58 12-75 7-6 13-29-2-37 11-132 6L0 218Z"/>
+        <g fill="#122b45"><use href="#watchFir" transform="translate(372 145) scale(.6)"/><use href="#watchFir" transform="translate(390 146) scale(.43)"/><use href="#watchFir" transform="translate(433 153) scale(.54)"/><use href="#watchFir" transform="translate(452 152) scale(.42)"/></g>
+        <path fill="#12213a" d="M612 167l36-18 19-3 8-21 32-4 21-16 62-6 35-21 35 3v123l-197-19 39-9Z"/>
+        <path fill="#284860" d="m640 159 32-18 3-16 57-11-33 23-10 20 2-14Zm66-6 23-33 34-7-41 21Z"/>
+        <use href="#watchKeep" transform="translate(734 118) scale(.9)"/>
+        <use href="#watchTurret" transform="translate(664 148) scale(.48)"/>
+        <path fill="#0b1931" d="M549 159h108v5q-21-2-21 9h-5q-1-11-24-9-19 0-20 10h-5q-1-11-33-10Z"/>
+        <path fill="none" stroke="#182842" d="M541 157q59-5 122 0"/><path stroke="#ffe194" stroke-dasharray="3 11" stroke-width="2" d="M547 158h119"/>
+        <path fill="#0c1b31" d="m431 168 16-21 24-6 19 8 34-4 50 20 3 9-53 2-32 5 10 7-64 3Z"/>
+        <path fill="#162942" d="M479 145v-20l-5-4 19-14 19 14-5 5v22Zm34 6v-17h-4l14-11 18 13-6 1v19Z"/>
+        <path fill="#95c5cd" d="m474 121 19-14 19 14-19-10zm35 13 14-11 18 13-18-9Z"/>
+        <g fill="#ffc268"><path d="M484 127h5v7h-5zm13 0h5v7h-5zm20 12h4v6h-4zm9 0h4v6h-4zm-30 15h4v4h-4zm12 6h3v4h-3zm24 0h4v4h-4Zm18 4h4v3h-4z"/><circle cx="487" cy="129" r="16" fill="url(#lamp)"/><circle cx="727" cy="108" r="17" fill="url(#lamp)"/></g>
+        <path fill="#0a172c" d="M0 166q198-51 329-12l37 8 24 18 34 5 4 13 88 32H0Zm860-66-31 20-20 2-56 45-43 4-20 19-40 7-5 12-75 21h290Z"/>
+        <g fill="#081629"><use href="#watchFir" transform="translate(318 164) scale(1.9)"/><use href="#watchFir" transform="translate(349 168) scale(1.3)"/><use href="#watchFir" transform="translate(381 192) scale(1.48)"/><use href="#watchFir" transform="translate(419 205) scale(.8)"/><use href="#watchFir" transform="translate(449 220) scale(.6)"/>
+          <use href="#watchFir" transform="translate(710 198) scale(.8)"/><use href="#watchFir" transform="translate(780 178) scale(1.2)"/><use href="#watchFir" transform="translate(848 157) scale(1.7)"/><use href="#watchFir" transform="translate(815 180) scale(1.45)"/></g>
+        <path d="M389 177V21" stroke="#09172c" stroke-width="5"/><path d="M387 176V21" stroke="#bc924b" stroke-width="1.3"/>
+        <path fill="#ffda8d" d="m389 10 4 9-4 9-4-9Z"/>
+        <path fill="url(#watchSilk)" stroke="#ddb672" d="M391 29q23-7 45 1t45 0l-22 26 10 20q-20 9-39 1t-39 0Z"/>
+        <path fill="none" stroke="#ffe8a2" d="M392 34q22-7 46 1t38 1m-84 36q19-7 40 1t34-1" opacity=".72"/>
+        <use href="#compass" transform="translate(405 34) scale(.67)" color="#ffe2a2"/>
+        <path fill="#0c1c35" d="m519 73 7 1 6 3q6-4 14-3-7 1-14 6Zm15-8q6-1 9 2l10-2-10 5zm-32 18 8 2 7-1-7 4Z"/>
+      </g>
       <g id="harborView">
         <path fill="url(#blueDawn)" d="M0 0h500v100H0z"/>
         <g fill="#d5f6ff"><circle cx="223" cy="33" r="1"/><circle cx="154" cy="44" r="1.2"/><circle cx="286" cy="13" r="1.1"/><circle cx="327" cy="29" r=".85"/><circle cx="74" cy="25" r="1"/><circle cx="355" cy="9" r="1"/><circle cx="381" cy="41" r="1.2"/><circle cx="188" cy="12" r=".7"/><circle cx="248" cy="19" r=".8"/></g>
@@ -2721,6 +2966,8 @@
       const speedBtn = document.querySelector('#speedBtn');
       const supplyBtn = document.querySelector('#supplyBtn');
       const commandDialog = document.querySelector('#commandDialog');
+      const challengeDialog = document.querySelector('#challengeDialog');
+      const resultChallenge = document.querySelector('#resultChallenge');
       const archiveDialog = document.querySelector('#archiveDialog');
       const resultArchive = document.querySelector('#resultArchive');
       const briefArchive = document.querySelector('#briefArchive');
@@ -2749,10 +2996,52 @@
         } catch {}
         return null;
       };
-      const params = new URLSearchParams(location.search);
-      const requested = params.get('stage');
-      const seedParam = params.get('seed');
       const validSeed = value => Number.isInteger(value) && value >= 0 && value < 4294967296;
+      const codeStages = { H: 'harbor', J: 'fjord', F: 'forge' };
+      const codeLevels = { E: 'easy', N: 'normal', H: 'hard' };
+      const dayLength = 86400000;
+      const beijingTime = () => Date.now() + 8 * 3600000;
+      const today = () => new Date(beijingTime()).toISOString().slice(0, 10).replaceAll('-', '');
+      const checkedCode = payload => {
+        const prefix = `NF1-${payload}`;
+        let check = 0;
+        for (const char of prefix) check = (check * 37 + char.charCodeAt(0)) % 97;
+        return `${prefix}-${String(check).padStart(2, '0')}`;
+      };
+      const dailyMission = day => {
+        const date = new Date(`${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}T00:00:00Z`);
+        if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10).replaceAll('-', '') !== day) return null;
+        const rotation = Object.values(codeStages);
+        const stage = rotation[((date.getTime() / dayLength) % rotation.length + rotation.length) % rotation.length];
+        return { day, date, stage, difficulty: 'normal', seed: Number(day), code: checkedCode(`D-${day}`) };
+      };
+      const openingCode = (stage, level, seed) => {
+        const port = Object.keys(codeStages).find(key => codeStages[key] === stage);
+        const rank = Object.keys(codeLevels).find(key => codeLevels[key] === level);
+        return checkedCode(`${port}${rank}-${seed.toString(36).toUpperCase().padStart(7, '0')}`);
+      };
+      const decodeChallenge = text => {
+        const normalized = text.toUpperCase().replace(/[\s-]/g, '');
+        const daily = /^NF1D(\d{8})\d{2}$/.exec(normalized);
+        let mission;
+        if (daily) mission = dailyMission(daily[1]);
+        else {
+          const parts = /^NF1([HJF])([ENH])([A-Z0-9]{7})\d{2}$/.exec(normalized);
+          if (!parts) return null;
+          const stage = codeStages[parts[1]];
+          const difficulty = codeLevels[parts[2]];
+          const seed = parseInt(parts[3], 36);
+          if (!validSeed(seed)) return null;
+          mission = { stage, difficulty, seed, code: openingCode(stage, difficulty, seed) };
+        }
+        return mission?.code.replaceAll('-', '') === normalized ? mission : null;
+      };
+      const challengeKey = code => `nightfall-front.challenge.v1.${code}`;
+      const params = new URLSearchParams(location.search);
+      const challenge = decodeChallenge(params.get('code') || '');
+      const challengeName = challenge?.day ? '每日挑战' : '分享挑战';
+      const requested = challenge?.stage ?? params.get('stage');
+      const seedParam = params.get('seed');
       const requestedSeed = /^\d{1,10}$/.test(seedParam) && validSeed(Number(seedParam)) ? Number(seedParam) : undefined;
       let seed;
       let reshuffles = 0;
@@ -2762,11 +3051,12 @@
       const stage = trail.at(-1);
       const fjord = stage === 'fjord';
       const forge = stage === 'forge';
-      const saveKey = campaign ? campaignKey : 'nightfall-front.run.v1' + (stage === 'harbor' ? '' : `.${stage}`);
+      const saveKey = challenge ? challengeKey(challenge.code) : campaign ? campaignKey : 'nightfall-front.run.v1' + (stage === 'harbor' ? '' : `.${stage}`);
       const { name: stageName, rule: terrainRule } = stages[stage];
       const campaignMap = document.querySelector('#campaignMap');
       const otherStage = document.querySelector('#otherStage');
-      const restartWarning = campaign ? `将清空战役，从${stages[trail[0]].name}重开。单关存档不变。` : '将覆盖本关存档，清空物资、增援和强化。';
+      const restartWarning = challenge ? `将清空本次挑战进度，保留${stageName}的难度与种子 ${challenge.seed}。`
+        : campaign ? `将清空战役，从${stages[trail[0]].name}重开。单关存档不变。` : '将覆盖本关存档，清空物资、增援和强化。';
       const difficulties = {
         easy: { name: '简单', ap: 4, wall: 5, health: 80 },
         normal: { name: '标准', ap: 3, wall: 3, health: 100 },
@@ -4034,7 +4324,7 @@
         tickTimer = null;
       };
       const clockActive = () => (enemyPhase || impacts.length) && (choiceLayer.hidden || choiceLayer.classList.contains('finishing'))
-        && !commandDialog.open && !campaignMap.open && !archiveDialog.open && !document.hidden;
+        && !commandDialog.open && !campaignMap.open && !archiveDialog.open && !challengeDialog.open && !document.hidden;
       const runClock = () => {
         if (tickTimer || !clockActive()) return;
         lastTick = performance.now();
@@ -4141,15 +4431,16 @@
       const renderWave = () => {
         const wave = waves[waveIndex];
         const next = waves[(waveIndex + 1) % waves.length];
-        document.querySelector('#stageName').textContent = `${difficulties[difficulty].name} · ${stageName}`;
-        document.querySelector('#stageBtn').dataset.difficulty = difficulties[difficulty].name;
+        const mode = challenge ? (challenge.day ? '每日' : '分享') : difficulties[difficulty].name;
+        document.querySelector('#stageName').textContent = `${mode} · ${stageName}`;
+        document.querySelector('#stageBtn').dataset.difficulty = mode;
         if (endless) {
           document.querySelector('.mission h2').textContent = '无尽守卫';
           document.querySelector('.mission p').textContent = '每四波进入下一夜。城墙归零或全队阵亡即失守。';
         }
         document.querySelector('#nightTrack').innerHTML = waves.map((stage, index) => `<span class="${index === waveIndex ? 'current' : index < waveIndex ? 'cleared' : ''}"><b>${index < waveIndex ? '✓' : pad(index + 1)}</b>${stage.name}</span>`).join('');
         document.querySelector('#battleNote').textContent = fjord || forge ? terrainRule : wave.interval ? beaconRule() : '清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。';
-        document.querySelector('#nightText').textContent = `${campaign ? `战役 · 第 ${trail.length} 站` : 'tactical overlay'} / night ${pad(night)}`;
+        document.querySelector('#nightText').textContent = `${challenge ? challengeName : campaign ? `战役 · 第 ${trail.length} 站` : 'tactical overlay'} / night ${pad(night)}`;
         document.querySelector('#seedText').textContent = `种子 ${seed}`;
         const warning = surge ? `<strong>强潮 −${tideDamage()}</strong>` : '';
         document.querySelector('#waveHead').innerHTML = `<span class="wave-no">${pad(waveIndex + 1)}</span><b>${wave.name}</b>${warning}<span>${enemies.length} 体</span>`;
@@ -4523,6 +4814,7 @@
         continueEndless.hidden = true;
         otherStage.hidden = true;
         resultArchive.hidden = true;
+        resultChallenge.hidden = true;
         showRewards();
       });
 
@@ -4712,16 +5004,17 @@
             <span>小队存活<b>${units.filter(unit => unit.alive).length}/${units.length}</b></span>
             <span>获得强化<b>${acquired.length}</b></span>
           </div>`;
-        continueEndless.hidden = !won || (campaign && !forge);
+        continueEndless.hidden = !!challenge || !won || (campaign && !forge);
         otherStage.hidden = false;
         resultArchive.hidden = false;
-        otherStage.classList.toggle('advance', won && !forge);
-        otherStage.textContent = won && !forge ? '携带构筑与物资 · 选择下一站 →' : '战役地图 · 选择关卡';
+        resultChallenge.hidden = false;
+        otherStage.classList.toggle('advance', canAdvance());
+        otherStage.textContent = canAdvance() ? '携带构筑与物资 · 选择下一站 →' : '战役地图 · 选择关卡';
         confirmReward.disabled = false;
-        confirmReward.textContent = campaign ? '重开战役' : won ? '重新出击' : '重新出击 · 开始新局';
-        const summary = campaign ? trail.map(id => stages[id].name).join(' → ') : `夜 ${pad(night)} · 第 ${waveIndex + 1} 波 · 回合 ${turn}`;
+        confirmReward.textContent = challenge ? '重试挑战' : campaign ? '重开战役' : won ? '重新出击' : '重新出击 · 开始新局';
+        const summary = challenge ? `${challengeName} · ${stageName}` : campaign ? trail.map(id => stages[id].name).join(' → ') : `夜 ${pad(night)} · 第 ${waveIndex + 1} 波 · 回合 ${turn}`;
         openLayer(`${difficulties[difficulty].name} · ${endless ? '无尽 · ' : ''}${summary}`, title, reason,
-          won ? `${stockText(economy.income, '+')}。${forge ? '继续无尽可领取强化，整备后进入下一夜。' : '选择下一站时，末波物资一并带走。'}` : `本局已结束，重新出击将从${stages[trail[0]].name}开始。`);
+          challenge ? `种子 ${seed}　·　分享码 ${challenge.code}` : won ? `${stockText(economy.income, '+')}。${forge ? '继续无尽可领取强化，整备后进入下一夜。' : '选择下一站时，末波物资一并带走。'}` : `本局已结束，重新出击将从${stages[trail[0]].name}开始。`);
         if (!saveGame()) document.querySelector('#choiceFoot').textContent = saveStatus.textContent;
         return true;
       };
@@ -4914,7 +5207,7 @@
       const saveGame = () => {
         if (awaitingStart) return false;
         const state = {
-          seed, reshuffles, surge, difficulty,
+          seed, reshuffles, surge, difficulty, challengeCode: challenge?.code,
           night, waveIndex, endless, outcome, turn, ap, cp, facilityHp, units, enemies, reinforcementCount, selectedUnitId, selectedType,
           hand, drawPile, discardPile, illuminated: [...illuminated], enemyPhase, speed, guideIndex, supplyUsed,
           acquired: acquired.map((item) => item.type), offers: offers.map((item) => item.type), picked, economy,
@@ -4957,6 +5250,7 @@
         try {
           const state = campaign ? journey : JSON.parse(localStorage.getItem(saveKey));
           if (!state) return null;
+          if (challenge && (state.challengeCode !== challenge.code || state.seed !== challenge.seed || state.difficulty !== challenge.difficulty || state.endless)) throw new Error('Invalid challenge');
           const validInt = (value, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value >= 0 && value <= max;
           if (state.entry === true && campaign && trail.length === 1 && state.difficulty === undefined) return null;
           if (state.difficulty === undefined) {
@@ -5060,6 +5354,7 @@
         commandDialog.setAttribute('closedby', awaitingStart ? 'none' : 'closerequest');
         document.querySelector('#closeCommand').hidden = awaitingStart;
         briefArchive.hidden = !awaitingStart;
+        document.querySelector('#briefChallenge').hidden = !awaitingStart;
         commandDialog.querySelectorAll(':scope > div:not(.dialog-hero)').forEach((section) => { section.hidden = section.id !== panel; });
         if (!commandDialog.open) commandDialog.showModal();
         commandDialog.scrollTop = 0;
@@ -5078,13 +5373,13 @@
         if (!choiceLayer.hidden) return;
         const phase = enemyPhase ? '敌军行动' : '玩家回合';
         document.querySelector('#pauseSummary').textContent = `${stageName} · ${difficulties[difficulty].name} · 夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波 · ${phase} ${pad(turn)} · ${speed}× · 种子 ${seed}`;
-        openCommand('pausePanel', '战斗暂停', 'TACTICAL PAUSE');
+        openCommand('pausePanel', '战斗暂停', challenge ? `${challengeName} / ${challenge.code}` : 'TACTICAL PAUSE');
         saveGame();
       };
       const embark = document.querySelector('#embark');
       const stageHint = document.querySelector('#stageSaveHint');
       const resumeCampaign = document.querySelector('#resumeCampaign');
-      const canAdvance = () => outcome === 'victory' && !forge;
+      const canAdvance = () => !challenge && outcome === 'victory' && !forge;
       const onMission = () => campaign && !outcome;
       const availablePort = id => onMission() ? id === stage : canAdvance() ? !trail.includes(id) : id !== 'forge';
       const hires = () => units.filter(unit => unit.hired).map(unit => unit.type);
@@ -5155,7 +5450,7 @@
       for (const button of [document.querySelector('#stageBtn'), document.querySelector('#changeStage'), otherStage]) button.addEventListener('click', chooseStage);
       document.querySelector('#closeMap').addEventListener('click', closeMap);
       campaignMap.addEventListener('cancel', event => { event.preventDefault(); closeMap(); });
-      if (!campaign) {
+      if (!campaign && !challenge) {
         const currentStage = document.querySelector(`#${stage}Stage`);
         currentStage.setAttribute('aria-current', 'page');
         currentStage.addEventListener('click', event => { event.preventDefault(); closeMap(); });
@@ -5185,7 +5480,7 @@
         }
         embark.disabled = true;
         if (campaign) location.reload();
-        else location.href = 'index.html?stage=campaign' + (requestedSeed === undefined ? '' : `&seed=${requestedSeed}`);
+        else location.href = 'index.html?stage=campaign' + (challenge || requestedSeed === undefined ? '' : `&seed=${requestedSeed}`);
       });
       const openSupply = () => {
         if (supplyUsed || enemyPhase || !choiceLayer.hidden) return;
@@ -5250,20 +5545,23 @@
       }
       const openBriefing = () => {
         selectDifficulty(difficulty);
+        document.querySelector('.levels').hidden = !!challenge;
         enableGuide.checked = guideIndex < guideSteps.length;
         document.querySelector('#briefingView').setAttribute('href', `#${trail[0]}View`);
         document.querySelector('#startLabel').textContent = awaitingStart ? '开始防守' : '确认重开';
         document.querySelector('#cancelRestart').hidden = awaitingStart;
         const note = document.querySelector('#restartNote');
         note.hidden = awaitingStart;
-        note.textContent = restartWarning + (requestedSeed === undefined ? '新局使用随机种子。' : `新局使用种子 ${requestedSeed}。`);
-        openCommand('restartPanel', '选择难度', `${stages[trail[0]].name}　/　${campaign ? '战役首站' : '单关防守'}`);
+        note.textContent = challenge ? restartWarning : restartWarning + (requestedSeed === undefined ? '新局使用随机种子。' : `新局使用种子 ${requestedSeed}。`);
+        openCommand('restartPanel', challenge ? '重试挑战' : '选择难度', `${stages[trail[0]].name}　/　${challenge ? challengeName : campaign ? '战役首站' : '单关防守'}`);
+        if (challenge) document.querySelector('#cancelRestart').focus({ preventScroll: true });
       };
       document.querySelector('#restartBtn').addEventListener('click', openBriefing);
       document.querySelector('#cancelRestart').addEventListener('click', () => outcome ? closeCommand() : openPause());
       const restartGame = () => {
         if (!commandDialog.open || document.querySelector('#restartPanel').hidden) return;
-        const settings = { difficulty: pendingDifficulty, guideIndex: enableGuide.checked ? 0 : guideSteps.length };
+        const settings = { difficulty: challenge?.difficulty ?? pendingDifficulty, guideIndex: enableGuide.checked ? 0 : guideSteps.length };
+        if (challenge) Object.assign(settings, { seed, challengeCode: challenge.code });
         if (awaitingStart) {
           awaitingStart = false;
           ({ difficulty, guideIndex } = settings);
@@ -5285,6 +5583,115 @@
         location.reload();
       };
       document.querySelector('#confirmRestart').addEventListener('click', restartGame);
+      const shareToday = document.querySelector('#shareToday');
+      const shareRun = document.querySelector('#shareRun');
+      const shareCode = document.querySelector('#shareCode');
+      const shareHint = document.querySelector('#shareHint');
+      const joinCode = document.querySelector('#joinCode');
+      const joinHint = document.querySelector('#joinHint');
+      const joinChallenge = document.querySelector('#joinChallenge');
+      let daily;
+      let refreshTimer;
+      let sharingRun;
+      const missionStatus = mission => {
+        if (challenge?.code === mission.code) return outcome || 'active';
+        try {
+          const saved = JSON.parse(localStorage.getItem(challengeKey(mission.code)));
+          if (saved?.challengeCode === mission.code && !saved.entry) return saved.outcome || 'active';
+        } catch {}
+        return null;
+      };
+      const showCode = current => {
+        sharingRun = current;
+        shareToday.setAttribute('aria-pressed', String(!current));
+        shareRun.setAttribute('aria-pressed', String(current));
+        const level = awaitingStart ? pendingDifficulty : difficulty;
+        shareCode.value = current ? challenge?.code ?? openingCode(trail[0], level, seed) : daily.code;
+        shareHint.textContent = current ? `${campaign ? '战役首站' : '本局开局'} · ${stages[trail[0]].name} · ${difficulties[level].name} · 种子 ${seed}`
+          : '好友可用此码复现今天的起手和敌阵。';
+      };
+      const previewCode = () => {
+        const text = joinCode.value.trim();
+        const mission = decodeChallenge(text);
+        joinChallenge.disabled = !mission;
+        joinCode.setAttribute('aria-invalid', String(!!text && !mission));
+        const status = mission && missionStatus(mission);
+        joinChallenge.textContent = !status ? '载入挑战' : status === 'active' ? '继续挑战' : '查看战报';
+        joinHint.textContent = !text ? '挑战独立保存，不影响单关和战役。' : !mission ? '分享码无效，请检查版本和字符。'
+          : `${stages[mission.stage].name} · ${difficulties[mission.difficulty].name} · 种子 ${mission.seed}`;
+      };
+      const refreshDaily = () => {
+        daily = dailyMission(today());
+        const status = missionStatus(daily);
+        const date = document.querySelector('#dailyDate');
+        date.dateTime = daily.date.toISOString().slice(0, 10);
+        date.textContent = date.dateTime.replaceAll('-', '.');
+        document.querySelector('#dailyWeekday').textContent = `星期${'日一二三四五六'[daily.date.getUTCDay()]}`;
+        document.querySelector('#dailyStage').textContent = stages[daily.stage].name;
+        document.querySelector('#dailySeed').textContent = daily.seed;
+        document.querySelector('#dailyGoal').textContent = status === 'victory' ? '已通关 · 四波夜潮尽退' : status === 'defeat' ? '已失守 · 可重试挑战' : '抵御 4 波夜潮 · 每回合 3 AP';
+        document.querySelector('#dailyAction').textContent = !status ? '开始挑战' : status === 'active' ? '继续挑战' : '查看战报';
+        showCode(sharingRun);
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(refreshDaily, dayLength - beijingTime() % dayLength);
+      };
+      const openChallenges = (current, initialCode = '') => {
+        if (challengeDialog.open || campaignMap.open || archiveDialog.open || (!choiceLayer.hidden && !outcome)) return;
+        stopClock();
+        silence();
+        cancelInput();
+        sharingRun = current && challenge?.day !== today();
+        refreshDaily();
+        joinCode.value = initialCode;
+        previewCode();
+        challengeDialog.showModal();
+        challengeDialog.scrollTop = 0;
+      };
+      const closeChallenges = () => {
+        clearTimeout(refreshTimer);
+        challengeDialog.close();
+        runClock();
+      };
+      const launchChallenge = mission => {
+        if (!mission || !challengeDialog.open) return;
+        if (mission.code === challenge?.code) {
+          closeChallenges();
+          if (commandDialog.open) closeCommand();
+          return;
+        }
+        location.href = `index.html?code=${mission.code}`;
+      };
+      document.querySelector('#briefChallenge').addEventListener('click', () => openChallenges(false));
+      for (const button of [document.querySelector('#pauseChallenge'), document.querySelector('#runSeed'), resultChallenge]) {
+        button.addEventListener('click', () => openChallenges(true));
+      }
+      document.querySelector('#closeChallenge').addEventListener('click', closeChallenges);
+      challengeDialog.addEventListener('cancel', event => { event.preventDefault(); closeChallenges(); });
+      document.querySelector('#startDaily').addEventListener('click', () => {
+        if (daily.day !== today()) return refreshDaily();
+        launchChallenge(daily);
+      });
+      shareToday.addEventListener('click', () => showCode(false));
+      shareRun.addEventListener('click', () => showCode(true));
+      shareCode.addEventListener('click', () => shareCode.select());
+      document.querySelector('#copyCode').addEventListener('click', async () => {
+        const code = shareCode.value;
+        try {
+          await navigator.clipboard.writeText(code);
+          if (shareCode.value === code) shareHint.textContent = '分享码已复制，发给好友即可挑战。';
+        } catch {
+          if (!challengeDialog.open || shareCode.value !== code) return;
+          shareCode.focus();
+          shareCode.select();
+          shareHint.textContent = '请按 Ctrl / ⌘ + C 或长按复制分享码。';
+        }
+      });
+      joinCode.addEventListener('input', previewCode);
+      joinCode.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing) joinChallenge.click();
+      });
+      joinChallenge.addEventListener('click', () => launchChallenge(decodeChallenge(joinCode.value)));
+      if (challenge) document.querySelector('#restartBtn').textContent = '重试挑战 · 相同种子';
       const speciesList = document.querySelector('#speciesList');
       const medalList = document.querySelector('#medalList');
       const medalsTab = document.querySelector('#medalsTab');
@@ -5381,12 +5788,13 @@
       document.querySelector('#guideSkip').addEventListener('click', () => setGuide(guideSteps.length));
       guideBtn.addEventListener('click', () => setGuide(guide.hidden ? 0 : guideSteps.length));
       document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && challengeDialog.open) refreshDaily();
         if (adTimer) adTick = performance.now();
         if (document.hidden) {
           silence();
           cancelInput();
           stopClock();
-          if (enemyPhase && !commandDialog.open && !campaignMap.open && !archiveDialog.open) openPause();
+          if (enemyPhase && !commandDialog.open && !campaignMap.open && !archiveDialog.open && !challengeDialog.open) openPause();
         } else runClock();
       });
 
@@ -5641,7 +6049,7 @@
       });
       confirmReward.addEventListener('click', confirmChoice);
       document.addEventListener('keydown', (event) => {
-        if (campaignMap.open || event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+        if (challengeDialog.open || campaignMap.open || event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
         if (archiveDialog.open) {
           if (event.key === 'Escape' || event.key.toLowerCase() === 'b') {
             event.preventDefault();
@@ -5720,17 +6128,17 @@
       });
       new ResizeObserver(drawBoard).observe(board);
       const saved = readSave();
-      difficulty = saved?.difficulty ?? 'normal';
-      guideIndex = saved?.guideIndex ?? 0;
+      difficulty = challenge?.difficulty ?? saved?.difficulty ?? 'normal';
+      guideIndex = saved?.guideIndex ?? (challenge ? guideSteps.length : 0);
       facilityHp = difficulties[difficulty].wall;
-      seed = saved?.seed ?? requestedSeed ?? Math.floor(Math.random() * 4294967296);
+      seed = challenge?.seed ?? saved?.seed ?? requestedSeed ?? Math.floor(Math.random() * 4294967296);
       if (saved && !(saved.entry && trail.length === 1)) {
         reshuffles = saved.reshuffles ?? 0;
         surge = saved.surge ?? false;
         restoreGame(saved);
         if (saved.seed === undefined || migratedSettings) saveGame();
       } else {
-        awaitingStart = !saved;
+        awaitingStart = !saved && !challenge;
         prepareOpening();
         startWave();
         if (awaitingStart) openBriefing();
@@ -5738,6 +6146,7 @@
       renderGuide();
       renderSpeed();
       drawBoard();
+      if (!challenge && params.has('code')) openChallenges(false, params.get('code'));
     })();
   </script>
 </body>
