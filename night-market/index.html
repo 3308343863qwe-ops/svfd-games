@@ -704,6 +704,23 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
   .mailPaper{padding:8px;gap:5px}.mailPaper p{line-height:1.52}.mailPaper h3{font-size:19px}.mailPrompt{padding-top:4px}.mailRail span{padding-bottom:1px}
   .large #inside .mailHead span{font-size:15px}.large #inside .mailPaper p{line-height:1.48}.large #inside .mailPrompt{font-size:15px}
 }
+#inside .galaLink,.laurelHead{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:8px 12px;color:#fff2c5;background:linear-gradient(115deg,#552444,#81374a 58%,#a44839);border:2px solid #52223c;box-shadow:inset 0 0 0 2px #ffc15c4d,0 2px #672a39;border-radius:13px}
+.galaLink span:last-child,.laurelHead span{color:#ffdd8f;font-size:14px}.galaDesk{min-width:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.galaCover{border-radius:16px;border:2px solid #472339;overflow:hidden;background:#43243e;color:#ffeaac;box-shadow:0 3px #ae5c40;text-align:center}
+.galaArt{width:100%;display:block}.galaCover>div{padding:7px 5px 11px;background:linear-gradient(105deg,#412440,#763048,#412440);border-top:2px solid #f0ae56}
+.galaCover small,.galaStory small{font-size:13px;font-weight:800;letter-spacing:.05em}.galaCover h3{color:#fff1bf;font-size:22px;margin-top:3px;letter-spacing:.08em;text-shadow:0 2px #582338}
+.galaStory,.laurelList{padding:13px 15px;border:2px solid #d9975f;background:linear-gradient(120deg,#fff6d7,#fffbee 60%,#ffefc4);border-radius:14px;box-shadow:inset 0 0 0 3px #fff6df,0 2px #bc5e3626}
+.galaStory small{color:#9e4029}.galaStory h3,.laurelList h3{font-size:18px;color:#68243b;line-height:1.4;margin:4px 0}.galaStory p{font-size:15px;font-weight:600;line-height:1.72;color:#592f34;margin:0}
+.galaStats,.galaHosts,.laurelTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.galaStats{background:#204953;border-radius:13px;padding:10px 4px;text-align:center;color:#ffedc2;font-size:12px}.galaStats b{display:block;font-size:15px;color:#ffd17b;margin-top:2px}.galaStats span+span{border-left:1px solid #ffffff46}
+#inside .galaDesk button{min-height:48px;white-space:normal;line-height:1.4}#inside .galaDesk .primary{font-size:16px;padding:8px}
+#inside .galaHosts button,#inside .laurelTabs button{padding:5px 2px;font-size:15px;gap:1px;min-width:0}
+#inside .galaOption{display:grid;grid-template-columns:1fr auto;text-align:left;padding:11px 13px;background:#fff9e2;gap:4px;border-color:#ba7544}
+.galaOption b{color:#752939;font-size:17px}.galaOption span{color:#1b665b;font-size:14px}.galaOption small{grid-column:1/-1;color:#6d4531;font-size:14px}#inside .galaOption:disabled{opacity:1;background:#f3dfbd}
+.laurelHead{min-height:52px;font-size:19px}.laurelHead span{font-size:17px}#inside .laurelTabs button{flex-direction:column;border-radius:11px}#inside .laurelTabs [aria-pressed=true]{color:#fff2c2;background:#206357;border-color:#26443d;box-shadow:inset 0 0 0 2px #ffdb922b,0 2px #1b3f3c}
+.laurelList{padding:9px 12px}.laurelList h3{margin:2px 0 7px}.laurelRow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:center;border-top:1px dashed #d9ac77;padding:8px 0;color:#684738}.laurelRow i{display:grid;place-items:center;font:900 16px/1 serif;width:32px;height:32px;border-radius:50%;border:3px double #aa8356;color:#855833}.laurelRow small{display:block;font-size:13px;color:#76513b}.laurelRow span{font-size:13px}.laurelRow.stamped i{border-color:#af3e27;color:#ad3027;background:#ffe2ac;transform:rotate(-10deg)}.laurelRow.stamped span{color:#176352}
+.large #inside .galaDesk :is(small,span,.galaStats b){font-size:16px}.large #inside .galaDesk .primary{font-size:18px}.large #inside .galaLink{font-size:17px;padding-inline:7px}.large #inside .galaDesk button{min-height:52px}
+.contrast #inside .laurelTabs [aria-pressed=true]{background:#183e61;outline:2px solid #183e61}.contrast .laurelRow.stamped span{color:#12427b}
+@media(max-width:360px){.galaStory{padding:10px 12px}.galaStory p{font-size:14px}.galaCover h3{font-size:19px}.laurelRow{gap:5px;grid-template-columns:32px minmax(0,1fr) auto}.galaHosts,.laurelTabs{gap:5px}.large #inside .laurelRow span{font-size:14px}.large #inside .galaHosts button{font-size:16px}.galaDesk{gap:8px}}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
@@ -864,6 +881,7 @@ const Market=(()=>{
     const desk=game.lane.hiring;
     const replacing=!!(game.crew[role]||game.lane.staff[role].alumni);
     if(replacing){
+      keepHonors(game);
       forgetOverlap(game,role);
       game.lane.staff[role]=feelings();game.roster[role]=roster()[role];
       links.forEach((members,pair)=>{
@@ -953,6 +971,7 @@ const Market=(()=>{
     return !!game.crew[index]&&!pause&&(mode===0||mode===1+Math.floor(time/360)%2)
   }
   function resign(game,index){
+    keepHonors(game);
     forgetOverlap(game,index);
     const worker=game.roster[index],heart=game.lane.staff[index];
     heart.alumni={level:game.crew[index],skill:worker.skill,practice:worker.practice};
@@ -2243,11 +2262,13 @@ const Market=(()=>{
         pay(game,'cleaning',cost);record.cover=action==='gear'?1:2;record.units=openCount(game)
       }
     }
+    if(!state.active&&game.lane.storm.cover)keepHonors(game);
     game.lane.storm=record;return true
   }
   const stormBatch=state=>state.small&&(state.phase==='watch'||state.phase==='hit')?4:10;
   function strike(game,slot){
     const record=game.lane.storm.night===slot.night?game.lane.storm:stormRecord(slot.night);
+    if(record!==game.lane.storm&&game.lane.storm.cover)keepHonors(game);
     game.lane.storm=record;
     const clean=game.lane.hygiene;
     if(record.cover===2)receiveCash(game,'rewards',record.units*92);
@@ -2926,6 +2947,7 @@ const Market=(()=>{
     const start=game.seconds,night=nightIndex(game);
     if(game.board.run)trialClock(game,elapsed);
     if(start+elapsed>=(night+1)*nightLength){
+      if(game.finance.pages.length>=financeLimit&&!game.journal.laurels?.includes('profit'))keepHonors(game);
       const page=game.journal.pages.at(-1);
       if(page?.branch===game.branch&&page.night===night)rankNight(game.board,page)
     }
@@ -3334,7 +3356,7 @@ const Market=(()=>{
     })
   }
   function validJournal(game){
-    if(!validLetters(game))return false;
+    if(!validLetters(game)||!validFinale(game))return false;
     const {carry,seals,title,pages}=game.journal;
     const count=value=>integer(value,0,Number.MAX_SAFE_INTEGER);
     const dateOK=(branch,night)=>integer(branch,0,game.branch)&&count(night)&&(branch<game.branch||night<=nightIndex(game));
@@ -3869,8 +3891,106 @@ const Market=(()=>{
     return {current,start,damaged,available,inspect,write,replace,activate}
   }
   const branchTarget=game=>Math.round(400000*1.34**Math.min(7,game.branch))+900000*clamp(game.branch-7,0,5);
+  const finaleReady=game=>game.branch>=3||game.branch===2&&game.earned>=branchTarget(game)&&game.streetStates.some(street=>openCount(street)===5);
+  const curtainCalls=[
+    ['熟客一号','把围裙挂好，去队尾排一次。','三灯齐明即可'],
+    ['留一页白','留下一本没写完的菜谱。','累计研成 10 道菜，或任一摊专精三阶'],
+    ['渡口小课','带着老店的信物，坐船去教新掌柜。','取得任一传习印']
+  ];
+  function storeHonors(game){
+    const streets=game.streetStates.slice(0,game.branch?2:1),stalls=streets.flatMap(street=>street.shops);
+    const best=read=>Math.max(...streets.map(read)),peak=read=>Math.max(...stalls.map(read)),sum=read=>stalls.reduce((total,shop)=>total+read(shop),0);
+    return [
+      ['灶台',[
+        ['five','五味俱全','同街开摊',best(openCount),5],['hand','掌勺百回','手动出餐',game.manual,100],
+        ['price','随行就市','调整售价',Number(game.adjusted),1],['decor','焕然一新','装修与招牌合计等级',sum(shop=>shop.decor+shop.sign),3],
+        ['perfect','正是火候','完美出餐',game.perfect,10],['pair','拼桌好菜','售出套餐',sum(shop=>shop.sets),20],
+        ['fans','八方来客','单摊入队客群',peak(shop=>shop.audience.joined.filter(Boolean).length),8],['portrait','上镜招牌','摊位留影',sum(shop=>shop.look.shots),1],
+        ['judge','请君尝味','专精试席通过',sum(shop=>Number(shop.craft?.hits===craftGoal)),1],['chef','一技傍身','单摊专精最高阶',peak(shop=>Math.max(...(shop.craft?.ranks??[0]))),3]
+      ]],
+      ['账房',[
+        ['profit','一夜盈余','完整夜报最高利润',Math.max(0,...game.finance.pages.filter(page=>page.closing&&!page.partial).map(page=>profitSheet(page).profit)),10000],
+        ['million','满堂红','本店营业额',game.earned,1000000],['deal','精打细算','供货节省金币',game.savings,100],
+        ['credit','言而有信','赊账准时结清',game.trade.reduce((total,account)=>total+account.settled,0),1],['origin','有根有据','溯源进货批次',sum(shop=>shop.trace.seq),1],
+        ['ice','藏鲜有方','冷藏合计等级',sum(shop=>shop.cold),3],['room','备足家底','仓库扩建等级',sum(shop=>shop.store),2],
+        ['cargo','雪中送炭','两街调货份数',sum(shop=>shop.transfersIn),10],['relay','两岸一心','双街接力印',game.relay.seals,1]
+      ]],
+      ['街坊',[
+        ['staff','三人齐心','同街在聘岗位',best(street=>street.crew.filter(Boolean).length),3],['skills','独当一面','伙计最高职阶',best(street=>Math.max(...street.roster.map(worker=>rank(worker.skill)))),3],
+        ['duo','灶边知己','搭档最高好感',best(street=>Math.floor(Math.max(...street.lane.bonds))),60],['stay','为你留灯','挽留伙计次数',best(street=>street.lane.staff.reduce((total,heart)=>total+heart.kept,0)),1],
+        ['clean','明厨亮灶','同街巡查次数（扣未整改）',best(street=>street.lane.hygiene.checks-street.lane.hygiene.violations),2],['ally','隔墙递碗','同街结盟商户',best(street=>street.lane.guild.trust.filter(Boolean).length),1],
+        ['lot','长租安家','同街摊地改造等级',best(street=>Math.max(...street.lane.office.levels)),1],['duel','守住人气','竞摊挽回客流',best(street=>Math.floor(street.lane.contest.totalSaved)),10]
+      ]],
+      ['四时',[
+        ['course','开卷有益','学堂领过章奖',Number(!!game.course.paid),1],['events','临场掌柜','街头事件次数',game.events,3],
+        ['terms','节气上桌','同街售出节气菜品种',best(street=>street.lane.calendar.served.filter(Boolean).length),2],['fair','灯下好市','节庆灯印',game.stamps,1],
+        ['tour','香飘外街','巡演试吃份数',sum(shop=>shop.samples),1],['walk','带路人','完成街区导览',best(street=>Number(!!street.lane.walk.last)),1],
+        ['party','张灯结彩','地标庆典接单',best(street=>street.lane.civic.orders),1],['plan','街头策展','活动策划结案',best(street=>Number(!!street.lane.activity.history.length)),1],
+        ['storm','风雨同舟','置备防风设施或投保',best(street=>Number(!!street.lane.storm.cover)),1]
+      ]]
+    ]
+  }
+  function keepHonors(game){
+    const kept=new Set(game.journal.laurels);
+    for(const [,rows] of storeHonors(game))for(const [id,,,value,goal] of rows)if(value>=goal)kept.add(id);
+    if(kept.size)game.journal.laurels=[...kept]
+  }
+  function finaleHonors(game){
+    const {journal,legacy,board}=game,kept=new Set(journal.laurels);
+    const groups=storeHonors(game).map(([name,rows])=>[name,rows.map(([id,label,task,value,goal])=>[label,task,kept.has(id)?goal:value,goal])]);
+    const seals=collections.flatMap(([label,unit,goals,names],line)=>goals.map((goal,tier)=>[names[tier],label+' · '+unit,recordValue(game,line),goal]));
+    const heritage=[...lineageTitles.map(([label,task,check])=>[label,task,+check(game),1]),
+      ...heirlooms.map(({name,task,goal},index)=>[name,task,mastered(legacy,index)?goal:legacy.choice===index?legacy.progress:0,goal]),
+      ['夜榜留名','完整营业夜上榜',Number(!!board.nights.length),1],...trialTitles.map((label,index)=>[label,trials[index].name+' · 星',trialBest(board,index),3]),
+      ...['常客','伙计','盟友'].map((label,index)=>[label+'来信','收到终信',journal.letters?.[index]?.entries.length??0,3]),
+      ['巷口传灯人','年鉴藏印',journal.seals.filter(Boolean).length,sealCount],['夜市大典','点亮典灯',journal.finale?.lights??0,3],
+      ...curtainCalls.map(([name],index)=>[name,'收录退休结局',Number(!!journal.finale?.ends.includes(index)),1])];
+    return [['年鉴',seals],...groups,['传灯',heritage]].map(([name,rows])=>({name,rows,done:rows.filter(([, ,value,goal])=>value>=goal).length}))
+  }
+  function hasRetirement(game,index){
+    if(index===0)return true;
+    if(index===1)return recordValue(game,3)>=10||game.journal.laurels?.includes('chef')||game.streetStates.some(street=>street.shops.some(shop=>shop.craft?.ranks.includes(3)));
+    return index===2&&heirlooms.some((item,choice)=>mastered(game.legacy,choice))
+  }
+  function canRetire(game,index){
+    const book=game.journal.finale;
+    return book?.lights===3&&integer(index,0,curtainCalls.length-1)&&!book.ends.includes(index)&&
+      (book.stores.at(-1)!==game.branch||game.branch===branchLimit)&&hasRetirement(game,index)
+  }
+  function finaleAct(game,stage,choice,branch){
+    const book=game.journal.finale;
+    if(branch!==game.branch||!finaleReady(game)||stage!==(book?.lights??0))return false;
+    if(stage===0){
+      if(choice!==0)return false;
+      const sales=game.streetStates.flatMap(street=>street.shops.map(shop=>shop.sales));
+      let volume=Math.max(...sales),star=sales.indexOf(volume);
+      for(const card of game.legacy.records)if(card.volume>volume){volume=card.volume;star=card.star}
+      game.journal.finale={branch,night:nightIndex(game),district:game.district,lights:1,host:-1,star,volume,sold:recordValue(game,0),seals:game.journal.seals.filter(Boolean).length,ends:[],stores:[]}
+    }else if(stage===1&&choice===0)book.lights=2;
+    else if(stage===2&&integer(choice,0,2)){book.lights=3;book.host=choice}
+    else if(stage===3&&canRetire(game,choice)){book.ends.push(choice);book.stores.push(branch)}
+    else return false;
+    return true
+  }
+  function validFinale(game){
+    const {laurels,finale:book}=game.journal;
+    if(laurels!==undefined){
+      const ids=new Set(storeHonors(game).flatMap(([,rows])=>rows.map(([id])=>id)));
+      if(!Array.isArray(laurels)||!laurels.length||laurels.length>ids.size||new Set(laurels).size!==laurels.length||!laurels.every(id=>ids.has(id)))return false
+    }
+    if(book===undefined)return true;
+    const {branch,night,district,lights,host,star,volume,sold,seals,ends,stores}=book;
+    const source=branch===game.branch?game:game.legacy.records.find(card=>card.branch===branch);
+    if(!source||!finaleReady(game)||!integer(branch,2,game.branch)||!integer(night,0,nightIndex(source))||!integer(district,0,1)||
+      !integer(lights,1,3)||!(lights===3?integer(host,0,2):host===-1)||!integer(star,0,9)||!integer(volume,0,sold)||
+      !integer(sold,0,recordValue(game,0))||!integer(seals,0,game.journal.seals.filter(Boolean).length)||
+      !Array.isArray(ends)||!Array.isArray(stores)||stores.length!==ends.length||ends.length>(lights===3?curtainCalls.length:0)||new Set(ends).size!==ends.length)return false;
+    return ends.every((choice,index)=>integer(choice,0,curtainCalls.length-1)&&hasRetirement(game,choice)&&
+      integer(stores[index],index?Math.min(branchLimit,stores[index-1]+1):branch,game.branch))
+  }
   function branch(game){
     if(game.branch>=branchLimit||game.invoice||openCount(game)<5||game.earned<branchTarget(game))return false;
+    keepHonors(game);
     const {journal,legacy,branch:store,district,sold,earned}=game;
     const sales=game.streetStates.flatMap(street=>street.shops.map(shop=>shop.sales));
     const volume=Math.max(...sales),star=sales.indexOf(volume);
@@ -3880,7 +4000,7 @@ const Market=(()=>{
     const keep={branch:store+1,district:1,board:game.board,legacy:{...newLegacy(),records:[...legacy.records,card]},adFree:game.adFree,auto:game.auto,muted:game.muted,soundLevels:game.soundLevels,journal,course:newCourse(true)};
     Object.assign(game,fresh(),keep,{lastTap:-1,lastCall:-1,chain:0,cooldown:0,pending:0,lastStory:0,outcome:null});initStreetStates(game);game.finance=newFinance(game);return true
   }
-  return {recruits,hiringPeriod,batchAt,referral,identity,staffName,vacancies,caseCard,interview,tryShift,trialLength,trialPay,expires,releaseVisit,offerTerms,offerRates,wageRisk,propose,
+  return {finaleReady,finaleHonors,curtainCalls,finaleAct,canRetire,recruits,hiringPeriod,batchAt,referral,identity,staffName,vacancies,caseCard,interview,tryShift,trialLength,trialPay,expires,releaseVisit,offerTerms,offerRates,wageRisk,propose,
     readSave,cabinet,exportCode,importCode,codeLimit,trials,trialPrices,trialPacks,trialPrizes,trialFloat,trialBook,trialResult,trialBest,trialTitle,trialTitles,startTrial,trialMove,fastStores,
     defaultLevels,chapters,currentChapter,courseProgress,courseAct,
     guides,stopTime,lingerTime,stampGoals,stopEnd,stamped,walkPrize,walkBlock,startWalk,linger,walkBoost,
@@ -7292,6 +7412,142 @@ const routes=[
   ['ledger',0,'看账本','累计营业额不扣升级费用，达标后可在账本开分店。']
 ];
 titles.journal=['经营年鉴','book'];
+titles.finale=['夜市大典','lamp'];
+let galaView='home',galaPick=0,galaTab=0;
+const galaHosts=['老街坊','灶边伙计','摆渡人'];
+const galaLink=()=>{
+  const book=game.journal.finale;
+  const status=book?.ends.length?`结局 ${book.ends.length}/3`:book?.lights===3?'退休手记':book?`续点 ${book.lights}/3`:Market.finaleReady(game)?'开典':'成就总览';
+  return button(`<span>${icon('lamp')} 夜市大典</span><span>${status} ›</span>`,'finale',0,false,'soft galaLink')
+};
+const galaBack=()=>button('‹ 回到夜市大典','galaHome',0,false,'soft');
+const galaStory=(label,title,body)=>`<article class="galaStory"><small>${label}</small><h3>${title}</h3><p>${body}</p></article>`;
+const galaCover=(lights,label,title,ending=-1)=>`<div class="galaCover">${galaArt(lights,ending)}<div><small>${label}</small><h3>${title}</h3></div></div>`;
+function galaStats(book){
+  return `<div class="galaStats"><span>开典于<b>第 ${book.branch+1} 店</b></span><span>累计售出<b>${short(book.sold)} 份</b></span><span>年鉴藏印<b>${book.seals} / 15</b></span></div>`
+}
+function galaVerses(book){
+  const first=game.legacy.records.find(card=>card.branch===0),record=book.volume?`翻遍有存根的摊，${Market.districts[Math.floor(book.star/5)]}的${Market.shops[book.star%5][0]}卖得最多，单店卖了 ${pretty(book.volume)} 份。`:'老摊们把案板接起来，拼成一张长桌。';
+  const greeting=['“当年我问，明儿还来吗？你说来。今天换我答你：来，还来。”','“第一次端碗，我的大拇指泡进了汤里。今晚您只管坐着，碗我端稳了。”','“从前收最后一班船，我划向一盏灯。今天两岸都是，我倒不知往哪儿靠了。”'];
+  return [
+    galaStory('壹　·　开市灯','借一粒旧火',`有人从木箱里捧出一截蜡头。${first?`第一家店交棒那晚，账上记着 ${pretty(first.earned)} 金。`:'旧账的头几页散了，没人肯凭空添上一笔。'}纸上没记的是，那夜风大，半条巷子的人伸出手，一起护过这粒火。`),
+    galaStory('贰　·　百味灯','桌子一直摆到桥上',`${record}今夜不卖。第一碗盛给最早来摆摊的人，第二碗搁在你面前。还有一盏灯，得请人替你点。`),
+    galaStory(`叁　·　团圆灯　 /　${galaHosts[book.host]}`, '两岸灯明',`${greeting[book.host]}<br>河上的烟花慢了一拍才响。你把最后一本账合上。有人问，明天不当掌柜，想做什么？`)
+  ]
+}
+function galaEnd(book){
+  const ending=galaPick,store=book.stores[book.ends.indexOf(ending)];
+  const details=[
+    ['头一回，你没带零钱箱出门。','队伍挪到你时，摊主照例问：“老样子？”你笑了半天。原来被人记住口味，是这么一件高兴的事。'],
+    ['你把最后一页留给了学徒。','来年春天，寄回的菜谱上多了一道梅子酱，旁边有行小字：“师傅，酸不酸？”你蘸了两回，提笔回了一个字：再。'],
+    ['第一堂课，你没教人算账。','你教大家听桨声：两声短的，船快靠岸，该下锅了。后来隔着一条河，也能闻见有人恰好把饭做熟。']
+  ][ending];
+  const guest=['老街坊在长凳上给你挪了一个位子。','灶边伙计把你的旧围裙洗好，叠成一个方块。','摆渡人把一张终身船票塞进你手心。'][book.host];
+  return galaCover(3,`退休手记　·　第 ${store+1} 店　 /　${['一','二','三'][ending]}之三`,Market.curtainCalls[ending][0],ending)+
+    galaStory('散席以后',details[0],guest+details[1])+galaStats(book)+button('继续经营 · 回到摊前','close')+
+    button(`大典留影 · 已收录 ${book.ends.length}/3 个结局`,'galaHome',0,false,'soft')+note('退休只写入手记。摊位、队列、伙计、金币和交棒资格不变。')
+}
+function galaRetire(book){
+  const capped=game.branch===Market.branchLimit,used=!capped&&book.stores.at(-1)===game.branch;
+  if(galaView==='confirm'){
+    const [title,hint]=Market.curtainCalls[galaPick];
+    return galaCover(3,'退休落款　·　第 '+(game.branch+1)+' 店',title,galaPick)+galaStory('落笔之前',hint,
+      `只记录这位掌柜的去向，不交棒、不花钱、不清空任何经营进度。${capped?'已到分店上限，可在本店收齐余篇。':'每店只落一款，不能改写。交棒后可写另一篇。'}`)+
+      button('确认退休 · 只写结局','galaSign',galaPick)+button('再想想','galaRetire',0,false,'soft')
+  }
+  return galaStory(`第 ${game.branch+1} 店　·　掌柜退休`,used?'本店已经落款':'明天，想去哪儿？',used?'可重读手记，交棒后再为下任掌柜选一篇。':`选一篇先预览。${capped?'本店可补全余篇。':'每店可写一篇。'}退休后仍可继续经营。`)+
+    Market.curtainCalls.map(([name,hint,gate],id)=>{
+      const done=book.ends.indexOf(id),open=Market.canRetire(game,id);
+      const label=done>=0?'重读 · 第 '+(book.stores[done]+1)+' 店':open?'预览 ›':used?'下店再议':'待达成';
+      return button(`<b>${name}</b><span>${label}</span><small>${done>=0||open?hint:gate}</small>`,done>=0?'galaRead':'galaDraft',id,done<0&&!open,'soft galaOption')
+    }).join('')+galaBack()
+}
+function galaHome(book){
+  const ready=Market.finaleReady(game),lights=book?.lights??0;
+  if(!book){
+    const count=Math.max(...game.streetStates.map(Market.openCount)),target=Market.branchTarget(game);
+    const plan=game.branch===2?`两街任选一街开齐五摊（最多 ${count}/5），本店营业额 ${pretty(game.earned)} / ${pretty(target)} 金。`:`开齐五摊、营业额达标并结清赊账，从账本交棒。到第三店，再开齐五摊并达到该店营业额目标。`;
+    return galaCover(0,'巷口夜市　·　终章','三代一席，灯火相传')+galaStory(`第 ${game.branch+1} 店　 /　已交棒 ${game.branch} 次`,ready?'请掌柜点第一盏灯':'大典请柬',ready?'桥头摆上长桌，第一摊的旧木箱刚刚送到。三盏灯点齐后，可写退休手记。开典免费，随时能离席续读。':plan)+
+      (ready?button('点亮开市灯 · 开典','galaLight',0):button('查看交棒条件','branch',0,false,'soft'))
+  }
+  const verses=galaVerses(book),replay=galaView==='replay';
+  const banner=galaCover(lights,`${Market.districts[book.district]}　·　第 ${book.night+1} 夜　 /　${lights} 灯`,['','一灯照旧摊','二灯映长桌','三灯照两岸'][lights]);
+  if(replay)return banner+galaStats(book)+verses.join('')+galaBack();
+  if(lights===1)return banner+verses[0]+button('点亮百味灯 · 开席','galaLight',1)+galaStats(book);
+  if(lights===2)return banner+verses[1]+`<div class="galaHosts">${galaHosts.map((host,id)=>button(host,'galaGuest',id,false,'soft')).join('')}</div>`+note('选一人点团圆灯。致辞和手记会记住这位嘉宾，不能改邀，不限制结局。');
+  return banner+verses[2]+button(book.ends.length?`退休手记 · ${book.ends.length}/3　查看与续写`:'掌柜退休 · 选择后日谈','galaRetire')+button('回放大典 · 三灯长卷','galaReplay',0,false,'soft')
+}
+function galaTotal(groups){
+  return `${groups.reduce((total,group)=>total+group.done,0)} / ${groups.reduce((total,group)=>total+group.rows.length,0)}`
+}
+function galaHonors(groups){
+  const {name,rows,done}=groups[galaTab];
+  const tabs=groups.map((group,index)=>button(`${group.name}<small>${group.done}/${group.rows.length}</small>`,'galaTab',index,false,'soft').replace('<button',`<button aria-pressed="${index===galaTab}"`)).join('');
+  const list=rows.map(([label,task,value,goal])=>{
+    const complete=value>=goal;
+    return `<div class="laurelRow${complete?' stamped':''}"><i>${complete?'成':'待'}</i><div><b>${label}</b><small>${task}</small></div><span>${complete?'已达成':`${short(value)} / ${short(goal)}`}</span></div>`
+  }).join('');
+  return `<div class="laurelHead"><b>全系统成就</b><span>${galaTotal(groups)}</span></div><div class="laurelTabs">${tabs}</div>`+
+    `<section class="laurelList"><h3>${name}　·　${done} / ${rows.length}</h3>${list}</section>`+
+    note('年鉴累计两街历代数据，传灯按各自记录。其余四册看本店双街，达成后交棒留名，未满不累加。旧店只认留存的记录。成就不加收益。')+galaBack()
+}
+function galaPage(){
+  const book=game.journal.finale,groups=Market.finaleHonors(game);
+  const body=galaView==='honors'?galaHonors(groups):galaView==='end'?galaEnd(book):galaView==='retire'||galaView==='confirm'?galaRetire(book):
+    galaHome(book)+(galaView==='home'?button(`<span>${icon('book')} 全系统成就</span><span>${galaTotal(groups)} ›</span>`,'galaTab',galaTab,false,'soft galaLink')+button('返回账本','ledger',0,false,'soft'):'');
+  return `<div class="galaDesk" data-store="${game.branch}" data-ready="${Market.finaleReady(game)}">${body}</div>`
+}
+function galaAction(action,index){
+  const book=game.journal.finale,store=+find('.galaDesk').dataset.store;
+  if(action==='galaTab'){galaView='honors';galaTab=index}
+  else if(action==='galaHome')galaView='home';
+  else if(action==='galaReplay'&&book?.lights===3)galaView='replay';
+  else if(action==='galaRetire'&&book?.lights===3)galaView='retire';
+  else if(action==='galaDraft'&&Market.canRetire(game,index)){galaView='confirm';galaPick=index}
+  else if(action==='galaRead'&&book?.ends.includes(index)){galaView='end';galaPick=index}
+  else if(action==='galaLight'&&index<2||action==='galaGuest'&&galaView==='home'||action==='galaSign'&&galaView==='confirm'&&index===galaPick){
+    const stage=action==='galaLight'?index:action==='galaGuest'?2:3;
+    if(!Market.finaleAct(game,stage,stage<2?0:index,store))return;
+    galaView=stage===3?'end':'home';persist();sound('coin')
+  }else return;
+  show('finale');find('#inside').scrollTop=0
+}
+function galaArt(lights,ending=-1){
+  const repeat=(count,paint)=>Array.from({length:count},(_,index)=>paint(index)).join('');
+  const sky=['#29234c','#2c275c','#213364','#233e68','#5d335e','#294d59','#763d5b'][ending<0?lights:ending+4];
+  const windows=repeat(14,index=>`<path d="M${index*31-3} 134v-${15+(index*13)%39}h26v60" fill="#273054"/><path d="M${index*31+1} ${130-(index*13)%39}h5m5 0h5" stroke="#ffc778" stroke-width="5"/>`);
+  const banks=repeat(2,side=>`<g transform="translate(${side*420} 0) scale(${side?-1:1} 1)">
+    <path fill="#40243f" d="M-4 94h134v47H-4z"/><path fill="#ffb455" d="M0 102h120v28H0z"/>
+    ${repeat(5,index=>`<path d="M${index*25} 95v39" stroke="#863b3c" stroke-width="5"/><path d="M${index*25+6} 116q6-14 13 0v12h-13z" fill="#692d41"/>`)}
+    <path d="M-4 67Q74 89 139 91L127 103H-4Z" fill="#1c3450" stroke="#261d3c" stroke-width="3"/>
+    <path d="M-4 72Q74 94 139 94M-4 100h132" stroke="#f37c49" stroke-width="4" fill="none"/>
+    <path d="M0 132H138l30 8H0Z" fill="#bc5e45"/><path d="M0 141H152l-55 12H0Z" fill="#362840"/>
+    ${repeat(6,index=>`<circle cx="${index*23}" cy="99" r="4" fill="#ffe68f"/><path d="M${index*26} 157h16m-22 5h12" stroke="#e7a264" stroke-width="2"/>`)}
+  </g>`);
+  const lamps=repeat(3,index=>{
+    const lit=index<lights;
+    return `<g transform="translate(${94+116*index} ${index===1?49:36}) scale(${index===1?1.14:.94})">
+      ${lit?'<circle r="44" fill="url(#galaGlow)"/>':''}
+      <path d="M0 -16V-48M0 17v24" stroke="${lit?'#ffe38d':'#9d7880'}" stroke-width="3"/>
+      <rect x="-13" y="-22" width="26" height="47" rx="3" fill="${lit?'#ffa544':'#8c6a71'}"/>
+      <rect x="-24" y="-17" width="48" height="37" rx="14" fill="${lit?'#ff5c38':'#714054'}" stroke="#462136" stroke-width="2"/>
+      <ellipse cy="1" rx="16" ry="18" fill="${lit?'#ffb537':'#936470'}"/><ellipse cy="1" rx="9" ry="18" fill="${lit?'#fff3ad':'#aa7d78'}"/>
+      <path d="M-5 42l2-12h6l2 12z" fill="${lit?'#ff6d49':'#915566'}"/></g>`
+  });
+  const burst=(left,top,size,color)=>`<g transform="translate(${left} ${top}) scale(${size})" stroke="${color}" stroke-width="2.3" stroke-linecap="round">${repeat(14,index=>`<path transform="rotate(${360*index/14})" d="M0 10v${index%2?7:14}m0 5v1"/>`)}</g>`;
+  const boat=ending<0?'':`<g transform="translate(${[216,168,243][ending]} 144)"><path d="M-27 -2h54l-9 7h-36z" fill="#341e37"/><path d="M-17 -4q13-27 26 0Z" fill="#f3a45b"/><path stroke="#51323d" stroke-width="2" d="M15 -21v18l23 12"/><circle cx="15" cy="-18" r="4" fill="#ffe586"/></g>`;
+  return `<svg class="galaArt" viewBox="0 0 420 170" aria-hidden="true"><defs>
+    <linearGradient id="galaSky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset="1" stop-color="${ending<0?'#c45b69':'#ffa563'}"/></linearGradient>
+    <radialGradient id="galaGlow"><stop stop-color="#fff895" stop-opacity=".9"/><stop offset="1" stop-color="#ff9b33" stop-opacity="0"/></radialGradient></defs>
+    <path fill="url(#galaSky)" d="M0 0h420v170H0z"/><circle cx="266" cy="66" r="18" fill="#ffdf9b"/>
+    ${repeat(31,index=>`<circle fill="#fff2ad" cx="${index*71%413}" cy="${index*19%95}" r="${index%3?.9:1.7}"/>`)}
+    ${lights>=3?burst(148,53,1,'#ffdf87')+burst(372,32,1.15,'#ffaf77')+burst(36,42,.84,'#a7ebdc'):''}
+    ${windows}<path fill="#226075" d="M0 129h420v41H0z"/>
+    ${repeat(28,index=>`<path d="M${index*47%400} ${131+index*29%38}h${5+index%14}" stroke="${index%4?'#70afaa':'#ffbd6a'}" stroke-width="2" stroke-linecap="round"/>`)}
+    <path d="M117 132Q210 66 303 132" fill="none" stroke="#ee9353" stroke-width="8"/><path d="M117 136Q210 70 303 136" fill="none" stroke="#462138" stroke-width="6"/>
+    ${banks}${boat}<path d="M0 0Q210 87 420 0" stroke="#3a1c37" stroke-width="3" fill="none"/>
+    ${repeat(24,index=>`<circle cx="${index*18}" cy="${index*18*(420-index*18)/1014}" r="2.1" fill="#ffdf8a"/>`)}${lamps}</svg>`
+}
 function relicArt(index){
   const motif=[
     `<path fill="#f07c44" d="M31 44 56 9q6-7 11-1t-1 10L39 48Z"/><path stroke="#ffe097" d="m55 17 6-6m-18 22 6 5"/>
@@ -8281,6 +8537,10 @@ function ledgerPage(){
     game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button(game.branch===Market.branchLimit?'分店已达上限':'开分店 · 下家总加成 +'+Market.branchBonus(game.branch+1)+'%','branch',0,false,'soft')
 }
 function livePanel(){
+  if(panel==='finale'){
+    if(!game.journal.finale&&find('.galaDesk').dataset.ready!==String(Market.finaleReady(game)))show('finale');
+    return
+  }
   if(panel==='craft'){
     if(find('.craftHead').dataset.key!==craftKey())return show('craft',focusIndex);
     const shop=game.shops[focusIndex];
@@ -8600,6 +8860,7 @@ function offlinePage(){
   return `<section class="entry receipt"><h3>留灯 ${Math.floor(away.time/60)} 分 ${away.time%60} 秒</h3><b class="cash">+ ${cash(away.coins)}</b>${split}<p>售出 ${short(away.portions)} 份 · 已扣配送 ${short(away.expense)} 金</p><small>金币已入账 · 本街${game.auto?'托管 62%':'未托管 18%'}${game.branch?' · 对岸 62%':''}</small></section>`+note('按晴天开市的普通单估算，最多 4 小时。先用余料，自动补货按常价配送。沿用离开时的在岗加成和口碑，不计临时效果。排队、排班和夜市时钟暂停，无隔夜损耗。翻倍仅为本地演示，关闭即取消。')+button('继续营业','close')+button(label,'watch',0,adRemaining>0,'soft')
 }
 function show(name,index=active){
+  if(name==='finale'&&panel!==name){galaView='home';galaPick=galaTab=0}
   if(name!=='vault'){
     if(vault)find('#inside').replaceChildren();
     vault=null
@@ -8660,6 +8921,7 @@ function show(name,index=active){
   pages.craft=craftPage;
   pages.brand=brandPage;
   pages.journal=journalPage;
+  pages.finale=galaPage;
   pages.postbox=postboxPage;
   pages.museum=museumPage;
   pages.race=racePage;
@@ -8689,6 +8951,7 @@ function show(name,index=active){
     find('.receipt').insertAdjacentHTML('beforeend',`<small>守夜算盘 · 卖食毛收入已加 18% · ${game.legacy.progress===goal?'传习达标':`传习 ${game.legacy.progress}/${goal} 份`}</small>`)
   }
   if(name==='ledger')find('#inside').insertAdjacentHTML('afterbegin',raceLink()+vaultLink()+financeLink());
+  if(['ledger','journal','branch'].includes(name))find('#inside').insertAdjacentHTML('afterbegin',galaLink());
   if(name==='settings'){find('#inside').insertAdjacentHTML('afterbegin',accessDesk()+vaultLink());syncAccess()}
   if(name==='vault')mountVault();
   if(name==='finance')updateFinance(true);
@@ -8737,6 +9000,8 @@ function show(name,index=active){
   (replacement||find('#panel')).focus({preventScroll:true})
 }
 function act(action,index){
+  if(action==='finale')return show('finale');
+  if(panel==='finale'&&action.startsWith('gala'))return galaAction(action,index);
   if(action.startsWith('craft'))return craftAct(action,index);
   if(action.startsWith('mail'))return mailAct(action,index);
   if(action.startsWith('vault'))return vaultAction(action,index);
