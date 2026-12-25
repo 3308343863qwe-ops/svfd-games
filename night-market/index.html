@@ -2594,12 +2594,16 @@ const Market=(()=>{
     }
     game.lane.contest.mode=mode;return true
   }
+  function campaignFlow(game,profile){
+    const combined=profile.total/100*activityFlow(game);
+    return combined<=1.35?combined:Math.min(1.55,1.35+(combined-1.35)/2)
+  }
   function interval(game,index,tier,retained=competition(game,index,tier),profile=audience(game,index)){
-    const reach=(1+.085*(game.shops[index].level-1)+contribution(game,1))*(profile.total/100);
+    const reach=(1+.085*(game.shops[index].level-1)+contribution(game,1))*campaignFlow(game,profile);
     const event=has(game,'雨巷')?1.7:has(game,'打卡潮')?.46:has(game,'借伞')?.75:has(game,'放学潮')?1/1.4:has(game,'花灯客')?.8:1;
     const lanterns=fairOpen(game)?festivalFlow:1;
     const hygieneState=game.lane.hygiene,penalty=hygieneState.penaltyUntil>game.seconds&&hygieneState.score<55?.96:1;
-    return shops[index][4]*event/(reach*appeal(game,index)*climate(game,index).rate*seasonFlow(game,index)*wordOfMouth(game.shops[index],game.lane.book[index])*hygieneFlow(hygieneState)*penalty*lanterns*retained*relayFlow(game)*landmarkFlow(game)*brandFlow(game)*activityFlow(game)*siteFlow(game,index))
+    return shops[index][4]*event/(reach*appeal(game,index)*climate(game,index).rate*seasonFlow(game,index)*wordOfMouth(game.shops[index],game.lane.book[index])*hygieneFlow(hygieneState)*penalty*lanterns*retained*relayFlow(game)*landmarkFlow(game)*brandFlow(game)*siteFlow(game,index))
   }
   const hireCost=(game,index)=>Math.round(workers[index][2]*(game.lane.staff[index].alumni?.level*2||2.25**game.crew[index]));
   function hire(game,index){
@@ -2667,7 +2671,9 @@ const Market=(()=>{
   const automatic=game=>game.auto;
   const timing=game=>(game.seconds%1.8)/1.8;
   const perfectTime=game=>timing(game)>=.68&&timing(game)<=.88;
-  const boost=game=>(1+.3*game.branch)*(1+contribution(game,2))*(game.double>game.seconds?2:1)*(has(game,'赏灯')?1.1:has(game,'宴席')?1.55:has(game,'热搜')?1.25:1);
+  const branchLimit=1000,storeBonuses=[0,30,50,65,75,85,90,95,100];
+  const branchBonus=branch=>storeBonuses[Math.min(branch,storeBonuses.length-1)];
+  const boost=game=>(1+branchBonus(game.branch)/100)*(1+contribution(game,2))*(game.double>game.seconds?2:1)*(has(game,'赏灯')?1.1:has(game,'宴席')?1.55:has(game,'热搜')?1.25:1);
   const gratuity=(game,kind)=>guests[kind].tip+(guests[kind].tip>1?[0,.18,.4][specialty(game,2)]*efficiency(game,2):0);
   function forecast(game,index,tier=game.shops[index].price,retained,profile=audience(game,index)){
     const arrival=interval(game,index,tier,retained,profile)*100/purchase(game,index,tier,profile),cook=cookTime(game,index);
@@ -3300,7 +3306,7 @@ const Market=(()=>{
   }
   function validGame(game){
     if(![game.coins,game.earned,game.seconds,game.nextEvent,game.until,game.double,game.sold,game.perfect,game.manual,game.autoFloor].every(nonnegative))return false;
-    if(!integer(game.active,0,4)||!integer(game.goal,0,goals.length)||!integer(game.branch,0,1000))return false;
+    if(!integer(game.active,0,4)||!integer(game.goal,0,goals.length)||!integer(game.branch,0,branchLimit))return false;
     if(typeof game.switched!=='boolean'||typeof game.adjusted!=='boolean')return false;
     if(!integer(game.district,0,game.branch?1:0))return false;
     if(!Array.isArray(game.streetStates)||game.streetStates.length!==2)return false;
@@ -3694,9 +3700,9 @@ const Market=(()=>{
     }
     return {current,start,damaged,available,inspect,write,replace,activate}
   }
-  const branchTarget=game=>Math.round(400000*1.34**game.branch);
+  const branchTarget=game=>Math.round(400000*1.34**Math.min(7,game.branch))+900000*clamp(game.branch-7,0,5);
   function branch(game){
-    if(game.branch>=1000||game.invoice||openCount(game)<5||game.earned<branchTarget(game))return false;
+    if(game.branch>=branchLimit||game.invoice||openCount(game)<5||game.earned<branchTarget(game))return false;
     const {journal,legacy,branch:store,district,sold,earned}=game;
     const sales=game.streetStates.flatMap(street=>street.shops.map(shop=>shop.sales));
     const volume=Math.max(...sales),star=sales.indexOf(volume);
@@ -3714,7 +3720,7 @@ const Market=(()=>{
     pitches,visitDelay,siteCutoff,suspended,rebate,siteFee,siteBoost,siteFlow,officeOffer,officeAct,
     qualityNames,tasteScores,originSizes,checkDelay,recallWindow,sourceName,originOffer,orderOrigin,traceAct,traceRisk,recallBill,choiceFree,plainHeld,plainFree,
     storm,stormWindow,prepareStorm,stormLoss,stormRate,returnRate,stormBatch,
-    position,focusTime,opposite,termFans,timetable,audienceSource,audience,patience,affinityFor,
+    position,focusTime,opposite,termFans,timetable,audienceSource,audience,patience,affinityFor,campaignFlow,branchBonus,branchLimit,
     newFinance,financeLimit,financeReport,cashOutlook,validFinance,tourStops,tourGap,tourOffer,tourResult,dispatchTour,styles,slots,setPerks,ensemble,fitting,furnish,seatTime,photoStatus,photoGap,exposure,reachTime,
     cookbooks,dishPaths,prereqs,signatureGoal,experiment,research,curate,tasting,dishRate,
     collections,pageLimit,sealCount,recordValue,titleName,wear,nightPage,heirlooms,inherit,mastered,lineageTitles,canWear,
@@ -5230,9 +5236,10 @@ function refresh(){
   stockStatus();
   find('#balance').innerHTML=icon('coin')+' '+short(game.coins);
   const goal=Market.goals[game.goal],count=goal?Math.min(goal[1],goal[3](game)):1,limit=goal?goal[1]:1;
-  find('#target').textContent=goal?goal[0]:'目标全完成 · 开分店';find('#done').textContent=!goal?'达成':count===limit?'可领取':short(count)+'/'+short(limit);
-  find('#bonus').textContent=goal?'+'+short(goal[2]):'+'+(game.branch+1)*30+'%';find('#mission .track i').style.width=(count/limit*100)+'%';
-  find('#mission').dataset.open=goal?'goals':'branch';
+  find('#target').textContent=goal?goal[0]:game.branch===Market.branchLimit?'目标全完成 · 纪念馆':'目标全完成 · 开分店';find('#done').textContent=!goal?'达成':count===limit?'可领取':short(count)+'/'+short(limit);
+  const gain=Market.branchBonus(game.branch+1)-Market.branchBonus(game.branch);
+  find('#bonus').textContent=goal?'+'+short(goal[2]):gain?'+'+gain+'%':'封顶';find('#mission .track i').style.width=(count/limit*100)+'%';
+  find('#mission').dataset.open=goal?'goals':game.branch===Market.branchLimit?'museum':'branch';
   find('#mission').classList.toggle('wide',limit>=100000);
   find('#mission').classList.toggle('dot',!!goal&&count===limit)
 }
@@ -5365,14 +5372,14 @@ function activityPage(){
   const booked=plan?`<small>已约名单：${plan.mix.map((weight,kind)=>weight?Market.guests[kind].name+' '+weight+'%':'').filter(Boolean).join(' · ')}</small>`:'';
   const outlook=Market.stormWindow(plan?.night??Market.nightIndex(game)+1);
   const warning=outlook.hazard.at<420?note(stormTime(outlook.start)+' '+outlook.hazard.name+'与活动重叠 30 秒。露天暂停活动引流，搭棚保留加成。'):'';
-  return live+planned+warning+`<section class="entry"><h3>${plan?'本次排期':'下一夜'} · ${targetSeason.name}</h3>${booked}<p>${unlocked?'营业秒 180–420，名单优先于街头事件。各摊再按定位和节气调整；筹备与宣传费预付，不保收益。':'再开一摊即可筹备主题夜。'}</p></section>${game.lane.civic.stage?note('地标联动可叠加亮灯声量；灯会期间选择地标联动再加节庆声量。对手若当夜争客，熟客口碑更稳，传单会被分流。'):note('先建成地标才可使用「地标联动」宣传；活动仍会与节气、灯会和街口对手自动记录联动结果。')}${choices}${history}`;
+  return live+planned+warning+`<section class="entry"><h3>${plan?'本次排期':'下一夜'} · ${targetSeason.name}</h3>${booked}<p>${unlocked?'营业秒 180–420，名单优先于街头事件。筹备与宣传费预付，不保收益。主题夜与各摊客群权重合算，超过 135% 的部分减半，最高 155%。':'再开一摊即可筹备主题夜。'}</p></section>${game.lane.civic.stage?note('地标联动可叠加亮灯声量；灯会期间选择地标联动再加节庆声量。对手若当夜争客，熟客口碑更稳，传单会被分流。'):note('先建成地标才可使用「地标联动」宣传；活动仍会与节气、灯会和街口对手自动记录联动结果。')}${choices}${history}`;
 }
 function updateActivity(){
   const current=Market.activityCurrent(game);
   if(!!current!==!!find('#activityLive'))return show('activity');
   if(current){
     const clock=find('#activityClock');if(clock)clock.textContent='剩 '+Math.ceil(current.end-game.seconds%Market.nightLength)+' 秒';
-    const live=find('#activityLiveText');if(live)live.textContent=`已接待 ${current.orders} 组 · ${current.portions} 份 · 引流 ×${percent(Market.activityFlow(game))} · 当前评价 ${(current.orders?current.stars/current.orders:0).toFixed(2)} ★`;
+    const live=find('#activityLiveText');if(live)live.textContent=`已接待 ${current.orders} 组 · ${current.portions} 份 · 主题基础 ${percent(Market.activityFlow(game))} · 当前评价 ${(current.orders?current.stars/current.orders:0).toFixed(2)} ★`;
   }
 }
 function calendarPage(){
@@ -6431,7 +6438,7 @@ function updateAudience(){
   const same=log.focus===guestChoice,target=same?Market.audience(game,index,-1):draft;
   const compare=(profile,title)=>{
     const {income}=Market.forecast(game,index,shop.price,undefined,profile);
-    return `<div><small>${title} · 来客 ${Math.round(profile.total)}%</small><b>${short(Math.round(income))} 金/分</b><small>购买率 ${Market.purchase(game,index,shop.price,profile)}%</small></div>`
+    return `<div><small>${title} · 引流 ${percent(Market.campaignFlow(game,profile))}</small><b>${short(Math.round(income))} 金/分</b><small>购买率 ${Market.purchase(game,index,shop.price,profile)}%</small></div>`
   };
   find('#guestCompare').innerHTML=compare(current,'当前')+compare(target,same?'随缘':'换牌后');
   const favorite=Market.shops[guest.taste.indexOf(Math.max(...guest.taste))][0];
@@ -7322,7 +7329,7 @@ const heirloomLore=['铜勺敲碗，老客就知道开锅了。','鱼灯照两�
 function inheritPage(){
   const draft=Market.heirlooms[relicDraft];
   const choices=Market.heirlooms.map(({name,effect,task,goal,unit},index)=>`<button class="relicPick" data-do="relicPick" data-index="${index}" aria-pressed="${index===relicDraft}">${relicArt(index)}<span><strong>${name}</strong><b>${effect}</b><small>${Market.mastered(game.legacy,index)?'已集传习印 · 仍可选':`${task} ${goal} ${unit} · 集印`}</small></span><i aria-hidden="true">${index===relicDraft?'✓':''}</i></button>`).join('');
-  return legacyBanner(`第 ${game.branch+1} 店 · 永久收益 +${game.branch*30}%`,'三件信物，选一件',true)+
+  return legacyBanner(`第 ${game.branch+1} 店 · 永久收益 +${Market.branchBonus(game.branch)}%`,'三件信物，选一件',true)+
     `<div class="relicCase" data-store="${game.branch}">${choices}</div>`+
     `<div class="heirNote" aria-live="polite">${draft?heirloomLore[relicDraft]:'先点信物，再确认。'} 两街本代有效，选定不能换，下家重选，不叠加。</div>`+
     button(draft?'确认传承 · '+draft.name:'请选择一件信物','relicTake',relicDraft,!draft)+button('稍后再选 · 账本 → 老店纪念馆','close',0,false,'soft')
@@ -7769,12 +7776,13 @@ function ledgerPage(){
   return debtCard()+(game.branch?`<section class="entry" id="bankBooks">${bankBooks()}</section>`:'')+`<section class="entry" id="stats">${stats.map(([label,value])=>`<div><p>${label}</p><b>${short(value)}</b></div>`).join('')}</section>`+
     (!game.branch?`<section class="entry" id="paceCard" data-count="${game.openingLog.length}">${paceCard()}</section>`:'')+
     note(`<b>${game.branch?'两街合计 · ':''}货费含签约费、试菜配料与未付赊款</b><span id="contractNet">${supplierSummary()}</span><small>赊购当时记成本，还款不重记。扩仓另列。</small>${game.autoFloor?`<small>营业额含托管补贴 +${pretty(game.autoFloor)} 金</small>`:''}<small>${Market.districts[game.district]} · 本街摊位明细</small>`)+
-    game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button('开分店 · 下家永久收益 +'+((game.branch+1)*30)+'%','branch',0,false,'soft')
+    game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button(game.branch===Market.branchLimit?'分店已达上限':'开分店 · 下家总加成 +'+Market.branchBonus(game.branch+1)+'%','branch',0,false,'soft')
 }
 function livePanel(){
   if(panel==='race')return liveRace();
   if(panel==='ledger'&&game.board.run)find('.raceLink b').textContent=`余 ${raceSecs(game.board.run)} 秒 ›`;
   if(panel==='branch'){
+    if(game.branch===Market.branchLimit)return;
     find('#branchEarned').textContent=pretty(game.earned);
     const restart=find('[data-do="restart"]');
     if(restart.disabled&&!game.invoice&&game.earned>=Market.branchTarget(game)&&Market.openCount(game)===5)show('branch')
@@ -8048,8 +8056,9 @@ function finishEvent(){
   lastMinute=-1;refresh();show('');toast(outcomeLabel());persist()
 }
 function branchPage(){
+  if(game.branch===Market.branchLimit)return note('分店已达上限，仍可继续经营两街，或回看历代存根。')+legacyLink()+button('返回账本','ledger',0,false,'soft');
   const target=Market.branchTarget(game),ready=game.earned>=target&&Market.openCount(game)===5;
-  return debtCard()+`<section class="entry"><h3>第 ${game.branch+2} 家店 · 永久加成 +${(game.branch+1)*30}%</h3><p>营业额 <b id="branchEarned">${pretty(game.earned)}</b> / ${pretty(target)} 金币<br>已开张 ${Market.openCount(game)} / 5 个摊位</p></section>`+
+  return debtCard()+`<section class="entry"><h3>第 ${game.branch+2} 家店 · 永久加成</h3><p>本店 +${Market.branchBonus(game.branch)}% → 下店 +${Market.branchBonus(game.branch+1)}%<br>营业额 <b id="branchEarned">${pretty(game.earned)}</b> / ${pretty(target)} 金币<br>已开张 ${Market.openCount(game)} / 5 个摊位</p><small>以上为总加成，第 9 店起封顶 +100%。第 13 店起交棒门槛固定为 ${pretty(Market.branchTarget({branch:12}))} 金。</small></section>`+
     note('<b>确认即交棒，不可撤销</b>新店从星渡码头起步，80 金、一辆烤串车。两街摊位、库存、伙计、合同与押金、灯印、地标、目标等经营进度重置。保留年鉴、称号、传习印与演示礼包。开张后另选一件信物，本代加成不带走。')+
     button(game.invoice?'先结清赊账':ready?'确认开分店':'营业额或摊位数未达标','restart',game.branch,!ready||!!game.invoice)+legacyLink()+button('返回账本','ledger',0,false,'soft')
 }
