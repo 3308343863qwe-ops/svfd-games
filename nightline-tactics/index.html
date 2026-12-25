@@ -604,16 +604,24 @@
     .board, .hand, .commands, .head-actions { -webkit-user-select: none; user-select: none; }
     .hand { touch-action: pan-y pinch-zoom; }
     .board .cell.acting { border-color: #ff967b; background-color: #74382f; box-shadow: inset 0 0 18px #ffa07588; }
-    .guide { display: flex; gap: 12px; align-items: center; margin-top: 10px; padding: 6px 8px 6px 14px; border: 1px solid #916c375e; border-radius: 9px; background: linear-gradient(110deg, #35291999, #1c2029); color: #ffdb96; }
+    .guide { display: flex; gap: 12px; align-items: center; margin-top: 10px; padding: 6px 8px 6px 14px; border: 1px solid #916c377a; border-radius: 9px; background: linear-gradient(110deg, #352919bb, #1c2029); color: #ffdb96; }
     .guide > svg { width: 31px; height: 31px; flex-shrink: 0; }
     .guide > div { flex: 1; font-size: 12px; line-height: 1.6; }
     #guideStep { margin-left: 7px; color: #e1b778; font: 11px var(--mono); }
+    #guideStep::after { content: ''; display: inline-block; margin-left: 10px; width: 72px; height: 4px; vertical-align: 2px; background: linear-gradient(to right, #ffce73 var(--progress), #76654f var(--progress)); mask-image: repeating-linear-gradient(to right, black 0 10px, transparent 10px 12px); }
+    @media (max-height: 719px) and (max-width: 1180px) {
+      #guideStep::after { display: none; }
+    }
     .guide p { margin: 0; color: #d3d6db; }
     .guide button { color: #ffe1a0; border-radius: 6px; border: 1px solid #8d7044; background: #62411d66; cursor: pointer; padding-inline: 12px; height: 34px; font-size: 12px; font-weight: 600; }
     .guide #guideSkip { background: transparent; font: 20px var(--mono); color: #c6b89e; padding: 0; width: 34px; border: none; }
     .guide button:hover { color: white; }
     .battlefield:has(.guide:not([hidden])) #battleNote { display: none; }
-    .app[data-guide="1"] .selected-unit-cell, .app[data-guide="2"] .hand-area, .app[data-guide="3"] :is(#rosterBtn,#deployBtn), .app[data-guide="4"] #endTurn { outline: 1px solid #ffdd8e; outline-offset: 2px; box-shadow: 0 0 16px #ecae4138; }
+    .guide #guidePrev { padding-inline: 8px; min-width: 32px; font: 20px var(--mono); }
+    .guide button { flex-shrink: 0; }
+    .app .guide-focus:not(.cell) { outline: 2px solid #ffdd8e; outline-offset: 1px; box-shadow: 0 0 16px #ecae4166; }
+    .board .cell.guide-focus { outline: 2px solid #fff0b8; outline-offset: -3px; }
+    .board .cell.guide-focus:not(.intercept)::after { inset: 1px auto auto 1px; width: 10px; height: 10px; opacity: 1; z-index: 5; background: #ffdd8e; clip-path: polygon(0 0,100% 0,0 100%); }
     body:has(dialog[open]) { overflow: hidden; }
     #commandDialog { width: min(400px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid #8e7854; border-radius: 15px; color: var(--text); background: linear-gradient(135deg,#142235,#0d1523); box-shadow: 0 20px 100px #000c; }
     #commandDialog::backdrop { background: #020710bd; backdrop-filter: blur(4px); }
@@ -628,9 +636,8 @@
     #otherStage { color: #a0e8fa; background: none; border: none; cursor: pointer; font-size: 14px; padding: 12px; }
     #otherStage.advance { background: linear-gradient(#ffe5aa,#e6b55f); border: 1px solid #ffe1a7; border-radius: 8px; color: #2e210e; padding: 12px 32px; font-weight: 800; margin-bottom: 10px; }
     .choice-shell:has(#otherStage.advance:not([hidden])) .choice-actions button { min-width: 0; background: #152336; border-color: #435970; color: #cfdeea; box-shadow: none; }
-    #commandDialog :is(#pausePanel,#restartPanel,#supplyPanel) button, #commandDialog .deploy-btn { cursor: pointer; min-height: 46px; border: 1px solid #546b7c; background: #182a3e; color: #d2e6ef; border-radius: 8px; font-size: 14px; font-weight: 700; letter-spacing: .06em; }
+    #commandDialog :is(#pausePanel,#supplyPanel) button, #commandDialog .deploy-btn { cursor: pointer; min-height: 46px; border: 1px solid #546b7c; background: #182a3e; color: #d2e6ef; border-radius: 8px; font-size: 14px; font-weight: 700; letter-spacing: .06em; }
     #commandDialog #pausePanel .primary, #commandDialog #supplyPanel .primary, #commandDialog #rosterSlot .deploy-btn { background: var(--cyan); color: #071620; }
-    #commandDialog #restartPanel .danger { border-color: #c16b59; background: #44272a; color: #ffac9c; }
     #commandDialog button:hover { filter: brightness(1.16); }
     #commandDialog #rosterPanel { padding: 0; border: none; background: none; box-shadow: none; }
     #commandDialog :is(.block-title,.eyebrow:not(#commandKicker)) { display: none; }
@@ -827,7 +834,7 @@
       .board-meta { flex: none; height: 34px; margin: 0 5px; font: 11px var(--mono); letter-spacing: 0; }
       #stageBtn { padding: 0 5px; height: calc(100% - 2px); font-size: 11px; gap: 4px; }
       .board-meta:has(#beaconInfo:not([hidden])) .map-name { display: none; }
-      .board-meta:has(#beaconInfo:not([hidden])) #stageBtn::before { content: '关卡'; }
+      .board-meta:has(#beaconInfo:not([hidden])) #stageBtn::before { content: attr(data-difficulty); }
       .wall-status { gap: 4px; font-size: 11px; }
       .board { container-type: size; flex: 1 0 208px; min-height: 0; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 2px; }
       .cell { border-radius: 4px; }
@@ -857,6 +864,7 @@
       .guide > svg { display: none; }
       .guide > div { line-height: 1.55; font-size: 12px; }
       .guide b::before { content: '✦'; margin-right: 6px; }
+      #guideStep::after { display: none; }
       .guide p { margin-top: 2px; }
       .guide button { height: 44px; padding-inline: 9px; }
       .guide #guideSkip { width: 40px; }
@@ -931,8 +939,9 @@
       .board-wrap { padding-bottom: 2px; }
       .guide { min-height: 48px; padding-block: 1px; }
       .guide > div { font-size: 11px; line-height: 1.4; }
-      .guide b { float: left; margin-right: 6px; font-size: 0; }
-      #guideStep { margin: 0; font-size: 10px; }
+      .guide b { float: left; margin-right: 6px; }
+      .guide b::before { display: none; }
+      #guideStep { margin-left: 4px; font-size: 10px; }
       .guide p { margin: 0; }
       .hand-area { padding-block: 0 7px; }
       .hand-head { margin-bottom: 4px; }
@@ -980,6 +989,13 @@
       .card-level { left: auto; top: 5px; right: 5px; }
       .card-desc { font-size: 10px; line-height: 1.25; }
       .build-button, .turn-btn { height: 44px; }
+    }
+    @media (max-width: 860px) and (min-height: 541px) and (max-height: 680px), (max-width: 559px) and (max-height: 540px) {
+      .board-wrap { flex-basis: 0; min-height: 204px; }
+      .board { flex-basis: 0; }
+      .guide { gap: 3px; padding-left: 6px; }
+      .guide #guideSkip { width: 36px; }
+      .guide button { padding-inline: 6px; }
     }
     @media (min-width: 560px) and (max-height: 540px) {
       .app { display: grid; grid-template-columns: 1fr clamp(280px, 40%, 380px); grid-template-rows: auto 1fr auto auto; width: min(100% - 12px, 1120px); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
@@ -1246,6 +1262,124 @@
       .cargo { padding: 5px 9px; font-size: 11px; gap: 2px 8px; }
       .chart-foot span { width: auto; }
     }
+
+    #commandDialog.briefing {
+      --inset: clamp(18px, 3vw, 36px);
+      --display: 'Noto Serif CJK SC', 'Songti SC', serif;
+      width: min(842px, 95vw); max-width: none; max-height: calc(100dvh - 18px);
+      border-color: #ac9060; border-radius: 19px; background: linear-gradient(158deg, #1a2d42, #0d1726 64%);
+      box-shadow: 0 30px 120px #000e, 0 0 0 4px #0a1320aa, inset 0 0 0 1px #ffe1a121;
+    }
+    #commandDialog.briefing::backdrop { background: #020813a8; backdrop-filter: blur(3px); }
+    #commandDialog.briefing .dialog-hero { padding: 0 var(--inset); height: clamp(134px, 20vw, 194px); border-bottom: 1px solid #b1925d80; }
+    .briefing .dialog-hero::before, .briefing .dialog-hero > svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+    .briefing .dialog-hero::before { content: ''; z-index: -1; background: linear-gradient(90deg,#071326f7,#09192bc9 31%,transparent 63%),linear-gradient(0deg,#101d31b3,transparent 42%); }
+    #commandDialog:not(.briefing) .dialog-hero :is(.briefing-art,p), .briefing .dialog-hero .harbor { display: none; }
+    .briefing #commandKicker { display: flex; align-items: center; gap: 10px; font: 700 13px/1.6 var(--sans); letter-spacing: .18em; color: #ffdb93; }
+    .briefing #commandKicker::before { content: ''; width: 7px; height: 7px; transform: rotate(45deg); background: #ffda90; box-shadow: 0 0 10px #ffca6866; }
+    .briefing #commandTitle { margin: 7px 0 10px; font: 900 38px/1.35 var(--display); letter-spacing: .14em; }
+    #commandDialog.briefing .dialog-hero p { margin: 0; color: #d3e3ed; font-size: 14px; text-shadow: 0 1px 4px #020a18; }
+    #commandDialog #restartPanel { padding: 26px var(--inset) 28px; gap: 22px; text-align: left; }
+    .levels { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+    #easyLevel { --metal: #84e3cd; --glow: 79,218,180; }
+    #normalLevel { --metal: #ffda89; --glow: 255,188,80; }
+    #hardLevel { --metal: #ff9985; --glow: 255,99,76; }
+    .level {
+      cursor: pointer; position: relative; padding: 16px clamp(12px,2vw,24px) 20px; border-radius: 12px;
+      color: var(--metal); border: 1px solid rgba(var(--glow),.33);
+      background: radial-gradient(ellipse at 50% 12%, rgba(var(--glow),.14), transparent 64%), #0e1b2c;
+    }
+    .level[aria-pressed="true"] {
+      border-color: var(--metal); box-shadow: inset 0 0 0 1px rgba(var(--glow),.6), inset 0 0 32px rgba(var(--glow),.08), 0 0 23px rgba(var(--glow),.1);
+      background: radial-gradient(ellipse at 50% 12%, rgba(var(--glow),.23), transparent 65%),linear-gradient(rgba(var(--glow),.07) 0 100%), #0f1925;
+    }
+    .level::after { content: ''; box-sizing: border-box; position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #778698; background: #09142699; }
+    .level[aria-pressed="true"]::after { content: '✓'; background: var(--metal); border: 0; color: #071322; font: 900 15px/20px var(--sans); text-align: center; }
+    .crest { display: block; width: 130px; height: 94px; margin: 0 auto; filter: drop-shadow(0 5px 6px #020914aa); }
+    .level strong { display: block; font: 900 25px/1.45 var(--display); letter-spacing: .16em; text-indent: .16em; }
+    .level small { display: block; margin-top: 3px; color: #c1cfdb; font-size: 13px; letter-spacing: .12em; }
+    .level-stats { display: grid; grid-template-columns: 1fr auto; text-align: left; gap: 8px; padding-top: 14px; margin-top: 16px; border-top: 1px solid rgba(var(--glow),.2); color: #adbfce; font-size: 13px; line-height: 1.5; }
+    .level-stats b { text-align: right; color: #f3f6f9; font: 700 15px/1.3 var(--mono); align-self: center; }
+    .briefing-footer, .briefing-footer label, #confirmRestart { display: flex; align-items: center; }
+    .briefing-footer { gap: 16px; }
+    .briefing-footer label { cursor: pointer; gap: 14px; flex: 1; min-height: 46px; font-size: 16px; font-weight: 700; }
+    .briefing-footer small { display: block; margin-top: 4px; font: 12px/1.5 var(--sans); color: #a9bdcf; }
+    #enableGuide { appearance: none; cursor: pointer; margin: 0; flex: none; width: 42px; padding: 3px; border: 1px solid #718398; border-radius: 18px; background: #2a3547; }
+    #enableGuide::after { display: block; content: ''; width: 16px; height: 16px; border-radius: 50%; background: #e5f5ff; }
+    #enableGuide:checked { background: #218398; border-color: #6fe3f7; }
+    #enableGuide:checked::after { transform: translateX(18px); background: #cbf8ff; box-shadow: 0 0 8px #98eeff99; }
+    #commandDialog #restartNote { margin: -4px 0; color: #ffc29e; }
+    #restartPanel :focus-visible { outline: 2px solid white; outline-offset: 4px; }
+    #cancelRestart { cursor: pointer; border: none; background: none; color: #d0dce8; padding: 12px; font-size: 14px; }
+    #confirmRestart { cursor: pointer; justify-content: center; gap: 24px; min-width: 32%; padding: 0 22px; height: 55px; border-radius: 9px; color: #2e230f; border: 1px solid #ffe4a5; font-weight: 900; font-size: 17px; letter-spacing: .12em; background: linear-gradient(#ffe5a2,#ecb85e); box-shadow: 0 4px 18px #d79b3821, inset 0 0 0 3px #ffe6a04a; }
+    #confirmRestart svg { width: 22px; height: 22px; }
+    @media (max-width: 690px) and (min-height: 541px), (max-width: 559px) {
+      #commandDialog.briefing { width: min(95vw, 460px); --inset: 14px; border-radius: 14px; }
+      #commandDialog.briefing .dialog-hero { height: clamp(110px,18dvh,150px); }
+      .briefing .dialog-hero > svg { width: 140%; left: -40%; }
+      .briefing #commandTitle { font-size: 26px; margin: 4px 0; }
+      .briefing #commandKicker { font-size: 11px; }
+      #commandDialog.briefing .dialog-hero p { font-size: 12px; max-width: 15em; line-height: 1.5; }
+      #commandDialog #restartPanel { padding-block: var(--inset); gap: 12px; }
+      .levels { grid-template-columns: minmax(0,1fr); gap: 9px; }
+      .level { display: grid; grid-template-columns: 26% 1fr; text-align: left; align-items: center; gap: 6px 8px; padding: clamp(8px,1.65dvh,16px) 10px; }
+      .level::after { top: 12px; right: 10px; }
+      .crest { width: 100%; height: auto; grid-row: span 2; }
+      .level strong { display: inline; font-size: 19px; letter-spacing: .08em; }
+      .level small { display: inline; margin-left: 8px; font-size: 11px; letter-spacing: 0; }
+      .level-stats { grid-template-columns: repeat(3,1fr); padding-top: 5px; margin: 0; gap: 3px; font-size: 11px; }
+      .level-stats span span { display: none; }
+      .level-stats b { grid-row: 2; text-align: left; font-size: 13px; }
+      .briefing-footer { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+      .briefing-footer label { grid-column: 1/-1; font-size: 14px; gap: 10px; }
+      .briefing-footer small { margin-top: 1px; font-size: 11px; }
+      #confirmRestart { height: 48px; }
+      #cancelRestart[hidden] + #confirmRestart { grid-column: 1/-1; }
+    }
+    @media (min-width: 691px) and (max-height: 705px), (min-width: 560px) and (max-height: 540px) {
+      #commandDialog.briefing .dialog-hero { height: clamp(76px,20dvh,130px); }
+      .briefing #commandTitle { font-size: 26px; margin: 2px 0; }
+      #commandDialog #restartPanel { padding-block: 12px; gap: 10px; }
+      .crest { height: clamp(52px, 11dvh, 78px); }
+      .level { padding: 9px 12px; }
+      .level strong { font-size: 19px; }
+      .level-stats { margin-top: 8px; padding-top: 8px; gap: 4px; }
+      #confirmRestart { height: 46px; }
+    }
+    @media (min-width: 560px) and (max-height: 540px) {
+      #commandDialog.briefing { --inset: 12px; }
+      #commandDialog.briefing .dialog-hero { height: 70px; }
+      #commandDialog.briefing .dialog-hero p, .level small { display: none; }
+      .levels { gap: 9px; }
+      .level { padding: 6px 10px; }
+      .level::after { right: 7px; top: 7px; }
+      .crest { height: 44px; width: 74px; }
+      .level-stats { padding-top: 5px; margin-top: 4px; font-size: 12px; gap: 2px; }
+      .level-stats b { font-size: 13px; }
+      .briefing-footer { gap: 5px; }
+      .briefing-footer label { font-size: 14px; gap: 8px; }
+      .briefing-footer small { font-size: 11px; }
+    }
+    @media (max-width: 690px) and (min-height: 541px) and (max-height: 680px), (max-width: 559px) and (max-height: 540px) {
+      #commandDialog.briefing .dialog-hero { height: 94px; }
+      .briefing #commandTitle { font-size: 23px; margin: 2px 0; }
+      #commandDialog #restartPanel { padding-block: 9px; gap: 9px; }
+      .levels { gap: 6px; }
+      .level { padding-block: 6px; row-gap: 3px; }
+      .crest { max-height: 68px; }
+      #commandDialog #restartNote { font-size: 12px; line-height: 1.5; margin: 0; }
+      .briefing-footer { gap: 4px; }
+      #confirmRestart { height: 44px; }
+    }
+    @media (min-width: 560px) and (max-height: 365px) {
+      #commandDialog.briefing .dialog-hero { height: 52px; }
+      .briefing #commandKicker, .briefing-footer small { display: none; }
+      .briefing #commandTitle { font-size: 21px; }
+      #commandDialog #restartPanel { padding-block: 6px; gap: 7px; }
+      #commandDialog #restartNote { font-size: 11px; line-height: 1.4; margin: 0; }
+      .level { padding-block: 4px; }
+      .briefing-footer label, #confirmRestart { min-height: 42px; height: 42px; }
+    }
   </style>
 </head>
 <body>
@@ -1434,7 +1568,8 @@
         </div>
         <section class="guide" id="guide" aria-label="新手引导" hidden>
           <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#compass"/></svg>
-          <div aria-live="polite"><b>新手引导 <span id="guideStep"></span></b><p id="guideText"></p></div>
+          <div aria-live="polite"><b><span id="guideTitle"></span><span id="guideStep"></span></b><p id="guideText"></p></div>
+          <button id="guidePrev" aria-label="上一步" hidden>‹</button>
           <button id="guideNext"></button><button id="guideSkip" aria-label="跳过新手引导" title="跳过引导">×</button>
         </section>
       </section>
@@ -1492,8 +1627,10 @@
   <dialog id="commandDialog" aria-labelledby="commandTitle">
     <div class="dialog-hero">
       <svg class="harbor" viewBox="0 0 500 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#harborView"/></svg>
+      <svg class="briefing-art" viewBox="0 0 390 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use id="briefingView" href="#harborView"/></svg>
       <div class="eyebrow" id="commandKicker"></div>
       <h2 id="commandTitle"></h2>
+      <p>击退四波夜潮。城墙归零或小队全灭即失守。</p>
       <button id="closeCommand" aria-label="关闭">×</button>
     </div>
     <div id="pausePanel" hidden>
@@ -1501,13 +1638,30 @@
       <button class="primary" id="resumeBtn">继续战斗</button>
       <button id="saveBtn">保存进度</button>
       <button id="changeStage">战役地图 · 选择关卡</button>
-      <button id="restartBtn">重新开始</button>
+      <button id="restartBtn">重新开始 · 选择难度</button>
       <p class="save-status" id="saveStatus" role="status"></p>
     </div>
     <div id="restartPanel" hidden>
-      <p id="restartNote">将覆盖本关存档，清空本局的物资、增援和强化，从第一波重新开始。</p>
-      <button id="confirmRestart" class="danger">确认重开</button>
-      <button id="cancelRestart">取消</button>
+      <div class="levels" role="group" aria-label="战斗难度，三选一">
+        <button class="level" id="easyLevel">
+          <svg class="crest" viewBox="0 0 132 96" aria-hidden="true"><use href="#shieldCrest"/></svg>
+          <span><strong>简单</strong><small>新手推荐</small></span><span class="level-stats"></span>
+        </button>
+        <button class="level" id="normalLevel">
+          <svg class="crest" viewBox="0 0 132 96" aria-hidden="true"><use href="#castleCrest"/></svg>
+          <span><strong>标准</strong><small>攻守均衡</small></span><span class="level-stats"></span>
+        </button>
+        <button class="level" id="hardLevel">
+          <svg class="crest" viewBox="0 0 132 96" aria-hidden="true"><use href="#helmCrest"/></svg>
+          <span><strong>困难</strong><small>极限防守</small></span><span class="level-stats"></span>
+        </button>
+      </div>
+      <p id="restartNote" role="status"></p>
+      <div class="briefing-footer">
+        <label><input type="checkbox" id="enableGuide" checked><span>新手引导<small>6 步实战教学 · 随时点「?」重看</small></span></label>
+        <button id="cancelRestart">取消</button>
+        <button id="confirmRestart"><span id="startLabel">开始防守</span><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
     </div>
     <div id="supplyPanel" hidden>
       <div class="supply-item"><svg class="symbol" aria-hidden="true"><use href="#video"/></svg>行动点 <b>+1 AP</b></div>
@@ -2024,6 +2178,52 @@
         <path fill="none" stroke="#0b1623" stroke-width="1.3" d="M328 89V40m-7 4h15m-8 0q17 20 57 4m49 0q31 12 66-13"/>
         <g fill="#ffe8a2"><circle cx="338" cy="52" r="1.7"/><circle cx="351" cy="55" r="1.7"/><circle cx="366" cy="54" r="1.7"/><circle cx="450" cy="52" r="1.7"/><circle cx="465" cy="51" r="1.7"/><circle cx="479" cy="47" r="1.7"/></g>
       </g>
+      <g id="crestStars" fill="currentColor">
+        <path d="m66 0 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM17 48l1 4 4 1-4 1-1 4-1-4-4-1 4-1zm98 0 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+        <path opacity=".5" d="M28 11h2v2h-2zm74 0h2v2h-2zM13 37h2v2h-2zm104 0h2v2h-2zM38 82h2v2h-2zm54 0h2v2h-2z"/>
+      </g>
+      <g id="laurel" fill="currentColor">
+        <path d="M59 83Q24 74 26 32q2 37 33 51M27 45Q16 36 22 23q8 10 5 22m2 12Q19 55 16 42q10 3 13 15m6 11q-15-2-17-11 11 0 17 11m10 9q-15 3-21-6 12-2 21 6m10 5q-9 7-21 1 9-5 21-1"/>
+        <path fill="#439889" d="M29 48q-1-13 9-17 0 10-9 17m4 13q-3-12 4-17 3 11-4 17m9 11q-7-8-2-17 6 7 2 17m10 7q-7-6-6-13 8 3 6 13"/>
+      </g>
+      <g id="shieldCrest">
+        <use href="#crestStars"/><use href="#laurel"/><use href="#laurel" transform="translate(132) scale(-1 1)"/>
+        <path fill="#173c44" stroke="#092231" stroke-width="5" d="M66 16q12 9 27 10l-3 26q-1 17-24 31Q43 69 42 52l-3-26q15-1 27-10Z"/>
+        <path fill="#9eebd6" d="M66 16q12 9 27 10l-3 26q-1 17-24 31Q43 69 42 52l-3-26q15-1 27-10Z"/>
+        <path fill="#418d8b" d="M66 16v67q23-14 24-31l3-26q-15-1-27-10Z"/>
+        <path fill="#1f6e6d" stroke="#d5fff1" stroke-width="1.4" d="M66 23q11 7 21 8l-2 19q-2 15-19 26-17-11-19-26l-2-19q10-1 21-8Z"/>
+        <path fill="#133c48" d="M66 24v51q17-11 19-25l2-19q-10-1-21-7Z"/>
+        <path fill="#e0fff1" d="m66 31 4 12 12 4-12 4-4 15-4-15-12-4 12-4Z"/><path fill="#62c5ad" d="m66 47 4-4 12 4-12 4-4 15Z"/>
+      </g>
+      <g id="crestSword" stroke="#302438" stroke-width="2" stroke-linejoin="round">
+        <path fill="#fff2c0" d="m15 9 15 5 62 50-8 8-62-49Z"/><path fill="#c7944d" stroke="none" d="m18 12 70 55-4 4-61-49Z"/>
+        <path fill="#b77634" d="m90 63 19 15-5 5-19-15Z"/><path fill="#ffe095" d="m78 70 6-5 8-10 5 2-4 7-9 10-6 1zm25 10 6-6 6 6-6 6Z"/>
+      </g>
+      <g id="castleCrest">
+        <use href="#crestStars"/><use href="#crestSword"/><use href="#crestSword" transform="translate(132) scale(-1 1)"/>
+        <path fill="#704229" stroke="#302336" stroke-width="6" d="m66 15 32 12-5 31q-5 15-27 29-22-14-27-29l-5-31Z"/>
+        <path fill="#e0aa52" stroke="#fff1b6" stroke-width="2" d="m66 15 32 12-5 31q-5 15-27 29-22-14-27-29l-5-31Z"/>
+        <path fill="#99592c" d="m66 16 31 12-5 30q-6 15-26 28Z"/>
+        <path fill="#442e29" stroke="#ffd984" d="m66 22 25 10-4 24q-4 12-21 24-17-12-21-24l-4-24Z"/>
+        <path fill="#ffe8a0" d="M48 39h5v4h4v-4h4v9l-2 3v9H48l2-10-2-3zm23 0h4v4h4v-4h5v8l-2 3 2 10H73v-9l-2-3Z"/>
+        <path fill="#ffdb7e" stroke="#5c3b27" stroke-width="2" d="M57 31h5v4h2v-4h4v4h2v-4h5v10l-2 4 2 19H57l2-19-2-4Z"/>
+        <path fill="#573327" d="M63 64v-8q3-6 6 0v8zm2-23h2v6h-2z"/><path fill="#fff5be" d="m66 67 4 3-4 4-4-4Z"/>
+      </g>
+      <g id="helmWing" stroke="#341e2c" stroke-width="2" stroke-linejoin="round">
+        <path fill="#ce5846" d="M56 34Q25 33 10 12q-1 17 12 28l-8-2q6 13 19 17l-8 1q9 12 26 13Z"/>
+        <path fill="#ffaf83" stroke="none" d="M47 38Q23 33 12 18q7 21 35 25zm-3 12L20 42q7 9 24 13zm-1 9-12-1 13 7Z"/>
+      </g>
+      <g id="helmCrest">
+        <use href="#crestStars"/><use href="#helmWing"/><use href="#helmWing" transform="translate(132) scale(-1 1)"/>
+        <path stroke="#301b2c" stroke-width="6" fill="#552936" d="M39 48Q42 20 66 18q24 2 27 30l-6 26-21 14-21-14Z"/>
+        <path fill="#963c3b" stroke="#ff9271" stroke-width="2" d="M39 48Q42 20 66 18q24 2 27 30l-6 26-21 14-21-14Z"/>
+        <path fill="#542639" d="M66 19v68l20-14 6-25Q89 21 66 19Z"/>
+        <path fill="#261c2a" d="M42 45 66 54 90 45 82 72 66 85 50 72Z"/>
+        <path fill="#ffdb90" d="m47 51 15 6-10 2zm38 0-15 6 10 2Z"/>
+        <path fill="#f57454" d="M58 23l8-9 8 9-4 20 23-6 1 9-22 10-2 18-4 6-4-6-2-18-22-10 1-9 23 6Z"/>
+        <path fill="#ffa473" d="m66 17-5 7 3 22-24-6v4l23 10 3 21Z"/><path fill="#ffde9d" d="m66 40 5 7-5 7-5-7Z"/>
+        <path fill="none" stroke="#ff8966" stroke-width="3" d="m52 64 2 10m4-8 2 12m20-14-2 10m-4-8-2 12"/>
+      </g>
       <g id="harborView">
         <path fill="url(#blueDawn)" d="M0 0h500v100H0z"/>
         <g fill="#d5f6ff"><circle cx="223" cy="33" r="1"/><circle cx="154" cy="44" r="1.2"/><circle cx="286" cy="13" r="1.1"/><circle cx="327" cy="29" r=".85"/><circle cx="74" cy="25" r="1"/><circle cx="355" cy="9" r="1"/><circle cx="381" cy="41" r="1.2"/><circle cx="188" cy="12" r=".7"/><circle cx="248" cy="19" r=".8"/></g>
@@ -2244,7 +2444,9 @@
       const cancelTrade = document.querySelector('#cancelTrade');
       const leaveShop = document.querySelector('#leaveShop');
       const guide = document.querySelector('#guide');
+      const guidePrev = document.querySelector('#guidePrev');
       const guideNext = document.querySelector('#guideNext');
+      const enableGuide = document.querySelector('#enableGuide');
       const speedBtn = document.querySelector('#speedBtn');
       const supplyBtn = document.querySelector('#supplyBtn');
       const commandDialog = document.querySelector('#commandDialog');
@@ -2290,27 +2492,21 @@
       const { name: stageName, rule: terrainRule } = stages[stage];
       const campaignMap = document.querySelector('#campaignMap');
       const otherStage = document.querySelector('#otherStage');
-      if (campaign) document.querySelector('#restartNote').textContent = `将清空整条战役的进度、物资和构筑，从首站${stages[trail[0]].name}重新出击。单关存档不受影响。`;
-      document.querySelector('#restartNote').textContent += requestedSeed === undefined ? '新局将随机生成种子。' : `新局将使用指定种子 ${requestedSeed}。`;
-      const guideSteps = [
-        fjord || forge ? `${terrainRule}点蓝格移动，点金框攻击。` : '选友军，点蓝格移动或点金框敌军攻击。每次消耗 1 AP。',
-        '选牌后点高亮目标施放。再点原牌可免费取消。',
-        '选择兵种并部署到绿色地块，增援消耗 2 AP。',
-        '结束回合后敌军行动。击退四波即胜，墙破或全队阵亡即败。'
-      ];
-      const mobileSteps = [
-        forge ? terrainRule : fjord ? '急流仅飞行体可过，桥上普攻 +2。选目标后在底栏确认。' : '蓝格移动、金框攻击，确认耗 1 AP。长按敌军查看战况。',
-        '选牌后在棋盘上滑动预览，松手选定目标。底栏确认才扣费。',
-        '点「增援」选择兵种，选绿色地块后确认部署，消耗 2 AP。',
-        '点「结束回合」再确认。击退四波获胜，墙破或全灭则败。'
-      ];
+      const restartWarning = campaign ? `将清空战役，从${stages[trail[0]].name}重开。单关存档不变。` : '将覆盖本关存档，清空物资、增援和强化。';
+      const difficulties = {
+        easy: { name: '简单', ap: 4, wall: 5, health: 80 },
+        normal: { name: '标准', ap: 3, wall: 3, health: 100 },
+        hard: { name: '困难', ap: 3, wall: 2, health: 125 }
+      };
+      let difficulty = 'normal';
+      let awaitingStart = false;
+      const guideSteps = ['移动与攻击', '战术手牌', '部署增援', '结束回合', '地形与克制', '守标与整备'];
       let guideIndex = 0;
       let speed = 1;
       let supplyUsed = false;
       let enemyPhase = null;
       let tickTimer;
       let lastTick;
-      const maxAp = 3;
       let maxCp = 1;
       let maxFacilityHp = 5;
       const facilityCell = board.querySelector('.unit.facility').closest('.cell');
@@ -2344,7 +2540,6 @@
         document.querySelector('#stageTitle').textContent = `${stageName} · ${stages[stage].front}`;
         document.querySelector('.mission h2').textContent = stages[stage].mission;
       }
-      document.querySelector('#stageName').textContent = `战役 · ${stageName}`;
       const cardKeys = 'QWERT';
       const cardCatalog = {
         pierce: { name: '贯阵箭', cost: 2, resource: 'AP', sky: '#d88e4a', ink: '#622f26', power: 7,
@@ -2555,9 +2750,9 @@
       const pad = (value) => String(value).padStart(2, '0');
       const impacts = [];
       const impactDuration = 1000;
-      let facilityHp = 3;
+      let facilityHp;
       let turn = 1;
-      let ap = maxAp;
+      let ap;
       let cp = maxCp;
       let selectedUnitId = 'archer-01';
       let selectedType = 'archer';
@@ -2794,6 +2989,7 @@
         return `${recycled ? '弃牌洗回 · ' : ''}抽牌 ${drawn} 张`;
       };
       const updateResources = () => {
+        const maxAp = difficulties[difficulty].ap;
         apText.textContent = `${ap} AP`;
         apTopText.textContent = `${ap}/${maxAp}`;
         document.querySelector('#cpTopText').textContent = `${cp}/${maxCp}`;
@@ -2822,7 +3018,7 @@
 
       const cardPrompt = () => {
         if (discarding) return '选择一张手牌弃置 · 不消耗点数';
-        if (selectedCard < 0) return '每回合补 2 张 · 选牌后点击高亮目标';
+        if (selectedCard < 0) return `每回合补 ${2 + Number(relics.has('tome'))} 张 · 选牌后点击高亮目标`;
         const card = cardCatalog[hand[selectedCard]];
         return `${card.name} · ${blinkUnit ? '选择 3 格内的空地' : card.prompt}`;
       };
@@ -3429,6 +3625,7 @@
           cell.classList.toggle('intercept', firing && canBlock && distance(siege.enemy, { col, row }) === 1);
           if (canAct && inAttackRange(selectedUnit, enemy) && !isHidden(enemy)) cell.classList.add('attack-range');
         });
+        renderGuide();
         drawBoard();
       };
 
@@ -3568,13 +3765,16 @@
         enemies.length = 0;
         waveLine(waveIndex, night).forEach(([type, route, routeIndex], slot) => {
           const [col, row] = routes[route][routeIndex];
-          const { hp, behavior } = enemyCatalog[type];
+          const { hp: baseHp, behavior } = enemyCatalog[type];
+          const hp = Math.round(baseHp * difficulties[difficulty].health / 100);
           enemies.push({ id: `${type}-${night}-${waveIndex}-${slot}`, type, route, routeIndex, col, row, hp, maxHp: hp, alive: true, aiState: behavior });
         });
       };
       const renderWave = () => {
         const wave = waves[waveIndex];
         const next = waves[(waveIndex + 1) % waves.length];
+        document.querySelector('#stageName').textContent = `${difficulties[difficulty].name} · ${stageName}`;
+        document.querySelector('#stageBtn').dataset.difficulty = difficulties[difficulty].name;
         if (endless) {
           document.querySelector('.mission h2').textContent = '无尽守卫';
           document.querySelector('.mission p').textContent = '每四波进入下一夜。城墙归零或全队阵亡即失守。';
@@ -3764,7 +3964,7 @@
         syncBoardState();
       };
       const startTurn = (first) => {
-        ap = maxAp + Number(first && relics.has('compass'));
+        ap = difficulties[difficulty].ap + Number(first && relics.has('compass'));
         cp = maxCp;
         if (relics.has('forge')) facilityHp = Math.min(maxFacilityHp, facilityHp + 1);
         if (ranks.wall >= 4) units.filter((unit) => unit.alive).forEach((unit) => { unit.hp = Math.min(unit.hp + 1, unit.maxHp); });
@@ -3809,7 +4009,7 @@
       };
       const confirmChoice = () => {
         if (choiceLayer.hidden || economy.shop) return;
-        if (outcome) return campaign ? openCommand('restartPanel', '重开战役？', 'RESTART') : restartGame();
+        if (outcome) return openBriefing();
         if (!offers.length) return closeLayer();
         const reward = offers[picked];
         if (!reward) return;
@@ -3941,6 +4141,7 @@
       leaveShop.addEventListener('click', () => {
         if (!economy.shop || pendingTrade || outcome) return;
         const reward = acquired.at(-1);
+        advanceGuide(5);
         closeLayer();
         startWave(reward);
         showToast(waves[waveIndex].interval ? beaconRule() : `${reward.name} · ${waves[waveIndex].name}开始`);
@@ -3982,7 +4183,8 @@
         updateResources();
         updateEnemyStatus();
         syncBoardState();
-        advanceGuide(0);
+        if (guideIndex === 4 && multiplier > 1) advanceGuide(4);
+        else advanceGuide(0);
         checkWaveClear();
         return true;
       };
@@ -4144,7 +4346,7 @@
         confirmReward.disabled = false;
         confirmReward.textContent = campaign ? '重开战役' : won ? '重新出击' : '重新出击 · 开始新局';
         const summary = campaign ? trail.map(id => stages[id].name).join(' → ') : `夜 ${pad(night)} · 第 ${waveIndex + 1} 波 · 回合 ${turn}`;
-        openLayer(`${endless ? '无尽 · ' : ''}${summary}`, title, reason,
+        openLayer(`${difficulties[difficulty].name} · ${endless ? '无尽 · ' : ''}${summary}`, title, reason,
           won ? `${stockText(economy.income, '+')}。${forge ? '继续无尽可领取强化，整备后进入下一夜。' : '选择下一站时，末波物资一并带走。'}` : `本局已结束，重新出击将从${stages[trail[0]].name}开始。`);
         if (!saveGame()) document.querySelector('#choiceFoot').textContent = saveStatus.textContent;
         return true;
@@ -4205,16 +4407,120 @@
         saveGame();
       };
 
+      const suggestTarget = () => {
+        const type = hand[selectedCard];
+        const unit = getUnit();
+        let target = cells.find(cell => cell.classList.contains('card-target'));
+        let message = cardPrompt();
+        if (areaStrikes.has(type) || type === 'pulse') {
+          let hits = 0;
+          for (const [index, cell] of cells.entries()) {
+            if (!cell.classList.contains('card-target')) continue;
+            const count = enemiesInArea(type, index).length;
+            if (count > hits) {
+              target = cell;
+              hits = count;
+            }
+          }
+          message = `${cardCatalog[type].name} · 标记格可${type === 'pulse' ? '照亮' : '命中'} ${hits} 敌`;
+        } else if (unit && (type === 'rally' || (type === 'blink' && !blinkUnit))) {
+          target = getCell(unit.col, unit.row);
+        }
+        return [`${message}。${compact.matches ? '点格预览，底栏确认。' : '点亮格施放，按 Esc 取消。'}`, target];
+      };
+      const suggestCard = () => {
+        const playable = type => canAfford(cardCatalog[type]) && cells.some((cell, index) => isCardTarget(type, index));
+        const command = hand.findIndex(type => cardCatalog[type].resource === 'CP' && playable(type));
+        const index = command >= 0 ? command : hand.findIndex(playable);
+        if (index < 0) return ['当前没有可用牌。结束回合，补牌并恢复行动点和指挥点。', endTurn];
+        const card = cardCatalog[hand[index]];
+        const page = Math.floor(index / pageSize());
+        if (page !== handPage) return [`翻到第 ${page + 1} 页，试试「${card.name}」。`, page < handPage ? prevCards : nextCards];
+        const cost = `${card.cost} ${card.resource}`;
+        return [compact.matches ? `选「${card.name}」试试。确认才扣 ${cost}，AP 和 CP 分开算。` :
+          `试试「${card.name}」：消耗 ${cost}。行动点 AP 与指挥点 CP 分开计算，选牌不会扣费。`, handView.querySelector(`[data-index="${index}"]`)];
+      };
+      const guideAdvice = () => {
+        if (enemyPhase) return ['敌军依次行动。下回合 AP、CP 恢复，可用顶栏调节倍速。', speedBtn];
+        if (pendingAction) return ['检查预览，点底栏确认。取消不扣点数。', confirmAction];
+        if (discarding) return ['选一张牌可免费弃置，或点取消返回战斗。', discardBtn];
+        if (selectedCard >= 0) return suggestTarget();
+        if (deployMode) {
+          const sites = cells.filter(cell => cell.classList.contains('deploy-range'));
+          const site = sites.find(cell => cell.classList.contains('intercept') || cell.classList.contains('beacon')) ||
+            sites.find((cell) => cells.indexOf(cell) % 10 >= 6 && !cell.classList.contains('vent')) || sites[0];
+          if (!site) return ['没有可部署的空格。取消部署，换个行动吧。', compact.matches ? rosterBtn : deployBtn];
+          return [`点绿色空格${compact.matches ? '并确认' : ''}，部署${unitCatalog[selectedType].name}消耗 2 AP。`, site];
+        }
+        if (guideIndex === 0) {
+          if (!ap) return ['行动点已用完。结束回合恢复 AP 后再试。', endTurn];
+          const unit = getUnit();
+          if (!unit) {
+            const ally = units.find(candidate => candidate.alive);
+            return ['先点棋盘上的一名友军，查看移动和攻击范围。', ally && getCell(ally.col, ally.row)];
+          }
+          const target = cells.find(cell => cell.classList.contains('attack-range'));
+          const name = unitCatalog[unit.type].name;
+          if (!target) {
+            const move = cells.find(cell => cell.classList.contains('move-range'));
+            if (!move) return [`${name}无法移动或攻击，请改选其他友军。`];
+            return [`${name}射程内无敌军。花 1 AP 移到蓝格，或换一名友军。`, move];
+          }
+          return [compact.matches ? '点金框攻击或蓝格移动，底栏确认消耗 1 AP。' :
+            `${name}已选中。点金框敌军攻击，或点蓝格移动，每次消耗 1 AP。点击其他友军可切换。`, target];
+        }
+        if (guideIndex === 1) return suggestCard();
+        if (guideIndex === 2) {
+          if (ap < 2) return ['部署需要 2 AP。先结束回合，等行动点恢复再试。', endTurn];
+          return [compact.matches ? '点「增援」选兵种，部署到绿色空格需 2 AP。' :
+            '在左侧选兵种，点「部署」后选绿色空格。增援消耗 2 AP，也可以再派一名相同兵种。', compact.matches ? rosterBtn : deployBtn];
+        }
+        if (guideIndex === 3) {
+          if (endTurn.classList.contains('at-risk')) {
+            const siege = siegeIntent();
+            const threat = siege?.target === cannon ? siege.enemy : null;
+            return [`${document.querySelector('#turnCaption').textContent}。${threat ? '贴身拦截或冰冻破城者。' : '派友军守住 ◆ 可挡潮击。'}`,
+              threat ? getCell(threat.col, threat.row) : cells[beaconState().index]];
+          }
+          return [`${compact.matches ? '点结束再确认' : '结束回合后敌军行动'}。下回合恢复 ${difficulties[difficulty].ap} AP、${maxCp} CP，补 ${2 + Number(relics.has('tome'))} 张牌。`, endTurn];
+        }
+        if (guideIndex === 4) {
+          const enemy = enemies.find(actor => actor.alive && !isHidden(actor)) || enemies.find(actor => actor.alive);
+          if (!enemy) return [terrainRule];
+          const info = enemyCatalog[enemy.type];
+          const counter = unitCatalog[info.counter].name;
+          const tip = compact.matches ? '长按敌军看克星。' : `悬停看克星：${counter}对${info.name} ×1.5。`;
+          return [tip + terrainRule, getCell(enemy.col, enemy.row)];
+        }
+        const beacon = beaconState();
+        if (!beacon) return ['清场后免费选 1 项强化。安全屋可购物或直接出发，下波守 ◆ 挡潮击。'];
+        return [`${beacon.held ? '已守住 ◆，可挡潮击。' : '派友军站上 ◆，挡住潮击。'}清场后选强化，去安全屋整备。`, cells[beacon.index]];
+      };
+      let guideTarget;
       const renderGuide = () => {
+        guideTarget?.classList.remove('guide-focus');
+        guideTarget = null;
         guide.hidden = guideIndex >= guideSteps.length;
         guideBtn.setAttribute('aria-expanded', String(!guide.hidden));
-        app.dataset.guide = guide.hidden ? '' : String(guideIndex + 1);
         if (guide.hidden) return;
-        document.querySelector('#guideStep').textContent = `${pad(guideIndex + 1)} / ${pad(guideSteps.length)}`;
-        document.querySelector('#guideText').textContent = (compact.matches ? mobileSteps : guideSteps)[guideIndex];
-        guideNext.textContent = guideIndex === guideSteps.length - 1 ? '完成' : '下一步 ›';
+        const [message, target] = guideAdvice();
+        guideTarget = target;
+        guideTarget?.classList.add('guide-focus');
+        document.querySelector('#guideTitle').textContent = guideSteps[guideIndex];
+        const step = document.querySelector('#guideStep');
+        step.textContent = compact.matches ? `${guideIndex + 1}/${guideSteps.length}` : `${pad(guideIndex + 1)} / ${pad(guideSteps.length)}`;
+        step.setAttribute('style', `--progress:${100 * (guideIndex + 1) / guideSteps.length}%`);
+        document.querySelector('#guideText').textContent = message;
+        guidePrev.hidden = guideIndex === 0;
+        guideNext.textContent = guideIndex === guideSteps.length - 1 ? '完成' : compact.matches ? '下一步' : '下一步 ›';
       };
       const setGuide = (index) => {
+        if (index < 0 || index > guideSteps.length) return;
+        if (index < guideSteps.length && !guide.hidden) {
+          cancelInput();
+          if (deployMode) deployBtn.click();
+          if (selectedCard >= 0 || discarding) cancelSelection();
+        }
         guideIndex = index;
         renderGuide();
         saveGame();
@@ -4232,8 +4538,9 @@
 
       let storageWarning = false;
       const saveGame = () => {
+        if (awaitingStart) return false;
         const state = {
-          seed, reshuffles, surge,
+          seed, reshuffles, surge, difficulty,
           night, waveIndex, endless, outcome, turn, ap, cp, facilityHp, units, enemies, reinforcementCount, selectedUnitId, selectedType,
           hand, drawPile, discardPile, illuminated: [...illuminated], enemyPhase, speed, guideIndex, supplyUsed,
           acquired: acquired.map((item) => item.type), offers: offers.map((item) => item.type), picked, economy,
@@ -4271,16 +4578,26 @@
         return visit === null || (income && state.acquired.length > 0 && !state.offers.length && !state.enemyPhase &&
           Array.isArray(visit.sold) && new Set(visit.sold).size === visit.sold.length && visit.sold.every(id => shopButtons.includes(id)));
       };
+      let migratedSettings = false;
       const readSave = () => {
         try {
           const state = campaign ? journey : JSON.parse(localStorage.getItem(saveKey));
           if (!state) return null;
+          const validInt = (value, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value >= 0 && value <= max;
+          if (state.entry === true && campaign && trail.length === 1 && state.difficulty === undefined) return null;
+          if (state.difficulty === undefined) {
+            migratedSettings = true;
+            state.difficulty = 'normal';
+            if (state.guideIndex === 4) state.guideIndex = guideSteps.length;
+            if (state.entry || state.guideIndex === undefined) state.guideIndex = 0;
+          }
+          if (typeof state.difficulty !== 'string' || !Object.hasOwn(difficulties, state.difficulty) || !validInt(state.guideIndex, guideSteps.length)) throw new Error('Invalid settings');
           if ((state.seed !== undefined && !validSeed(state.seed)) || (state.reshuffles !== undefined && !validSeed(state.reshuffles))) throw new Error('Invalid seed');
           if (state.surge !== undefined && (typeof state.surge !== 'boolean' || (state.surge && state.waveIndex < 2))) throw new Error('Invalid surge');
           const rewards = [...Object.keys(relicCatalog), ...Object.values(schools).flatMap((school) => [school.card, school.upgrade])];
           if (state.entry) {
-            if (!campaign || state.entry !== true) throw new Error('Invalid campaign');
-            if (trail.length === 1) return null;
+            if (state.entry !== true) throw new Error('Invalid entry');
+            if (trail.length === 1) return state;
             if (![state.recruits, state.acquired, state.hand, state.drawPile, state.discardPile].every(Array.isArray) ||
                 state.hand.length || state.discardPile.length || state.recruits.length > 3 * (trail.length - 1) ||
                 !state.recruits.every(type => Object.hasOwn(unitCatalog, type)) || ![1, 2, 3].includes(state.speed) ||
@@ -4290,7 +4607,6 @@
           }
           if (state.endless === undefined) state.endless = state.night > firstNight;
           if (state.economy === undefined) state.economy = economy;
-          const validInt = (value, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value >= 0 && value <= max;
           const validActor = (actor, catalog) => Object.hasOwn(catalog, actor.type) && typeof actor.id === 'string' &&
             validInt(actor.col, 9) && validInt(actor.row, 6) && validInt(actor.maxHp) && actor.maxHp > 0 &&
             validInt(actor.hp, actor.maxHp) && actor.alive === (actor.hp > 0);
@@ -4298,8 +4614,8 @@
           if (![state.units, state.enemies, state.hand, state.drawPile, state.discardPile, state.acquired, state.offers, state.illuminated].every(Array.isArray) ||
               !validInt(state.night) || state.night < firstNight || typeof state.endless !== 'boolean' ||
               !validInt(state.waveIndex, waves.length - 1) || !validInt(state.turn) || !state.turn ||
-              !validInt(state.ap, maxAp + 1 + Number(state.turn === 1 && state.acquired.includes('compass'))) || !validInt(state.cp, 2) || !validInt(state.facilityHp) || !validInt(state.reinforcementCount) ||
-              !validInt(state.guideIndex, guideSteps.length) || ![1, 2, 3].includes(state.speed) || typeof state.supplyUsed !== 'boolean' ||
+              !validInt(state.ap, difficulties[state.difficulty].ap + 1 + Number(state.turn === 1 && state.acquired.includes('compass'))) || !validInt(state.cp, 2) || !validInt(state.facilityHp) || !validInt(state.reinforcementCount) ||
+              ![1, 2, 3].includes(state.speed) || typeof state.supplyUsed !== 'boolean' ||
               !Object.hasOwn(unitCatalog, state.selectedType) || !state.units.length || !state.units.every((unit) => validActor(unit, unitCatalog)) ||
               !state.enemies.length || !state.enemies.every((enemy) => validActor(enemy, enemyCatalog) && validInt(enemy.route, routes.length - 1) && validInt(enemy.routeIndex, routes[enemy.route].length - 1)) ||
               !state.illuminated.every((index) => validInt(index, cells.length - 1)) ||
@@ -4331,7 +4647,7 @@
           readout.textContent = `抵达${stageName} · 携带 ${drawPile.length} 张牌、${acquired.length} 项强化 · ${stockText(economy.wallet, '')}`;
           return startWave();
         }
-        ({ night, waveIndex, endless, turn, ap, cp, reinforcementCount, selectedType, selectedUnitId, speed, guideIndex, supplyUsed, enemyPhase, picked } = state);
+        ({ night, waveIndex, endless, turn, ap, cp, reinforcementCount, selectedType, selectedUnitId, speed, supplyUsed, enemyPhase, picked } = state);
         facilityHp = Math.min(maxFacilityHp, state.facilityHp);
         units.splice(0, units.length, ...state.units);
         enemies.push(...state.enemies);
@@ -4365,11 +4681,16 @@
         toast.classList.remove('show');
         document.querySelector('#commandTitle').textContent = title;
         document.querySelector('#commandKicker').textContent = kicker;
+        commandDialog.classList.toggle('briefing', panel === 'restartPanel');
+        commandDialog.setAttribute('closedby', awaitingStart ? 'none' : 'closerequest');
+        document.querySelector('#closeCommand').hidden = awaitingStart;
         commandDialog.querySelectorAll(':scope > div:not(.dialog-hero)').forEach((section) => { section.hidden = section.id !== panel; });
         if (!commandDialog.open) commandDialog.showModal();
-        document.querySelector('#closeCommand').focus({ preventScroll: true });
+        commandDialog.scrollTop = 0;
+        document.querySelector(panel === 'restartPanel' ? `#${difficulty}Level` : '#closeCommand').focus({ preventScroll: true });
       };
       const closeCommand = () => {
+        if (awaitingStart) return;
         clearInterval(adTimer);
         adTimer = null;
         if (rosterSlot.contains(rosterPanel)) document.querySelector('.sidebar').children[0].after(rosterPanel);
@@ -4380,7 +4701,7 @@
       const openPause = () => {
         if (!choiceLayer.hidden) return;
         const phase = enemyPhase ? '敌军行动' : '玩家回合';
-        document.querySelector('#pauseSummary').textContent = `${stageName} · 夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波 · ${phase} ${pad(turn)} · ${speed}× · 种子 ${seed}`;
+        document.querySelector('#pauseSummary').textContent = `${stageName} · ${difficulties[difficulty].name} · 夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波 · ${phase} ${pad(turn)} · ${speed}× · 种子 ${seed}`;
         openCommand('pausePanel', '战斗暂停', 'TACTICAL PAUSE');
         saveGame();
       };
@@ -4419,7 +4740,7 @@
         document.querySelector('#mapRoute').textContent = active ? trail.map(name => stages[name].name).join(' → ')
           : sailing ? path.map(name => stages[name].name).join(' → ') : '首战任选旧港或峡湾，获胜后可直抵熔城。';
         document.querySelector('#mapView').setAttribute('href', `#${id}View`);
-        document.querySelector('#mapFront').textContent = `${port.front}　/　4 波`;
+        document.querySelector('#mapFront').textContent = `${port.front}　/　${sailing || active ? difficulties[difficulty].name + ' · ' : ''}4 波`;
         document.querySelector('#mapTarget').textContent = port.name;
         document.querySelector('#stageIntel').innerHTML = `<strong>地形　</strong>${port.rule}<br><b>敌情　</b>${port.threat}`;
         embark.disabled = !available || (storageWarning && !active);
@@ -4476,7 +4797,7 @@
         if (canAdvance()) {
           entry.trail = [...trail, destination];
           Object.assign(entry, {
-            seed, acquired: acquired.map(item => item.type), hand: [], discardPile: [], drawPile: deckCards(), recruits: hires(), speed,
+            seed, difficulty, guideIndex, acquired: acquired.map(item => item.type), hand: [], discardPile: [], drawPile: deckCards(), recruits: hires(), speed,
             economy: { ...economy, income: null, wallHit: false, shop: null }
           });
         }
@@ -4530,23 +4851,60 @@
         event.preventDefault();
         closeCommand();
       });
+      commandDialog.addEventListener('close', () => {
+        if (awaitingStart && !commandDialog.open) commandDialog.showModal();
+      });
       document.querySelector('#pauseBtn').addEventListener('click', openPause);
       document.querySelector('#resumeBtn').addEventListener('click', closeCommand);
       document.querySelector('#saveBtn').addEventListener('click', () => {
         if (saveGame()) saveStatus.textContent = '保存成功 · 下次打开将自动继续';
       });
-      document.querySelector('#restartBtn').addEventListener('click', () => openCommand('restartPanel', '重新开始？', 'RESTART'));
+      let pendingDifficulty;
+      const selectDifficulty = id => {
+        pendingDifficulty = id;
+        for (const key of Object.keys(difficulties)) {
+          document.querySelector(`#${key}Level`).setAttribute('aria-pressed', String(key === id));
+        }
+      };
+      for (const [id, level] of Object.entries(difficulties)) {
+        const button = document.querySelector(`#${id}Level`);
+        button.querySelector('.level-stats').innerHTML = `<span>每回合<span>行动点</span></span><b>${level.ap} AP</b>
+          <span>初始城墙</span><b>${level.wall}/5</b><span>敌军生命</span><b>${level.health}%</b>`;
+        button.addEventListener('click', () => selectDifficulty(id));
+      }
+      const openBriefing = () => {
+        selectDifficulty(difficulty);
+        enableGuide.checked = guideIndex < guideSteps.length;
+        document.querySelector('#briefingView').setAttribute('href', `#${trail[0]}View`);
+        document.querySelector('#startLabel').textContent = awaitingStart ? '开始防守' : '确认重开';
+        document.querySelector('#cancelRestart').hidden = awaitingStart;
+        const note = document.querySelector('#restartNote');
+        note.hidden = awaitingStart;
+        note.textContent = restartWarning + (requestedSeed === undefined ? '新局使用随机种子。' : `新局使用种子 ${requestedSeed}。`);
+        openCommand('restartPanel', '选择难度', `${stages[trail[0]].name}　/　${campaign ? '战役首站' : '单关防守'}`);
+      };
+      document.querySelector('#restartBtn').addEventListener('click', openBriefing);
       document.querySelector('#cancelRestart').addEventListener('click', () => outcome ? closeCommand() : openPause());
       const restartGame = () => {
+        if (!commandDialog.open || document.querySelector('#restartPanel').hidden) return;
+        const settings = { difficulty: pendingDifficulty, guideIndex: enableGuide.checked ? 0 : guideSteps.length };
+        if (awaitingStart) {
+          awaitingStart = false;
+          ({ difficulty, guideIndex } = settings);
+          facilityHp = difficulties[difficulty].wall;
+          ap = difficulties[difficulty].ap;
+          spawnWave();
+          renderWave();
+          renderPhase();
+          closeCommand();
+          saveGame();
+          return;
+        }
         try {
-          if (campaign) localStorage.setItem(saveKey, JSON.stringify({ trail: [trail[0]], entry: true }));
-          else localStorage.removeItem(saveKey);
+          localStorage.setItem(saveKey, JSON.stringify({ ...settings, entry: true, trail: campaign ? [trail[0]] : undefined }));
         } catch {
-          if (!storageWarning) {
-            if (outcome) document.querySelector('#choiceSub').textContent = '无法清空本地存档，请检查浏览器存储设置。';
-            else openPause();
-            return;
-          }
+          document.querySelector('#restartNote').textContent = '无法重开，请检查浏览器存储设置。当前进度未覆盖。';
+          return;
         }
         location.reload();
       };
@@ -4561,6 +4919,7 @@
         renderSpeed();
         saveGame();
       });
+      guidePrev.addEventListener('click', () => setGuide(guideIndex - 1));
       guideNext.addEventListener('click', () => setGuide(guideIndex + 1));
       document.querySelector('#guideSkip').addEventListener('click', () => setGuide(guideSteps.length));
       guideBtn.addEventListener('click', () => setGuide(guide.hidden ? 0 : guideSteps.length));
@@ -4588,14 +4947,17 @@
         forecast.hidden = true;
       };
       const cancelInput = () => {
+        const reviewing = !!pendingAction;
         boardPress = null;
         clearPreview();
+        if (reviewing) renderGuide();
       };
       const reviewAction = (caption, execute) => {
         toast.classList.remove('show');
         pendingAction = execute;
         confirmAction.textContent = caption;
         actionReview.hidden = false;
+        renderGuide();
       };
       document.querySelector('#cancelAction').addEventListener('click', cancelInput);
       confirmAction.addEventListener('click', () => {
@@ -4632,7 +4994,8 @@
           const { multiplier, power } = attackPower(getUnit(), enemy);
           const remaining = previewHit(enemy, power);
           const effect = multiplier > 1 ? `克制 ×${multiplier}` : '普攻';
-          return showForecast(`${summary} → ${remaining || '击破'} · ${effect}${onBridge(getUnit()) ? ' · 桥上 +2' : ''}${onVent(enemy) ? ' · 熔脉 +3' : ''}${touch ? inspectNote : ' · 1 AP'}`);
+          const counter = guideIndex === 4 ? ` · 克星 ${unitCatalog[info.counter].name}` : '';
+          return showForecast(`${summary} → ${remaining || '击破'} · ${effect}${onBridge(getUnit()) ? ' · 桥上 +2' : ''}${onVent(enemy) ? ' · 熔脉 +3' : ''}${counter}${touch ? inspectNote : ' · 1 AP'}`);
         }
         if (!cells[index].classList.contains('card-target')) return;
         const type = hand[selectedCard];
@@ -4804,6 +5167,7 @@
         }
         handPage += step;
         renderHand();
+        renderGuide();
       };
       prevCards.addEventListener('click', () => changePage(-1));
       nextCards.addEventListener('click', () => changePage(1));
@@ -4819,6 +5183,7 @@
       document.addEventListener('keydown', (event) => {
         if (campaignMap.open || event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
         if (commandDialog.open) {
+          if (awaitingStart && event.key === 'Escape') event.preventDefault();
           if (event.key.toLowerCase() === 'p' && !document.querySelector('#pausePanel').hidden) closeCommand();
           return;
         }
@@ -4880,22 +5245,26 @@
 
       window.addEventListener('resize', () => {
         if (!compact.matches && rosterSlot.contains(rosterPanel)) closeCommand();
-        renderGuide();
         renderHand();
         updateEnemyStatus();
         syncBoardState();
       });
       new ResizeObserver(drawBoard).observe(board);
       const saved = readSave();
+      difficulty = saved?.difficulty ?? 'normal';
+      guideIndex = saved?.guideIndex ?? 0;
+      facilityHp = difficulties[difficulty].wall;
       seed = saved?.seed ?? requestedSeed ?? Math.floor(Math.random() * 4294967296);
-      if (saved) {
+      if (saved && !(saved.entry && trail.length === 1)) {
         reshuffles = saved.reshuffles ?? 0;
         surge = saved.surge ?? false;
         restoreGame(saved);
-        if (saved.seed === undefined) saveGame();
+        if (saved.seed === undefined || migratedSettings) saveGame();
       } else {
+        awaitingStart = !saved;
         prepareOpening();
         startWave();
+        if (awaitingStart) openBriefing();
       }
       renderGuide();
       renderSpeed();
