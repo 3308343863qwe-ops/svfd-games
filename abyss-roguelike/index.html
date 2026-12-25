@@ -31,10 +31,11 @@ const keys=new Set(),held=new Set(),stick={x:0,y:0,id:null};
 let width,height,scale,pixelRatio,portrait,viewport,room,player,run,mode='ready',elapsed=0,buttons=[];
 const saveKey='nightwatch.clock.v1',starters=[0,2,4,1],costs=[0,30,80,150];
 const qualityNames={auto:'自动',full:'精细',lite:'精简'};
+const gifts={health:4,heal:3,ward:1.25,power:2,crit:2,boss:6,radius:10,coins:6};
 const paths=[
-  {name:'守灯',color:'#ff9c99',nodes:[['灯芯',17,'初始生命与上限 +6'],['温火',10,'踏入首领层时恢复 5 生命'],['余晖',9,'每局抵挡一次致命伤，留 1 血并保护 2 秒']]},
-  {name:'破晓',color:'#ffcf80',nodes:[['磨锋',0,'全武器基础伤害 +3%'],['洞悉',8,'所有武器暴击率 +3%'],['断摆',12,'对首领造成的伤害额外 +12%']]},
-  {name:'引星',color:'#89eddf',nodes:[['拾光',7,'晶石拾取半径 +16'],['路资','coin','开局获得 9 枚金币'],['改命',13,'每局额外获得一次免费选卡刷新']]}
+  {name:'守灯',color:'#ff9c99',nodes:[['灯芯',17,`初始生命与上限 +${gifts.health}`],['温火',10,`踏入首领层时恢复 ${gifts.heal} 生命`],['余晖',9,`每局免死一次，留 1 血并保护 ${gifts.ward} 秒`]]},
+  {name:'破晓',color:'#ffcf80',nodes:[['磨锋',0,`全武器基础伤害 +${gifts.power}%`],['洞悉',8,`所有武器暴击率 +${gifts.crit}%`],['断摆',12,`对首领造成的伤害额外 +${gifts.boss}%`]]},
+  {name:'引星',color:'#89eddf',nodes:[['拾光',7,`晶石拾取半径 +${gifts.radius}`],['路资','coin',`开局获得 ${gifts.coins} 枚金币`],['改命',13,'每局额外获得一次免费选卡刷新']]}
 ];
 const pathCosts=[8,30,70];
 const wardens=[
@@ -177,10 +178,13 @@ function award(id){
 }
 let talentIndex=0;
 let talentOrigin;
+function nextTalent(){
+  const tier=Math.min(...meta.paths);
+  return tier===3?6+(meta.sigil??0):tier*3+meta.paths.indexOf(tier);
+}
 function openTalents(){
   talentOrigin=mode;
-  const next=meta.paths.findIndex(level=>level<3);
-  talentIndex=next<0?6+(meta.sigil??0):next+3*meta.paths[next];
+  talentIndex=nextTalent();
   setMode('talents');
 }
 function closeTalents(){
@@ -195,6 +199,10 @@ function talentAction(index){
   return meta.sigil===branch?'worn':'equip';
 }
 const talentLabels={locked:'前置未点亮',short:'夜晶不足',active:'已生效',worn:'已佩戴',equip:'佩戴'};
+function selectTalent(index){
+  talentIndex=index;
+  buttons=[];
+}
 function invest(){
   if(mode!=='talents'||!Number.isInteger(talentIndex)||talentIndex<0||talentIndex>=9)return;
   const branch=talentIndex%3,tier=Math.floor(talentIndex/3);
@@ -303,10 +311,10 @@ function start(day=0,endless=false){
   run.novice=!day&&!endless&&!meta.taught;
   run.paths=day||endless?[0,0,0]:meta.paths.slice();
   run.sigil=day||endless?null:meta.sigil;
-  if(run.paths[2]>=2)run.coins=9;
+  if(run.paths[2]>=2)run.coins=gifts.coins;
   if(run.sigil===2)run.rerolls++;
   player={x:room.cx,y:room.cy,r:13,hp,max:hp,inv:0,speed,face:1,walk:0,level:1,xp:0,feathers:0,spent:0};
-  if(run.paths[0])player.hp=player.max=hp+6;
+  if(run.paths[0])player.hp=player.max=hp+gifts.health;
   player.build=Array(upgrades.length).fill(0);player.build[starter]=1;player.timers=Array(upgrades.length).fill(0);
   enter(1);
   setMode('ready');
@@ -331,10 +339,10 @@ function enter(floor){
   if(run.endless&&floor===21)award('descent');
   setMode('play');
   if(type==='boss'){
-    if(run.paths[0]>=2)player.hp=Math.min(player.hp+5,player.max);
+    if(run.paths[0]>=2)player.hp=Math.min(player.hp+gifts.heal,player.max);
     run.wave=3;const boss=spawn(hall===5?7:8,room.cx,room.top+46);
     boss.cd=1.2;boss.turn=0;boss.wait=.85;boss.stage=1;boss.toll=3;sound('boss');
-    if(hall===10){boss.power=19+run.threat;boss.chime=4;boss.sweep=0}
+    if(hall===10){boss.power=(run.day||run.endless?19:17)+run.threat;boss.chime=4;boss.sweep=0}
   }else if(type==='altar'){
     const pool=weaponIds.filter(id=>rank(id)<5);
     run.gift=pool[Math.floor(rand()*pool.length)];setMode('altar');
@@ -460,10 +468,10 @@ function hurt(amount){
   amount=Math.max(1,amount-rank(9)*2);
   player.hp=Math.max(0,player.hp-amount);player.inv=.73+.09*rank(20);
   if(!player.hp&&run.sigil===0&&!run.savedByLight){
-    run.savedByLight=true;run.lightUntil=run.time+2;player.hp=1;player.inv=2;
+    run.savedByLight=true;run.lightUntil=run.time+gifts.ward;player.hp=1;player.inv=gifts.ward;
     burst(player.x,player.y,'#ffdb91',22);sound('ward');
-  }
-  impact(2/60);run.shake=9;sound('hurt');burst(player.x,player.y,'#ff596e',9);
+  }else sound('hurt');
+  impact(2/60);run.shake=9;burst(player.x,player.y,'#ff596e',9);
   if(!player.hp){if(run.revived)finish();else setMode('dead')}
 }
 const shotPool=[],effectPool=[];
@@ -477,12 +485,26 @@ function bolt(foe,direction,speed=155){
   launch(foe,direction,speed,foe.power,6,6,true);
 }
 const spells=['破阵冲锋','碎钟弹幕','亡者召唤','裂地十字','逆时螺旋'];
-function sweep(foe,preview){
+function wallWarning(foe){
+  return foe?.kind===8&&foe.chime<=(!run.day&&!run.endless?1.8:1.45);
+}
+function wallLayout(foe){
   const vertical=room.bottom-room.top>room.right-room.left,reverse=foe.sweep%2;
   const start=vertical?room.left:room.top,span=(vertical?room.right:room.bottom)-start;
   const edge=vertical?(reverse?room.bottom:room.top):(reverse?room.right:room.left);
   const count=Math.ceil(span/32),direction=(vertical?Math.PI/2:0)+reverse*Math.PI;
   const gap=Math.round(count*(reverse?.64:.36));
+  return {vertical,start,span,edge,count,direction,gap};
+}
+function gapGuide(foe){
+  const {vertical,start,span,count,gap}=wallLayout(foe);
+  const spacing=span/count,offset=start+(gap+.5)*spacing-(vertical?player.x:player.y);
+  const aligned=Math.abs(offset)<=2*spacing-player.r-8;
+  const hint=aligned?'已对齐':vertical?(offset<0?'向左':'向右'):(offset<0?'向上':'向下');
+  return `绿隙${hint} ${(Math.ceil(foe.chime*10)/10).toFixed(1)}秒`;
+}
+function sweep(foe,preview){
+  const {vertical,start,span,edge,count,direction,gap}=wallLayout(foe);
   for(let index=0;index<count;index++){
     const offset=start+(index+.5)*span/count;
     const posX=vertical?offset:edge,posY=vertical?edge:offset;
@@ -613,28 +635,69 @@ function linkText(id){
   if(rank(weapon)+Number(id===weapon)>=3&&(rank(passive)||id===passive))return '点亮 · '+bondEffect(weapon);
   return `共鸣：${upgrades[weapon][0]}Ⅲ + ${upgrades[passive][0]}`;
 }
-let audio,muted=meta.muted;
+let audio,musicBus,muted=meta.muted;
 const voices={music:new Set(),fx:new Set()},volumes=[0,.4,1];
-function note(bus,at,from,to,length,level,shape='sine',attack=.006){
+const fxLayers={
+  attack:{gain:.74,priority:0},gem:{gain:.7,priority:0},hit:{gain:.74,priority:1},
+  crit:{gain:.94,priority:2},pick:{gain:.88,priority:2},boss:{gain:.84,priority:3},
+  gate:{gain:.92,priority:3},level:{gain:1,priority:3},hurt:{gain:1,priority:4},
+  ward:{gain:1,priority:5},victory:{gain:1,priority:5},defeat:{gain:1,priority:5}
+};
+function note(bus,at,from,to,length,level,shape='sine',attack=.006,cue){
   const group=voices[bus];
   if(group.size>=(bus==='fx'?24:18)||!meta[bus])return;
-  const tone=audio.createOscillator(),gain=audio.createGain(),voice={tone,gain,at};
+  const tone=audio.createOscillator(),gain=audio.createGain(),voice={tone,gain,at,cue};
+  if(cue)level*=fxLayers[cue.type].gain;
   tone.type=shape;tone.frequency.setValueAtTime(from,at);tone.frequency.exponentialRampToValueAtTime(to,at+length);
   gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(level*volumes[meta[bus]],at+attack);
   gain.gain.exponentialRampToValueAtTime(.0001,at+length);
-  tone.connect(gain);gain.connect(audio.destination);group.add(voice);
+  if(bus==='music'&&!musicBus){
+    musicBus=audio.createGain();musicBus.connect(audio.destination);
+  }
+  tone.connect(gain);gain.connect(bus==='music'?musicBus:audio.destination);group.add(voice);
   tone.onended=()=>{group.delete(voice);tone.disconnect();gain.disconnect()};
   tone.start(at);tone.stop(at+length+.01);
 }
+function fadeVoice({tone,gain,at}){
+  const now=tone.context?.currentTime??audio?.currentTime??0,level=gain.gain;
+  const current=at>now?0:level.value;
+  level.cancelScheduledValues(now);level.setValueAtTime(current,now);level.setTargetAtTime(0,now,.004);
+  tone.stop(now+.025);
+}
 function silence(bus){
-  if(bus==='music')nextBeat=0;
-  for(const {tone,gain,at} of voices[bus]){
-    const now=tone.context?.currentTime??audio?.currentTime??0,level=gain.gain;
-    const current=at>now?0:level.value;
-    level.cancelScheduledValues(now);level.setValueAtTime(current,now);level.setTargetAtTime(0,now,.004);
-    tone.stop(now+.025);
+  if(bus==='music'){
+    if(run?.queuedBeat?.at>audio?.currentTime)beatIndex=run.queuedBeat.index;
+    if(run)run.queuedBeat=null;
+    nextBeat=0;
+    if(musicBus){
+      const now=musicBus.context?.currentTime??audio?.currentTime??0;
+      musicBus.gain.cancelScheduledValues(now);
+      musicBus.gain.setTargetAtTime(1,now,.04);
+    }
   }
+  for(const voice of voices[bus])fadeVoice(voice);
   voices[bus].clear();
+}
+function reserveFx(type,weapon){
+  const priority=fxLayers[type].priority;
+  const count=chimes[type]?chimes[type].length*3:type==='gem'||type==='attack'&&weapon!==4?1:2;
+  if(type==='victory'||type==='defeat'||type==='ward')silence('fx');
+  const ceiling=priority===0?14:priority===1?18:priority===2?21:24;
+  if(voices.fx.size+count<=ceiling)return true;
+  if(priority<2)return false;
+  const remove=new Set();
+  let available=ceiling-voices.fx.size;
+  for(let rank=0;rank<priority&&available<count;rank++){
+    for(const voice of voices.fx){
+      if((voice.cue?fxLayers[voice.cue.type].priority:0)!==rank)continue;
+      remove.add(voice.cue);if(++available>=count)break;
+    }
+  }
+  if(available<count)return false;
+  for(const voice of voices.fx)if(remove.has(voice.cue)){
+    fadeVoice(voice);voices.fx.delete(voice);
+  }
+  return true;
 }
 const strikes={
   0:[950,290,.082,'triangle'],1:[525,352,.096,'sine'],2:[1220,127,.132,'sawtooth'],
@@ -643,42 +706,63 @@ const strikes={
 const tones={hit:[186,62,.083,'triangle'],crit:[1318,880,.15,'sine'],hurt:[201,42,.26,'sawtooth'],gem:[880,1175,.13,'sine']};
 const chimes={level:[62,69,77],pick:[74,81],boss:[38,45],gate:[57,64,69],ward:[65,74,81],victory:[50,57,62,65,69,74],defeat:[57,53,50,45]};
 const pitch=midi=>440*2**((midi-69)/12);
-function bell(bus,at,midi,duration,volume){
+function bell(bus,at,midi,duration,volume,cue){
   const hz=pitch(midi);
-  note(bus,at,hz,hz*.999,duration,volume);
-  note(bus,at,hz*2.004,hz*2,duration*.61,volume*.32);
-  note(bus,at,hz*4.19,hz*4.18,duration*.24,volume*.13);
+  note(bus,at,hz,hz*.999,duration,volume,'sine',.006,cue);
+  note(bus,at,hz*2.004,hz*2,duration*.61,volume*.32,'sine',.006,cue);
+  note(bus,at,hz*4.19,hz*4.18,duration*.24,volume*.13,'sine',.006,cue);
 }
 const harmony=[[38,45,53],[34,41,50],[36,43,52],[33,40,49],[38,45,53],[41,48,57],[31,38,46],[33,40,49]];
 const melody=[[74,0,0,69,0,65,0,0],[70,0,65,0,0,0,62,0],[0,67,0,72,0,76,0,0],[73,0,0,69,0,0,0,0],
   [65,0,69,0,74,0,0,76],[77,0,0,72,0,69,0,0],[70,0,0,67,0,62,0,64],[0,69,0,0,73,0,0,0]];
+const mixPasses=[
+  {ambient:1,pulse:1,foreground:1},
+  {ambient:.92,pulse:.52,foreground:.48},
+  {ambient:.55,pulse:.82,foreground:1}
+];
+const phraseSteps=melody.length*melody[0].length,mixCycle=phraseSteps*mixPasses.length;
+function passageMix(index){
+  const pass=Math.floor(index/phraseSteps),phase=index%phraseSteps;
+  const current=mixPasses[pass];
+  if(phase<phraseSteps-8)return current;
+  const next=mixPasses[(pass+1)%mixPasses.length],ratio=(phase-phraseSteps+8)/8;
+  const blend=layer=>current[layer]+(next[layer]-current[layer])*ratio;
+  return {ambient:blend('ambient'),pulse:blend('pulse'),foreground:blend('foreground')};
+}
 let beatIndex=0,nextBeat=0,scoreTheme='';
 function scoreBeat(index,at,beat){
-  const bar=Math.floor(index/8)%8,part=index%8,chord=harmony[bar];
+  const bar=Math.floor(index/8)%melody.length,part=index%8,chord=harmony[bar];
+  const mix=passageMix(index);
   const boss=scoreTheme==='boss',climax=scoreTheme==='climax';
   if(part%4===0){
     const bass=pitch(chord[0]);
-    note('music',at,bass,bass,beat*5,.052,'triangle',.038);
-    for(const midi of chord.slice(1))note('music',at,pitch(midi),pitch(midi)*1.002,beat*5,.025,'sine',.16);
+    note('music',at,bass,bass,beat*5,.052*mix.ambient,'triangle',.038);
+    for(const midi of chord.slice(1))note('music',at,pitch(midi),pitch(midi)*1.002,beat*5,.025*mix.ambient,'sine',.16);
   }
-  if(part%2===0)note('music',at,part%4?790:1040,310,.045,.018,'triangle',.002);
+  if(part%2===0)note('music',at,part%4?790:1040,310,.045,.018*mix.pulse,'triangle',.002);
   if(boss||climax){
     const arp=pitch(chord[[0,1,2,1,0,2,1,2][part]]+12);
-    note('music',at,arp,arp*.994,beat*1.32,.024,'triangle',.012);
-    if(part===0||part===4||climax&&(part===3||part===6))note('music',at,143,43,.22,.059,'sine',.003);
+    note('music',at,arp,arp*.994,beat*1.32,.024*mix.ambient,'triangle',.012);
+    if(part===0||part===4||climax&&(part===3||part===6))note('music',at,143,43,.22,.059*mix.pulse,'sine',.003);
   }
   const lead=melody[bar][part];
-  if(lead)bell('music',at,lead-(boss||climax?12:0),beat*3.7,.026);
+  if(lead)bell('music',at,lead-(boss||climax?12:0),beat*3.7,.026*mix.foreground);
 }
 function score(){
   if(muted||!meta.music||audio?.state!=='running'||!audio.createOscillator||mode!=='play'||run.open)return;
   const theme=run.type!=='boss'?'hall':run.enemies.some(foe=>foe.boss&&foe.stage===2)?'climax':'boss';
-  if(theme!==scoreTheme){silence('music');scoreTheme=theme;beatIndex=0;nextBeat=0}
+  if(theme!==scoreTheme){
+    silence('music');
+    run.musicPositions??={};
+    if(scoreTheme)run.musicPositions[scoreTheme]=beatIndex;
+    scoreTheme=theme;beatIndex=run.musicPositions[theme]??0;
+  }
   const now=audio.currentTime,beat=30/(theme==='hall'?86:theme==='boss'?108:122);
-  if(nextBeat<now)nextBeat=now+.025;
+  if(!nextBeat||nextBeat<now)nextBeat=now+.025;
   while(nextBeat<now+.13){
+    run.queuedBeat={index:beatIndex,at:nextBeat};
     scoreBeat(beatIndex,nextBeat,beat);
-    beatIndex=(beatIndex+1)%64;nextBeat+=beat;
+    beatIndex=(beatIndex+1)%mixCycle;nextBeat+=beat;
   }
 }
 let audible={};
@@ -688,10 +772,12 @@ function listen(){
   try{
     if(!audio||audio.state==='closed'){
       audio=new Audio({latencyHint:'interactive'});
-      voices.music.clear();voices.fx.clear();audible={};nextBeat=0;timing.sound=null;
+      musicBus=null;voices.music.clear();voices.fx.clear();audible={};nextBeat=0;timing.sound=null;run.queuedBeat=null;
     }
-    if(audio.state==='suspended'||audio.state==='interrupted')audio.resume()?.catch(()=>{});
-  }catch{audio=null}
+  }catch{audio=null;musicBus=null;return}
+  if(audio.state==='suspended'||audio.state==='interrupted'){
+    try{audio.resume()?.catch(()=>{})}catch{}
+  }
 }
 function audioTiming(){
   if(muted)return '已静音';
@@ -716,23 +802,29 @@ function sound(type,weapon=0){
   const now=audio.currentTime;
   const action=type==='attack',slot=action?'weapon'+weapon:type;
   if((audible[slot]??-1)>now-(action?.16:type==='hit'?.09:type==='gem'?.28:.075))return;
+  if(!reserveFx(type,weapon))return;
   audible[slot]=now;
-  if(type==='victory'||type==='defeat'||type==='ward'||type==='level'&&voices.fx.size>15)silence('fx');
-  if((action||type==='hit'||type==='gem')&&voices.fx.size>=16)return;
+  if(musicBus&&meta.music&&(type==='hurt'||type==='ward')){
+    const level=musicBus.gain;
+    level.cancelScheduledValues(now);
+    level.setTargetAtTime(type==='ward'?.38:.58,now,.012);
+    level.setTargetAtTime(1,now+(type==='ward'?.52:.2),.13);
+  }
   if(!timing.sound&&audio.state==='running'&&typeof audio.getOutputTimestamp==='function'){
     timing.sound={context:now,at:performance.now()};
   }
+  const cue={type};
   if(chimes[type]){
     const slow=['boss','victory','defeat'].includes(type),short=type==='pick';
-    chimes[type].forEach((midi,index)=>bell('fx',now+index*(slow?.18:short?.052:.096),midi,slow?1.72:short?.29:.76,slow?.08:.048));
+    chimes[type].forEach((midi,index)=>bell('fx',now+index*(slow?.18:short?.052:.096),midi,slow?1.72:short?.29:.76,slow?.08:.048,cue));
     return;
   }
   const [from,to,length,shape]=action?strikes[weapon]:tones[type];
   const volume=action?(weapon===2?.014:.035):type==='gem'?.019:.05;
-  note('fx',now,from,to,length,volume,shape);
-  if(type==='crit'||type==='hit')note('fx',now,113,46,.12,.052,'sine',.002);
-  if(type==='hurt')note('fx',now,125,49,.38,.099,'triangle');
-  if(action&&weapon===4)note('fx',now+.025,1760,1320,.17,.015);
+  note('fx',now,from,to,length,volume,shape,.006,cue);
+  if(type==='crit'||type==='hit')note('fx',now,113,46,.12,.052,'sine',.002,cue);
+  if(type==='hurt')note('fx',now,125,49,.38,.099,'triangle',.006,cue);
+  if(action&&weapon===4)note('fx',now+.025,1760,1320,.17,.015,'sine',.006,cue);
 }
 function toggleAudio(){
   muted=!muted;meta.muted=muted;save();
@@ -772,9 +864,9 @@ function nearest(origin,except=null){
 const armored=foe=>foe.boss&&foe.wind<=0&&foe.dash<=0&&!foe.pulses;
 function strike(foe,power,force=80,bonusCrit=0){
   if(foe.hp<=0||foe.wait>0)return;
-  const crit=rand()<.07+rank(8)*.09+bonusCrit+(run.paths[1]>=2?.03:0);
+  const crit=rand()<(7+rank(8)*9+(run.paths[1]>=2?gifts.crit:0))/100+bonusCrit;
   const finishBonus=foe.hp*2<=foe.max?1+.08*rank(19):1;
-  const dawn=(run.paths[1]?1.03:1)*(run.sigil===1&&foe.boss?1.12:1);
+  const dawn=(run.paths[1]?1+gifts.power/100:1)*(run.sigil===1&&foe.boss?1+gifts.boss/100:1);
   const damage=Math.round(power*(1+.15*rank(12))*(crit?2+rank(16)*.48:1)*(armored(foe)?.38:1)*finishBonus*dawn);
   foe.hp-=damage;foe.flash=.09;
   if(foe.stage===1&&foe.hp>0&&foe.hp<=foe.max/2){
@@ -961,7 +1053,7 @@ const upgrades=[
 const need=()=>12+(player.level-1)*6;
 function collect(step){
   let kept=0;
-  const radius=90+rank(7)*55+(run.paths[2]?16:0);
+  const radius=90+rank(7)*55+(run.paths[2]?gifts.radius:0);
   for(const gem of run.loot){
     const range=dist(gem,player);
     if(range<radius||run.open)gem.pull=true;
@@ -1058,7 +1150,7 @@ addEventListener('keydown',event=>{
   if((mode==='ready'||mode==='records')&&code==='KeyY'){openTalents();return}
   if(mode==='talents'){
     if(code==='Escape')closeTalents();
-    else if(/^(Digit|Numpad)[1-9]$/.test(code))talentIndex=Number(code.slice(-1))-1;
+    else if(/^(Digit|Numpad)[1-9]$/.test(code))selectTalent(Number(code.slice(-1))-1);
     else if(code==='Enter')invest();
     return;
   }
@@ -1937,7 +2029,7 @@ function warnings(){
       const labelX=clamp(x,room.left+55,room.right-55),labelY=reserveLabel(labelX,y<room.top+130?y+72:y-72,108,28);
       if(labelY!==null){bevel(labelX,labelY,108,28,6,'#38142af5');text('落钟 · 快离开',labelX,labelY,16,'#ffdc99')}
     }
-    if(foe.kind===8&&foe.chime<=1.45)sweep(foe,true);
+    if(wallWarning(foe))sweep(foe,true);
     if(foe.wind<=0)continue;
     const {x,y,aim}=foe;
     if(foe.mark){
@@ -2306,8 +2398,9 @@ function hud(){
   title(`${run.day?'每日':run.endless?'无尽':'第'} ${compact(run.floor)} 层 · ${boss?boss.name:name}`,cx,centerY-12,run.floor>=100?20:24,'#ffe2a7');
   const cleared=guiding()?(portrait?'向上走或点前进':'Enter 进入下一层'):'本层已清理';
   const status=run.open?cleared:boss?(boss.stage===2?'Ⅱ · ':'Ⅰ · ')+(armored(boss)?'钟甲减伤':'破绽强攻'):run.type==='boss'?'清理随从':`第 ${Math.max(1,run.wave)} / 3 波`;
-  const incoming=run.pendulum||boss?.chime<=1.45;
-  text(incoming?'弹墙 · 穿绿隙':status,cx-57,centerY+16,portrait?19:16,incoming?'#8bffda':boss?(armored(boss)?'#91dfff':'#ffb170'):'#d1cfe2');
+  const wall=wallWarning(boss),incoming=run.pendulum||wall;
+  const message=wall?gapGuide(boss):incoming?'弹墙 · 穿绿隙':status;
+  text(message,cx-57,centerY+16,portrait&&!wall?19:16,incoming?'#8bffda':boss?(armored(boss)?'#91dfff':'#ffb170'):'#d1cfe2');
   icon('time',cx+21,centerY+17,.63);text(clock(run.time),cx+81,centerY+16,run.time>=600000?16:portrait?20:17,gold);
   if(boss){
     const top=centerY+58;
@@ -2372,18 +2465,19 @@ function dock(){
     button('换人 · '+wardens[run.warden].name,cx,row,186,portrait?65:52,()=>setMode('wardens'),false,null,21);
     button('无尽模式',cx+185,row,154,portrait?65:52,()=>setMode('endless'),false,'time',20);
     const base=portrait?bottom-27:bottom-25;
+    const talentLabel=talentAction(nextTalent())==='buy'?'天赋可升':'天赋';
     bevel(cx,base,portrait?315:435,37,13,'#080c20dd');
     text(hint,cx,base-1,portrait?18:16,'#f2e4ce');
     for(const sign of [-1,1])diamond(cx+sign*(portrait?143:199),base,3,'#eecc89');
     if(portrait){
       button('起始武器',cx-176,mid+26,162,80,()=>setMode('arsenal'),false,meta.starter,22);
-      button('钟楼天赋',cx,mid+26,162,80,openTalents,false,'shard',22);
+      button(talentLabel,cx,mid+26,162,80,openTalents,false,'shard',22);
       button('档案',cx+176,mid+26,162,80,()=>setMode('records'),false,'record',22);
       button('每日挑战',cx-133,mid-69,244,82,showDaily,false,'time',24);
       button('开始巡夜',cx+133,mid-69,244,82,()=>setMode('play'),true,'play',26);
     }else{
       button('起始武器',cx-398,mid,180,56,()=>setMode('arsenal'),false,meta.starter,20);
-      button('钟楼天赋',cx+227,mid,174,56,openTalents,false,'shard',20);
+      button(talentLabel,cx+227,mid,174,56,openTalents,false,'shard',20);
       button('档案',cx+409,mid,158,56,()=>setMode('records'),false,'record',20);
       button('每日挑战',cx-205,mid,174,56,showDaily,false,'time',21);
       button('开始巡夜',cx+11,mid-5,226,69,()=>setMode('play'),true,'play',28);
@@ -2668,7 +2762,7 @@ function dailyPanel(){
 }
 function talentsPanel(){
   const center=room.cx,high=portrait?808:690,span=portrait?163:200,step=portrait?131:109;
-  const top=modal('钟楼天赋',`夜晶 ${compact(meta.shards)}   ·   仅十层生效   ·   终阶三选一`,portrait?542:676,high);
+  const top=modal('钟楼天赋',`夜晶 ${compact(meta.shards)}   ·   仅普通十层   ·   终阶三选一`,portrait?542:676,high);
   const foot=top+high;
   paths.forEach(({name,nodes,color},branch)=>{
     const posX=center+(branch-1)*span,level=meta.paths[branch];
@@ -2683,19 +2777,22 @@ function talentsPanel(){
       panel(posX,posY,wide,tall,selected?'#414160':active?'#293850':'#191d34',selected?gold:active?color:'#615574',selected);
       icon(symbol,posX-36,posY-14,1);text(label,posX+16,posY-14,22,active||level===tier?pale:dim);
       const state=talentAction(index);
-      const status=active?(state==='equip'?'待佩戴':talentLabels[state]):(level===tier?'':'锁 · ')+pathCosts[tier]+' 夜晶';
-      text(status,posX,posY+18,18,active?color:level===tier?gold:dim);
+      const status=active?(state==='equip'?'可佩戴':talentLabels[state]):(state==='locked'?'锁 · ':state==='buy'?'可升 · ':'')+pathCosts[tier]+' 夜晶';
+      text(status,posX,posY+18,18,active?color:state==='buy'?gold:dim);
       if(!portrait)text(index+1,posX-74,posY-20,15,dim);
-      zone(posX-wide/2,posY-tall/2,wide,tall,()=>{talentIndex=index});
+      zone(posX-wide/2,posY-tall/2,wide,tall,()=>selectTalent(index));
     });
   });
   const branch=talentIndex%3,tier=Math.floor(talentIndex/3),route=paths[branch];
   const [label,,hint]=route.nodes[tier],action=talentAction(talentIndex),enabled=action==='buy'||action==='equip';
   text(label+' · '+hint,center,foot-161,19,route.color);
-  text(tier>meta.paths[branch]?'先点亮「'+route.nodes[tier-1][0]+'」':tier===2?'点亮后自动佩戴 · 可免费切换':'点亮后永久生效',center,foot-124,18,dim);
-  button('返回',center-123,foot-58,190,64,closeTalents);
+  const prompt=action==='locked'?'先点亮「'+route.nodes[tier-1][0]+'」':action==='buy'?(tier===2?'点亮即佩戴 · 夜晶不退还':'永久生效 · 夜晶不退还'):action==='short'?'巡夜结算可获得夜晶':tier===2?'终阶仅佩戴一种 · 切换免费':'已点亮 · 普通十层常驻';
+  text(prompt,center,foot-124,18,dim);
+  const actionHeight=portrait?82:64,spread=portrait&&(height<1000||talentOrigin==='records');
+  const offset=spread?170:148,actionWidth=spread?158:190;
+  button(talentOrigin==='records'?'返回档案':'返回主页',center-(portrait?offset:123),foot-58,actionWidth,actionHeight,closeTalents);
   const caption=action==='buy'?`点亮 · ${pathCosts[tier]} 夜晶`:action==='short'?`还差 ${pathCosts[tier]-meta.shards} 夜晶`:talentLabels[action];
-  button(caption,center+107,foot-58,236,64,enabled?invest:null,enabled,null,21);
+  button(caption,center+(portrait?offset:107),foot-58,portrait?actionWidth:236,actionHeight,enabled?invest:null,enabled,null,spread?18:21);
 }
 function optionsPanel(){
   const center=room.cx,top=modal('巡夜手册','十层模式 · 前 60 秒提示，不计暂停和选卡',530,642);
@@ -2705,6 +2802,8 @@ function optionsPanel(){
     icon([0,7,'play'][index],center-196,top+249+index*47,.9);
     text(note,center-163,top+249+index*47,20,pale,'left');
   });
+  const mixHint=muted?'总静音中 · 下方保留各路音量':!meta.music&&!meta.fx?'两路均关闭 · 点音效或配乐开启':!meta.music?'仅音效 · 受伤与护命提示优先':!meta.fx?'仅配乐 · 三段混音循环':'三段混音循环 · 受伤时配乐暂时减弱';
+  text(mixHint,center,top+375,17,muted||!meta.music&&!meta.fx?gold:'#95dfd5');
   button('音效 · '+volumeNames[meta.fx],center-114,top+427,214,64,()=>cycleVolume('fx'),false,null,21);
   button('配乐 · '+volumeNames[meta.music],center+114,top+427,214,64,()=>cycleVolume('music'),false,null,21);
   button(muted?'总静音 · 点此开启声音':'总声音 · 开',center,top+498,330,58,toggleAudio,false,'audio',19);
@@ -2771,7 +2870,7 @@ function menu(){
     if(records){
       text(`无尽最深 ${compact(meta.deepest)} 层  ·  起手 ${meta.owned.length} / 4`,center,bottom-139,21,gold);
       button('返回主页',center-167,bottom-57,144,64,back);
-      button('钟楼天赋',center,bottom-57,166,64,openTalents,true,null,21);
+      button('天赋',center,bottom-57,166,64,openTalents,true,null,21);
       button('本地榜',center+167,bottom-57,144,64,openScores,false,'record',21);
     }else{
       const badgeY=bottom-(portrait?296:267);
