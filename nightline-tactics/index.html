@@ -174,7 +174,8 @@
     .resource b { display: block; margin-top: 4px; font-family: var(--mono); font-size: 13px; }
     .commands { display: flex; gap: 6px; }
     .commands button, #closeCommand { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 40px; min-height: 40px; border: 1px solid #41576b; background: #101f30e6; color: #d2e1ee; border-radius: 8px; cursor: pointer; font-size: 12px; padding: 0 10px; }
-    .commands button:hover, .commands button:focus-visible, .commands #speedBtn.fast { border-color: var(--cyan); color: var(--cyan); }
+    .commands button:hover, .commands button:focus-visible, .commands #speedBtn.fast, .commands #soundBtn[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); }
+    #soundBtn[aria-pressed="true"] .muted, #soundBtn[aria-pressed="false"] .waves { display: none; }
     .commands b { font: 700 15px var(--mono); }
     #rosterBtn, .pile-totals { display: none; }
     .night-track { display: flex; align-items: center; gap: 12px; margin: 0 20px 0 auto; }
@@ -662,6 +663,7 @@
     .choice-shell:has(.settlement) .confirm-reward { min-height: 44px; }
     #continueEndless:not([hidden]) + button { min-width: 0; color: #cedbe6; border-color: #53657a; background: #162334; box-shadow: none; }
     .choice-layer { position: fixed; inset: 0; z-index: 20; display: flex; overflow: auto; overscroll-behavior: contain; padding: 24px; background: radial-gradient(ellipse, #081320ad, #030811d9); backdrop-filter: blur(4px); }
+    .choice-layer.finishing { visibility: hidden; }
     .choice-shell {
       position: relative; display: flex; flex-direction: column; align-items: center; width: min(1020px, 100%); max-height: 100%; padding: 33px 36px 28px; margin: auto; text-align: center;
       border: 1px solid #8f784d; border-radius: 16px; outline: 1px solid #a68a5438; outline-offset: -7px;
@@ -898,6 +900,7 @@
     }
     @media (max-width: 365px) {
       .app { width: calc(100% - 12px); }
+      .brand h1 { font-size: 19px; letter-spacing: .1em; }
       .board-wrap { padding-inline: 2px; }
       .board { flex-basis: 180px; }
       .board-meta:has(#beaconInfo:not([hidden])) .wall-status svg { display: none; }
@@ -980,7 +983,7 @@
     }
     @media (min-width: 560px) and (max-height: 540px) {
       .app { display: grid; grid-template-columns: 1fr clamp(280px, 40%, 380px); grid-template-rows: auto 1fr auto auto; width: min(100% - 12px, 1120px); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
-      .topbar { grid-column: 1 / -1; grid-template-columns: 1fr auto auto auto; grid-template-rows: 44px; gap: 10px; min-height: 0; }
+      .topbar { grid-column: 1 / -1; grid-template-columns: 1fr auto auto auto; grid-template-rows: 44px; gap: clamp(3px, 10vw - 53px, 10px); min-height: 0; }
       .topbar .harbor { height: 100%; left: 22%; }
       .brand h1 { font-size: 17px; }
       .brand p, .insignia, .pile-totals { display: none; }
@@ -1009,9 +1012,9 @@
     .stock-line small { width: 100%; line-height: 1.7; color: #bacbda; }
     @media (min-width: 1461px) {
       .topbar { gap: 12px; padding-inline: 14px; }
-      .night-track { gap: 6px; margin-right: 4px; white-space: nowrap; }
+      .night-track { gap: 5px; margin-right: 0; white-space: nowrap; }
       .night-track span { gap: 5px; }
-      .night-track span + span::before { width: clamp(8px, 12vw - 164px, 24px); margin-right: 0; }
+      .night-track span + span::before { width: clamp(6px, 12vw - 170px, 24px); margin-right: 0; }
       #stockTop { gap: 10px; padding-inline: 8px; }
     }
     @media (max-width: 1250px) { #stockTop { gap: 10px; padding-inline: 8px; } #stockTop .stock-label { display: none; } }
@@ -1265,6 +1268,13 @@
       </div>
       <div class="commands">
         <button id="guideBtn" aria-label="新手引导" aria-controls="guide" title="新手引导"><svg class="symbol" aria-hidden="true"><use href="#help"/></svg></button>
+        <button id="soundBtn" aria-label="战斗音效" aria-keyshortcuts="M" aria-pressed="true">
+          <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>
+            <path class="waves" d="M16 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>
+            <path class="muted" d="m16 9 6 6m0-6-6 6"/>
+          </svg>
+        </button>
         <button id="speedBtn" title="切换战斗倍速"><svg class="symbol" aria-hidden="true"><use href="#fast"/></svg><b id="speedText">1×</b></button>
         <button id="pauseBtn" title="暂停 / 存档 / 重开 (P)" aria-label="暂停游戏"><svg class="symbol" aria-hidden="true"><use href="#pause"/></svg><span>暂停</span></button>
       </div>
@@ -2244,6 +2254,7 @@
       const guideBtn = document.querySelector('#guideBtn');
       const saveStatus = document.querySelector('#saveStatus');
       const compact = matchMedia('(max-width: 860px), (max-height: 540px)');
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
       const stages = {
         harbor: { name: '旧港外环', night: 3, front: '堤岸防线', mission: '守住灯塔',
           rule: '夜幕中的影兽会潜行。照明可破隐，范围攻击也能命中。', threat: '北路破城者架炮，贴身拦截可保护灯塔。' },
@@ -2542,7 +2553,8 @@
       let endless = false;
       let outcome = null;
       const pad = (value) => String(value).padStart(2, '0');
-      const damageNumbers = [];
+      const impacts = [];
+      const impactDuration = 1000;
       let facilityHp = 3;
       let turn = 1;
       let ap = maxAp;
@@ -2559,6 +2571,112 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
       };
+
+      const soundBtn = document.querySelector('#soundBtn');
+      const soundKey = 'nightfall-front.sound';
+      const SoundContext = window.AudioContext || window.webkitAudioContext;
+      const voices = new Set();
+      let soundEnabled = true;
+      let audio;
+      let noise;
+      try { soundEnabled = localStorage.getItem(soundKey) !== 'off'; } catch {}
+      const renderSound = () => {
+        soundBtn.setAttribute('aria-pressed', String(soundEnabled && !soundBtn.disabled));
+        soundBtn.title = soundBtn.disabled ? '此环境无法播放音效' : `${soundEnabled ? '关闭' : '开启'}战斗音效 (M)`;
+      };
+      const silence = () => {
+        for (const voice of voices) voice.stop();
+        voices.clear();
+      };
+      const disableSound = () => {
+        silence();
+        soundBtn.disabled = true;
+        renderSound();
+      };
+      const prepareSound = () => {
+        if (!audio) {
+          audio = new SoundContext();
+          noise = audio.createBuffer(1, Math.ceil(audio.sampleRate * .35), audio.sampleRate);
+          const samples = noise.getChannelData(0);
+          const random = randomFor('sound');
+          for (let index = 0; index < samples.length; index++) samples[index] = random() * 2 - 1;
+        }
+        if (audio.state === 'suspended' || audio.state === 'interrupted') audio.resume().catch(disableSound);
+      };
+      const playSound = (cue, broken = false) => {
+        if (!soundEnabled || soundBtn.disabled || document.hidden) return;
+        try {
+          prepareSound();
+          const now = audio.currentTime;
+          const layer = (type, from, to, duration, level, delay = 0) => {
+            const start = now + delay;
+            const voice = type === 'noise' ? audio.createBufferSource() : audio.createOscillator();
+            const envelope = audio.createGain();
+            let pitch;
+            if (type === 'noise') {
+              voice.buffer = noise;
+              const filter = audio.createBiquadFilter();
+              filter.type = 'bandpass';
+              voice.connect(filter).connect(envelope);
+              pitch = filter.frequency;
+            } else {
+              voice.type = type;
+              voice.connect(envelope);
+              pitch = voice.frequency;
+            }
+            pitch.setValueAtTime(from, start);
+            pitch.exponentialRampToValueAtTime(to, start + duration);
+            envelope.gain.setValueAtTime(0, start);
+            envelope.gain.linearRampToValueAtTime(level, start + .004);
+            envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
+            envelope.connect(audio.destination);
+            voice.start(start);
+            voices.add(voice);
+            voice.onended = () => voices.delete(voice);
+            voice.stop(start + duration + .01);
+          };
+          if (cue === 'support') {
+            layer('sine', 410, 1050, .21, .09);
+          } else if (cue === 'move' || cue === 'turn') {
+            layer('triangle', cue === 'turn' ? 340 : 185, 90, .11, .09);
+            layer('noise', 2400, 650, .07, .09);
+          } else if (cue === 'blast' || cue === 'hurt') {
+            layer('noise', 1250, 130, .32, .38);
+            layer('triangle', cue === 'blast' ? 125 : 220, 42, .28, .22);
+          } else if (cue === 'volley' || cue === 'arrow') {
+            const count = cue === 'volley' ? 3 : 1;
+            for (let index = 0; index < count; index++) {
+              const delay = index * .042;
+              layer('noise', 6800 - index * 900, 760, .14, .19, delay);
+              layer('triangle', 285 - index * 32, 76, .11, .13, delay + .028);
+            }
+          } else if (cue === 'gunner') {
+            layer('noise', 5200, 270, .14, .35);
+            layer('sine', 180, 52, .24, .23);
+          } else {
+            if (cue === 'magic') layer('sine', 1640, 410, .26, .09);
+            else layer('triangle', 1140, 820, .12, .06);
+            layer('noise', 3200, 580, .1, .24);
+            layer('triangle', 260, 63, .16, .17, .018);
+          }
+          if (broken) {
+            layer('sine', 146, 38, .36, .24, .045);
+            layer('noise', 4600, 360, .3, .28, .05);
+            layer('triangle', 1950, 690, .17, .065, .09);
+          }
+        } catch {
+          disableSound();
+        }
+      };
+      soundBtn.disabled = !SoundContext;
+      renderSound();
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        try { localStorage.setItem(soundKey, soundEnabled ? 'on' : 'off'); } catch {}
+        renderSound();
+        if (soundEnabled) playSound('support');
+        else silence();
+      });
 
       const rgba = (color, alpha = 1) => `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
       const pieceIcon = type => `<svg class="piece-icon" viewBox="${type === 'boss' ? '-5 0 66 40' : '0 0 56 40'}" aria-hidden="true"><use href="#piece-${type}"/></svg>`;
@@ -2834,20 +2952,30 @@
         const col = index % 10;
         const row = Math.floor(index / 10);
         let result;
+        let cue = 'support';
+        let broken = false;
         if (areaStrikes.has(type)) {
           const targets = enemiesInArea(type, index);
+          const color = card.resource === 'CP' ? [185, 163, 255] : [255, 196, 95];
           targets.forEach((enemy) => {
-            damageEnemy(enemy, strikePower(type, enemy), card.resource === 'CP' ? [185, 163, 255] : [255, 196, 95]);
+            damageEnemy(enemy, strikePower(type, enemy), color, type === 'arrows');
             if (type === 'frost' && enemy.alive) enemy.frozen = true;
           });
-          result = `命中 ${targets.length} 名敌军 · 击破 ${targets.filter(enemy => !enemy.alive).length}`;
+          const kills = targets.filter(enemy => !enemy.alive).length;
+          cue = card.resource === 'CP' ? 'magic' : 'volley';
+          broken = kills > 0;
+          result = `命中 ${targets.length} 名敌军 · 击破 ${kills}`;
         } else if (type === 'snipe' || type === 'cannon') {
           const enemy = getEnemyAt(col, row);
           const amount = damageEnemy(enemy, strikePower(type, enemy), [255, 216, 136]);
+          cue = type === 'cannon' ? 'blast' : 'arrow';
+          broken = !enemy.alive;
           result = `${enemyCatalog[enemy.type].name}受到 ${amount} 点伤害`;
         } else if (type === 'freeze') {
           const enemy = getEnemyAt(col, row);
           damageEnemy(enemy, strikePower(type, enemy), [137, 229, 255]);
+          cue = 'magic';
+          broken = !enemy.alive;
           enemy.frozen = enemy.alive;
           result = `${enemyCatalog[enemy.type].name}${enemy.alive ? '下次行动取消' : '被击破'}`;
         } else if (type === 'rally') {
@@ -2884,6 +3012,7 @@
           });
           result = '照明生效 · 区域内敌军受到伤害 +2';
         }
+        playSound(cue, broken);
         if (card.resource === 'AP') ap -= card.cost;
         else cp -= card.cost;
         discardCard(selectedCard);
@@ -3005,10 +3134,16 @@
         ctx.stroke();
         ctx.strokeStyle = '#070d1a';
         ctx.lineWidth = 2.8;
+        const hit = impacts.findLast(impact => impact.target === actor && impact.col === actor.col && impact.row === actor.row);
+        const flash = hit && !reducedMotion.matches ? hitFlash(hit.age) : 0;
         for (const layer of getPieceLayers(actor.type, catalog.color)) {
           if (layer.outline) ctx.stroke(layer.shape);
           ctx.fillStyle = layer.fill;
           ctx.fill(layer.shape);
+          if (flash) {
+            ctx.fillStyle = `rgba(255, 251, 225, ${flash})`;
+            ctx.fill(layer.shape);
+          }
         }
         ctx.restore();
         drawActorLabel(rect, actor, catalog, hostile);
@@ -3096,24 +3231,150 @@
         ctx.restore();
       };
 
-      const drawDamageNumbers = (metrics) => {
-        damageNumbers.forEach((number) => {
-          const remaining = number.remaining;
-          if (remaining <= 0) return;
-          const rect = cellRect(metrics, number.col, number.row);
-          const progress = 1 - remaining / 900;
-          const x = rect.x + rect.width / 2 + Math.min(18, rect.width / 5);
-          const y = rect.y + rect.height / 2 - progress * 24;
-          unitContext.save();
-          unitContext.globalAlpha = Math.min(1, remaining / 250);
-          unitContext.font = '800 14px "SFMono-Regular", Consolas, monospace';
-          unitContext.textAlign = 'center';
-          unitContext.fillStyle = rgba(number.color, 1);
-          unitContext.shadowColor = rgba(number.color, 0.8);
-          unitContext.shadowBlur = 10;
-          unitContext.fillText(`−${number.amount}`, x, y);
-          unitContext.restore();
-        });
+      const hitFlash = age => Math.max(0, 1 - age / 290) * (.62 + .37 * Math.cos(age / 25));
+      const drawVolley = (rect, hit) => {
+        if (hit.stack || reducedMotion.matches || hit.age >= 340) return;
+        const ctx = unitContext;
+        const progress = hit.age / 340;
+        const scale = Math.min(rect.width, rect.height) / 60;
+        ctx.save();
+        ctx.translate(rect.x + rect.width / 2, rect.y + rect.height * .4);
+        ctx.scale(scale, scale);
+        ctx.rotate(.54);
+        ctx.globalAlpha = 1 - progress ** 2;
+        const trail = ctx.createLinearGradient(0, -98, 0, -6);
+        trail.addColorStop(0, 'rgba(255, 150, 45, 0)');
+        trail.addColorStop(.65, '#ffaf40');
+        trail.addColorStop(1, '#fffbdc');
+        ctx.fillStyle = trail;
+        for (const offset of [-15, 0, 15]) {
+          const tip = offset ? -16 - (hit.col * 13 + hit.row * 7 + offset + 15) % 23 + progress * 26 : 0;
+          const tail = tip - (offset ? 62 : 106) * (1 - progress * .6);
+          ctx.beginPath();
+          ctx.moveTo(offset, tail);
+          ctx.lineTo(offset - 1.4, tip - 9);
+          ctx.lineTo(offset - 4, tip - 12);
+          ctx.lineTo(offset, tip);
+          ctx.lineTo(offset + 4, tip - 12);
+          ctx.lineTo(offset + 1.4, tip - 9);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+      const drawBurst = (rect, hit) => {
+        const { age, color, broken } = hit;
+        const progress = age / (broken ? 640 : 420);
+        if (progress >= 1 || reducedMotion.matches || hit.stack) return;
+        const ctx = unitContext;
+        const scale = Math.min(rect.width, rect.height) / 60;
+        const spread = 1 - (1 - progress) ** 3;
+        const radius = 10 + spread * (broken ? 42 : 22);
+        const tint = broken ? [255, 105, 55] : color;
+        ctx.save();
+        ctx.translate(rect.x + rect.width / 2, rect.y + rect.height * .42);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = 1 - progress ** 1.5;
+        const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 1.45);
+        const intensity = broken ? .98 : hit.target === cannon ? hitFlash(age) : .25;
+        glow.addColorStop(0, `rgba(255, 250, 214, ${intensity})`);
+        glow.addColorStop(.45, rgba(tint, broken ? .48 : .18));
+        glow.addColorStop(1, rgba(tint, 0));
+        ctx.fillStyle = glow;
+        ctx.fillRect(-radius * 1.5, -radius * 1.5, radius * 3, radius * 3);
+        ctx.strokeStyle = rgba(tint, 1 - progress);
+        ctx.lineWidth = (broken ? 3 : 1.7) * (1 - progress);
+        for (let arc = 0; arc < 3; arc++) {
+          const angle = arc * Math.PI * 2 / 3 + progress;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, angle, angle + (broken ? 1.94 : 1.12));
+          ctx.stroke();
+        }
+        ctx.rotate(hit.col * 4 + hit.row);
+        const count = broken ? 22 : 9;
+        for (let index = 0; index < count; index++) {
+          ctx.rotate(2.4);
+          const distance = radius * (.78 + (index * 7 % 11) / 16);
+          const length = (broken ? 21 : 10) * (1 - progress) * (.4 + index % 4 / 4);
+          const width = (broken ? 2.6 : 1.4) * (1 - progress);
+          ctx.fillStyle = index % 3 === 0 ? '#fffde4' : index % 3 === 1 ? '#ffda80' : rgba(tint);
+          ctx.beginPath();
+          ctx.moveTo(distance - length * .6, 0);
+          ctx.lineTo(distance, -width);
+          ctx.lineTo(distance + length, 0);
+          ctx.lineTo(distance - width, width);
+          ctx.fill();
+        }
+        if (broken) {
+          ctx.rotate(-hit.col * 4 - hit.row - count * 2.4 - .4);
+          ctx.fillStyle = '#fff6bd';
+          ctx.shadowColor = '#ff9a32';
+          ctx.shadowBlur = 12 * scale;
+          ctx.beginPath();
+          for (let point = 0; point < 16; point++) {
+            const angle = point * Math.PI / 8;
+            const size = (point % 2 ? 6 : point % 4 ? 16 : 34) * (1 - progress);
+            ctx.lineTo(Math.cos(angle) * size, Math.sin(angle) * size);
+          }
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      const drawImpactText = (metrics, rect, hit) => {
+        const ctx = unitContext;
+        const { amount, color, age, broken, stack } = hit;
+        const small = rect.width < 54 || rect.height < 42;
+        const above = hit.row && getCell(hit.col, hit.row - 1);
+        const blocked = !above || above.classList.contains('has-actor') || impacts.some(other =>
+          other.broken && other.col === hit.col && other.row === hit.row - 1);
+        if (stack && small && blocked) return;
+        const progress = age / impactDuration;
+        const pop = reducedMotion.matches ? 0 : Math.max(0, 1 - Math.abs(age - 115) / 165);
+        const size = (small ? Math.min(13, rect.height * .43) : broken ? 23 : 20) * (1 + pop * .18);
+        const rise = reducedMotion.matches ? 0 : Math.min(42, rect.height * .64) * (1 - (1 - progress) ** 3);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (1 - progress) * 3.6) * (stack ? .7 : 1);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `italic 900 ${size}px Arial, sans-serif`;
+        const label = `−${amount}`;
+        const margin = ctx.measureText(label).width / 2 + 4;
+        const soloBreak = broken && !impacts.some(other => other.target === hit.target && other.stack);
+        const anchor = small || soloBreak ? .5 : stack ? .22 : .76;
+        const center = Math.max(margin, Math.min(metrics.width - margin, rect.x + rect.width * anchor));
+        const ceiling = (blocked ? rect.y : 0) + size * .55;
+        const top = Math.max(ceiling, rect.y + rect.height * (small ? .27 : .38) - rise - (stack ? size * 1.15 : 0));
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = small ? 3 : 4.5;
+        ctx.strokeStyle = '#080d18';
+        ctx.shadowColor = rgba(color, .9);
+        ctx.shadowBlur = small ? 3 : 8;
+        ctx.strokeText(label, center, top);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = broken ? '#fff2b5' : rgba(color);
+        ctx.fillText(label, center, top);
+        if (broken) {
+          const width = Math.min(rect.width - 2, small ? 34 : 50);
+          const height = small ? 13 : 19;
+          ctx.translate(rect.x + rect.width / 2, rect.y + rect.height - height / 2 - 1);
+          ctx.fillStyle = '#3d1519';
+          ctx.strokeStyle = '#ff9861';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(-width / 2, 0);
+          ctx.lineTo(4 - width / 2, -height / 2);
+          ctx.lineTo(width / 2 - 4, -height / 2);
+          ctx.lineTo(width / 2, 0);
+          ctx.lineTo(width / 2 - 4, height / 2);
+          ctx.lineTo(4 - width / 2, height / 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffe5a6';
+          ctx.font = `900 ${small ? 10 : 13}px "Noto Sans CJK SC", sans-serif`;
+          ctx.fillText(broken, 0, -1);
+        }
+        ctx.restore();
       };
 
       const updateCellHealth = (cell, ally, enemy) => {
@@ -3176,9 +3437,13 @@
         if (!metrics) return;
         unitContext.clearRect(0, 0, metrics.width, metrics.height);
         drawRoutes(metrics);
+        for (const hit of impacts) {
+          if (hit.volley) drawVolley(cellRect(metrics, hit.col, hit.row), hit);
+        }
         enemies.forEach(enemy => drawPiece(metrics, enemy, true));
         units.forEach(unit => drawPiece(metrics, unit, false));
-        drawDamageNumbers(metrics);
+        for (const hit of impacts) drawBurst(cellRect(metrics, hit.col, hit.row), hit);
+        for (const hit of impacts) drawImpactText(metrics, cellRect(metrics, hit.col, hit.row), hit);
       };
 
       const selectUnit = (type, unit = units.find((candidate) => candidate.type === type && candidate.alive)) => {
@@ -3204,26 +3469,40 @@
         clearTimeout(tickTimer);
         tickTimer = null;
       };
+      const clockActive = () => (enemyPhase || impacts.length) && (choiceLayer.hidden || choiceLayer.classList.contains('finishing'))
+        && !commandDialog.open && !campaignMap.open && !document.hidden;
       const runClock = () => {
-        if (tickTimer || commandDialog.open || campaignMap.open || !choiceLayer.hidden || document.hidden || (!enemyPhase && !damageNumbers.length)) return;
+        if (tickTimer || !clockActive()) return;
         lastTick = performance.now();
         tickTimer = setTimeout(tick, 24);
       };
       const tick = () => {
         const now = performance.now();
-        const elapsed = (now - lastTick) * speed;
+        const elapsed = now - lastTick;
         lastTick = now;
-        const animating = damageNumbers.length > 0;
-        damageNumbers.forEach((number) => { number.remaining -= elapsed; });
-        while (damageNumbers.length && damageNumbers[0].remaining <= 0) damageNumbers.shift();
-        if (enemyPhase) enemyPhase.remaining -= elapsed;
+        const animating = impacts.length > 0;
+        impacts.forEach(hit => { hit.age += elapsed; });
+        while (impacts.length && impacts[0].age >= impactDuration) impacts.shift();
+        if (choiceLayer.classList.contains('finishing') && (!impacts.length || impacts.at(-1).age >= 420)) {
+          impacts.length = 0;
+          choiceLayer.classList.remove('finishing');
+          choiceDialog.focus({ preventScroll: true });
+        }
+        if (enemyPhase) enemyPhase.remaining -= elapsed * speed;
         if (enemyPhase && enemyPhase.remaining <= 0) advanceEnemy();
         else if (animating) drawBoard();
-        tickTimer = choiceLayer.hidden && (enemyPhase || damageNumbers.length) ? setTimeout(tick, 24) : null;
+        tickTimer = clockActive() ? setTimeout(tick, 24) : null;
       };
-      const addDamageNumber = (target, amount, color) => {
-        damageNumbers.push({ col: target.col, row: target.row, amount, color, remaining: 900 });
-        if (damageNumbers.length > 12) damageNumbers.shift();
+      const addImpact = (target, amount, color, broken, volley = false) => {
+        const { col, row } = target;
+        for (let index = impacts.length - 1; index >= 0; index--) {
+          const hit = impacts[index];
+          if (hit.col !== col || hit.row !== row) continue;
+          if (hit.stack || hit.target !== target) impacts.splice(index, 1);
+          else hit.stack = true;
+        }
+        impacts.push({ target, col, row, amount, color, broken, volley, age: 0, stack: false });
+        if (impacts.length > 16) impacts.shift();
         runClock();
       };
       const onBridge = unit => getCell(unit.col, unit.row).classList.contains('bridge');
@@ -3237,11 +3516,11 @@
         return { multiplier, power: base + bonus };
       };
       const damageAmount = (enemy, base) => base + (illuminated.has(getCellIndex(enemy.col, enemy.row)) ? 2 : 0) + (onVent(enemy) ? 3 : 0);
-      const damageEnemy = (enemy, base, color) => {
-        const amount = damageAmount(enemy, base);
-        enemy.hp = Math.max(0, enemy.hp - amount);
+      const damageEnemy = (enemy, base, color, volley = false) => {
+        const amount = Math.min(enemy.hp, damageAmount(enemy, base));
+        enemy.hp -= amount;
         enemy.alive = enemy.hp > 0;
-        addDamageNumber(enemy, amount, color);
+        addImpact(enemy, amount, color, enemy.alive ? '' : '击破', volley);
         return amount;
       };
 
@@ -3333,14 +3612,17 @@
         }
       };
       const showDialog = (dialog) => {
-        stopClock();
+        const finishing = unitContext && !reducedMotion.matches && choiceLayer.hidden && (outcome || offers.length)
+          && impacts.some(hit => hit.broken && hit.age === 0);
+        choiceLayer.classList.toggle('finishing', !!finishing);
+        if (!finishing) stopClock();
         cancelInput();
         toast.classList.remove('show');
         app.inert = true;
         choiceLayer.hidden = false;
         choiceDialog.hidden = dialog !== choiceDialog;
         shop.hidden = dialog !== shop;
-        dialog.focus({ preventScroll: true });
+        if (!finishing) dialog.focus({ preventScroll: true });
       };
       const openLayer = (kicker, title, sub, foot) => {
         document.querySelector('#choiceKicker').textContent = kicker;
@@ -3517,7 +3799,7 @@
         turn = 1;
         supplyUsed = false;
         handPage = 0;
-        damageNumbers.length = 0;
+        impacts.length = 0;
         resetTurnEffects();
         surge = waveIndex === surgeIndex();
         spawnWave();
@@ -3691,6 +3973,8 @@
         ap -= 1;
         const { multiplier, power } = attackPower(selectedUnit, enemy);
         const damage = damageEnemy(enemy, power, multiplier > 1 ? [255, 196, 95] : enemyCatalog[enemy.type].color);
+        const cue = { archer: 'arrow', gunner: 'gunner', mage: 'magic', healer: 'magic' }[selectedUnit.type];
+        playSound(cue || 'hit', !enemy.alive);
         const counter = multiplier > 1 ? ` · 职业克制 ×${multiplier}` : '';
         const action = enemy.alive ? '命中' : '击破';
         readout.textContent = `${unitCatalog[selectedUnit.type].name}${action}${enemyCatalog[enemy.type].name} · ${damage} 伤害${counter}${onBridge(selectedUnit) ? ' · 桥上 +2' : ''}${onVent(enemy) ? ' · 熔脉 +3' : ''}`;
@@ -3728,6 +4012,7 @@
             return;
           }
           const deployed = addReinforcement(selectedType, col, row);
+          playSound('support');
           selectedUnitId = deployed.id;
           ap -= 2;
           deployMode = false;
@@ -3759,6 +4044,7 @@
         }
         selectedUnit.col = col;
         selectedUnit.row = row;
+        playSound('move');
         ap -= 1;
         updateResources();
         readout.textContent = `${unitCatalog[selectedUnit.type].name}移动至 ${String(col + 1).padStart(2, '0')},${row + 1} · 剩余 ${ap} AP${onBridge(selectedUnit) ? ' · 桥上普攻 +2' : ''}${onVent(selectedUnit) ? ' · 熔脉近战受伤 +2' : ''}`;
@@ -3802,10 +4088,10 @@
       };
 
       const addUnitDamage = (unit, amount) => {
-        unit.hp -= amount;
-        addDamageNumber(unit, amount, [255, 129, 109]);
-        if (unit.hp <= 0) {
-          unit.hp = 0;
+        const loss = Math.min(unit.hp, amount);
+        unit.hp -= loss;
+        addImpact(unit, loss, [255, 129, 109], unit.hp ? '' : '阵亡');
+        if (!unit.hp) {
           unit.alive = false;
           if (selectedUnitId === unit.id) {
             const replacement = units.find(candidate => candidate.alive);
@@ -3814,12 +4100,17 @@
           }
           showToast(`${unitCatalog[unit.type].name}被夜潮击溃`);
         }
+        return loss;
       };
 
-      const damageWall = (amount = 1) => {
+      const damageWall = (amount, splash = []) => {
         economy.wallHit = true;
-        facilityHp = Math.max(0, facilityHp - amount);
-        addDamageNumber({ col: 9, row: 0 }, amount, [255, 129, 109]);
+        const loss = Math.min(facilityHp, amount);
+        facilityHp -= loss;
+        addImpact(cannon, loss, [255, 129, 109], facilityHp ? '' : '失守');
+        splash.forEach(unit => addUnitDamage(unit, enemyCatalog.siege.blastDamage));
+        playSound('blast', !facilityHp || splash.some(unit => !unit.alive));
+        return loss;
       };
       const finishRun = () => {
         outcome = runOutcome({ units, enemies, facilityHp, waveIndex, endless });
@@ -3836,6 +4127,7 @@
           picked = -1;
         }
         endTurn.disabled = true;
+        syncBoardState();
         phaseText.textContent = `夜 ${pad(night)} · ${title}`;
         choiceBody.className = `settlement ${outcome}`;
         choiceBody.innerHTML = `<svg viewBox="60 0 380 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#${won && stage === 'harbor' ? 'dawn' : stage}View"/></svg>
@@ -3867,13 +4159,13 @@
         if (inEnemyRange(enemy, target)) {
           if (target === cannon) {
             const hit = units.filter(inBlast);
-            damageWall(catalog.wallDamage);
-            hit.forEach(unit => addUnitDamage(unit, catalog.blastDamage));
-            return `炮击 · 墙 −${catalog.wallDamage} · 波及 ${hit.length} 人`;
+            const loss = damageWall(catalog.wallDamage, hit);
+            return `炮击 · 墙 −${loss} · 波及 ${hit.length} 人`;
           }
           const { covered, damage } = meleeDamage(enemy, target);
-          addUnitDamage(target, damage);
-          return `${enemy.type === 'siege' ? '被拦截 · 反击' : '集火'}${unitCatalog[target.type].name} · ${covered ? '掩护 ' : ''}${onVent(target) ? '熔脉 ' : ''}生命 -${damage}`;
+          const loss = addUnitDamage(target, damage);
+          playSound('hurt', !target.alive);
+          return `${enemy.type === 'siege' ? '被拦截 · 反击' : '集火'}${unitCatalog[target.type].name} · ${covered ? '掩护 ' : ''}${onVent(target) ? '熔脉 ' : ''}生命 -${loss}`;
         }
         const path = findEnemyPath(enemy, target).slice(0, catalog.speed);
         if (!path.length) return '受阻 · 等待通路';
@@ -4067,6 +4359,7 @@
       let adElapsed = 0;
       let adTick = 0;
       const openCommand = (panel, title, kicker) => {
+        silence();
         stopClock();
         cancelInput();
         toast.classList.remove('show');
@@ -4081,6 +4374,7 @@
         adTimer = null;
         if (rosterSlot.contains(rosterPanel)) document.querySelector('.sidebar').children[0].after(rosterPanel);
         commandDialog.close();
+        if (enemyPhase) playSound('turn');
         runClock();
       };
       const openPause = () => {
@@ -4137,6 +4431,7 @@
       const chooseStage = () => {
         if (!choiceLayer.hidden && !outcome) return;
         if (commandDialog.open) closeCommand();
+        silence();
         stopClock();
         cancelInput();
         saveGame();
@@ -4272,6 +4567,7 @@
       document.addEventListener('visibilitychange', () => {
         if (adTimer) adTick = performance.now();
         if (document.hidden) {
+          silence();
           cancelInput();
           stopClock();
           if (enemyPhase && !commandDialog.open && !campaignMap.open) openPause();
@@ -4527,6 +4823,7 @@
           return;
         }
         if (!choiceLayer.hidden) {
+          if (choiceLayer.classList.contains('finishing')) return;
           if (outcome) return;
           if (economy.shop) {
             if (event.key === 'Escape' && pendingTrade) cancelTrade.click();
@@ -4543,6 +4840,7 @@
           }
           return;
         }
+        if (event.key.toLowerCase() === 'm') return soundBtn.click();
         if (event.key.toLowerCase() === 'p') return openPause();
         if (enemyPhase) return;
         if (event.key === 'Escape' && pendingAction) return cancelInput();
@@ -4558,6 +4856,7 @@
         advanceGuide(3);
         resetTurnEffects();
         const beacon = beaconState();
+        if (!beacon?.due || beacon.held) playSound('turn');
         if (beacon?.due) {
           if (!beacon.held) damageWall(beacon.impact);
           updateResources();
