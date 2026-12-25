@@ -3957,7 +3957,7 @@ const short=value=>value<100000?pretty(value):value<1e8?(value/1e4).toFixed(1)+'
 const canvas=find('#street'), pen=canvas.getContext('2d');
 const ink='#3d2032', cream='#ffedbd', tau=Math.PI*2;
 let brush=pen, width,height,scale,ground,origin,skyTop,leftEdge,rightEdge,portrait,ratio;
-let night=0,seconds=0;
+let night=0,seconds=0,particleScale=1;
 const mix=(start,end,amount)=>start+(end-start)*amount;
 const wave=(speed,offset=0)=>reduced?0:Math.sin(seconds*speed+offset);
 function tint(first,last,factor=night){
@@ -5028,31 +5028,73 @@ function bubble(amount,progress){
   }
   if(progress){rect(-44,13,88,7,ink,4);rect(-43,14,86*progress,5,'#ff9d1c',3)}back()
 }
-const scenery=document.createElement('canvas');
-let cachedKey='';
+let scenery,sceneryBrush,foreground,foregroundBrush,cachedKey='',foregroundKey='',initialPaint=true;
+function layerCanvas(layer,context,opaque=false){
+  if(!layer){
+    layer=document.createElement('canvas');
+    context=layer.getContext('2d',{alpha:!opaque,desynchronized:true})
+  }
+  layer.width=canvas.width;layer.height=canvas.height;
+  context.setTransform(pen.getTransform());context.lineJoin=context.lineCap='round';
+  return [layer,context]
+}
+function drawLayer(layer){
+  pen.save();pen.resetTransform();pen.drawImage(layer,0,0);pen.restore()
+}
 function backgroundLayer(){
   const vendor=game.lane.contest.vendors[Market.rival(game)];
   const shop=game.shops[active],key=[active,game.district,Market.rival(game),vendor?.owner,vendor?.booths,!!vendor?.capital,Market.festival(game).live,Math.round(night*32),shop.sign,...shop.look.parts,game.lane.calendar.theme,game.lane.civic.stage,Market.lit(game)].join(':');
   if(cachedKey!==key){
-    scenery.width=canvas.width;scenery.height=canvas.height;
-    brush=scenery.getContext('2d');brush.setTransform(pen.getTransform());brush.lineJoin=brush.lineCap='round';
-    backdrop();cartBack();brush=pen;cachedKey=key
+    [scenery,sceneryBrush]=layerCanvas(scenery,sceneryBrush,true);
+    brush=sceneryBrush;backdrop();cartBack();brush=pen;cachedKey=key
   }
-  pen.save();pen.resetTransform();pen.drawImage(scenery,0,0);pen.restore()
+  return key
 }
+function paintForeground(){
+  const shop=game.shops[active];cartFace();foodCounter();if(shop.decor)flowerBoxes(shop.decor);teaTable(shop.look.parts[2])
+}
+function foregroundLayer(){
+  const shop=game.shops[active],key=[active,shop.sign,shop.decor,shop.look.parts.join(','),Market.rating(shop).toFixed(3)].join(':');
+  if(foregroundKey!==key){
+    [foreground,foregroundBrush]=layerCanvas(foreground,foregroundBrush);
+    brush=foregroundBrush;paintForeground();brush=pen;foregroundKey=key
+  }
+  return key
+}
+function staticLayer(){
+  backgroundLayer();drawLayer(scenery);
+  if(!foreground&&initialPaint){paintForeground();initialPaint=false;return}
+  foregroundLayer();drawLayer(foreground)
+}
+const peoplePool=[],profitPool=[];
 let smileAt=-2,hitAt=-2,people=[],leaving=[],profits=[],openedAt=-4;
+function takePerson(start,kind){
+  const person=peoplePool.pop()||{};
+  person.start=start;person.kind=kind;person.born=0;person.photo=false;person.upset=false;return person
+}
+function recyclePerson(person){
+  person.start=0;person.kind=0;person.born=0;person.photo=false;person.upset=false;peoplePool.push(person)
+}
+function clearTransient(){
+  for(const person of people)recyclePerson(person);
+  for(const person of leaving)recyclePerson(person);
+  for(const profit of profits)profitPool.push(profit);
+  people.length=0;leaving.length=0;profits.length=0
+}
 const guestLook=order=>[1,4,5,3,6,7,8,9][order.kind];
 function walkout(index,position){
   if(index!==active)return;
   const [person]=people.splice(position,1);
-  if(person&&!reduced)leaving.push({...person,born:seconds,upset:true})
+  if(!person)return;
+  if(reduced){recyclePerson(person);return}
+  person.born=seconds;person.upset=true;person.photo=false;leaving.push(person)
 }
 const queueX=index=>730+index*126;
 function selectShop(index){
   if(!game.shops[index]?.level)return;
-  active=game.active=index;people=[];leaving=[];profits=[];openedAt=-4;
+  clearTransient();active=game.active=index;openedAt=-4;foregroundKey='';
   find('#effects').style.visibility='';
-  game.shops[index].tickets.forEach((order,position)=>people.push({start:queueX(position),kind:guestLook(order)}));
+  game.shops[index].tickets.forEach((order,position)=>people.push(takePerson(queueX(position),guestLook(order))));
   menuTile();refresh()
 }
 function sale(order){
@@ -5072,11 +5114,14 @@ function sale(order){
   }
   const recent=profits.find(item=>item.local===local&&seconds-item.born<(local?.36:.86));
   if(recent){recent.coins+=order.coins;recent.perfect||=order.perfect;recent.born=seconds}
-  else profits.push({...order,local,born:seconds});
+  else{
+    const payment=profitPool.pop()||{};
+    payment.coins=order.coins;payment.perfect=!!order.perfect;payment.local=local;payment.born=seconds;payment.target=null;profits.push(payment)
+  }
   if(order.index===active){
     smileAt=seconds;
     const first=people.shift();
-    if(first)leaving.push({...first,born:seconds,photo:order.photo})
+    if(first){first.born=seconds;first.photo=!!order.photo;first.upset=false;leaving.push(first)}
   }
   refresh();
   const wallet=find('#wallet'),coin=wallet.querySelector('.icon').getBoundingClientRect();
@@ -5085,9 +5130,14 @@ function sale(order){
   if(!panel)wallet.animate([{transform:'scale(1.1)',filter:'brightness(1.32)'},{transform:'scale(1)'}],{duration:230,delay:local?410:0})
 }
 function earnings(){
-  profits=profits.filter(order=>seconds-order.born<1.14);
+  let count=0;
+  for(const profit of profits){
+    if(seconds-profit.born<1.14)profits[count++]=profit;else profitPool.push(profit)
+  }
+  profits.length=count;
   let lane=0;
-  for(const order of profits.slice().reverse()){
+  for(let index=profits.length-1;index>=0;index--){
+    const order=profits[index];
     const age=seconds-order.born,local=order.local,perfect=order.perfect;
     const horizontal=local?Math.min(rightEdge-117,725):423;
     const vertical=(local?193-30*lane++:68)-age*66;
@@ -5133,15 +5183,17 @@ function opening(){
 function customers(elapsed){
   const shop=game.shops[active];
   while(people.length<shop.queue.length){
-    people.push({start:Math.max(Math.min(rightEdge+40,1370),queueX(people.length)+90),kind:guestLook(shop.tickets[people.length])})
+    people.push(takePerson(Math.max(Math.min(rightEdge+40,1370),queueX(people.length)+90),guestLook(shop.tickets[people.length])))
   }
   for(let idx=people.length-1;idx>=0;idx--){
     const person=people[idx],gap=person.start-queueX(idx);
     person.start-=reduced?gap:Math.min(gap,elapsed*(300+gap*1.6));
     if(person.start<rightEdge+75)guest(person.start,548-idx*7,person.kind,1.12-idx*.035,person.kind*2,gap>2?wave(15,idx):0)
   }
-  leaving=leaving.filter(person=>seconds-person.born<1.55);
+  let count=0;
   for(const person of leaving){
+    if(seconds-person.born>=1.55){recyclePerson(person);continue}
+    leaving[count++]=person;
     const age=seconds-person.born;
     const walk=person.photo?Math.max(0,age-.84):age;
     move(person.start+walk*440,548+Math.min(32,walk*120));brush.globalAlpha=Math.min(1,(1.55-age)*3);
@@ -5159,6 +5211,7 @@ function customers(elapsed){
       rect(-61,-16,122,32,'#923635',15,ink,3);text('等太久啦',0,0,20,'#fff2d4');back()
     }
   }
+  leaving.length=count;
   if(shop.queue.length)bubble(shop.queue[0],shop.progress);
   const shot=shop.look.last;
   if(shot&&game.seconds<shot.at+Market.reachTime(shot.parts)){
@@ -8533,7 +8586,7 @@ find('#serve').onclick=cook;canvas.onclick=cook;
 find('#auto').onclick=()=>{game.auto=!game.auto;refresh();toast(game.auto?'本街自动出餐':game.branch?'本街手动出餐 · 对岸仍托管':'托管暂停 · 点击出餐赚小费')};
 function frame(elapsed=0){
   const weatherTime=reduced?0:seconds;
-  backgroundLayer();
+  staticLayer();
   if(!reduced&&game.lane.civic.until>game.seconds&&Market.lit(game)){
     const top=Math.max(skyTop,portrait?-205:-35);
     for(let idx=0;idx<34;idx++){
@@ -8544,34 +8597,32 @@ function frame(elapsed=0){
   }
   if(Market.onShift(game,0))coworker(0,307,327,.83);
   if(Market.onShift(game,2))coworker(2,534,317,.76);
-  move(0,reduced?0:Math.max(0,1-(seconds-hitAt)*6)*9);chef();back();cartFace();foodCounter();if(!reduced)steam();cat();
-  if(game.shops[active].decor)flowerBoxes(game.shops[active].decor);
-  teaTable(game.shops[active].look.parts[2]);
+  move(0,reduced?0:Math.max(0,1-(seconds-hitAt)*6)*9);chef();back();foregroundLayer();if(!reduced)steam();cat();
   if(Market.onShift(game,1))coworker(1,portrait?263:144,447,.89);
   customers(elapsed);
   const sky=Market.climate(game,active).sky;
   if(sky===6){
     rect(leftEdge,skyTop,rightEdge-leftEdge,height/scale,'#78c6eb35');
-    for(let idx=0;idx<100;idx++){
+    for(let idx=0;idx<Math.round(100*particleScale);idx++){
       const across=leftEdge+idx*179%(rightEdge-leftEdge)+wave(1.5,idx)*18;
       const down=skyTop+(weatherTime*(42+idx%4*10)+idx*83)%(620-skyTop);
       if(idx%6===0)star(across,down,4,'#e3faffdd');else oval(across,down,1+idx%3,1+idx%3,'#f2fdffbb')
     }
   }else if(sky===5){
     rect(leftEdge,skyTop,rightEdge-leftEdge,height/scale,'#75607630');
-    for(let idx=0;idx<32;idx++){
+    for(let idx=0;idx<Math.round(32*particleScale);idx++){
       const across=leftEdge-100+(weatherTime*(320+idx%3*78)+idx*233)%(rightEdge-leftEdge+130),down=skyTop+(idx*137)%(540-skyTop)+wave(3,idx)*19;
       line([across,down,across+55,down-8,across+86,down-9],'#fff2b88c',2);
       oval(across+85,down-9,7,3,idx%2?'#fcab79':'#b8d59e',null,0,wave(6,idx))
     }
   }else if(sky===4||sky===2||Market.has(game,'雨巷')||Market.has(game,'借伞')||game.pending===2){
     rect(leftEdge,skyTop,rightEdge-leftEdge,height/scale,sky===4?'#21335961':'#34396836');
-    for(let idx=0;idx<(sky===4?234:126);idx++){
+    for(let idx=0;idx<Math.round((sky===4?234:126)*particleScale);idx++){
       const vertical=skyTop+(weatherTime*(sky===4?704:476)+idx*81)%(610-skyTop),horizontal=leftEdge+((idx*151-vertical*.26+1760)%(rightEdge-leftEdge));
       line([horizontal,vertical,horizontal-(sky===4?12:5),vertical+(sky===4?30:19)],'#b8eafb88',1.5)
     }
   }else if(sky===1){
-    for(let idx=0;idx<20;idx++){
+    for(let idx=0;idx<Math.round(20*particleScale);idx++){
       const horizontal=leftEdge+(weatherTime*96+idx*233)%(rightEdge-leftEdge),vertical=90+idx*83%440+wave(2,idx)*22;
       oval(horizontal,vertical,7,3,idx%2?'#ffcca8ca':'#ffc854cc',null,0,wave(3,idx))
     }
@@ -8602,7 +8653,7 @@ function updateAccess(){
   applyAccess();syncAccess();
   if(reduced){
     for(const animation of document.getAnimations())animation.cancel();
-    profits=[];leaving=[];openedAt=-4;smileAt=-2;
+    clearTransient();openedAt=-4;smileAt=-2;
     find('#effects').style.visibility=''
   }
   for(const [key,[selector]] of Object.entries(shortcuts)){
@@ -8630,6 +8681,7 @@ function readOrder(){
 }
 function resize(){
   width=innerWidth;height=innerHeight;portrait=width<700&&height>width;
+  particleScale=width<700||(navigator.hardwareConcurrency||8)<=4?.7:1;
   ratio=Math.min(2,devicePixelRatio||1);canvas.width=width*ratio;canvas.height=height*ratio;
   ground=find('#dock').getBoundingClientRect().top-15-((access.large||access.palette)?find('#orderRead').offsetHeight+5:0);
   const compactRead=portrait&&height<=680&&(access.large||access.palette);
@@ -8638,9 +8690,9 @@ function resize(){
   origin=width/2-(portrait?508:640)*scale;
   skyTop=554-ground/scale;leftEdge=-origin/scale;rightEdge=(width-origin)/scale;
   pen.setTransform(scale*ratio,0,0,scale*ratio,origin*ratio,(ground-554*scale)*ratio);
-  cachedKey='';pen.lineJoin=pen.lineCap='round';frame()
+  cachedKey='';foregroundKey='';pen.lineJoin=pen.lineCap='round';frame()
 }
-let previous=0,lastMinute=-1;
+let previous=0,lastMinute=-1,lastUi=-1;
 function update(now){
   requestAnimationFrame(update);
   if(now-previous<32||document.hidden)return;
@@ -8760,10 +8812,13 @@ function update(now){
     find('#clock b').textContent=String((18+Math.floor(minute%480/60))%24).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')
   }
   frame(elapsed);
-  readOrder();
-  const head=game.shops[active].tickets[0];
-  const label=Market.storm(game).closed?'临时歇业':needsStock(game.shops[active])?'进货复售':!game.shops[active].queue.length?'吆喝揽客':game.chain>1&&seconds-hitAt<.62?'连击 ×'+game.chain:head?.term!==undefined?Market.terms[head.term][2]:head?.special?Market.specials[active]:head?.side!==undefined?'套餐出餐':'点击出餐';
-  if(find('#serveText').textContent!==label)find('#serveText').textContent=label
+  if(lastUi<0||game.seconds-lastUi>=.125){
+    readOrder();
+    const head=game.shops[active].tickets[0];
+    const label=Market.storm(game).closed?'临时歇业':needsStock(game.shops[active])?'进货复售':!game.shops[active].queue.length?'吆喝揽客':game.chain>1&&seconds-hitAt<.62?'连击 ×'+game.chain:head?.term!==undefined?Market.terms[head.term][2]:head?.special?Market.specials[active]:head?.side!==undefined?'套餐出餐':'点击出餐';
+    if(find('#serveText').textContent!==label)find('#serveText').textContent=label;
+    lastUi=game.seconds
+  }
 }
 let hiddenAt=0;
 setInterval(()=>{if(!document.hidden)persist()},5000);
