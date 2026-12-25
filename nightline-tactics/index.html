@@ -435,7 +435,13 @@
     #waveDetails:enabled:hover { text-decoration: underline; }
     #endlessDepth { display: grid; gap: 4px; margin-top: 8px; padding-top: 7px; border-top: 1px solid #b9783e66; font-size: 11px; line-height: 1.5; }
     #endlessDepth strong { color: #ffda91; letter-spacing: .05em; }
-    #endlessDepth span { color: #c8d6e4; }
+    #endlessDepth div { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px 6px; font-variant-numeric: tabular-nums; }
+    #endlessDepth span { color: var(--tone); white-space: nowrap; }
+    @media (min-width: 1181px) and (min-height: 541px) {
+      .rightbar:has(#endlessDepth:not([hidden])) { display: flex; flex-direction: column; contain: size; }
+      .rightbar:has(#endlessDepth:not([hidden])) section:last-child { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+      .rightbar:has(#endlessDepth:not([hidden])) .enemy-index { overflow-y: auto; scrollbar-color: #57728b #102030; scrollbar-width: thin; }
+    }
     .enemy-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
     .tag { padding: 3px 6px; border: 1px solid rgba(127, 149, 164, 0.2); border-radius: 4px; color: var(--muted); font-size: 9px; }
     .tag.hot { color: var(--coral); border-color: rgba(255, 129, 109, 0.27); background: rgba(255, 129, 109, 0.05); }
@@ -1862,9 +1868,14 @@
     #affixList { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
     .affix { display: grid; grid-template-columns: auto 1fr; gap: 3px 11px; align-items: center; padding: 14px 11px; color: var(--tone); border-radius: 9px; border: 1px solid color-mix(in srgb, currentColor 44%, #122238); background: linear-gradient(110deg,color-mix(in srgb, currentColor 14%, #091627),#0c1a2b); }
     .affix .symbol { grid-row: span 2; width: 32px; height: 32px; filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 38%, transparent)); }
-    .affix b { font-size: 16px; letter-spacing: .08em; }
+    .affix b { font-size: 16px; letter-spacing: .04em; }
+    .affix em { margin-left: 5px; font: 11px var(--mono); letter-spacing: 0; white-space: nowrap; }
     .affix small { font-size: 13px; color: #d6e2ee; }
     .affix.locked { color: #94aabf; }
+    .affix.locked small { color: #a2b4c8; }
+    #affixNext { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 0; color: #b4ccdf; font-size: 13px; font-variant-numeric: tabular-nums; }
+    #affixNext b { color: var(--gold); }
+    #affixNext strong { color: var(--tone); }
     .rankings { width: 100%; border-spacing: 0; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; background: #0a1727; border: 1px solid #334d64; border-radius: 9px; overflow: hidden; }
     .rankings th { padding: 9px 0; font-size: 12px; font-weight: 500; color: #aac1d4; background: #1a3046; }
     .rankings td { height: 57px; border-top: 1px solid #304256; }
@@ -1877,7 +1888,8 @@
     .rankings tr:nth-child(-n+3) i { display: inline-block; width: 29px; padding: 4px 0 8px; background: var(--gold); color: #201d24; font-style: normal; clip-path: polygon(0 0,100% 0,100% 78%,50% 100%,0 78%); }
     .rankings tr:nth-child(2) i { background: #b8cfe8; }
     .rankings tr:nth-child(3) i { background: #e6a37d; }
-    .rankings [aria-current] { box-shadow: inset 3px 0 #73e4da; color: #95f5e9; }
+    .rankings [aria-current] { box-shadow: inset 3px 0 #73e4da; color: #95f5e9; background-color: #285b632e; }
+    .rankings .current-run { margin-left: 7px; padding: 1px 5px; border-radius: 4px; font-size: 11px; color: #99f6e6; background: #306462a8; }
     .rankings .leaderboard-empty { padding: 20px; line-height: 1.8; }
     .rank-rule { margin: 13px 0 0; font-size: 12px; color: #a3bbce; line-height: 1.6; }
     @media (max-width: 820px) {
@@ -1896,13 +1908,16 @@
       .leaderboard-body h3 { font-size: 14px; margin: 13px 0 9px; gap: 6px; }
       .leaderboard-body h3 small, .affix small, .rank-rule, .rankings th { font-size: 11px; }
       .affix { padding: 7px; gap: 2px 6px; }
-      .affix b { font-size: 13px; }
+      .affix b { font-size: 13px; letter-spacing: 0; }
+      .affix em { margin-left: 3px; font-size: 10px; }
       .affix .symbol { width: 22px; height: 22px; }
+      #affixNext { font-size: 11px; margin-top: 8px; column-gap: 9px; }
       .rankings { font-size: 12px; }
       .rankings td { height: 48px; }
       .rankings strong { font-size: 15px; }
       .rankings small { font-size: 10px; }
-      .rankings tr > :nth-child(5), .rankings tr > :nth-child(7) { display: none; }
+      .rankings tr > :nth-child(5), .rankings tr > :nth-child(7), .rankings .local-player { display: none; }
+      .rankings .current-run { font-size: 10px; margin-left: 3px; padding-inline: 3px; }
       .rankings td:first-child { width: 14%; font-size: 12px; }
       .rankings tr:nth-child(-n+3) i { width: 23px; }
       .result-links { gap: 10px; }
@@ -2105,7 +2120,7 @@
           <div class="board-meta">
             <button id="stageBtn" aria-haspopup="dialog" aria-label="战役地图 · 选择关卡" title="战役地图 · 选择关卡"><span class="map-name" id="stageName">战役 · 旧港外环</span></button>
             <button id="beaconInfo" hidden></button>
-            <button id="waveDetails" disabled><span class="grid-size">GRID 10 × 7 · </span><b id="waveText"></b></button>
+            <button id="waveDetails" aria-haspopup="dialog" disabled><span class="grid-size">GRID 10 × 7 · </span><b id="waveText"></b></button>
             <span id="repairLink" hidden></span>
             <span class="wall-status"><svg class="symbol" aria-hidden="true"><use href="#castle"/></svg><span id="wallStatus"></span></span>
           </div>
@@ -2409,7 +2424,14 @@
   </dialog>
   <dialog id="leaderboardDialog" aria-labelledby="leaderboardTitle">
     <header class="leaderboard-banner">
-      <svg class="endless-scene" viewBox="0 0 860 230" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><use href="#nightWatch"/></svg>
+      <svg class="endless-scene" viewBox="0 0 860 230" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <defs><radialGradient id="emberMoon">
+          <stop stop-color="#ffdf92" stop-opacity=".75"/><stop offset=".3" stop-color="#ff8056" stop-opacity=".9"/>
+          <stop offset=".31" stop-color="#ff5639" stop-opacity=".5"/><stop offset="1" stop-color="#c73765" stop-opacity="0"/>
+        </radialGradient></defs>
+        <use href="#nightWatch"/><circle cx="599" cy="83" r="154" fill="url(#emberMoon)"/>
+        <path d="m501 166 161 1-89 3zm32 9 89-2-48 4zm28 6 57-2-20 4zm-38 7 62-3-28 5zm49 8 39-5-15 5zm-29 8 47-5-10 5Z" fill="#ffb883" opacity=".85"/>
+      </svg>
       <small><svg class="symbol" aria-hidden="true"><use href="#trophy"/></svg>ENDLESS　/　LOCAL TOP 10</small>
       <h2 id="leaderboardTitle">无尽排行榜</h2>
       <p id="endlessStanding"></p>
@@ -2418,6 +2440,7 @@
     <div class="leaderboard-body">
       <h3><span id="affixHeading"></span><small>每 4 波升一层，词缀叠加</small></h3>
       <div id="affixList"></div>
+      <p id="affixNext"></p>
       <h3>本机战绩<small id="leaderboardNote"></small></h3>
       <table class="rankings" aria-label="无尽模式本机前十名">
         <thead><tr><th>排名</th><th>防线</th><th>难度</th><th>抵达层数</th><th>清场波数</th><th>积分</th><th>日期</th></tr></thead>
@@ -3913,7 +3936,8 @@
         { key: 'tide', name: '潮蚀', icon: 'undertow', color: '#7dddfa', effect: '未守潮击', unlock: 3 },
         { key: 'elites', name: '精英增殖', icon: 'blades', color: '#c7a1ff', effect: '每波精英重装', unlock: 4 }
       ];
-      const affixEffect = (affix, depth) => `${affix.effect} +${affixes(depth)[affix.key]}${affix.key === 'health' ? '%' : ''}`;
+      const affixValue = (affix, depth) => `+${affixes(depth)[affix.key]}${affix.key === 'health' ? '%' : ''}`;
+      const affixEffect = (affix, depth) => `${affix.effect} ${affixValue(affix, depth)}`;
       const affixSummary = depth => affixCatalog.filter(affix => depth >= affix.unlock)
         .map(affix => `${affix.name} · ${affixEffect(affix, depth)}`).join('　');
 
@@ -3936,7 +3960,7 @@
             typeof entry.stage === 'string' && Object.hasOwn(stages, entry.stage) &&
             typeof entry.difficulty === 'string' && Object.hasOwn(difficulties, entry.difficulty) &&
             Number.isSafeInteger(entry.waves) && entry.waves >= 0 && entry.depth === Math.floor(entry.waves / waves.length) + 1 &&
-            Number.isSafeInteger(entry.score) && Math.floor(entry.score / 100) === entry.waves));
+            Number.isSafeInteger(entry.score) && entry.score % 5 === 0 && Math.floor(entry.score / 100) === entry.waves));
         } catch (error) {
           if (!(error instanceof SyntaxError)) leaderboardWarning = true;
           return [];
@@ -3946,10 +3970,11 @@
       const endlessScore = () => endlessCleared() * 100 + enemies.filter(enemy => !enemy.alive).length * 5;
       const recordEndlessScore = () => {
         if (!depthAt() || rankedAt) return;
-        const entry = { stage, difficulty, seed, date: Date.now(), depth: depthAt(), waves: endlessCleared(), score: endlessScore() };
-        const entries = topTen([...readLeaderboard(), entry]);
+        const entry = { stage, campaign, difficulty, seed, date: Date.now(), depth: depthAt(), waves: endlessCleared(), score: endlessScore() };
+        const entries = readLeaderboard();
+        if (leaderboardWarning) return;
         try {
-          localStorage.setItem(leaderboardKey, JSON.stringify({ entries }));
+          localStorage.setItem(leaderboardKey, JSON.stringify({ entries: topTen([...entries, entry]) }));
           rankedAt = entry.date;
         } catch {
           leaderboardWarning = true;
@@ -3958,22 +3983,31 @@
       const renderLeaderboard = () => {
         const entries = readLeaderboard();
         const depth = depthAt();
+        const currentIndex = entries.findIndex(entry => entry.date === rankedAt && entry.stage === stage &&
+          entry.seed === seed && entry.difficulty === difficulty && entry.score === endlessScore());
         document.querySelector('#endlessStanding').textContent = depth
-          ? `${stageName} · ${difficulties[difficulty].name}　${outcome ? '失守' : '在守'} · 第 ${waveIndex + 1} 波`
-          : '单关或战役胜利后，选择「继续无尽」';
+          ? `${stageName} · ${difficulties[difficulty].name}　第 ${waveIndex + 1} 波${outcome ? '失守' : '在守'} · ${endlessScore()} 分`
+          : '单关或战役终点胜利后，选择「继续无尽」';
         document.querySelector('#affixHeading').textContent = depth ? `第 ${pad(depth)} 层 · 本层词缀` : '层数词缀';
         document.querySelector('#affixList').innerHTML = affixCatalog.map(affix => {
           const active = depth >= affix.unlock;
-          const detail = active ? affixEffect(affix, depth) : `第 ${affix.unlock} 层解锁`;
-          return `<div class="affix${active ? '' : ' locked'}" style="--tone:${affix.color}"><svg class="symbol" aria-hidden="true"><use href="#${affix.icon}"/></svg><b>${affix.name}</b><small>${detail}</small></div>`;
+          const unlock = active ? '' : `<em>${affix.unlock} 层起</em>`;
+          return `<div class="affix${active ? '' : ' locked'}" style="--tone:${affix.color}"><svg class="symbol" aria-hidden="true"><use href="#${affix.icon}"/></svg><b>${affix.name}${unlock}</b><small>${affixEffect(affix, Math.max(depth, affix.unlock))}</small></div>`;
         }).join('');
-        document.querySelector('#leaderboardNote').textContent = leaderboardWarning ? '本机存储不可用' : '失守时结算 · 仅保存在本机';
+        const next = depth + 1;
+        const upgrades = affixCatalog.filter(affix => affixes(next)[affix.key] > affixes(depth)[affix.key]);
+        document.querySelector('#affixNext').innerHTML = `<b>第 ${pad(next)} 层预告</b>` + upgrades.map(affix => {
+          const before = depth >= affix.unlock ? affixValue(affix, depth) : '解锁';
+          return `<span style="--tone:${affix.color}">${affix.name} ${before} → <strong>${affixValue(affix, next)}</strong></span>`;
+        }).join('');
+        const standing = rankedAt ? currentIndex >= 0 ? `本局第 ${currentIndex + 1} 名` : '本局未进前十' : '失守时结算';
+        document.querySelector('#leaderboardNote').textContent = leaderboardWarning ? '本机存储不可用' : `${standing} · 仅保存在本机`;
         const list = document.querySelector('#leaderboardList');
         list.innerHTML = entries.length ? entries.map((entry, index) => {
-          const current = entry.date === rankedAt && entry.stage === stage && entry.seed === seed;
+          const current = index === currentIndex;
           const date = new Date(entry.date).toLocaleDateString('zh-CN');
           return `<tr${current ? ' aria-current="true"' : ''}><td><i>${pad(index + 1)}</i></td>
-            <td><b>${stages[entry.stage].name}</b>${current ? ' · 本局' : ''}<small>#${entry.seed}</small></td>
+            <td><b>${entry.campaign ? '战役终点' : stages[entry.stage].name}</b>${current ? '<span class="current-run">本局</span>' : ''}<small>${current ? '<span class="local-player">本机指挥官 · </span>' : ''}#${entry.seed}</small></td>
             <td>${difficulties[entry.difficulty].name}</td><td>第 ${pad(entry.depth)} 层</td><td>${entry.waves}</td>
             <td><strong>${entry.score}</strong></td><td>${date}</td></tr>`;
         }).join('') : '<tr><td colspan="7" class="leaderboard-empty">暂无无尽战绩，首次失守后自动记录。</td></tr>';
@@ -5186,7 +5220,9 @@
         waveDetails.disabled = !depth;
         if (!depth) return;
         waveDetails.title = `查看无尽排行榜 · ${affixSummary(depth)}`;
-        endlessDepthPanel.innerHTML = `<strong>无尽 · 第 ${pad(depth)} 层</strong><span>${affixSummary(depth)}</span>`;
+        const active = affixCatalog.filter(affix => depth >= affix.unlock);
+        endlessDepthPanel.innerHTML = `<strong>无尽 · 第 ${pad(depth)} 层</strong><div>${active.map(affix =>
+          `<span style="--tone:${affix.color}" title="${affixEffect(affix, depth)}">${affix.name} ${affixValue(affix, depth)}</span>`).join('')}</div>`;
       };
 
       const eliteCount = (pressure, depth) => Number(pressure >= eliteAt) + affixes(depth).elites;
