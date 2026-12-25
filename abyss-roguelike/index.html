@@ -72,12 +72,26 @@ function contractFor(week){
 }
 const milestones=[['抵达第 5 层',10],['单局击败 100 名敌人',20],['通关十层',50]];
 function weekFlags(result){return (result.floor>=5?1:0)|(result.kills>=100?2:0)|(result.won?4:0)}
+function weekDue(){
+  if(!run.kills||run.week<meta.weekly.week)return 0;
+  return weekFlags(run)&~(run.week===meta.weekly.week?meta.weekly.claims:0);
+}
+function weekAmount(flags){return milestones.reduce((sum,[,amount],index)=>sum+((flags&(1<<index))?amount:0),0)}
+function weekProgress(){
+  if(run.week<meta.weekly.week)return '周奖停发';
+  const earned=weekDue();
+  if(earned)return `待领 +${weekAmount(earned)}`;
+  const paid=run.week===meta.weekly.week?meta.weekly.claims:0;
+  if(paid===7)return '周奖已清';
+  if(!(paid&1))return '目标 5 层';
+  return paid&2?'目标通关':`击败 ${run.kills}/100`;
+}
 function settleWeek(){
   if(!run.kills||run.week<meta.weekly.week)return 0;
+  const earned=weekDue();
   if(run.week>meta.weekly.week)meta.weekly={week:run.week,claims:0};
-  const flags=weekFlags(run),earned=flags&~meta.weekly.claims;
-  meta.weekly.claims|=flags;
-  return milestones.reduce((sum,[,amount],index)=>sum+((earned&(1<<index))?amount:0),0);
+  meta.weekly.claims|=earned;
+  return weekAmount(earned);
 }
 const weeklyRows=week=>meta.tables.weekly[0]?.day===week?meta.tables.weekly:[];
 function stream(seed){
@@ -120,9 +134,9 @@ function closeScores(){
 }
 function scoreDay(){return scoreOrigin==='summary'&&run.day?run.day:dayCode()}
 const compareScores=(first,second)=>Number(second.won)-Number(first.won)||second.floor-first.floor||second.kills-first.kills||first.seconds-second.seconds;
+const validDate=day=>Number.isSafeInteger(day)&&day>=10000101&&day<=99991231&&civilCode(civilDate(day))===day;
 function validScore(row,kind){
-  if(!row||![row.day,row.floor,row.kills,row.seconds].every(value=>Number.isSafeInteger(value)&&value>=0))return false;
-  if(row.day<10000101||row.day>99991231||civilCode(civilDate(row.day))!==row.day)return false;
+  if(!row||!validDate(row.day)||![row.floor,row.kills,row.seconds].every(value=>Number.isSafeInteger(value)&&value>=0))return false;
   if(!row.floor||!row.kills||kind!=='endless'&&row.floor>10||typeof row.won!=='boolean'||row.won&&(row.floor!==10||kind==='endless'))return false;
   if(kind==='weekly'){
     const pact=contractFor(row.day);
@@ -151,11 +165,11 @@ function restoreScores(data,fresh){
   const latest=daily.reduce((day,row)=>Math.max(day,row.day),0);
   fresh.tables.daily=daily.filter(row=>row.day===latest).slice(0,5);
   fresh.daily=fresh.tables.daily[0]||null;
-  const week=fresh.tables.weekly.reduce((latest,row)=>Math.max(latest,row.day),0);
+  const {week:savedWeek,claims}=data.weekly||{};
+  const claimed=validDate(savedWeek)&&weekCode(savedWeek)===savedWeek&&Number.isInteger(claims)&&claims>=0&&claims<=7;
+  const week=fresh.tables.weekly.reduce((latest,row)=>Math.max(latest,row.day),claimed?savedWeek:0);
   fresh.tables.weekly=fresh.tables.weekly.filter(row=>row.day===week).slice(0,5);
-  const claims=data.weekly?.claims;
-  fresh.weekly.week=week;
-  if(week&&data.weekly?.week===week&&Number.isInteger(claims)&&claims>=0&&claims<=7)fresh.weekly.claims=claims;
+  fresh.weekly={week,claims:claimed&&savedWeek===week?claims:0};
   for(const row of fresh.tables.weekly)fresh.weekly.claims|=weekFlags(row);
 }
 function recordScore(){
@@ -182,6 +196,7 @@ function restoreBook(data,owned){
   for(const id of owned)gear[id]=Math.max(1,gear[id]);
   return {gear,prey:list('prey',10,999999),links:list('links',weaponIds.length,1),marks:list('marks',3,999999)};
 }
+const entryKey=(field,id)=>field+':'+id;
 function readSave(){
   const fresh={best:0,deepest:0,nightBest:0,kills:0,time:0,wins:0,shards:0,owned:[0],starter:0,warden:0,muted:false,daily:null,badges:[]};
   fresh.quality='auto';fresh.hitStop=true;fresh.taught=false;fresh.guide='auto';
@@ -190,6 +205,7 @@ function readSave(){
   fresh.tables={normal:[],daily:[],endless:[],nightmare:[],weekly:[]};
   fresh.weekly={week:0,claims:0};
   fresh.book=restoreBook(null,fresh.owned);
+  fresh.unread=[];
   let raw;
   try{raw=localStorage.getItem(saveKey)}catch{persistent=false;return fresh}
   try{
@@ -200,6 +216,11 @@ function readSave(){
       if(Number.isInteger(data.nightBest)&&data.nightBest>0)fresh.nightBest=Math.min(10,data.nightBest);
       fresh.owned=starters.filter(id=>id===0||data.owned.includes(id));
       fresh.book=restoreBook(data.book,fresh.owned);
+      if(Array.isArray(data.unread)){
+        const known=new Set();
+        for(const [field,values] of Object.entries(fresh.book))values.forEach((value,id)=>{if(value)known.add(entryKey(field,id))});
+        fresh.unread=data.unread.filter(key=>known.delete(key));
+      }
       if(fresh.owned.includes(data.starter))fresh.starter=data.starter;
       if(data.warden===1)fresh.warden=1;
       fresh.muted=data.muted===true;
@@ -220,17 +241,26 @@ function readSave(){
   return fresh;
 }
 const meta=readSave();
-function save(){try{localStorage.setItem(saveKey,JSON.stringify(meta));persistent=true}catch{persistent=false}}
+let bookDirty=false;
+function save(){try{localStorage.setItem(saveKey,JSON.stringify(meta));persistent=true;bookDirty=false}catch{persistent=false}}
+function flushBook(){if(bookDirty)save()}
+function newEntry(field,id){
+  if(!meta.book[field][id])meta.unread.unshift(entryKey(field,id));
+}
 function discoverGear(id,level){
   if(meta.book.gear[id]>=level)return;
+  newEntry('gear',id);
   meta.book.gear[id]=level;save();
 }
 function studyEnemy(foe){
   const {prey,marks}=meta.book;
-  const first=!prey[foe.kind]||foe.curse!=null&&!marks[foe.curse];
+  const before=meta.unread.length;
+  newEntry('prey',foe.kind);
+  if(foe.curse!=null)newEntry('marks',foe.curse);
   prey[foe.kind]=Math.min(999999,prey[foe.kind]+1);
   if(foe.curse!=null)marks[foe.curse]=Math.min(999999,marks[foe.curse]+1);
-  if(first)save();
+  bookDirty=true;
+  if(meta.unread.length!==before)save();
 }
 let lean=false,slowFrames=0,compactBuffer=false,pressureFrames=0;
 function setQuality(level){
@@ -438,6 +468,7 @@ function rollRooms(){
 const halls=['','暮钟回廊','冷月墓园','黑羽甬道','裂石祭坛','铁律钟室','失落王庭','沉星长廊','朽木礼堂','烬火穹顶','永夜钟楼'];
 function enter(floor){
   backdrop=null;
+  run.lastSeal=null;
   player.orbit=null;run.contact=null;run.shuttle=null;
   const hall=(floor-1)%10+1,depth=Math.max(0,floor-10);
   run.realm=run.endless?realms[Math.floor((floor-1)/10)%realms.length]:null;
@@ -1091,7 +1122,10 @@ function strike(foe,power,force=80,bonusCrit=0){
   if(crit||foe.boss){impact(foe.boss?.05:.025);run.shake=Math.max(run.shake||0,foe.boss?10:3)}
   run.kills++;run.coins+=foe.kind===5?5:1;
   studyEnemy(foe);
-  if(foe.curse!=null)run.seals++;
+  if(foe.curse!=null){
+    run.seals++;
+    run.lastSeal={id:foe.curse,until:run.time+1.4};
+  }
   if(run.warden===1&&run.kills%15===0&&player.feathers<2){
     player.feathers++;burst(player.x,player.y,'#ffdc82',6);
   }
@@ -1277,13 +1311,27 @@ const bookTotal=chapters.reduce((total,[,,ids])=>total+ids.length,0);
 let volume=0,page=0,bookOrigin='ready';
 function collected([,field,ids]){return ids.filter(id=>meta.book[field][id]).length}
 function bookCount(){return chapters.reduce((count,section)=>count+collected(section),0)}
-function openBook(){bookOrigin=mode;setMode('codex')}
+function openBook(){bookOrigin=mode;setMode('codex');if(meta.unread.length)nextEntry()}
 function closeBook(){setMode(bookOrigin)}
 function turnBook(section,index=0){
-  volume=section;const size=chapters[volume][2].length;
+  volume=section;const [,field,ids]=chapters[section],size=ids.length;
   page=(index+size)%size;buttons=[];
+  const unread=meta.unread.indexOf(entryKey(field,ids[page]));
+  if(unread!==-1){meta.unread.splice(unread,1);save()}
 }
-function nextMissing(){
+function bookRow(direction){
+  const size=chapters[volume][2].length,rows=Math.ceil(size/5);
+  const row=Math.floor(page/5),next=(row+direction+rows)%rows;
+  const count=Math.min(5,size-row*5),target=Math.min(5,size-next*5);
+  turnBook(volume,next*5+clamp(Math.round(page%5+(target-count)/2),0,target-1));
+}
+function nextEntry(){
+  if(meta.unread.length){
+    for(const [section,[,field,ids]] of chapters.entries()){
+      const index=ids.findIndex(id=>entryKey(field,id)===meta.unread[0]);
+      if(index!==-1)return turnBook(section,index);
+    }
+  }
   for(let count=0;count<bookTotal;count++){
     const next=page+1<chapters[volume][2].length;
     turnBook(next?volume:(volume+1)%chapters.length,next?page+1:0);
@@ -1371,7 +1419,7 @@ function improve(id){
   player.build[id]++;
   if(weapon>=0&&!wasLinked&&linked(weapon)){
     const slot=weaponIds.indexOf(weapon);
-    if(!meta.book.links[slot]){meta.book.links[slot]=1;save()}
+    if(!meta.book.links[slot]){newEntry('links',slot);meta.book.links[slot]=1;save()}
     award('bond');
     run.resonance=weapon;run.resonanceUntil=run.time+2.1;
     burst(player.x,player.y,upgrades[weapon][3],16);
@@ -1416,8 +1464,8 @@ addEventListener('keydown',event=>{
     if(code==='Escape'||code==='KeyI')closeBook();
     else if(/^(Digit|Numpad)[1-5]$/.test(code))turnBook(Number(code.slice(-1))-1);
     else if(code==='ArrowLeft'||code==='ArrowRight')turnBook(volume,page+(code==='ArrowLeft'?-1:1));
-    else if(code==='ArrowUp'||code==='ArrowDown')turnBook(volume,page+(code==='ArrowUp'?-5:5));
-    else if(code==='Enter')nextMissing();
+    else if(code==='ArrowUp'||code==='ArrowDown')bookRow(code==='ArrowUp'?-1:1);
+    else if(code==='Enter')nextEntry();
     return;
   }
   if(['ready','records','summary'].includes(mode)&&code==='KeyY'){openTalents();return}
@@ -1500,11 +1548,13 @@ addEventListener('keydown',event=>{
 });
 addEventListener('keyup',event=>{keys.delete(event.code);held.delete(event.code)});
 function loseFocus(){
+  flushBook();
   last=null;held.clear();timing.sound=null;
   if(mode==='play')pause();
   else{silence('music');silence('fx')}
 }
 addEventListener('blur',loseFocus);
+addEventListener('pagehide',flushBook);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus()});
 addEventListener('resize',resize);
 window.visualViewport?.addEventListener('resize',resize);
@@ -2689,11 +2739,13 @@ function hud(){
   const returning=run.nightmare&&boss?.sweep%2===1;
   const heading=returning?'反向回摆':boss?boss.name:name;
   title(`${prefix} ${compact(run.floor)} 层 · ${heading}`,cx,centerY-12,run.floor>=100?20:24,returning?'#ffe194':run.nightmare?'#ffb2a3':'#ffe2a7');
-  const cleared=run.nightmare?`梦印 ${run.seals} 枚`:guiding()?(portrait?'向上走或点前进':'Enter 进入下一层'):'本层已清理';
+  const cleared=run.week?weekProgress():run.nightmare?`梦印 ${run.seals} 枚`:guiding()?(portrait?'向上走或点前进':'Enter 进入下一层'):'本层已清理';
   const status=run.open?cleared:boss?(boss.stage===2?'Ⅱ · ':'Ⅰ · ')+(armored(boss)?'钟甲减伤':'破绽强攻'):run.type==='boss'?'清理随从':`第 ${Math.max(1,run.wave)} / 3 波`;
   const warning=wallWarning(boss)?boss:run.nightmare?run.pendulum:null;
-  const message=warning?gapGuide(warning):run.pendulum?'弹墙 · 穿绿隙':status;
-  text(message,cx-57,centerY+16,portrait&&!warning?19:16,warning||run.pendulum?'#8bffda':boss?(armored(boss)?'#91dfff':'#ffb170'):'#d1cfe2');
+  const seal=run.lastSeal?.until>run.time?curses[run.lastSeal.id]:null;
+  const message=warning?gapGuide(warning):run.pendulum?'弹墙 · 穿绿隙':seal?`${seal[0]} · 印 +1`:status;
+  const tint=warning||run.pendulum?'#8bffda':seal?seal[1]:boss?(armored(boss)?'#91dfff':'#ffb170'):'#d1cfe2';
+  text(message,cx-57,centerY+16,portrait&&!warning?19:16,tint);
   icon('time',cx+21,centerY+17,.63);text(clock(run.time),cx+81,centerY+16,run.time>=600000?16:portrait?20:17,gold);
   if(boss){
     const top=centerY+58;
@@ -2761,6 +2813,7 @@ function dock(){
     button('无尽',cx+gap,row,span,tall,()=>setMode('endless'),false,'time',20);
     button('噩梦',cx+2*gap,row,span,tall,()=>setMode('nightmare'),false,'kill',20);
     button('图鉴',cx,row,span,tall,openBook,false,'record',20);
+    if(meta.unread.length)bookSpark(cx+span/2-9,row-tall/2+8);
     const base=portrait?bottom-27:bottom-25;
     const talentLabel=talentEntry();
     bevel(cx,base,portrait?315:435,37,13,'#080c20dd');
@@ -2894,7 +2947,8 @@ function paintReport(){
     }else diamond(posX,588,5,'#535374');
   }
   const place=run.place?`本地榜第 ${run.place} 名`:run.kills?'未入前五':'未上榜';
-  text(`${place}   ·   ${run.revived?'复活一次':'未复活'}   ·   新成就 ${run.earned.length}`,center,640,19,gold);
+  const special=run.nightmare?`梦印 ×${run.seals} · 加奖 +${run.bonus}`:`新成就 ${run.earned.length}`;
+  text(`${place}   ·   ${run.revived?'复活一次':'未复活'}   ·   ${special}`,center,640,19,gold);
   flourish(center,661,148);
   const dateLabel=run.week?`${run.contract.name} · ${run.week} 起 · 周奖 +${run.bonus}`:`${run.day?'每日种子':'巡夜日期'}   ${run.reportDay}`;
   text(run.audit?`${dateLabel}   ·   ${firstFall()}`:dateLabel,center,684,17,dim);
@@ -3110,13 +3164,19 @@ function bookIcon(field,entry,posX,posY){
   }else if(field==='prey')figure(id===7?8:id===8?10:id,posX,posY,2.06);
   else sealGlyph(id,posX,posY);
 }
+function bookSpark(posX,posY){
+  glow(posX,posY,17,'#ff98498f');diamond(posX,posY,9,'#431d38');
+  diamond(posX,posY,7,'#ffab56');diamond(posX,posY,3,'#fff6bf');
+}
 function bookPanel(){
   const center=room.cx,high=portrait?820:690,step=portrait?94:77,gap=portrait?100:110;
   const chapter=chapters[volume],[label,field,ids]=chapter,count=bookCount();
   const progress=`${label} ${collected(chapter)} / ${ids.length}   ·   总收录 ${count} / ${bookTotal}`;
   const top=modal('巡夜图鉴',progress,portrait?546:602,high),bottom=top+high;
-  chapters.forEach(([name],index)=>{
-    button(name,center+(index-2)*gap,top+(portrait?174:164),gap-8,portrait?72:56,()=>turnBook(index),index===volume,null,21);
+  chapters.forEach(([name,category,items],index)=>{
+    const posX=center+(index-2)*gap,posY=top+(portrait?174:164);
+    button(name,posX,posY,gap-8,portrait?72:56,()=>turnBook(index),index===volume,null,21);
+    if(items.some(item=>meta.unread.includes(entryKey(category,item))))bookSpark(posX+gap/2-14,posY-(portrait?27:19));
   });
   const rows=Math.ceil(ids.length/5),middle=top+(portrait?361:316);
   ids.forEach((id,index)=>{
@@ -3127,6 +3187,7 @@ function bookPanel(){
     panel(posX,posY,gap-9,step-8,chosen?'#48374d':entry.value?'#232540':'#19192b',tint,chosen);
     if(entry.value)glow(posX,posY,37,entry.color+'47');
     bookIcon(field,entry,posX,posY);
+    if(meta.unread.includes(entryKey(field,id)))bookSpark(posX+gap/2-14,posY-step/2+14);
     if(chosen)for(const sign of [-1,1])diamond(posX+sign*(gap/2-8),posY,5,gold);
     zone(posX-gap/2+4,posY-step/2+4,gap-8,step-8,()=>turnBook(volume,index));
   });
@@ -3139,7 +3200,9 @@ function bookPanel(){
   text(entry.value?entry.tip:unlock,center,posY+(portrait?48:40),18,dim);
   const back={ready:'返回主页',summary:'返回结算',records:'返回档案'};
   button(back[bookOrigin],center-124,bottom-58,215,portrait?78:66,closeBook);
-  button(count===bookTotal?'已全部收录':'下一未收录',center+117,bottom-58,231,portrait?78:66,count===bookTotal?null:nextMissing,count!==bookTotal,null,21);
+  const remaining=meta.unread.length,complete=!remaining&&count===bookTotal;
+  const nextLabel=remaining?`查看新录 · ${remaining}`:complete?'已全部收录':'下一未收录';
+  button(nextLabel,center+117,bottom-58,231,portrait?78:66,complete?null:nextEntry,!complete,null,21);
 }
 function weeklyPanel(){
   const center=room.cx,high=portrait?786:682,week=previewWeek,pact=contractFor(week);
@@ -3248,7 +3311,7 @@ function menu(){
   const shortScreen=!portrait&&scale<.7;
   const center=room.cx,high=mode==='summary'?(portrait?800:shortScreen?710:666):mode==='pause'?(portrait?816:674):portrait?706:592;
   const floorLabel=run.week?`周常 ${run.contract.name} · ${run.floor} 层`:run.day?`每日 ${run.day} · ${run.floor} 层`:run.realm?`无尽 · ${run.realm.name} ${compact(run.floor)} 层`:`${run.nightmare?'噩梦':'第'} ${run.floor} 层`;
-  const progress=run.recovery<100?`战斗回复 ${run.recovery}%`:`Lv.${compact(player.level)}`;
+  const progress=run.week?weekProgress():run.recovery<100?`战斗回复 ${run.recovery}%`:`Lv.${compact(player.level)}`;
   const equipped=run.sigil===null?'':`  ·  ${paths[run.sigil].nodes[2][0]}${run.savedByLight?'已用':''}`;
   const headings={arsenal:'起始武器',records:'巡夜档案',pause:'巡夜暂停',dead:'命悬一线',summary:run.endless?'无尽归来':run.won?'钟楼破晓':'巡夜结算'};
   if(run.nightmare)headings.summary=run.won?'噩梦初醒':'噩梦结算';
@@ -3322,11 +3385,14 @@ function menu(){
       button('本地榜',center+167,bottom-57,144,64,openScores,false,'record',21);
     }else{
       const badgeY=bottom-(portrait||shortScreen?300:267);
+      const badgeHeight=portrait?62:48;
       if(run.earned.length){
         const first=medals.find(([id])=>id===run.earned[0])[1];
-        const label=run.earned.length>1?`${first} 等 ${run.earned.length} 枚`:first;
-        button('新成就 · '+label,center,badgeY,410,portrait?58:48,()=>setMode('medals'),false,'medal',19);
-      }else text(`${wardens[run.warden].name}  ·  ${upgrades[run.starter][0]}起手   ·   ${run.revived?'已复活':'未复活'}`,center,badgeY,20,gold);
+        button(run.earned.length>1?`新成就 ×${run.earned.length}`:first,center-122,badgeY,206,badgeHeight,()=>setMode('medals'),false,'medal',19);
+      }else text(`${wardens[run.warden].name} · ${run.revived?'已复活':'未复活'}`,center-119,badgeY,19,gold);
+      const bookLabel=meta.unread.length?`图鉴新录 · ${meta.unread.length}`:`图鉴 ${bookCount()}/${bookTotal}`;
+      button(bookLabel,center+113,badgeY,231,badgeHeight,openBook,false,'record',19);
+      if(meta.unread.length)bookSpark(center+217,badgeY-badgeHeight/2+9);
       const rewardY=bottom-(portrait||shortScreen?219:200),rewardHeight=portrait?80:shortScreen?82:57;
       button(talentEntry(),center-143,rewardY,164,rewardHeight,openTalents,false,'shard',21);
       button(run.doubled?'双倍已领取':run.bonus?`基础翻倍 · 再得 ${run.reward}`:run.reward?'模拟激励 · 双倍夜晶':'击败敌人获得夜晶',center+88,rewardY,266,rewardHeight,run.doubled||!run.reward?null:doubleReward,false,null,21);
