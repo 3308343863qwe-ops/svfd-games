@@ -1,0 +1,2897 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>夜幕防线 · 战术指挥台</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --panel: rgba(14, 20, 31, 0.88);
+      --panel-strong: #111a29;
+      --panel-soft: #0c1420;
+      --line: rgba(123, 158, 187, 0.18);
+      --line-strong: rgba(136, 188, 222, 0.36);
+      --text: #e6f0f7;
+      --muted: #7f95a4;
+      --cyan: #57d5ee;
+      --cyan-soft: #1f869a;
+      --amber: #ffc45f;
+      --coral: #ff816d;
+      --violet: #9a8cff;
+      --green: #80dfad;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
+      --sans: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% -10%, rgba(34, 101, 135, 0.24), transparent 34%),
+        radial-gradient(circle at 88% 18%, rgba(80, 47, 119, 0.16), transparent 28%),
+        linear-gradient(145deg, #070a10 0%, #0a111b 48%, #080c15 100%);
+      font-family: var(--sans);
+      letter-spacing: 0.01em;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      position: fixed;
+      z-index: -2;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+    }
+
+    body::before {
+      opacity: 0.32;
+      background-image:
+        linear-gradient(rgba(125, 168, 190, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125, 168, 190, 0.035) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+
+    body::after {
+      z-index: -1;
+      opacity: 0.45;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(113, 233, 247, 0.8) 0 1px, transparent 2px),
+        radial-gradient(circle at 68% 8%, rgba(255, 255, 255, 0.75) 0 1px, transparent 2px),
+        radial-gradient(circle at 88% 46%, rgba(255, 215, 129, 0.66) 0 1px, transparent 2px),
+        radial-gradient(circle at 39% 21%, rgba(255, 255, 255, 0.55) 0 1px, transparent 2px);
+      background-size: 230px 200px, 310px 260px, 370px 320px, 410px 280px;
+    }
+
+    button { font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    button:active:not(:disabled) { filter: brightness(1.2); }
+    button:disabled { cursor: default; }
+    [hidden] { display: none !important; }
+
+    .app {
+      width: min(1500px, calc(100% - 36px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 14px 0;
+    }
+
+    .topbar {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) auto auto auto;
+      gap: 16px;
+      align-items: center;
+      min-height: 70px;
+      padding: 0 20px 0 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(110deg, rgba(15, 24, 37, 0.95), rgba(11, 17, 28, 0.9));
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .insignia { width: 41px; height: 41px; color: #ffda88; filter: drop-shadow(0 0 8px #e5ae5a55); }
+    .harbor { position: absolute; left: 6%; top: 0; width: min(36%, 460px); height: 100%; mask-image: linear-gradient(90deg,transparent,black 35% 68%,transparent); z-index: -1; }
+    .symbol { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+
+    .brand h1 {
+      margin: 0;
+      font: 900 23px/1.25 'Noto Serif CJK SC', 'Songti SC', serif;
+      color: #fff1d0;
+      letter-spacing: 0.14em;
+      text-shadow: 0 1px 6px #030916;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: #a5bdcc;
+      font: 9px var(--mono);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .phase {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border: 1px solid rgba(255, 196, 95, 0.2);
+      border-radius: 9px;
+      background: rgba(255, 196, 95, 0.06);
+    }
+
+    .phase .symbol { color: var(--amber); width: 16px; }
+    .phase strong { color: var(--amber); font-size: 13px; letter-spacing: 0.08em; }
+
+    .resource-strip {
+      display: flex;
+      gap: 8px;
+    }
+
+    .resource {
+      display: grid;
+      grid-template-columns: 20px auto;
+      gap: 7px;
+      align-items: center;
+      min-width: 84px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(8, 14, 23, 0.54);
+    }
+
+    .resource-icon {
+      display: grid;
+      width: 19px;
+      height: 19px;
+      place-items: center;
+      border-radius: 6px;
+      color: var(--cyan);
+      background: rgba(87, 213, 238, 0.11);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .resource.cp-resource .resource-icon, .cp-resource b { color: var(--amber); }
+    .resource.cp-resource .resource-icon { background: #ffc45f1c; }
+    .resource.ap-resource .resource-icon { color: var(--green); background: rgba(128, 223, 173, 0.11); }
+    .resource.ap-resource b { color: var(--green); }
+    .resource small { display: block; color: var(--muted); font-size: 9px; line-height: 1; }
+    .resource b { display: block; margin-top: 4px; font-family: var(--mono); font-size: 13px; }
+    .commands { display: flex; gap: 6px; }
+    .commands button, #closeCommand { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 40px; min-height: 40px; border: 1px solid #41576b; background: #101f30e6; color: #d2e1ee; border-radius: 8px; cursor: pointer; font-size: 12px; padding: 0 10px; }
+    .commands button:hover, .commands button:focus-visible, .commands #speedBtn.fast { border-color: var(--cyan); color: var(--cyan); }
+    .commands b { font: 700 15px var(--mono); }
+    .map-name, #rosterBtn, .pile-totals { display: none; }
+    .night-track { display: flex; align-items: center; gap: 12px; margin: 0 20px 0 auto; }
+    .night-track span { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #879cac; }
+    .night-track span + span::before { content: ''; width: clamp(12px, 2vw, 32px); height: 1px; margin-right: 5px; background: #365060; }
+    .night-track b { padding: 4px; border: 1px solid #365060; border-radius: 6px; font: 700 12px var(--mono); }
+    .night-track .cleared { color: var(--green); }
+    .night-track .current { color: var(--amber); font-weight: 700; }
+    .night-track .current b { color: #171a24; background: var(--amber); border-color: var(--amber); box-shadow: 0 0 16px #ffc45f36; }
+    @media (max-width: 1310px), (max-height: 540px) { .night-track { display: none; } }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 220px minmax(620px, 1fr) 236px;
+      gap: 14px;
+      align-items: start;
+      margin-top: 14px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(15, 24, 37, 0.92), rgba(9, 15, 25, 0.89));
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+    }
+
+    .sidebar, .rightbar { display: grid; align-self: stretch; gap: 10px; line-height: 1.4; }
+
+    .panel-block { padding: 12px 14px; }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .block-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 5px 0 8px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+
+    .block-title span:last-child { color: var(--muted); font-family: var(--mono); font-size: 10px; }
+
+    .mission {
+      position: relative;
+      overflow: hidden;
+      min-height: 145px;
+      padding: 14px;
+      border: 1px solid rgba(87, 213, 238, 0.2);
+      border-radius: 10px;
+      background: linear-gradient(155deg, rgba(25, 74, 87, 0.34), rgba(11, 23, 34, 0.4));
+    }
+
+    .mission svg { position: absolute; width: 100%; height: 70px; top: 0; left: 0; mask-image: linear-gradient(black 50%, transparent); }
+    .mission h2 { text-shadow: 0 2px 6px #030916; }
+
+    .mission h2 { position: relative; z-index: 1; margin: 10px 0 5px; font-size: 17px; letter-spacing: 0.08em; }
+    .mission p { position: relative; z-index: 1; margin: 0; max-width: 150px; color: #a8bdc8; font-size: 11px; line-height: 1.75; }
+
+    .meter { margin-top: 10px; }
+    .meter-row { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; }
+    .meter-row b { color: var(--text); font-family: var(--mono); font-weight: 600; }
+    .meter-track { height: 5px; margin-top: 7px; overflow: hidden; border-radius: 99px; background: #1c2631; }
+    .meter-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), #8ee7f5); box-shadow: 0 0 14px rgba(87, 213, 238, 0.55); }
+    .meter-fill.warning { background: linear-gradient(90deg, var(--amber), var(--coral)); box-shadow: 0 0 14px rgba(255, 129, 109, 0.44); }
+
+    .squad-list { display: grid; gap: 9px; }
+    .squad-unit { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; padding: 8px; border: 1px solid transparent; border-radius: 9px; background: rgba(8, 13, 21, 0.48); }
+    .squad-unit.active { border-color: rgba(87, 213, 238, 0.25); background: rgba(87, 213, 238, 0.06); }
+    .unit-avatar { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgba(87, 213, 238, 0.35); border-radius: 8px; color: var(--cyan); background: #122330; font-size: 13px; }
+    .squad-unit:nth-child(2) .unit-avatar { color: var(--amber); border-color: rgba(255, 196, 95, 0.35); background: #2d2414; }
+    .squad-unit:nth-child(3) .unit-avatar { color: var(--violet); border-color: rgba(154, 140, 255, 0.35); background: #201c38; }
+    .squad-unit b { display: block; font-size: 11px; font-weight: 600; }
+    .squad-unit small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .hp { align-self: end; width: 43px; height: 4px; margin-bottom: 4px; border-radius: 99px; background: #27313b; }
+    .hp span { display: block; width: 82%; height: 100%; border-radius: inherit; background: var(--green); }
+    .squad-unit:nth-child(2) .hp span { width: 64%; background: var(--amber); }
+    .squad-unit:nth-child(3) .hp span { width: 47%; background: var(--coral); }
+
+    .unit-roster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .unit-card { display: grid; grid-template-columns: 25px 1fr; gap: 4px; align-items: center; min-width: 0; padding: 7px 4px; border: 1px solid rgba(127, 149, 164, 0.16); border-radius: 8px; color: var(--text); background: rgba(8, 13, 21, 0.52); cursor: pointer; text-align: left; transition: 150ms ease; }
+    .unit-card:hover, .unit-card:focus-visible, .unit-card.active { border-color: rgba(87, 213, 238, 0.62); background: rgba(87, 213, 238, 0.1); box-shadow: 0 0 14px rgba(87, 213, 238, 0.1); outline: none; }
+    .unit-card-icon { display: grid; width: 25px; height: 25px; place-items: center; border: 1px solid currentColor; border-radius: 7px; font-size: 10px; font-weight: 800; }
+    .unit-card-name { display: block; overflow: hidden; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .unit-card-meta { display: block; margin-top: 3px; color: #99afbe; font: 9px/1.35 var(--mono); letter-spacing: 0; white-space: nowrap; }
+    .unit-card[data-unit="archer"] { color: var(--cyan); }
+    .unit-card[data-unit="gunner"] { color: var(--amber); }
+    .unit-card[data-unit="mage"] { color: var(--violet); }
+    .unit-card[data-unit="healer"] { color: var(--green); }
+    .unit-card[data-unit="heavy"] { color: #d7dfe6; }
+    .unit-card[data-unit="cavalry"] { color: var(--coral); }
+    .deploy-btn { width: 100%; margin-top: 9px; padding: 8px 9px; border: 1px solid rgba(255, 196, 95, 0.35); border-radius: 8px; color: var(--amber); background: rgba(255, 196, 95, 0.07); cursor: pointer; font-size: 10px; letter-spacing: 0.08em; transition: 150ms ease; }
+    .deploy-btn:hover, .deploy-btn:focus-visible, .deploy-btn.active { border-color: var(--amber); background: rgba(255, 196, 95, 0.15); outline: none; }
+
+    .rule-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .rule-list li { display: grid; grid-template-columns: 19px 1fr; gap: 8px; align-items: start; color: #a5b6c2; font-size: 10px; line-height: 1.55; }
+    .rule-list i { display: grid; width: 19px; height: 19px; place-items: center; border: 1px solid rgba(127, 149, 164, 0.22); border-radius: 5px; color: var(--muted); font-family: var(--mono); font-size: 9px; font-style: normal; }
+
+    .battlefield {
+      min-width: 0;
+      padding: 15px;
+    }
+
+    .battle-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; padding: 2px 4px 14px; }
+    .battle-head h2 { margin: 4px 0 0; font-size: 21px; letter-spacing: 0.08em; }
+    .battle-head p { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+    .head-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn, .turn-btn { border: 1px solid var(--line-strong); border-radius: 8px; color: #b9d8e5; background: rgba(13, 27, 38, 0.72); cursor: pointer; transition: 160ms ease; }
+    .icon-btn { display: grid; width: 34px; height: 34px; place-items: center; font-size: 13px; }
+    .icon-btn:hover, .icon-btn:focus-visible { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 16px rgba(87, 213, 238, 0.14); }
+    .turn-btn { display: flex; align-items: center; gap: 8px; padding: 9px 13px; color: #061019; background: var(--cyan); border-color: var(--cyan); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; }
+    .turn-btn:hover, .turn-btn:focus-visible { background: #8ce9f7; box-shadow: 0 0 20px rgba(87, 213, 238, 0.25); }
+
+    .board-wrap { position: relative; padding: 13px; border: 1px solid rgba(97, 145, 165, 0.24); border-radius: 11px; background: linear-gradient(135deg, rgba(8, 16, 25, 0.96), rgba(12, 26, 34, 0.92)); box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.32); }
+    .board-wrap::before { position: absolute; inset: 7px; border: 1px solid rgba(87, 213, 238, 0.07); border-radius: 8px; pointer-events: none; content: ""; }
+    .board-meta { display: flex; justify-content: space-between; align-items: center; margin: 0 2px 10px; color: var(--muted); font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .board-meta b { color: var(--amber); font-weight: 600; }
+    .board { position: relative; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(7, minmax(58px, 1fr)); gap: 4px; min-height: 436px; }
+    .unit-canvas { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .cell { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; min-width: 0; border: 1px solid rgba(106, 145, 158, 0.12); border-radius: 5px; background: #16262d; cursor: crosshair; transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease; }
+    .cell::after { position: absolute; inset: 0; opacity: 0.42; pointer-events: none; content: ""; background-image: linear-gradient(135deg, rgba(255,255,255,0.06) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.035) 50%, rgba(255,255,255,0.035) 75%, transparent 75%); background-size: 14px 14px; }
+    .cell:hover { z-index: 2; border-color: rgba(87, 213, 238, 0.84); transform: translateY(-1px); box-shadow: 0 0 18px rgba(87, 213, 238, 0.16); }
+    .cell.selected { border-color: var(--cyan); box-shadow: inset 0 0 0 1px rgba(87, 213, 238, 0.5), 0 0 18px rgba(87, 213, 238, 0.18); }
+    .cell.move-range { border-color: #57d5eeb3; box-shadow: inset 0 0 0 60px #39c8ed26; }
+    .cell.attack-range { border-color: #ffdc87; box-shadow: inset 0 0 0 1px var(--amber), inset 0 0 18px #edab3344, 0 0 8px #ffc45f33; }
+    .cell.deploy-range { border-color: #80dfadb3; box-shadow: inset 0 0 0 60px #80dfad24; }
+    .cell:is(.move-range,.attack-range,.deploy-range,.card-target):hover { border-color: white; }
+    .cell.has-actor .terrain-mark { display: none; }
+    .cell.selected-unit-cell { border-color: var(--cyan); box-shadow: inset 0 0 0 1px rgba(87, 213, 238, 0.8), 0 0 18px rgba(87, 213, 238, 0.2); }
+    .cell > .unit.ally, .cell > .unit.ally + .unit-label { display: none; }
+    .cell > .unit.enemy, .cell > .unit.enemy + .unit-label { display: none; }
+    .cell.road { background: #182b31; }
+    .cell.road::after { opacity: 0.18; background-image: repeating-linear-gradient(90deg, transparent 0 12px, rgba(105, 160, 171, 0.2) 13px 14px); background-size: auto; }
+    .cell.wall { background: linear-gradient(155deg, #404c55, #242d37); }
+    .cell.wall::after { opacity: .7; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='22'%3E%3Cpath d='M0 0h34M0 11h34M0 1v10M17 11v11' stroke='%2318222d' stroke-width='2'/%3E%3Cpath d='M2 2h30M0 13h15m4 0h15' stroke='%23596874'/%3E%3C/svg%3E"); }
+    .cell.water { background: #12343c; }
+    .cell.water::after { opacity: .55; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='18'%3E%3Cpath d='M0 4q4-4 8 0t8 0 8 0 8 0M8 13q4-4 8 0t8 0' fill='none' stroke='%23377e8d'/%3E%3C/svg%3E"); }
+    .cell.shadow { background: #16152b; }
+    .cell.shadow::after { opacity: 0.5; background-image: radial-gradient(circle at 35% 30%, rgba(154, 140, 255, 0.24) 0 1px, transparent 2px), radial-gradient(circle at 70% 60%, rgba(154, 140, 255, 0.2) 0 1px, transparent 2px); background-size: 17px 19px, 24px 27px; }
+    .cell.ruin { background: #282b2f; }
+    .cell.ruin::after { opacity: 0.52; background-image: linear-gradient(55deg, transparent 44%, rgba(255, 196, 95, 0.16) 45% 52%, transparent 53%); background-size: 22px 22px; }
+    .cell.rift { background: radial-gradient(circle, rgba(255, 76, 119, 0.3), transparent 48%), #291925; box-shadow: inset 0 0 22px rgba(255, 76, 119, 0.2); }
+    .cell.rift::after { opacity: .78; background: linear-gradient(#f36d89, #ffb196 47%, #f95d82); clip-path: polygon(58% 4%, 50% 37%, 65% 29%, 45% 69%, 53% 62%, 32% 97%, 39% 68%, 30% 77%, 49% 45%, 35% 53%); }
+    .terrain-mark { position: absolute; right: 5px; bottom: 4px; color: rgba(183, 215, 224, 0.38); font-size: 9px; font-weight: 700; }
+    .cell.rift .terrain-mark { color: rgba(255, 129, 109, 0.7); }
+
+    .unit { position: relative; z-index: 1; display: grid; width: 33px; height: 33px; place-items: center; border: 1px solid currentColor; border-radius: 9px; box-shadow: 0 0 16px currentColor; font-size: 12px; font-weight: 900; }
+    .unit::before { position: absolute; top: -5px; left: 3px; width: 7px; height: 3px; border-radius: 3px; background: currentColor; box-shadow: 10px 0 currentColor; content: ""; }
+    .unit.ally { color: var(--cyan); background: rgba(21, 83, 98, 0.87); }
+    .unit.ally.amber { color: var(--amber); background: rgba(95, 67, 27, 0.9); }
+    .unit.enemy { color: var(--coral); background: rgba(81, 29, 39, 0.9); }
+    .unit.enemy.violet { color: var(--violet); background: rgba(49, 37, 85, 0.9); }
+    .unit.facility { position: absolute; color: var(--green); background: #134937; border-radius: 5px; width: auto; height: min(30px, 100% - 17px); aspect-ratio: 1; margin-bottom: 13px; box-shadow: 0 0 14px #80dfad55; }
+    .unit.facility::before { display: none; }
+    .unit.facility .symbol { width: 76%; height: 76%; }
+    .unit-label { position: absolute; z-index: 2; bottom: 3px; left: 50%; padding: 1px 4px; border-radius: 3px; color: rgba(225, 240, 244, 0.84); background: rgba(5, 9, 14, 0.75); font-size: 8px; line-height: 1.2; white-space: nowrap; transform: translateX(-50%); }
+    .threat-line { position: absolute; z-index: 0; top: 0; bottom: 0; left: 32%; width: 1px; background: linear-gradient(to bottom, transparent, rgba(255, 129, 109, 0.46), transparent); box-shadow: 0 0 14px rgba(255, 129, 109, 0.3); }
+    .spawn-tag { position: absolute; z-index: 2; top: 4px; left: 4px; color: rgba(255, 129, 109, 0.8); font-family: var(--mono); font-size: 8px; }
+
+    .board-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: 10px; padding: 0 2px; color: var(--muted); font-size: 10px; }
+    .board-legend { display: flex; gap: 11px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 2px; background: var(--cyan); box-shadow: 0 0 7px var(--cyan); }
+    .legend-dot.enemy { background: var(--coral); box-shadow: 0 0 7px var(--coral); }
+    .legend-dot.rift { background: #ff4c77; box-shadow: 0 0 7px #ff4c77; }
+    .selected-readout { color: #bcd3dc; font-size: 11px; }
+    .cell.card-target { border-color: #ffce79; box-shadow: inset 0 0 0 1px #ffcc7566, inset 0 0 22px #ffb15829; }
+    .cell.card-preview { border-color: #fff2c2; background-color: #6e5231; box-shadow: inset 0 0 16px #ffd16988; }
+    .cell.card-source { border-color: var(--cyan); box-shadow: inset 0 0 0 2px var(--cyan); }
+    .cell.illuminated { background-image: radial-gradient(ellipse, #ffdd8270, #ffcc5620); }
+    .cell[data-status]::before { content: attr(data-status); position: absolute; z-index: 3; top: 2px; right: 2px; font-size: 10px; font-weight: 800; border-radius: 3px; padding: 1px 3px; background: #0b1e2a; color: #a6eeff; }
+    .cell[data-status="鼓舞"]::before { color: #ffd184; }
+    .cell[data-status="冻结"] { background-color: #235980; box-shadow: inset 0 0 22px #8ae6ff77; }
+    .wall-status { display: flex; gap: 6px; align-items: center; color: var(--green); }
+    .wall-status .symbol { width: 15px; height: 15px; }
+
+    .wave-card { padding: 12px 14px; }
+    .wave-card.current { border-color: rgba(255, 196, 95, 0.28); background: linear-gradient(145deg, rgba(52, 39, 22, 0.58), rgba(15, 22, 31, 0.9)); }
+    .wave-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wave-no { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid rgba(255, 196, 95, 0.35); border-radius: 8px; color: var(--amber); font-family: var(--mono); font-size: 11px; }
+    .wave-head b { flex: 1; font-size: 11px; }
+    .wave-head span { color: var(--muted); font-family: var(--mono); font-size: 9px; }
+    .wave-card p { margin: 8px 0 0; color: #9dafb9; font-size: 10px; line-height: 1.55; }
+    .enemy-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .tag { padding: 3px 6px; border: 1px solid rgba(127, 149, 164, 0.2); border-radius: 4px; color: var(--muted); font-size: 9px; }
+    .tag.hot { color: var(--coral); border-color: rgba(255, 129, 109, 0.27); background: rgba(255, 129, 109, 0.05); }
+    .tag.safe { color: var(--green); border-color: rgba(128, 223, 173, 0.23); background: rgba(128, 223, 173, 0.05); }
+    .enemy-index { display: grid; gap: 3px; }
+    .enemy-entry { display: grid; grid-template-columns: 4.2em 1fr 2ch 4em; gap: 7px; align-items: center; min-height: 21px; font-size: 11px; }
+    .enemy-entry b { color: #ffc3b8; white-space: nowrap; }
+    .enemy-entry i { height: 4px; border-radius: 3px; background: linear-gradient(90deg, var(--coral) var(--health), #273748 var(--health)); }
+    .enemy-entry strong { font: 700 12px var(--mono); text-align: right; }
+    .enemy-entry span { color: #98cad6; text-align: right; }
+    .enemy-entry.down { opacity: .48; }
+    .enemy-entry.down b { text-decoration: line-through; }
+    .enemy-entry.acting { background: #ff816d26; }
+    .enemy-ai-note { margin: 8px 0 0; color: #9dafb9; font-size: 10px; line-height: 1.55; }
+    .enemy-ai-note b { color: var(--amber); font-weight: 600; }
+
+    .hand-area { margin-top: 14px; padding: 12px 16px 16px; }
+    .hand-head, .hand-tools, .hand-stats, .hand-pages { display: flex; align-items: center; gap: 12px; }
+    .hand-head { margin-bottom: 12px; }
+    .hand-head h2 { margin: 0; font-size: 15px; letter-spacing: 0.09em; }
+    .hand-head h2 span { color: var(--cyan); font: 700 14px var(--mono); }
+    .hand-head p { margin: 0; color: #9db3bf; font-size: 11px; }
+    .hand-tools { margin-left: auto; }
+    .hand-stats { gap: 6px; color: #b1c9d4; font-size: 11px; }
+    .hand-stats strong { color: var(--green); font: 700 13px var(--mono); margin-right: 8px; }
+    .hand-stats #cpText { color: var(--amber); }
+    .hand-pages { gap: 6px; font: 11px var(--mono); color: #aed2db; }
+    .hand-pages[hidden], .hand-head [hidden] { display: none; }
+    .deck-btn { border: 1px solid var(--line-strong); border-radius: 6px; color: #bed9e0; background: #11212e; padding: 5px 10px; font-size: 11px; cursor: pointer; min-height: 28px; }
+    .deck-btn:disabled { opacity: 0.4; cursor: default; }
+    .deck-btn:enabled:hover, .deck-btn[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+    .card-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 92px; gap: 16px; align-items: center; }
+    .pile { --trim: #80dfeb; position: relative; display: grid; justify-items: center; align-content: center; gap: 7px; height: 146px; margin: 0 4px; border-radius: 7px; border: 1px solid #548d9a; color: var(--trim); background: repeating-linear-gradient(45deg, #71cddd09 0 1px, transparent 1px 5px), radial-gradient(ellipse, #184657, #0c1f2e); box-shadow: 2px 2px #0b131e, 3px 3px #47717f, 5px 5px #0b131e, 6px 6px #315462; }
+    .pile::before { content: ''; position: absolute; inset: 4px; border: 1px solid currentColor; border-radius: 4px; opacity: .38; }
+    .pile svg { width: 42px; height: 42px; }
+    .pile b { color: var(--text); font: 700 23px var(--mono); }
+    .pile span { font-size: 11px; letter-spacing: .08em; }
+    .pile.spent { --trim: #b1adbd; border-color: #6c6a7a; background: repeating-linear-gradient(-45deg, #e6dcf009 0 1px, transparent 1px 5px), radial-gradient(ellipse, #2a2a3b, #151b27); box-shadow: 2px 2px #0b131e, 3px 3px #514f61; }
+    .hand { --slots: 5; display: grid; grid-template-columns: repeat(var(--slots), minmax(0, 1fr)); gap: 12px; min-height: 162px; }
+    .hand:empty::after { content: '暂无手牌 · 下回合补 2 张'; grid-column: 1 / -1; place-self: center; font-size: 13px; color: var(--muted); }
+    .card {
+      position: relative; display: flex; flex-direction: column; align-items: center; overflow: hidden;
+      min-width: 0; min-height: 162px; padding: 0 0 10px; cursor: pointer; isolation: isolate;
+      border: 1px solid #b69965; border-radius: 8px; color: #352819;
+      background: radial-gradient(ellipse at 40% 50%, #ffefd1, transparent 80%), linear-gradient(115deg, #d2b27c, #f1deaf 54%, #dbbc87);
+      box-shadow: inset 0 0 14px #8c511c55, 0 3px 0 #604727, 0 6px 10px #0008;
+      transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+    }
+    .card::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .32; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23876032' filter='url(%23paper)' opacity='.9' d='M0 0h140v140H0z'/%3E%3C/svg%3E"); }
+    .card::after { content: ''; position: absolute; inset: 4px; pointer-events: none; border: 1px solid #79572977; border-radius: 4px; box-shadow: inset 0 0 0 1px #ffedbb45; }
+    .card:hover, .card:focus-visible { transform: translateY(-4px); outline: 2px solid #ffe0aa; outline-offset: 1px; }
+    .card.selected-card { transform: translateY(-5px); box-shadow: 0 0 0 2px var(--cyan), 0 0 22px #57d5ee66; outline: none; }
+    .card[aria-disabled="true"] { cursor: not-allowed; filter: grayscale(.78) brightness(.63); transform: none; }
+    .card-art { width: 100%; height: 80px; display: block; border-bottom: 2px solid #775326; background: linear-gradient(var(--sky), #ffe7b1); color: var(--ink); }
+    .cost, .card-key { position: absolute; z-index: 2; top: 9px; border-radius: 4px; font: 700 12px/21px var(--mono); background: #0c1a25ed; }
+    .cost { left: 9px; padding: 0 7px; border: 1px solid #b6d6b5; color: #aaf6cb; }
+    .cost.cp { border-color: #f3cb80; color: #ffd086; }
+    .card-key { right: 9px; width: 21px; color: #ffedc9; border: 1px solid #eddbacaa; }
+    .card-name { display: flex; align-items: center; justify-content: center; gap: 8px; width: 92%; margin: 7px 0 4px; font: 900 18px/1.3 'Noto Serif CJK SC', 'Songti SC', serif; letter-spacing: .12em; white-space: nowrap; }
+    .card-name::before, .card-name::after { content: ''; width: 23%; height: 5px; background: currentColor; opacity: .62; clip-path: polygon(0 44%, 86% 38%, 93% 0, 100% 50%, 93% 100%, 86% 62%, 0 56%); }
+    .card-name::after { transform: rotate(180deg); }
+    .card-desc { padding: 0 12px; max-width: 210px; font-size: 12px; line-height: 1.45; text-wrap: balance; }
+
+    .toast { position: absolute; right: 10px; bottom: 2px; z-index: 6; width: max-content; max-width: 98%; padding: 3px 10px; border: 1px solid #57d5ee66; border-radius: 7px; color: #e6f8ff; background: #0b2130; text-align: center; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 140ms ease; }
+    .toast.show { opacity: 1; }
+    .board-wrap:has(.toast.show) .selected-readout { visibility: hidden; }
+
+    @media (min-width: 861px) and (min-height: 541px) {
+      .app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; height: min(100svh, 1080px); min-height: 0; padding-block: 8px; }
+      .battlefield { align-self: stretch; display: flex; flex-direction: column; padding: 12px; }
+      .battle-head { align-items: center; padding-bottom: 10px; }
+      .board-wrap { flex: 1; display: flex; flex-direction: column; padding-block: 9px; }
+      .board-meta { font-size: 11px; }
+      .board { flex: 1; min-height: 286px; grid-template-rows: repeat(7, minmax(0, 1fr)); }
+      .build-button, .turn-btn { min-height: 40px; font-size: 13px; }
+      .deploy-btn, .rule-list li, .wave-card p, .enemy-ai-note, .build-entry small { font-size: 11px; }
+      .build-entry, .selected-readout { font-size: 12px; }
+      .tag, .resource small { font-size: 10px; }
+    }
+
+    @media (min-width: 861px) and (min-height: 541px) and (max-height: 999px) {
+      .topbar { min-height: 56px; }
+      .layout, .hand-area { margin-top: 8px; }
+      .sidebar section:last-child, .rightbar section:nth-child(2), .battle-head p { display: none; }
+      .battlefield { padding: 8px; }
+      .battle-head { padding: 0 2px 8px; }
+      .battle-head h2 { font-size: 18px; margin: 0; }
+      .board-wrap { padding: 9px; }
+      .board-meta { margin-bottom: 6px; }
+      .board-footer { margin-top: 6px; }
+      .hand-area { padding-block: 8px 12px; }
+      .hand-head { margin-bottom: 8px; }
+      .hand, .card { min-height: 146px; }
+      .card-art { height: 66px; }
+      .card-desc { padding-inline: 9px; }
+      .battlefield .guide { margin-top: 6px; padding-block: 4px; }
+      .battlefield .guide > div { font-size: 11px; }
+    }
+
+    @media (min-width: 861px) and (min-height: 541px) and (max-height: 780px) {
+      .sidebar .panel-block { padding-block: 8px; }
+      .mission { min-height: 0; padding-block: 9px; }
+      .mission h2 { margin-top: 5px; }
+      .board { min-height: 266px; gap: 3px; }
+      .board-wrap { padding-block: 5px; }
+      .hand-area { padding-block: 5px 9px; }
+      .hand-head { margin-bottom: 6px; }
+      .hand, .card { min-height: 132px; }
+      .pile { height: 132px; }
+      .card-art { height: 58px; }
+      .card-name { margin-block: 4px 2px; font-size: 16px; }
+      .card-desc { font-size: 11px; }
+    }
+
+    @media (min-width: 861px) and (min-height: 541px) and (max-height: 719px) {
+      .app { padding-block: 4px; }
+      .layout, .hand-area { margin-top: 5px; }
+      .topbar { min-height: 50px; }
+      .sidebar section:first-child, .battle-title .eyebrow, .guide > svg, .rightbar .meter { display: none; }
+      .sidebar { align-self: start; }
+      .battlefield { padding: 5px; }
+      .battle-head { padding-bottom: 4px; }
+      .board-wrap { padding-block: 1px; }
+      .board-meta { margin-bottom: 2px; }
+      .board-footer { margin-top: 2px; }
+      .board { min-height: 210px; gap: 2px; }
+      .battlefield .guide { margin-top: 3px; padding-block: 1px; }
+      .battlefield .guide > div { display: flex; gap: 10px; }
+      .guide b { white-space: nowrap; }
+      .card-art { height: 46px; }
+      .hand, .card { min-height: 116px; }
+      .pile { height: 116px; gap: 4px; }
+    }
+
+    @media (max-width: 1180px) {
+      .layout { grid-template-columns: 212px minmax(570px, 1fr); }
+      .rightbar { display: none; }
+      .resource { min-width: 75px; }
+      .card-row { grid-template-columns: 66px minmax(0, 1fr) 66px; gap: 10px; }
+      .hand { --slots: 4; gap: 9px; }
+      .card-desc { font-size: 11px; }
+      .hand-head { gap: 8px; }
+    }
+
+    [data-school="bow"] { --accent: #76e5d3; --hue: 118,229,211; --deep: #15585a; }
+    [data-school="spell"] { --accent: #c3a2ff; --hue: 195,162,255; --deep: #513284; }
+    [data-school="wall"] { --accent: #ffcb77; --hue: 255,203,119; --deep: #895125; }
+    .build-button { display: flex; gap: 6px; align-items: center; padding: 8px 12px; border: 1px solid #74603d; border-radius: 7px; background: #2c251b; color: #ffdc96; font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .build-button:hover { border-color: var(--amber); }
+    .build-button svg { width: 18px; height: 18px; }
+    #supplyBtn { color: var(--green); background: #132d29; border-color: #35594e; }
+    #supplyBtn:hover { border-color: var(--green); }
+    #supplyBtn span { font: 700 11px var(--mono); }
+    #supplyBtn:disabled { opacity: .55; }
+    .turn-btn { white-space: nowrap; justify-content: center; }
+    .turn-btn:disabled { background: #263348; border-color: #37445a; color: #e1b3a4; }
+    .board { touch-action: none; -webkit-touch-callout: none; }
+    .board, .hand, .commands, .head-actions { -webkit-user-select: none; user-select: none; }
+    .hand { touch-action: pan-y pinch-zoom; }
+    .board .cell.acting { border-color: #ff967b; background-color: #74382f; box-shadow: inset 0 0 18px #ffa07588; }
+    .guide { display: flex; gap: 12px; align-items: center; margin-top: 10px; padding: 6px 8px 6px 14px; border: 1px solid #916c375e; border-radius: 9px; background: linear-gradient(110deg, #35291999, #1c2029); color: #ffdb96; }
+    .guide > svg { width: 31px; height: 31px; flex-shrink: 0; }
+    .guide > div { flex: 1; font-size: 12px; line-height: 1.6; }
+    #guideStep { margin-left: 7px; color: #e1b778; font: 11px var(--mono); }
+    .guide p { margin: 0; color: #d3d6db; }
+    .guide button { color: #ffe1a0; border-radius: 6px; border: 1px solid #8d7044; background: #62411d66; cursor: pointer; padding-inline: 12px; height: 34px; font-size: 12px; font-weight: 600; }
+    .guide #guideSkip { background: transparent; font: 20px var(--mono); color: #c6b89e; padding: 0; width: 34px; border: none; }
+    .guide button:hover { color: white; }
+    .battlefield:has(.guide:not([hidden])) #battleNote { display: none; }
+    .app[data-guide="1"] .selected-unit-cell, .app[data-guide="2"] .hand-area, .app[data-guide="3"] :is(#rosterBtn,#deployBtn), .app[data-guide="4"] #endTurn { outline: 1px solid #ffdd8e; outline-offset: 2px; box-shadow: 0 0 16px #ecae4138; }
+    body:has(dialog[open]) { overflow: hidden; }
+    #commandDialog { width: min(400px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid #8e7854; border-radius: 15px; color: var(--text); background: linear-gradient(135deg,#142235,#0d1523); box-shadow: 0 20px 100px #000c; }
+    #commandDialog::backdrop { background: #020710bd; backdrop-filter: blur(4px); }
+    .dialog-hero { position: relative; isolation: isolate; display: grid; align-content: center; height: 100px; padding: 18px 23px; border-bottom: 1px solid #6887a138; }
+    .dialog-hero .harbor { width: 100%; left: 0; mask-image: linear-gradient(90deg, #0002, black 60%); }
+    .dialog-hero h2 { margin: 5px 0 0; font: 900 24px 'Noto Serif CJK SC', serif; color: #fff1cd; letter-spacing: .12em; text-shadow: 0 2px 6px #020810; }
+    .dialog-hero .eyebrow { color: #ffe3a2; font-size: 10px; }
+    #closeCommand { position: absolute; top: 12px; right: 12px; font-size: 22px; }
+    #commandDialog > div:not(.dialog-hero) { padding: 22px; display: grid; gap: 12px; text-align: center; }
+    #commandDialog p { margin: 0 0 4px; color: #c2d5e1; font-size: 13px; line-height: 1.8; }
+    #commandDialog .save-status { font-size: 12px; color: #97b4c4; margin: 4px 0 0; }
+    #commandDialog :is(#pausePanel,#restartPanel,#supplyPanel) button, #commandDialog .deploy-btn { cursor: pointer; min-height: 46px; border: 1px solid #546b7c; background: #182a3e; color: #d2e6ef; border-radius: 8px; font-size: 14px; font-weight: 700; letter-spacing: .06em; }
+    #commandDialog #pausePanel .primary, #commandDialog #supplyPanel .primary, #commandDialog #rosterSlot .deploy-btn { background: var(--cyan); color: #071620; }
+    #commandDialog #restartPanel .danger { border-color: #c16b59; background: #44272a; color: #ffac9c; }
+    #commandDialog button:hover { filter: brightness(1.16); }
+    #commandDialog #rosterPanel { padding: 0; border: none; background: none; box-shadow: none; }
+    #commandDialog :is(.block-title,.eyebrow:not(#commandKicker)) { display: none; }
+    #commandDialog .unit-card { gap: 12px; padding: 11px; }
+    #commandDialog .unit-card-name { font-size: 14px; }
+    #commandDialog .unit-card-meta { font-size: 12px; }
+    #commandDialog .unit-card-icon { width: 29px; height: 29px; font-size: 13px; }
+    .supply-item { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--green); font-size: 16px; }
+    .supply-item b { font: 700 20px var(--mono); }
+    #adProgress { accent-color: var(--green); width: 100%; height: 12px; }
+    .build-list { display: grid; gap: 9px; }
+    .build-entry, .reward-progress { color: var(--accent); display: grid; grid-template-columns: auto 1fr auto; gap: 3px 9px; align-items: center; font-size: 11px; }
+    .build-entry small, .reward-progress small { grid-column: 1 / -1; font-size: 10px; color: #a5bacc; }
+    .build-meter { display: flex; gap: 4px; }
+    .build-meter i { flex: 1; height: 4px; border-radius: 1px; background: rgba(var(--hue),.16); }
+    .build-meter .on { background: var(--accent); box-shadow: 0 0 7px rgba(var(--hue),.4); }
+    .build-meter .gain { background: repeating-linear-gradient(120deg, var(--accent) 0 3px, rgba(var(--hue),.45) 3px 5px); }
+    .build-note { margin: 10px 0 0; font-size: 10px; color: #d8c39b; }
+    .card-level { position: absolute; z-index: 2; top: 36px; left: 10px; padding: 2px 5px; font: 700 12px var(--mono); background: #4b3313; color: #ffe19f; border-radius: 4px; }
+    body:has(.choice-layer:not([hidden])) { overflow: hidden; }
+    .choice-layer[hidden] { display: none; }
+    .defeat { width: min(100%, 510px); margin-block: 22px; text-align: center; color: #ffe3b3; font-size: 14px; }
+    .defeat svg { display: block; width: 100%; margin-bottom: 16px; border-radius: 10px; }
+    .choice-shell:has(.defeat) { width: min(100%, 600px); overflow-y: auto; }
+    .choice-layer { position: fixed; inset: 0; z-index: 20; display: flex; overflow: auto; overscroll-behavior: contain; padding: 24px; background: radial-gradient(ellipse, #081320ad, #030811d9); backdrop-filter: blur(4px); }
+    .choice-shell {
+      position: relative; display: flex; flex-direction: column; align-items: center; width: min(1020px, 100%); max-height: 100%; padding: 33px 36px 28px; margin: auto; text-align: center;
+      border: 1px solid #8f784d; border-radius: 16px; outline: 1px solid #a68a5438; outline-offset: -7px;
+      background: radial-gradient(ellipse at 50% -8%, #33435288, transparent 53%), linear-gradient(165deg,#122030,#0a111e 65%,#0e1926);
+      box-shadow: 0 28px 100px #000b, inset 0 0 60px #060e1a; color: #eee6d8;
+    }
+    .choice-shell:focus { outline-color: #a68a5438; }
+    .choice-shell::before, .choice-shell::after { position: absolute; top: 18px; content: '✦'; color: #cab17a; font-size: 17px; line-height: 1; }
+    .choice-shell::before { left: 20px; }
+    .choice-shell::after { right: 20px; }
+    .choice-kicker { display: flex; justify-content: center; align-items: center; gap: 16px; font-size: 12px; letter-spacing: .2em; font-weight: 700; color: #e7c389; }
+    .choice-kicker::before, .choice-kicker::after { content: ''; width: 110px; height: 1px; background: linear-gradient(90deg, transparent, #c6a56c); }
+    .choice-kicker::after { transform: rotate(180deg); }
+    .choice-shell h2 { margin: 9px 0 6px; font: 900 32px/1.4 'Noto Serif CJK SC', 'Songti SC', serif; color: #fff2d5; letter-spacing: .13em; text-shadow: 0 2px 16px #ffe0a32b; }
+    .choice-sub { margin: 0; color: #acbfd0; font-size: 13px; line-height: 1.65; }
+    .choice-shell > :not(#choiceBody) { flex: none; }
+    .reward-options, .collection { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-auto-rows: max-content; width: 100%; overflow-y: auto; overscroll-behavior: contain; gap: 20px; padding: 10px 5px; margin: 16px 0; }
+    .reward, .collection-school {
+      position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; color: #f0f3fb;
+      background: linear-gradient(0deg,rgba(var(--hue),.08),transparent 48%), #101b2b;
+      border: 1px solid rgba(var(--hue),.48); border-radius: 12px; box-shadow: 0 8px 20px #0005;
+    }
+    .reward { cursor: pointer; transition: border-color 140ms, transform 140ms, box-shadow 140ms; }
+    .reward::after { position: absolute; inset: 5px; border: 1px solid rgba(var(--hue),.16); border-radius: 7px; content: ''; pointer-events: none; }
+    .reward:hover, .reward:focus-visible { outline: none; border-color: var(--accent); transform: translateY(-3px); }
+    .reward[aria-pressed="true"] { border-color: var(--accent); transform: translateY(-6px); box-shadow: 0 0 0 2px rgba(var(--hue),.52), 0 0 32px rgba(var(--hue),.25); }
+    .reward[aria-pressed="true"]::after { border-color: rgba(var(--hue),.5); }
+    .reward-scene { position: relative; width: 100%; overflow: hidden; color: var(--accent); background: radial-gradient(ellipse at 50% 54%, rgba(var(--hue),.55), var(--deep) 38%, #0d1726 90%); }
+    .reward-scene svg { display: block; width: 100%; height: 198px; }
+    .reward-scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 70%, #101b2b); }
+    .reward-kind, .reward-key { position: absolute; top: 14px; z-index: 1; font-size: 12px; line-height: 23px; background: #091422d9; border: 1px solid rgba(var(--hue),.42); border-radius: 5px; }
+    .reward-kind { left: 14px; padding: 0 10px; color: var(--accent); font-weight: 700; letter-spacing: .12em; }
+    .reward-key { right: 14px; width: 25px; font-family: var(--mono); color: #eef3fa; }
+    .reward[aria-pressed="true"] .reward-key { background: var(--accent); color: #0d1824; font-size: 0; }
+    .reward[aria-pressed="true"] .reward-key::before { content: '✓'; font: 900 15px/23px var(--sans); }
+    .reward-copy { display: grid; gap: 7px; width: 100%; padding: 0 18px 17px; }
+    .reward-title { color: #fff4dd; font: 900 23px/1.5 'Noto Serif CJK SC', 'Songti SC', serif; letter-spacing: .08em; }
+    .reward-rule { font-size: 12px; font-weight: 600; color: var(--accent); }
+    .reward-detail { font-size: 14px; line-height: 1.7; color: #dbe4ed; text-wrap: balance; }
+    .reward-progress { gap: 6px 10px; padding: 14px 0 18px; margin: auto 20px 0; border-top: 1px solid rgba(var(--hue),.24); font-size: 13px; }
+    .reward-progress small { font-size: 12px; color: #b9c9d7; }
+    .confirm-reward { padding: 12px 32px; min-width: 250px; border: 1px solid #ffe1a7; border-radius: 8px; color: #2e210e; background: linear-gradient(#ffe5aa,#e6b55f); box-shadow: 0 4px 20px #eab45924; font-size: 15px; font-weight: 800; letter-spacing: .07em; cursor: pointer; }
+    .confirm-reward:enabled:hover { filter: brightness(1.12); }
+    .confirm-reward:disabled { color: #8998a7; background: #1a2737; box-shadow: none; border-color: #334657; cursor: default; }
+    .choice-foot { margin: 13px 0 0; font-size: 12px; color: #91a7bc; }
+    .collection-school { padding: 19px; text-align: left; gap: 9px; }
+    .collection-school h3 { margin: 0; color: var(--accent); font-size: 17px; }
+    .collection-school p { margin: 0; color: #acbdcd; font-size: 12px; line-height: 1.8; }
+    .collection-school .unlocked { color: var(--accent); }
+    .owned { padding-top: 9px; border-top: 1px solid #ffffff1f; }
+    .owned b { display: block; margin-bottom: 3px; font-size: 13px; color: #fff1d6; }
+    @media (max-width: 900px) {
+      .choice-layer { padding: 12px; }
+      .choice-shell { padding: 22px 18px; }
+      .reward-options, .collection { gap: 12px; margin: 10px 0; }
+      .reward-scene svg { height: 165px; }
+      .reward-detail { font-size: 13px; }
+      .reward-title { font-size: 20px; }
+      .reward-copy { padding-inline: 12px; }
+      .reward-progress { margin-inline: 14px; }
+    }
+    @media (max-width: 700px) {
+      .choice-layer { padding: 7px; }
+      .choice-shell { padding: 18px 12px; }
+      .choice-shell::before, .choice-shell::after, .choice-foot, .reward-key { display: none; }
+      .choice-kicker { gap: 8px; font-size: 11px; }
+      .choice-kicker::before, .choice-kicker::after { width: 36px; }
+      .choice-shell h2 { margin-block: 5px; font-size: 23px; }
+      .choice-sub { font-size: 11px; }
+      .reward-options, .collection { grid-template-columns: 1fr; gap: 10px; margin: 6px 0; padding: 7px 4px; }
+      .collection-school { gap: 5px; padding: 12px 15px; }
+      .reward { display: grid; grid-template-columns: 31% 1fr; align-items: stretch; text-align: left; }
+      .reward[aria-pressed="true"], .reward:hover { transform: none; }
+      .reward[aria-pressed="true"] .reward-key { display: block; top: auto; right: auto; left: 8px; bottom: 8px; }
+      .reward-scene { grid-row: 1 / span 2; display: grid; align-items: center; }
+      .reward-scene svg { width: 150%; margin-left: -25%; height: 120px; }
+      .reward-kind { top: 8px; left: 8px; padding: 0 5px; font-size: 10px; line-height: 18px; }
+      .reward-copy { gap: 2px; padding: 10px 10px 5px; }
+      .reward-title { font-size: 17px; }
+      .reward-rule, .reward-progress small { font-size: 10px; }
+      .reward-detail { font-size: 12px; line-height: 1.45; }
+      .reward-progress { gap: 3px 7px; margin: 0 12px 0 10px; padding: 5px 0 10px; font-size: 11px; }
+      .confirm-reward { padding: 10px 16px; font-size: 13px; }
+    }
+    @media (min-width: 701px) and (max-height: 800px) {
+      .choice-layer { padding: 12px; }
+      .choice-shell { padding: 18px; }
+      .reward-options, .collection { margin: 8px 0; }
+      .reward-scene svg { height: min(21svh, 162px); }
+    }
+    @media (max-height: 540px) {
+      .choice-layer { padding: 6px; }
+      .choice-shell { padding: 10px 12px; }
+      .choice-kicker, .choice-sub, .choice-foot { display: none; }
+      .choice-shell h2 { margin: 0; font-size: 20px; }
+      .reward-options, .collection { margin: 4px 0; }
+      .confirm-reward { padding-block: 8px; }
+      #commandDialog .dialog-hero { height: 68px; padding-block: 6px; }
+      #commandDialog > div:not(.dialog-hero) { padding: 12px; gap: 7px; }
+      #commandDialog .unit-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #commandDialog .unit-card { padding: 6px 3px; gap: 6px; }
+    }
+    @media (min-width: 861px) and (max-width: 1250px) {
+      .topbar { gap: 10px; padding-inline: 12px; }
+      .resource-strip { gap: 5px; }
+      .resource { min-width: 66px; gap: 3px; padding-inline: 6px; }
+      .phase { gap: 5px; padding-inline: 7px; }
+      .commands button { padding-inline: 6px; }
+      .topbar .harbor { left: 9%; }
+      .head-actions { gap: 5px; }
+      .build-button, .turn-btn { padding-inline: 8px; font-size: 12px; }
+      .battle-head { gap: 6px; }
+      .battle-head h2 { font-size: 17px; }
+      #supplyBtn span { display: none; }
+    }
+    @media (min-width: 861px) and (max-width: 998px) {
+      #pauseBtn span, .hand-head p { display: none; }
+    }
+    @media (max-width: 860px), (max-height: 540px) {
+      .app { display: flex; flex-direction: column; width: min(100% - 16px, 690px); height: 100svh; min-height: auto; padding: max(6px, env(safe-area-inset-top)) 0 max(6px, env(safe-area-inset-bottom)); gap: 6px; }
+      .topbar { flex: none; grid-template-columns: 1fr auto; grid-template-rows: 60px 32px; gap: 0; padding: 0; border-radius: 11px; }
+      .topbar .harbor { width: 300px; height: 60px; left: 50%; transform: translateX(-50%); mask-image: linear-gradient(90deg, transparent, #0004 35%, black 45% 62%, transparent 94%); }
+      .brand { margin-left: 10px; gap: 6px; }
+      .brand h1 { font-size: 21px; }
+      .brand p { font-size: 8px; letter-spacing: .2em; color: #b2c7d9; }
+      .insignia { width: 33px; height: 33px; }
+      .commands { grid-area: 1 / 2; gap: 4px; margin-right: 7px; }
+      .commands button { min-height: 44px; min-width: 42px; padding: 0 7px; gap: 2px; background: #0e1a2bd9; border-color: #496175; }
+      .commands .symbol { width: 19px; height: 19px; }
+      .commands #speedBtn .symbol { width: 15px; }
+      #pauseBtn span, .resource-strip .resource:not(.ap-resource,.cp-resource), .resource small, .sidebar, .rightbar, .battle-title, .board-legend, .spawn-tag, .grid-size { display: none; }
+      .phase, .resource-strip { grid-area: 2 / 1 / 3 / -1; gap: 7px; }
+      .phase { background: #101e2c; border: none; border-top: 1px solid #314254; border-radius: 0; height: 100%; padding: 0 12px; }
+      .phase strong { font-size: 12px; letter-spacing: .04em; }
+      .resource-strip { z-index: 1; justify-self: end; margin-right: 12px; gap: 12px; }
+      .resource.ap-resource, .resource.cp-resource { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 0; background: none; border: none; }
+      .resource b { font-size: 13px; margin: 0; white-space: nowrap; }
+      .cp-resource b, .cp-resource .resource-icon { color: var(--amber); }
+      .cp-resource .resource-icon { background: #ffc45f1c; }
+      .resource-icon { width: 23px; height: 20px; font: 700 12px var(--mono); }
+      .layout, .battlefield, .battle-head { display: contents; }
+      .board-wrap { display: flex; flex: 1 0 auto; flex-direction: column; padding: 0 5px 5px; background: linear-gradient(150deg, #112030, #0a131f); }
+      .board-wrap::before { display: none; }
+      .board-meta { flex: none; height: 34px; margin: 0 5px; font: 11px var(--mono); letter-spacing: 0; }
+      .map-name { display: inline; font: 700 14px var(--sans); color: #e4f1fc; letter-spacing: .06em; }
+      .wall-status { gap: 4px; font-size: 11px; }
+      .board { flex: 1 0 208px; min-height: 0; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 2px; }
+      .cell { border-radius: 4px; }
+      .cell:hover { transform: none; }
+      .cell[data-status]::before { z-index: 5; top: 0; right: 0; padding: 0 2px; font-size: 9px; }
+      .terrain-mark { bottom: 2px; right: 3px; font-size: 8px; }
+      .cell.road .terrain-mark, .unit.facility + .unit-label { display: none; }
+      .unit.facility { width: min(24px, 90%); height: min(24px, 90%); margin: 0; }
+      .board-footer { flex: none; margin: 0; padding: 4px 4px 0; min-height: 27px; }
+      .selected-readout { font-size: 11px; line-height: 1.5; }
+      .selected-readout::before { content: '◆'; color: var(--cyan); margin-right: 6px; font-size: 9px; }
+      .guide { flex: none; margin: 0; padding: 5px 3px 5px 10px; gap: 5px; min-height: 68px; }
+      .guide > svg { display: none; }
+      .guide > div { line-height: 1.55; font-size: 12px; }
+      .guide b::before { content: '✦'; margin-right: 6px; }
+      .guide p { margin-top: 2px; }
+      .guide button { height: 44px; padding-inline: 9px; }
+      .guide #guideSkip { width: 40px; }
+      .hand-area { flex: none; margin: 0; padding: 4px 8px 10px; border-radius: 11px; }
+      .hand-head { gap: 8px; min-height: 40px; margin-bottom: 6px; white-space: nowrap; }
+      .hand-head h2 { font-size: 14px; letter-spacing: .03em; }
+      .hand-head h2 span { font-size: 13px; }
+      .hand-head p, .hand-stats, .card-key, .pile, .hand-tools:has(#cancelCard:not([hidden])) #discardBtn { display: none; }
+      .pile-totals { display: inline; color: #a5b8ca; font-size: 11px; }
+      .pile-totals b { color: #d1e2ea; font: 700 12px var(--mono); }
+      .hand-tools, .hand-pages { gap: 5px; }
+      .hand-pages { font: 12px var(--mono); }
+      .deck-btn { min-width: 44px; min-height: 44px; padding: 0 7px; font-size: 12px; }
+      .hand-pages .deck-btn { font: 22px/1 var(--sans); }
+      .card-row { display: block; }
+      .hand { --slots: 3; gap: 7px; }
+      .card { padding-bottom: 8px; }
+      .hand, .card { min-height: 138px; }
+      .card-art { height: 58px; flex: none; }
+      .card-name { margin: 5px 0 3px; font-size: 15px; letter-spacing: .06em; gap: 5px; }
+      .card-name::before, .card-name::after { width: 15%; }
+      .card-desc { padding-inline: 6px; font-size: 11px; line-height: 1.4; }
+      .cost, .card-level { top: 5px; left: 5px; padding: 0 4px; font: 700 10px/16px var(--mono); }
+      .card-level { top: 26px; }
+      .card:not(.selected-card):hover { transform: none; outline: none; }
+      .head-actions { order: 4; flex: none; display: grid; grid-template-columns: repeat(3, 1fr) 2fr; gap: 6px; background: #090f19; }
+      #rosterBtn { display: flex; color: #9ddff3; background: #122736; border-color: #365769; }
+      #rosterBtn.active { border-color: var(--green); color: var(--green); }
+      .build-button { position: relative; flex-direction: column; justify-content: center; height: 52px; gap: 2px; padding: 0; font-size: 11px; }
+      .build-button svg { width: 20px; height: 20px; }
+      #supplyBtn span, #buildCount { display: none; }
+      #supplyBtn:enabled::after { position: absolute; content: ''; background: var(--green); width: 6px; height: 6px; border-radius: 50%; right: 8px; top: 7px; box-shadow: 0 0 6px #80dfad88; }
+      .turn-btn { padding: 0 5px; height: 52px; gap: 5px; font-size: 15px; }
+      .toast { bottom: 1px; right: 50%; transform: translateX(50%); padding: 2px 6px; font-size: 11px; }
+    }
+    @media (max-width: 365px) {
+      .pile-totals, .insignia { display: none; }
+      .phase { padding: 0 6px; gap: 4px; }
+      .phase strong { font-size: 11px; }
+      .resource-strip { gap: 6px; margin-right: 6px; }
+      .resource b { font-size: 12px; }
+      .board-meta { font-size: 10px; }
+      .map-name { font-size: 12px; }
+      .guide > div { font-size: 11px; }
+      .card-desc { font-size: 10px; }
+      .deck-btn { min-width: 40px; }
+    }
+    @media (max-width: 860px) and (max-height: 760px), (max-height: 540px) {
+      .app { gap: 4px; padding-block: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-bottom)); }
+      .topbar { grid-template-rows: 48px 28px; }
+      .topbar .harbor { height: 48px; width: 240px; }
+      .board-meta { height: 26px; }
+      .board-footer { min-height: 22px; padding-top: 2px; }
+      .board-wrap { padding-bottom: 2px; }
+      .guide { min-height: 48px; padding-block: 1px; }
+      .guide > div { font-size: 11px; line-height: 1.4; }
+      .guide b { float: left; margin-right: 6px; font-size: 0; }
+      #guideStep { margin: 0; font-size: 10px; }
+      .guide p { margin: 0; }
+      .hand-area { padding-block: 0 7px; }
+      .hand-head { margin-bottom: 4px; }
+      .hand, .card { min-height: 118px; }
+      .card { padding-bottom: 6px; }
+      .card-art { height: 44px; }
+      .card-name { margin-block: 3px 1px; font-size: 14px; }
+      .card-desc { line-height: 1.35; }
+      .build-button, .turn-btn { height: 46px; }
+      .build-button svg { width: 17px; height: 17px; }
+    }
+    @media (max-width: 599px) and (max-height: 620px) {
+      .app { gap: 3px; }
+      .topbar { grid-template-rows: 44px 25px; }
+      .brand p { display: none; }
+      .board { flex-basis: 180px; }
+      .board-meta { height: 23px; }
+      .hand, .card { min-height: 99px; }
+      .card-art { height: 31px; }
+      .card-level { left: auto; top: 5px; right: 5px; }
+      .card-desc { font-size: 10px; line-height: 1.25; }
+      .build-button, .turn-btn { height: 44px; }
+    }
+    @media (min-width: 560px) and (max-height: 540px) {
+      .app { display: grid; grid-template-columns: 1fr clamp(280px, 40%, 380px); grid-template-rows: auto 1fr auto auto; width: min(100% - 12px, 1120px); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+      .topbar { grid-column: 1 / -1; grid-template-columns: 1fr auto auto auto; grid-template-rows: 44px; gap: 10px; min-height: 0; }
+      .topbar .harbor { left: 22%; }
+      .brand h1 { font-size: 17px; }
+      .brand p, .insignia, .pile-totals { display: none; }
+      .commands, .phase, .resource-strip { grid-area: auto; }
+      .phase { border: none; background: none; padding: 0; }
+      .resource-strip { margin: 0; gap: 6px; }
+      .board-wrap { grid-area: 2 / 1 / -1; }
+      .board-meta { font-size: 10px; margin-inline: 2px; }
+      .map-name { font-size: 12px; }
+      .board { flex-basis: 180px; }
+      .guide { grid-area: 2 / 2; padding-left: 6px; }
+      .guide button { padding-inline: 5px; }
+      .hand-area { grid-area: 3 / 2; }
+      .hand { gap: 4px; }
+      .card-desc { font-size: 10px; }
+      .head-actions { grid-area: 4 / 2; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <svg class="harbor" viewBox="0 0 500 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#harborView"/></svg>
+      <div class="brand">
+        <svg class="insignia" viewBox="0 0 48 48" aria-hidden="true"><use href="#compass"/></svg>
+        <div>
+          <h1>夜幕防线</h1>
+          <p>NIGHTFALL FRONT</p>
+        </div>
+        <div id="nightTrack" class="night-track" aria-label="本夜进度"></div>
+      </div>
+      <div class="phase"><svg class="symbol" aria-hidden="true"><use href="#moon"/></svg><strong id="phaseText">夜 03 · 玩家回合 01</strong></div>
+      <div class="resource-strip" aria-label="资源">
+        <div class="resource ap-resource"><span class="resource-icon">AP</span><div><small>行动点</small><b id="apTopText">3 / 3</b></div></div>
+        <div class="resource cp-resource"><span class="resource-icon">CP</span><div><small>指挥点</small><b id="cpTopText"></b></div></div>
+      </div>
+      <div class="commands">
+        <button id="guideBtn" aria-label="新手引导" aria-controls="guide" title="新手引导"><svg class="symbol" aria-hidden="true"><use href="#help"/></svg></button>
+        <button id="speedBtn" title="切换战斗倍速"><svg class="symbol" aria-hidden="true"><use href="#fast"/></svg><b id="speedText">1×</b></button>
+        <button id="pauseBtn" title="暂停 / 存档 / 重开 (P)" aria-label="暂停游戏"><svg class="symbol" aria-hidden="true"><use href="#pause"/></svg><span>暂停</span></button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <aside class="sidebar">
+        <section class="panel panel-block">
+          <div class="mission">
+            <svg viewBox="105 0 300 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#harborView"/></svg>
+            <h2>守住灯塔</h2>
+            <p>击退四波夜潮。城墙归零或全队阵亡即失守。</p>
+            <div class="meter">
+              <div class="meter-row"><span>城墙耐久</span><b id="wallValue"></b></div>
+              <div class="meter-track"><div class="meter-fill" id="wallFill"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel-block" id="rosterPanel">
+          <div class="eyebrow">unit roster</div>
+          <div class="block-title"><span>防线小队</span><span id="squadCount"></span></div>
+          <div class="unit-roster" id="unitRoster">
+            <button class="unit-card active" data-unit="archer"><span class="unit-card-icon">弓</span><span><b class="unit-card-name">弦歌</b><small class="unit-card-meta">射4 · 移3</small></span></button>
+            <button class="unit-card" data-unit="gunner"><span class="unit-card-icon">枪</span><span><b class="unit-card-name">哨火</b><small class="unit-card-meta">射3 · 移2</small></span></button>
+            <button class="unit-card" data-unit="mage"><span class="unit-card-icon">法</span><span><b class="unit-card-name">烬语</b><small class="unit-card-meta">射3 · 移2</small></span></button>
+            <button class="unit-card" data-unit="healer"><span class="unit-card-icon">愈</span><span><b class="unit-card-name">白穹</b><small class="unit-card-meta">射2 · 移3</small></span></button>
+            <button class="unit-card" data-unit="heavy"><span class="unit-card-icon">重</span><span><b class="unit-card-name">铁砧</b><small class="unit-card-meta">射1 · 移1</small></span></button>
+            <button class="unit-card" data-unit="cavalry"><span class="unit-card-icon">骑</span><span><b class="unit-card-name">逐风</b><small class="unit-card-meta">射2 · 移4</small></span></button>
+          </div>
+          <button class="deploy-btn" id="deployBtn">＋ 部署增援 · 2 AP</button>
+        </section>
+
+        <section class="panel panel-block">
+          <div class="eyebrow">command notes</div>
+          <div class="block-title"><span>行动规则</span><span>LIVE</span></div>
+          <ul class="rule-list">
+            <li><i>01</i><span>剩余 <b id="apText">3 AP</b>，移动、攻击各耗 1 AP。</span></li>
+            <li><i>02</i><span>悬停敌军预览伤害，点击攻击。</span></li>
+            <li><i>03</i><span>第二波起，派友军驻守信标可抵挡潮击。</span></li>
+          </ul>
+        </section>
+      </aside>
+
+      <section class="panel battlefield">
+        <div class="battle-head">
+          <div class="battle-title">
+            <div class="eyebrow" id="nightText">tactical overlay / night 03</div>
+            <h2>旧港外环 · 堤岸防线</h2>
+            <p id="battleNote">清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。</p>
+          </div>
+          <div class="head-actions">
+            <button class="build-button" id="rosterBtn"><svg class="symbol" aria-hidden="true"><use href="#recruit"/></svg><span>增援</span></button>
+            <button class="build-button" id="viewBuild"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#compass"/></svg>构筑 <span id="buildCount">0</span></button>
+            <button class="build-button" id="supplyBtn" title="模拟激励广告 · 行动点 +1"><svg class="symbol" aria-hidden="true"><use href="#video"/></svg>补给<span>+1 AP</span></button>
+            <button class="turn-btn" id="endTurn"><span id="turnCaption">结束回合</span><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+
+        <div class="board-wrap">
+          <div class="board-meta">
+            <span class="map-name">旧港外环</span>
+            <button id="beaconInfo" hidden></button>
+            <span><span class="grid-size">GRID 10 × 7 · </span><b id="waveText"></b></span>
+            <span class="wall-status"><svg class="symbol" aria-hidden="true"><use href="#castle"/></svg><span id="wallStatus"></span></span>
+          </div>
+          <div class="board" id="board" aria-label="10列7行战场网格">
+            <canvas class="unit-canvas" id="unitCanvas" aria-hidden="true"></canvas>
+            <div class="cell rift"><span class="spawn-tag">SPAWN</span><span class="terrain-mark">裂</span><div class="unit enemy">影</div><span class="unit-label">影兽</span></div>
+            <div class="cell shadow"><span class="terrain-mark">夜</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell wall"><span class="terrain-mark">墙</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell water"><span class="terrain-mark">水</span></div>
+            <div class="cell water"><span class="terrain-mark">水</span></div>
+            <div class="cell wall"><span class="terrain-mark">墙</span></div>
+            <div class="cell ruin"><span class="terrain-mark">废</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span><div class="unit facility"><svg class="symbol" aria-hidden="true"><use href="#castle"/></svg></div><span class="unit-label">城墙炮台</span></div>
+
+            <div class="cell rift"><span class="terrain-mark">裂</span><div class="unit enemy violet">魇</div><span class="unit-label">寄生体</span></div>
+            <div class="cell shadow"><span class="terrain-mark">夜</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell wall"><span class="terrain-mark">墙</span></div>
+            <div class="cell wall"><span class="terrain-mark">墙</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell ruin"><span class="terrain-mark">废</span></div>
+            <div class="cell wall"><span class="terrain-mark">墙</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+
+            <div class="cell shadow"><span class="terrain-mark">夜</span></div>
+            <div class="cell shadow"><span class="terrain-mark">夜</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell water"><span class="terrain-mark">水</span></div>
+            <div class="cell water"><span class="terrain-mark">水</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span><div class="unit ally amber">瞄</div><span class="unit-label">哨戒</span></div>
+            <div class="cell ruin"><span class="terrain-mark">废</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+
+            <div class="cell rift"><span class="terrain-mark">裂</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell wall"><span class="terrain-mark">墙</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell wall"><span class="terrain-mark">墙</span></div>
+            <div class="cell ruin"><span class="terrain-mark">废</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span><div class="unit ally">盾</div><span class="unit-label">先锋</span></div>
+            <div class="cell wall"><span class="terrain-mark">墙</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+
+            <div class="cell shadow"><span class="terrain-mark">夜</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell water"><span class="terrain-mark">水</span></div>
+            <div class="cell water"><span class="terrain-mark">水</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell wall"><span class="terrain-mark">墙</span></div>
+            <div class="cell ruin"><span class="terrain-mark">废</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+
+            <div class="cell rift"><span class="terrain-mark">裂</span></div>
+            <div class="cell shadow"><span class="terrain-mark">夜</span></div>
+            <div class="cell wall"><span class="terrain-mark">墙</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell wall"><span class="terrain-mark">墙</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell ruin"><span class="terrain-mark">废</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+
+            <div class="cell shadow"><span class="terrain-mark">夜</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell rift"><span class="terrain-mark">裂</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell wall"><span class="terrain-mark">墙</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell ruin"><span class="terrain-mark">废</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+            <div class="cell road"><span class="terrain-mark">路</span></div>
+          </div>
+          <div class="board-footer">
+            <div class="board-legend"><span class="legend-item"><i class="legend-dot"></i>移动</span><span class="legend-item"><i class="legend-dot attack"></i>攻击</span><span class="legend-item"><i class="legend-dot rift"></i>裂隙</span></div>
+            <div class="selected-readout" id="readout" aria-live="polite">弦歌已选 · 蓝格可移动，金框敌军可攻击</div>
+          </div>
+          <div class="toast" id="toast" role="status"></div>
+        </div>
+        <section class="guide" id="guide" aria-label="新手引导" hidden>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#compass"/></svg>
+          <div aria-live="polite"><b>新手引导 <span id="guideStep"></span></b><p id="guideText"></p></div>
+          <button id="guideNext"></button><button id="guideSkip" aria-label="跳过新手引导" title="跳过引导">×</button>
+        </section>
+      </section>
+
+      <aside class="rightbar">
+        <section class="panel wave-card current">
+          <div class="eyebrow">incoming threat</div>
+          <div class="block-title"><span>波次情报</span><span id="waveProgress"></span></div>
+          <div class="wave-head" id="waveHead"></div>
+          <p id="waveHint"></p>
+          <div class="enemy-tags" id="nextWave"></div>
+        </section>
+
+        <section class="panel panel-block">
+          <div class="eyebrow">field doctrine</div>
+          <div class="block-title"><span>流派构筑</span><span id="relicCount"></span></div>
+          <div class="build-list" id="buildList"></div>
+          <p class="build-note" id="lastReward">每波肃清后可选择一项强化。</p>
+        </section>
+
+        <section class="panel panel-block">
+          <div class="eyebrow">threat scan</div>
+          <div class="block-title"><span>敌军 · 生命 · 克星</span><span id="enemyCount"></span></div>
+          <div class="enemy-index" id="enemyIndex"></div>
+          <p class="enemy-ai-note" id="enemyAiNote"></p>
+        </section>
+      </aside>
+    </section>
+
+    <section class="panel hand-area" aria-label="战术手牌">
+      <div class="hand-head">
+        <h2>战术手牌 <span id="handCount"></span></h2>
+        <span class="pile-totals">抽 <b id="drawTotal"></b> · 弃 <b id="discardTotal"></b></span>
+        <p id="cardHint" aria-live="polite"></p>
+        <div class="hand-tools">
+          <div class="hand-stats"><span>行动点</span><strong id="handAp"></strong><span>指挥点</span><strong id="cpText"></strong></div>
+          <div class="hand-pages" id="handPages" hidden>
+            <button class="deck-btn" id="prevCards" aria-label="上一页手牌">‹</button>
+            <span id="pageCount"></span>
+            <button class="deck-btn" id="nextCards" aria-label="下一页手牌">›</button>
+          </div>
+          <button class="deck-btn" id="discardBtn" aria-pressed="false">弃置</button>
+          <button class="deck-btn" id="cancelCard" hidden>取消</button>
+        </div>
+      </div>
+      <div class="card-row">
+        <div class="pile"><svg aria-hidden="true" viewBox="0 0 48 48"><use href="#compass"/></svg><b id="drawCount"></b><span>抽牌堆</span></div>
+        <div class="hand" id="hand"></div>
+        <div class="pile spent"><svg aria-hidden="true" viewBox="0 0 48 48"><use href="#compass"/></svg><b id="discardCount"></b><span>弃牌堆</span></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="commandDialog" aria-labelledby="commandTitle">
+    <div class="dialog-hero">
+      <svg class="harbor" viewBox="0 0 500 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#harborView"/></svg>
+      <div class="eyebrow" id="commandKicker"></div>
+      <h2 id="commandTitle"></h2>
+      <button id="closeCommand" aria-label="关闭">×</button>
+    </div>
+    <div id="pausePanel" hidden>
+      <p id="pauseSummary"></p>
+      <button class="primary" id="resumeBtn">继续战斗</button>
+      <button id="saveBtn">保存进度</button>
+      <button id="restartBtn">重新开始</button>
+      <p class="save-status" id="saveStatus" role="status"></p>
+    </div>
+    <div id="restartPanel" hidden>
+      <p>将覆盖本地存档，清空本局的手牌、增援和强化，从第一波重新开始。</p>
+      <button id="confirmRestart" class="danger">确认重开</button>
+      <button id="cancelRestart">取消</button>
+    </div>
+    <div id="supplyPanel" hidden>
+      <div class="supply-item"><svg class="symbol" aria-hidden="true"><use href="#video"/></svg>行动点 <b>+1 AP</b></div>
+      <p>看完 5 秒模拟广告，本回合立即获得 1 AP，可超过上限。每波限领一次，不会请求真实广告。</p>
+      <button id="watchBtn" class="primary">观看模拟广告 · 5 秒</button>
+      <div id="adPlayback" hidden>
+        <progress id="adProgress" max="5000" value="0"></progress>
+        <p id="adTime" role="status"></p>
+      </div>
+      <button id="leaveAd">返回战场</button>
+    </div>
+    <div id="rosterSlot" hidden></div>
+  </dialog>
+  <div class="choice-layer" id="choiceLayer" hidden>
+    <section class="choice-shell" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" tabindex="-1">
+      <div class="choice-kicker" id="choiceKicker"></div>
+      <h2 id="choiceTitle"></h2>
+      <p class="choice-sub" id="choiceSub"></p>
+      <div id="choiceBody"></div>
+      <button class="confirm-reward" id="confirmReward"></button>
+      <p class="choice-foot" id="choiceFoot"></p>
+    </section>
+  </div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+      <symbol id="fast" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 5l10 7-10 7zm10 0 10 7-10 7z"/></symbol>
+      <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12ZM16 3v6m-3-3h6"/></symbol>
+      <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.5 2.2Q12 12.3 12 13.5m0 3h.1"/></symbol>
+      <symbol id="video" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path fill="currentColor" stroke="none" d="M10 8.2v7.6l6-3.8z"/></symbol>
+      <symbol id="castle" viewBox="0 0 24 24"><path d="M4 20V10L2 8V3h4v4h4V3h4v4h4V3h4v5l-2 2v10h-6v-4a2 2 0 0 0-4 0v4Z"/></symbol>
+      <symbol id="recruit" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 20v-2a7 6 0 0 1 14 0v2zm17-8V5m-3.5 3.5h7"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+      <radialGradient id="blueDawn" cx="55%" cy="82%" r="59%"><stop stop-color="#63acb9"/><stop offset=".45" stop-color="#2e5d78"/><stop offset="1" stop-color="#0b172b"/></radialGradient>
+      <linearGradient id="beam"><stop stop-color="#fce4a1" stop-opacity="0"/><stop offset="1" stop-color="#ffecad" stop-opacity=".94"/></linearGradient>
+      <radialGradient id="lamp"><stop stop-color="#fff"/><stop offset=".2" stop-color="#ffeaaa"/><stop offset="1" stop-color="#ffc65b" stop-opacity="0"/></radialGradient>
+      <g id="harborView">
+        <path fill="url(#blueDawn)" d="M0 0h500v100H0z"/>
+        <g fill="#d5f6ff"><circle cx="223" cy="33" r="1"/><circle cx="154" cy="44" r="1.2"/><circle cx="286" cy="13" r="1.1"/><circle cx="327" cy="29" r=".85"/><circle cx="74" cy="25" r="1"/><circle cx="355" cy="9" r="1"/><circle cx="381" cy="41" r="1.2"/><circle cx="188" cy="12" r=".7"/><circle cx="248" cy="19" r=".8"/></g>
+        <circle fill="#ffe9ad" opacity=".12" cx="247" cy="51" r="35"/><circle fill="#fff1cc" cx="247" cy="51" r="29"/>
+        <path fill="#b3d4e3" opacity=".6" d="M168 48l59-4 33 2zm58 9 45-5 43 3zM253 31l68-4-24 4z"/>
+        <path fill="#447388" d="M0 54l159-16 44 18 17-4 22 12 14-5 16-10 14 9 18-6 23 5 80-24 93 16v36H0Z"/>
+        <path fill="#27485e" d="M0 60l126-17 32 9 21-2 18 10 9-2 15 9 16 3 22-4 16 2 34-11 11 5 31-18 25 6 44-19 80 20v29H0Z"/>
+        <path fill="#15334b" d="M0 75h500v25H0z"/><path fill="#84baba" opacity=".6" d="M187 75h118l-72 3zm20 6h74l-42 2zm15 6h43l-29 2zm8 5h52l-17 2z"/>
+        <path fill="#0b182b" d="M0 46l160 10 26 12 24 2 15 5H0zm0 54V77l166 1 32 9 27 2 17 11zM500 55l-117 8-15 9-42-9-28 8-6 7-17 4-9 6 17 3-27 9h244z"/>
+        <g fill="#0a1625"><use href="#pine" transform="translate(170 50) scale(.9)"/><use href="#pine" transform="translate(184 59) scale(.7)"/><use href="#pine" transform="translate(196 73) scale(.5)"/><use href="#pine" transform="translate(344 43) scale(.9)"/><use href="#pine" transform="translate(357 50) scale(.65)"/></g>
+        <path fill="#112336" d="M307 69l4-38h11l4 38zM307 32v-3h19v3zm1-12 8-7 9 7zM315 9h2v6h-2zm-6 12h15v8h-15zM295 72V60l7-5 7 5v12z"/>
+        <path fill="#ffe5a5" d="M311 22h11v6h-11zm1 12h3l-2 28-4 3zm5 5h2v5h-2zm1 12h2v4h-2zm-18 12h3v4h-3z"/>
+        <path fill="url(#beam)" d="M310 24 129 5v55l181-33z"/><circle fill="url(#lamp)" cx="315" cy="25" r="15"/>
+      </g>
+      <g id="compass" fill="none" stroke="currentColor">
+        <circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="20" stroke-dasharray="1 3"/>
+        <path d="M9 9l30 30M9 39L39 9M24 2l4 17 18 5-18 4-4 18-4-18-18-4 18-5z"/>
+        <path d="M24 2v44M2 24h44M24 17l7 7-7 7-7-7z" fill="currentColor"/>
+      </g>
+      <path id="pine" d="M0 0l6 15-3-1 6 11-5-2 8 13-10-2v8h-4v-8l-10 2 7-13-4 2 6-12-3 2z"/>
+      <g id="ridge" fill="currentColor">
+        <circle cx="120" cy="43" r="34" fill="#fff1c9" opacity=".86"/>
+        <path fill="#fff1c9" opacity=".6" d="M3 25l68-3 45 3H3m235 11l-94-1 47-3zM28 39l54-4 82 2z"/>
+        <path opacity=".28" d="M0 44l20-18 22 15 14-4 17 10 17-9 17 13 18-5 17 6 26-15 10 3 16-13 21 13 25-14v54H0z"/>
+        <path opacity=".55" d="M0 43l23 7 10-4 9 6 21-6 31 12 30 4 18-4 7 2 24-13 14 4 27-11 26 7v33H0z"/>
+        <path d="M0 52l48 6 42 11 25 2 46-6 38-9 41-5v29H0z"/>
+        <use href="#pine" transform="translate(12 28)"/><use href="#pine" transform="translate(28 41) scale(.64)"/>
+        <use href="#pine" transform="translate(41 34) scale(.82)"/><use href="#pine" transform="translate(54 46) scale(.56)"/>
+        <use href="#pine" transform="translate(72 52) scale(.42)"/><use href="#pine" transform="translate(175 45) scale(.61)"/>
+        <use href="#pine" transform="translate(187 50) scale(.48)"/><use href="#pine" transform="translate(201 31) scale(.9)"/>
+        <use href="#pine" transform="translate(216 39) scale(.67)"/><use href="#pine" transform="translate(232 27)"/>
+      </g>
+      <g id="shaft" fill="currentColor"><path d="M0 0l20-6-6 5h48l9-5h12l-9 6 9 6H71l-9-5H14l6 5z"/></g>
+      <g id="arrows" fill="currentColor">
+        <use href="#shaft" transform="translate(90 65) rotate(-42) scale(1.13)"/>
+        <use href="#shaft" transform="translate(68 53) rotate(-42) scale(.79)"/>
+        <use href="#shaft" transform="translate(132 61) rotate(-42) scale(.76)"/>
+        <path opacity=".6" d="M89 40l36-36-28 30zm42 4 48-44-35 36zM52 50L90 14 66 39zm107 1 41-38-28 29z"/>
+      </g>
+      <g id="freeze" fill="currentColor" stroke="#c2faff" stroke-width="1.3" stroke-linejoin="round">
+        <path d="M119 73L86 59 74 30l24 9 9 11 15-45 12 25-1 14 30-24-7 37z"/>
+        <path fill="#73bbcd" d="M122 5l-6 28 4 40-14-40zM74 30l17 16 28 27-20-34zM163 20l-16 26-28 27 15-30z"/>
+        <path fill="#3883a8" d="M119 73l-2-38 17-5zm0 0 29-27 9 10z"/>
+        <path fill="#edffff" stroke="none" d="M91 8l2 9 8 2-8 2-2 9-2-9-8-2 8-2zm51 1 2 5 5 1-5 1-2 6-1-6-5-1 5-1zM78 53l2 4 5 1-5 1-2 5-1-5-5-1 5-1z"/>
+      </g>
+      <g id="rally" fill="currentColor">
+        <path d="M92 78l9-63-3-4 6-9 3 10-3 4-8 62zM74 75l18-14 15 3 17 10z"/>
+        <path d="M104 15q15-8 33 1t38 1l-17 14 12 13q-14 11-39 0-15-7-31 2z"/>
+        <path fill="#c44831" d="M106 16q15-7 30 2t35 2l-18 12 13 11q-15 7-34-2-16-6-30 1z"/>
+        <path fill="#ffe9a9" d="M123 15l2 10 10 4-11 2-4 8-1-10-10-4 10-1z"/>
+        <path d="M80 67l4-21 2-2v23zm54 6 9-19 3-1-5 16zm13-2 13-18-8 18z"/>
+      </g>
+      <g id="repair" fill="currentColor">
+        <path d="M74 74V42h-3V28h10v6h6v-6h10v14h-3v8h52v-8h-3V28h10v6h6v-6h10v14h-3v32z"/>
+        <path d="M104 53V29h-4V15h10v6h6v-6h9v6h6v-6h10v14h-4v24z"/>
+        <path fill="#edcf91" d="M114 74V61a6 6 0 0 1 12 0v13zM81 45h4v9h-4zm72 0h4v9h-4zm-35-11h4v11h-4z"/>
+        <path fill="none" stroke="#f4daa2" opacity=".56" d="M71 40h26m46 0h26m-69-13h41m-46 26h50m-70 6h35m19 0h37m-88 7h30m24 0h30m-72-7v7m62-7v7m-55 0v5m43-5v5"/>
+      </g>
+      <g id="blink" fill="currentColor">
+        <path d="M67 65l35-33-7 21zm24 0 37-55-6 31 20-7-37 35 9-24zm44-6 30-41-7 24z"/>
+        <path d="M64 46q-13-21 47-34-43 14-37 27zm107-23q30 20-44 41 57-23 34-31z"/>
+        <path fill="#fff6e6" d="M154 5l2 8 9 2-9 2-2 8-2-8-9-2 9-2zm-66 17 2 5 5 1-5 1-2 6-1-6-5-1 5-1z"/>
+      </g>
+      <g id="pulse" fill="currentColor">
+        <path fill="#fffde2" d="M117 24L25 5l4 36zm6 0 97-21-3 39z"/>
+        <path d="M99 72l9-8 5-31h-3v-5h20v5h-3l5 31 10 8zm10-54 11-10 11 10zM112 18h3v10h-3zm13 0h3v10h-3z"/>
+        <path fill="#ffe8ab" d="M111 44l16-6 1 7-18 6zm-2 14 20-7 1 7-22 7z"/>
+      </g>
+      <linearGradient id="goldEdge" x1="0" y1="0" x2=".8" y2="1">
+        <stop stop-color="#fff7cd"/><stop offset=".32" stop-color="#e7a44b"/><stop offset=".54" stop-color="#fff1a5"/><stop offset="1" stop-color="#b76329"/>
+      </linearGradient>
+      <path id="spark" fill="#fffde7" d="M0-10 1.5-2 7 0 1.5 2 0 10-1.5 2-7 0-1.5-2Z"/>
+      <g id="rewardSky">
+        <g fill="none" stroke="currentColor" stroke-width=".8">
+          <circle cx="150" cy="103" r="82" opacity=".42"/>
+          <circle cx="150" cy="103" r="77" stroke-width="3" stroke-dasharray="1 6" opacity=".45"/>
+          <circle cx="150" cy="103" r="68" opacity=".65"/>
+          <path d="M150 12 241 103 150 194 59 103Z M150 0v197M18 103h264M69 22l162 162M69 184 231 22" opacity=".28"/>
+          <path d="M9 74 29 62 50 64 65 45 91 51M214 37l21 20 31-7 13 15 16-1" opacity=".45"/>
+        </g>
+        <path stroke="#fff7d7" stroke-width="2.5" stroke-linecap="round" d="M9 74h.1M29 62h.1M50 64h.1M65 45h.1M91 51h.1M214 37h.1M235 57h.1M266 50h.1M279 65h.1M295 64h.1M178 9h.1M74 112h.1M47 87h.1M135 15h.1M253 103h.1M224 125h.1M164 39h.1M106 107h.1M192 152h.1"/>
+        <use href="#spark" transform="translate(49 101) scale(.7)"/><use href="#spark" transform="translate(247 71) scale(.6)"/>
+        <use href="#spark" transform="translate(78 80) scale(.5)"/><use href="#spark" transform="translate(200 23) scale(.6)"/>
+        <path fill="currentColor" opacity=".3" d="M0 128l29-20 12 11 22-7 28 29 17-4 28 21 27-12 27-3 34-31 14 5 22-16 20 8 20-17v108H0Z"/>
+        <path fill="#0a1327" opacity=".62" d="M0 100l20 20 18 4 22 18 18-7 29 23 43 11 38-18 12-12 12 3 37-22 26 4 25-19v95H0Z"/>
+        <g fill="#0b1425">
+          <path d="M0 130l60 28 94 20 69-13 77-39v74H0Z"/>
+          <use href="#pine" transform="translate(8 83) scale(1.8)"/><use href="#pine" transform="translate(27 111) scale(1.3)"/>
+          <use href="#pine" transform="translate(43 130)"/><use href="#pine" transform="translate(62 130) scale(1.1)"/>
+          <use href="#pine" transform="translate(76 143) scale(.7)"/><use href="#pine" transform="translate(226 140) scale(.8)"/>
+          <use href="#pine" transform="translate(251 118) scale(1.1)"/><use href="#pine" transform="translate(267 127) scale(.8)"/>
+          <use href="#pine" transform="translate(281 100) scale(1.5)"/><use href="#pine" transform="translate(296 71) scale(2)"/>
+        </g>
+      </g>
+      <g id="bowArm" stroke="#ecffdc" stroke-linejoin="round">
+        <path fill="#124b45" stroke-width="2" d="M21 3Q21-14 2-30L18-26Q9-51-15-60L-8-69-25-84-21-57Q17-37 12-20L3-22 14 3Z"/>
+        <path fill="#78ffe1" d="M16-18Q15-41-17-59L-23-78-11-66-18-60Q11-45 16-18Z"/>
+        <path fill="url(#goldEdge)" d="M17-9 1-32 19-23 25-36 24-6 17 3Z"/>
+        <path fill="#174648" d="M14-20 21-16 20-10Z"/>
+      </g>
+      <g id="emblem-bow" transform="translate(150 103) rotate(-42)">
+        <path fill="none" stroke="#cbfffa" stroke-width="1.5" d="M-24-79-54 0-24 79"/>
+        <use href="#bowArm"/><use href="#bowArm" transform="scale(1 -1)"/>
+        <path fill="#13453e" stroke="#99ffe5" d="M-42-9-8-28-32-9ZM-42 9-8 28-32 9Z"/>
+        <path fill="url(#goldEdge)" stroke="#ffffcc" stroke-width="1.3" d="M-73 0-84-10-61-9-49-2H54L43-12 88 0 43 12 54 2H-49L-61 9-84 10Z"/>
+        <path fill="#fffce1" d="M-77 0 57-1 50-7 88 0Z"/>
+        <path fill="#127069" stroke="#e4ffda" stroke-width="2" d="M10 0 20-11 31 0 20 11Z"/>
+        <use href="#spark" x="20"/><use href="#spark" x="86"/>
+      </g>
+      <g id="emblem-spell" transform="translate(150 104)" stroke-linejoin="round">
+        <g fill="none" stroke="#ede2ff" opacity=".8">
+          <ellipse rx="80" ry="27" transform="rotate(26)"/><ellipse rx="80" ry="27" transform="rotate(-26)"/>
+          <path d="M0-74 61 34H-61ZM0 74-61-34H61Z" opacity=".5"/>
+        </g>
+        <path fill="#6e42bc" stroke="#f5dfff" stroke-width="2.3" d="M0-76 34-10 0 70-34-10Z"/>
+        <path fill="#e9c8ff" d="M0-76-34-10-10-22Z"/><path fill="#b993ff" d="M0-76 33-10 12-23Z"/>
+        <path fill="#482982" d="M0-76-10-22 0-13 12-23ZM-34-10 0 70-12 8Z"/>
+        <path fill="#dbaaff" d="M34-10 0 70 12 8Z"/>
+        <path fill="#f5ebff" d="M0-48 6-10 23-5 5 2 0 43-5 2-23-5-6-10Z"/>
+        <path fill="#8155d9" stroke="#e9ddff" stroke-width="1.6" d="M-52-35-36-18-43 13-57-8ZM52-35 36-18 43 13 57-8ZM-37 21-26 34-26 50-38 37ZM37 21 26 34 26 50 38 37Z"/>
+        <use href="#spark" x="-53" y="-37"/><use href="#spark" x="56" y="28"/><use href="#spark" y="-74"/>
+      </g>
+      <g id="shieldWing" stroke="#ffcf77" stroke-width="1.5" fill="#824622">
+        <path d="M-35-23-94-48-78-23-42-8-79-14-62 3-39 10-65 12-47 26-28 24Z"/>
+        <path fill="#fff1bb" stroke="none" d="M-94-48-37-21-76-32ZM-79-14-37-6-68-6ZM-64 12-40 12-53 18Z"/>
+      </g>
+      <g id="emblem-wall" transform="translate(150 103)" stroke-linejoin="round">
+        <use href="#shieldWing"/><use href="#shieldWing" transform="scale(-1 1)"/>
+        <path fill="url(#goldEdge)" stroke="#ffecc2" stroke-width="2" d="M0-69Q25-50 56-47L50 3Q46 40 0 74-46 40-50 3L-56-47Q-25-50 0-69Z"/>
+        <path fill="#462719" stroke="#9f5720" stroke-width="3" d="M0-57Q25-41 46-39L40 4Q36 30 0 61-36 30-40 4L-46-39Q-25-41 0-57Z"/>
+        <path fill="#905524" d="M0-55Q25-39 44-37L38 4Q35 29 0 59Z"/>
+        <path fill="url(#goldEdge)" stroke="#ffe7a1" stroke-width="1.4" d="M-27 24-19-8-25-14V-29H-14V-20H-6V-29H6V-20H14V-29H25V-14L19-8 27 24H7V9A7 7 0 0 0-7 9V24Z"/>
+        <path fill="none" stroke="#693417" stroke-width="2" d="M-20-9H20M-21-2H21M-22 6H-10M22 6H10M-23 15H-8M23 15H8M0-9V-3M-14-2V5M14-2V5"/>
+        <path fill="#fff8b5" d="M0 30 6 38 0 47-6 38Z"/>
+        <use href="#spark" x="0" y="-64"/><use href="#spark" x="-50" y="-40"/>
+      </g>
+      <g id="snipe"><use href="#emblem-bow" transform="translate(53 -6) scale(.45)"/></g>
+      <g id="frost"><use href="#emblem-spell" transform="translate(53 -6) scale(.45)"/></g>
+      <g id="cannon"><use href="#emblem-wall" transform="translate(53 -6) scale(.45)"/></g>
+    </defs>
+  </svg>
+
+  <script>
+    (() => {
+      const board = document.querySelector('#board');
+      const unitCanvas = document.querySelector('#unitCanvas');
+      const unitContext = unitCanvas.getContext('2d');
+      const cells = [...board.querySelectorAll('.cell')];
+      const readout = document.querySelector('#readout');
+      const toast = document.querySelector('#toast');
+      const endTurn = document.querySelector('#endTurn');
+      const deployBtn = document.querySelector('#deployBtn');
+      const phaseText = document.querySelector('#phaseText');
+      const apText = document.querySelector('#apText');
+      const apTopText = document.querySelector('#apTopText');
+      const cpText = document.querySelector('#cpText');
+      const handAp = document.querySelector('#handAp');
+      const handView = document.querySelector('#hand');
+      const cardHint = document.querySelector('#cardHint');
+      const discardBtn = document.querySelector('#discardBtn');
+      const cancelCard = document.querySelector('#cancelCard');
+      const prevCards = document.querySelector('#prevCards');
+      const nextCards = document.querySelector('#nextCards');
+      const wallStatus = document.querySelector('#wallStatus');
+      const beaconInfo = document.querySelector('#beaconInfo');
+      const enemyCountText = document.querySelector('#enemyCount');
+      const enemyIndex = document.querySelector('#enemyIndex');
+      const enemyAiNote = document.querySelector('#enemyAiNote');
+      const unitCards = [...document.querySelectorAll('.unit-card')];
+      const app = document.querySelector('.app');
+      const viewBuild = document.querySelector('#viewBuild');
+      const choiceLayer = document.querySelector('#choiceLayer');
+      const choiceBody = document.querySelector('#choiceBody');
+      const confirmReward = document.querySelector('#confirmReward');
+      const guide = document.querySelector('#guide');
+      const guideNext = document.querySelector('#guideNext');
+      const speedBtn = document.querySelector('#speedBtn');
+      const supplyBtn = document.querySelector('#supplyBtn');
+      const commandDialog = document.querySelector('#commandDialog');
+      const rosterPanel = document.querySelector('#rosterPanel');
+      const rosterSlot = document.querySelector('#rosterSlot');
+      const rosterBtn = document.querySelector('#rosterBtn');
+      const guideBtn = document.querySelector('#guideBtn');
+      const saveStatus = document.querySelector('#saveStatus');
+      const compact = matchMedia('(max-width: 860px), (max-height: 540px)');
+      const saveKey = 'nightfall-front.run.v1';
+      const guideSteps = [
+        '选友军，点蓝格移动或点金框敌军攻击。每次消耗 1 AP。',
+        '选牌后点高亮目标施放。再点原牌可免费取消。',
+        '选择兵种并部署到绿色地块，增援消耗 2 AP。',
+        '结束回合后敌军行动。守住右上角炮台，清空敌军后选择强化。'
+      ];
+      let guideIndex = 0;
+      let speed = 1;
+      let supplyUsed = false;
+      let enemyPhase = null;
+      let tickTimer;
+      let lastTick;
+      const maxAp = 3;
+      let maxCp = 1;
+      let maxFacilityHp = 5;
+      const facilityCell = board.querySelector('.unit.facility').closest('.cell');
+      const cardKeys = 'QWERT';
+      const cardCatalog = {
+        arrows: { name: '箭雨', cost: 2, resource: 'AP', sky: '#c77d4c', ink: '#502b26', power: 6,
+          get desc() { return `3×3 格内的敌军各受 ${this.power} 点伤害。`; }, prompt: '选择覆盖敌军的 3×3 区域' },
+        freeze: { name: '冰冻', cost: 1, resource: 'CP', sky: '#68b3d0', ink: '#183f60', power: 3,
+          get desc() { return `单体 ${this.power} 点伤害，令其跳过下次行动。`; }, prompt: '选择一名未冻结的敌军' },
+        rally: { name: '鼓舞', cost: 1, resource: 'CP', sky: '#d26850', ink: '#55201d',
+          desc: '本回合一名友军普攻伤害 +3。', prompt: '选择一名友军，本回合普攻伤害 +3' },
+        repair: { name: '修墙', cost: 1, resource: 'AP', sky: '#76a698', ink: '#1d4141', power: 3,
+          get desc() { return `城墙耐久恢复 ${this.power} 点，不超过上限。`; }, prompt: '选择右上角受损的城墙炮台' },
+        blink: { name: '短距跃迁', cost: 1, resource: 'AP', sky: '#a599d4', ink: '#3b2e62',
+          desc: '友军越障跃迁至 3 格内的空地。', prompt: '先选择一名友军，再选择落点' },
+        pulse: { name: '脉冲照明', cost: 1, resource: 'AP', sky: '#d6a54c', ink: '#503823',
+          desc: '本回合周围 2 格破隐，敌军受伤 +2。', prompt: '选择照明中心，揭露周围 2 格' },
+        snipe: { name: '穿云箭', cost: 1, resource: 'AP', sky: '#499e99', ink: '#153c46', power: 9,
+          get desc() { return `单体 ${this.power} 点伤害，对飞行体额外 +4。`; }, prompt: '选择一名可见敌军' },
+        frost: { name: '霜星法阵', cost: 1, resource: 'CP', sky: '#9379da', ink: '#3a275c', power: 4,
+          get desc() { return `十字范围各受 ${this.power} 点伤害，冻结 1 回合。`; }, prompt: '选择目标格，同时冻结上下左右的敌军' },
+        cannon: { name: '壁垒重炮', cost: 1, resource: 'AP', sky: '#d09351', ink: '#563224',
+          desc: '单体伤害为 4 + 当前城墙耐久。', prompt: '选择一名可见敌军' }
+      };
+      const schools = {
+        bow: { name: '弓箭流', card: 'snipe', upgrade: 'arrows', gain: 3, bonuses: ['弓手普攻伤害 +2', '弓手射程 +1'] },
+        spell: { name: '法术流', card: 'frost', upgrade: 'freeze', gain: 4, bonuses: ['法师普攻伤害 +2', '每回合指挥点 +1'] },
+        wall: { name: '城墙流', card: 'cannon', upgrade: 'repair', gain: 2, bonuses: ['城墙耐久上限 +2', '回合开始全队回复 1 点生命'] }
+      };
+      const relicCatalog = {
+        hawk: { school: 'bow', name: '鹰眼镜片', desc: '所有弓手的普攻伤害永久 +2，增援同样生效。' },
+        quiver: { school: 'bow', name: '赤羽箭袋', desc: '箭雨和穿云箭对每名目标的伤害永久 +3。' },
+        prism: { school: 'spell', name: '极寒棱镜', desc: '冰冻和霜星法阵对每名目标的伤害永久 +3。' },
+        tome: { school: 'spell', name: '月纹秘典', desc: '每波起手及后续回合开始时，额外抽 1 张牌。' },
+        stone: { school: 'wall', name: '灯塔基石', desc: '城墙耐久上限永久 +3，立即恢复 3 点耐久。' },
+        forge: { school: 'wall', name: '余烬熔炉', desc: '每个玩家回合开始时，自动恢复 1 点城墙耐久。' }
+      };
+      const relics = new Set();
+      const ranks = { bow: 0, spell: 0, wall: 0 };
+      const acquired = [];
+      let offers = [];
+      let picked = -1;
+      const shuffle = (pile) => {
+        for (let index = pile.length - 1; index > 0; index -= 1) {
+          const other = Math.floor(Math.random() * (index + 1));
+          [pile[index], pile[other]] = [pile[other], pile[index]];
+        }
+        return pile;
+      };
+      const opening = ['arrows', 'freeze', 'rally', 'repair', 'blink'];
+      const reserve = [...opening, 'pulse', 'pulse'];
+      const drawPile = shuffle(reserve.slice());
+      drawPile.push(...opening.slice().reverse());
+      const hand = [];
+      const discardPile = [];
+      const illuminated = new Set();
+      let handPage = 0;
+      let selectedCard = -1;
+      let blinkUnit = null;
+      let discarding = false;
+      const unitCatalog = {
+        archer: { name: '弦歌', glyph: '弓', move: 3, attack: 4, color: [87, 213, 238], action: '远程标记' },
+        gunner: { name: '哨火', glyph: '枪', move: 2, attack: 3, color: [255, 196, 95], action: '穿甲射击' },
+        mage: { name: '烬语', glyph: '法', move: 2, attack: 3, color: [154, 140, 255], action: '范围灼烧' },
+        healer: { name: '白穹', glyph: '愈', move: 3, attack: 2, color: [128, 223, 173], action: '治疗脉冲' },
+        heavy: { name: '铁砧', glyph: '重', move: 1, attack: 1, color: [215, 223, 230], action: '盾墙嘲讽' },
+        cavalry: { name: '逐风', glyph: '骑', move: 4, attack: 2, color: [255, 129, 109], action: '冲锋击退' }
+      };
+      const units = [
+        { id: 'archer-01', type: 'archer', col: 8, row: 2, hp: 10, maxHp: 10, alive: true },
+        { id: 'gunner-01', type: 'gunner', col: 6, row: 2, hp: 10, maxHp: 10, alive: true },
+        { id: 'mage-01', type: 'mage', col: 8, row: 4, hp: 10, maxHp: 10, alive: true },
+        { id: 'healer-01', type: 'healer', col: 9, row: 4, hp: 10, maxHp: 10, alive: true },
+        { id: 'heavy-01', type: 'heavy', col: 7, row: 3, hp: 14, maxHp: 14, alive: true },
+        { id: 'cavalry-01', type: 'cavalry', col: 9, row: 5, hp: 11, maxHp: 11, alive: true }
+      ];
+      const routes = [
+        [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2]],
+        [[0, 3], [1, 3], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4]],
+        [[0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [4, 5], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4]]
+      ];
+      const enemyCatalog = {
+        raider: { name: '突袭者', glyph: '刃', hp: 8, speed: 2, color: [255, 129, 109], behavior: '绕路', counter: 'heavy' },
+        brute: { name: '重装体', glyph: '甲', hp: 18, speed: 1, color: [201, 177, 147], behavior: '直推', counter: 'gunner' },
+        flyer: { name: '飞行体', glyph: '翼', hp: 10, speed: 2, color: [154, 140, 255], behavior: '集火', counter: 'archer' },
+        shade: { name: '影兽', glyph: '影', hp: 9, speed: 2, color: [224, 111, 213], behavior: '潜行', counter: 'mage' },
+        parasite: { name: '寄生体', glyph: '孢', hp: 12, speed: 1, color: [128, 223, 173], behavior: '扩散', counter: 'cavalry' },
+        siege: { name: '破城者', glyph: '锤', hp: 24, speed: 1, color: [255, 196, 95], behavior: '攻城', counter: 'gunner' },
+        boss: { name: '夜潮母巢', glyph: '王', hp: 80, speed: 1, color: [255, 76, 119], behavior: '集火', counter: 'mage' }
+      };
+      const waves = [
+        { name: '侦察波', hint: '敌军集中在中段，试试箭雨与冰冻。',
+          line: [['raider', 0, 6], ['flyer', 0, 5], ['shade', 1, 5]] },
+        { name: '混合夜潮', hint: '哨火向左一步即可守住信标。弓手克制飞行体。', beacon: 25, interval: 3,
+          line: [['raider', 0, 5], ['brute', 0, 4], ['flyer', 1, 5], ['shade', 2, 3], ['parasite', 1, 3]] },
+        { name: '精英波', hint: '破城者距炮台 3 格即可开火。用哨火拦截。', beacon: 45, interval: 3,
+          line: [['brute', 0, 4], ['siege', 0, 6], ['raider', 1, 5], ['parasite', 2, 2], ['shade', 2, 4], ['flyer', 0, 3]] },
+        { name: '夜潮压境', hint: '潮击加快。前压守住信标，烬语克制母巢。', beacon: 34, interval: 2,
+          line: [['raider', 0, 4], ['brute', 0, 1], ['flyer', 1, 1], ['shade', 2, 4], ['parasite', 2, 2], ['siege', 0, 5], ['boss', 1, 4]] }
+      ];
+      const enemies = [];
+      let waveIndex = 0;
+      let night = 3;
+      const pad = (value) => String(value).padStart(2, '0');
+      const damageNumbers = [];
+      let facilityHp = 3;
+      let turn = 1;
+      let ap = maxAp;
+      let cp = maxCp;
+      let selectedUnitId = 'archer-01';
+      let selectedType = 'archer';
+      let deployMode = false;
+      let reinforcementCount = 0;
+      let toastTimer;
+
+      const showToast = (message) => {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      };
+
+      const rgba = (color, alpha = 1) => `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
+      const getUnit = (id = selectedUnitId) => units.find((unit) => unit.id === id && unit.alive);
+      const getUnitAt = (col, row) => units.find((unit) => unit.col === col && unit.row === row && unit.alive);
+      const getEnemyAt = (col, row) => enemies.find((enemy) => enemy.col === col && enemy.row === row && enemy.alive);
+      const getCellIndex = (col, row) => row * 10 + col;
+      const getCell = (col, row) => cells[getCellIndex(col, row)];
+      const isInside = (col, row) => col >= 0 && col < 10 && row >= 0 && row < 7;
+      const isBlocked = (col, row) => {
+        const cell = getCell(col, row);
+        return !cell || cell === facilityCell || cell.classList.contains('wall') || cell.classList.contains('rift') || getEnemyAt(col, row);
+      };
+      const isOpenForDeploy = (col, row) => !isBlocked(col, row) && !getUnitAt(col, row);
+      const isHidden = (enemy) => enemy.type === 'shade' && getCell(enemy.col, enemy.row).classList.contains('shadow') && !illuminated.has(getCellIndex(enemy.col, enemy.row));
+      const beaconState = () => {
+        const { beacon, interval } = waves[waveIndex];
+        if (!interval) return null;
+        const held = !!getUnitAt(beacon % 10, Math.floor(beacon / 10));
+        const remaining = interval - (turn - 1) % interval;
+        return { index: beacon, held, remaining, due: remaining === 1 };
+      };
+      const beaconRule = () => `每 ${waves[waveIndex].interval} 回合结束时，友军未守住 ◆ 信标则城墙 −1`;
+      const renderBeacon = (beacon) => {
+        beaconInfo.hidden = !beacon;
+        const danger = beacon?.due && !beacon.held && !enemyPhase;
+        endTurn.classList.toggle('at-risk', !!danger);
+        document.querySelector('#turnCaption').textContent = enemyPhase ? '敌军行动' : danger ? '结束 · 墙 −1' : '结束回合';
+        if (!beacon) return;
+        beaconInfo.title = beaconRule();
+        beaconInfo.classList.toggle('held', beacon.held);
+        beaconInfo.classList.toggle('urgent', !!danger);
+        const countdown = enemyPhase && beacon.due ? '已结算' : beacon.due ? '本回合' : `${beacon.remaining} 回合`;
+        beaconInfo.textContent = compact.matches ? `◆ ${beacon.held ? '已守' : '信标'} ${countdown}` : `◆ 信标${beacon.held ? '已驻守' : '未驻守'} · 潮击 ${countdown}`;
+      };
+      beaconInfo.addEventListener('click', () => showToast(beaconRule()));
+      const defeatReason = () => !facilityHp ? '城墙炮台已被摧毁' : !units.some(unit => unit.alive) ? '防线小队全员阵亡' : '';
+      const canAfford = (card) => (card.resource === 'AP' ? ap : cp) >= card.cost;
+      const pageSize = () => Number(getComputedStyle(handView).getPropertyValue('--slots'));
+      const drawCards = (count) => {
+        let drawn = 0;
+        let recycled = false;
+        while (drawn < count) {
+          if (!drawPile.length) {
+            if (!discardPile.length) break;
+            drawPile.push(...shuffle(discardPile.splice(0)));
+            recycled = true;
+          }
+          hand.push(drawPile.pop());
+          drawn += 1;
+        }
+        return `${recycled ? '弃牌洗回 · ' : ''}抽牌 ${drawn} 张`;
+      };
+      const updateResources = () => {
+        apText.textContent = `${ap} AP`;
+        apTopText.textContent = `${ap}/${maxAp}`;
+        document.querySelector('#cpTopText').textContent = `${cp}/${maxCp}`;
+        handAp.textContent = `${ap}/${maxAp} AP`;
+        cpText.textContent = `${cp}/${maxCp} CP`;
+        wallStatus.textContent = `${compact.matches ? '城墙' : '城墙炮台 · 耐久'} ${facilityHp}/${maxFacilityHp}`;
+        wallStatus.classList.toggle('critical', facilityHp <= 1);
+        document.querySelector('#wallValue').textContent = `${facilityHp} / ${maxFacilityHp}`;
+        const fill = document.querySelector('#wallFill');
+        fill.setAttribute('style', `width:${100 * facilityHp / maxFacilityHp}%`);
+        fill.classList.toggle('warning', facilityHp <= 1);
+        document.querySelector('#squadCount').textContent = `存活 ${units.filter(unit => unit.alive).length} / ${units.length}`;
+        supplyBtn.disabled = supplyUsed;
+        supplyBtn.title = supplyUsed ? '本波已领取补给' : '模拟激励广告 · 行动点 +1';
+        supplyBtn.querySelector('span').textContent = supplyUsed ? '已领取' : '+1 AP';
+        deployBtn.textContent = deployMode ? '取消部署' : `＋ 部署${unitCatalog[selectedType].name} · 2 AP`;
+        rosterBtn.classList.toggle('active', deployMode);
+        rosterBtn.querySelector('span').textContent = deployMode ? '取消部署' : '增援';
+        handView.querySelectorAll('.card').forEach((button) => {
+          const card = cardCatalog[hand[Number(button.dataset.index)]];
+          const unavailable = !discarding && !canAfford(card);
+          button.setAttribute('aria-disabled', String(unavailable));
+          button.title = unavailable ? `${card.resource} 不足，需要 ${card.cost} ${card.resource}` : discarding ? `弃置${card.name}` : card.prompt;
+        });
+      };
+
+      const cardPrompt = () => {
+        if (discarding) return '选择一张手牌弃置 · 不消耗点数';
+        if (selectedCard < 0) return '每回合补 2 张 · 选牌后点击高亮目标';
+        const card = cardCatalog[hand[selectedCard]];
+        return `${card.name} · ${blinkUnit ? '选择 3 格内的空地' : card.prompt}`;
+      };
+
+      const renderHand = () => {
+        const slots = pageSize();
+        const pages = Math.max(1, Math.ceil(hand.length / slots));
+        handPage = selectedCard >= 0 ? Math.floor(selectedCard / slots) : Math.min(handPage, pages - 1);
+        const first = handPage * slots;
+        document.querySelector('#handCount').textContent = hand.length;
+        document.querySelector('#drawCount').textContent = drawPile.length;
+        document.querySelector('#discardCount').textContent = discardPile.length;
+        document.querySelector('#drawTotal').textContent = drawPile.length;
+        document.querySelector('#discardTotal').textContent = discardPile.length;
+        document.querySelector('#handPages').hidden = pages === 1;
+        document.querySelector('#pageCount').textContent = `${handPage + 1}/${pages}`;
+        prevCards.disabled = handPage === 0;
+        nextCards.disabled = handPage === pages - 1;
+        discardBtn.disabled = !hand.length;
+        discardBtn.setAttribute('aria-pressed', String(discarding));
+        discardBtn.textContent = discarding ? (compact.matches ? '取消' : '取消弃置') : '弃置';
+        cancelCard.hidden = selectedCard < 0;
+        cardHint.textContent = cardPrompt();
+        handView.innerHTML = hand.slice(first, first + slots).map((type, offset) => {
+          const card = cardCatalog[type];
+          const index = first + offset;
+          const selected = index === selectedCard;
+          return `<button class="card${selected ? ' selected-card' : ''}" data-card="${card.name}" data-index="${index}" aria-pressed="${selected}" aria-keyshortcuts="${cardKeys[offset]}" style="--sky:${card.sky};--ink:${card.ink}">
+            <svg class="card-art" viewBox="0 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#ridge"/><use href="#${type}"/></svg>
+            <span class="cost ${card.resource.toLowerCase()}">${card.cost} ${card.resource}</span><span class="card-key" aria-hidden="true">${cardKeys[offset]}</span>
+            ${card.level ? `<span class="card-level">+${card.level}</span>` : ''}
+            <span class="card-name">${card.name}</span><span class="card-desc">${card.desc}</span>
+          </button>`;
+        }).join('');
+        updateResources();
+      };
+
+      const inArea = (type, center, index) => {
+        const across = Math.abs(index % 10 - center % 10);
+        const down = Math.abs(Math.floor(index / 10) - Math.floor(center / 10));
+        if (type === 'arrows') return Math.max(across, down) <= 1;
+        if (type === 'frost') return across + down <= 1;
+        if (type === 'pulse') return across + down <= 2;
+        return center === index;
+      };
+      const enemiesInArea = (type, center) => enemies.filter((enemy) => enemy.alive && inArea(type, center, getCellIndex(enemy.col, enemy.row)));
+      const isCardTarget = (type, index) => {
+        const col = index % 10;
+        const row = Math.floor(index / 10);
+        if (type === 'arrows' || type === 'frost') return enemiesInArea(type, index).length > 0;
+        if (type === 'freeze' || type === 'snipe' || type === 'cannon') {
+          const enemy = getEnemyAt(col, row);
+          return enemy && (type !== 'freeze' || !enemy.frozen) && !isHidden(enemy);
+        }
+        if (type === 'repair') return cells[index] === facilityCell && facilityHp < maxFacilityHp;
+        if (type === 'blink' && blinkUnit) return Math.abs(col - blinkUnit.col) + Math.abs(row - blinkUnit.row) <= 3 && isOpenForDeploy(col, row);
+        if (type === 'blink' || type === 'rally') return !!getUnitAt(col, row);
+        return type === 'pulse';
+      };
+
+      const clearCard = () => {
+        selectedCard = -1;
+        blinkUnit = null;
+        discarding = false;
+      };
+      const cancelSelection = () => {
+        clearCard();
+        readout.textContent = '已取消 · 选择友军或战术牌';
+        renderHand();
+        syncBoardState();
+      };
+      const discardCard = (index) => {
+        discardPile.push(hand.splice(index, 1)[0]);
+        clearCard();
+        renderHand();
+        syncBoardState();
+      };
+      const selectCard = (index) => {
+        const type = hand[index];
+        const card = cardCatalog[type];
+        if (!card) return;
+        toast.classList.remove('show');
+        if (discarding) {
+          discardCard(index);
+          readout.textContent = `已弃置「${card.name}」 · 不消耗点数`;
+          saveGame();
+          return;
+        }
+        if (selectedCard === index) return cancelSelection();
+        if (!canAfford(card)) return showToast(`${card.resource} 不足，${card.name}需要 ${card.cost} ${card.resource}`);
+        if (!cells.some((cell, target) => isCardTarget(type, target))) {
+          return showToast(type === 'repair' ? '城墙炮台耐久已满' : '当前没有可用目标');
+        }
+        deployMode = false;
+        deployBtn.classList.remove('active');
+        selectedCard = index;
+        blinkUnit = null;
+        readout.textContent = cardPrompt();
+        renderHand();
+        syncBoardState();
+      };
+
+      const playCard = (index) => {
+        const type = hand[selectedCard];
+        const card = cardCatalog[type];
+        if (!canAfford(card)) return showToast(`${card.resource} 不足`);
+        if (!isCardTarget(type, index)) return showToast(cardPrompt());
+        const col = index % 10;
+        const row = Math.floor(index / 10);
+        let result;
+        if (type === 'arrows' || type === 'frost') {
+          const targets = enemiesInArea(type, index);
+          targets.forEach((enemy) => {
+            damageEnemy(enemy, card.power, type === 'frost' ? [185, 163, 255] : [255, 196, 95]);
+            if (type === 'frost' && enemy.alive) enemy.frozen = true;
+          });
+          result = `命中 ${targets.length} 名敌军`;
+        } else if (type === 'snipe' || type === 'cannon') {
+          const enemy = getEnemyAt(col, row);
+          const base = type === 'cannon' ? 4 + facilityHp : card.power + (enemy.type === 'flyer' ? 4 : 0);
+          const amount = damageEnemy(enemy, base, [255, 216, 136]);
+          result = `${enemyCatalog[enemy.type].name}受到 ${amount} 点伤害`;
+        } else if (type === 'freeze') {
+          const enemy = getEnemyAt(col, row);
+          damageEnemy(enemy, card.power, [137, 229, 255]);
+          enemy.frozen = enemy.alive;
+          result = `${enemyCatalog[enemy.type].name}${enemy.alive ? '下次行动取消' : '被击破'}`;
+        } else if (type === 'rally') {
+          const ally = getUnitAt(col, row);
+          ally.inspired = true;
+          result = `${unitCatalog[ally.type].name}本回合普攻伤害 +3`;
+        } else if (type === 'repair') {
+          const restored = Math.min(card.power, maxFacilityHp - facilityHp);
+          facilityHp += restored;
+          result = `城墙炮台耐久 +${restored}（${facilityHp}/${maxFacilityHp}）`;
+        } else if (type === 'blink') {
+          if (!blinkUnit) {
+            blinkUnit = getUnitAt(col, row);
+            if (!cells.some((cell, target) => isCardTarget('blink', target))) {
+              blinkUnit = null;
+              return showToast('这名友军附近没有落点，请选择其他友军');
+            }
+            readout.textContent = cardHint.textContent = cardPrompt();
+            syncBoardState();
+            return;
+          }
+          blinkUnit.col = col;
+          blinkUnit.row = row;
+          selectUnit(blinkUnit.type, blinkUnit);
+          result = `${unitCatalog[blinkUnit.type].name}跃迁至 ${col + 1},${row + 1}`;
+        } else if (type === 'pulse') {
+          cells.forEach((cell, target) => {
+            if (inArea(type, index, target)) illuminated.add(target);
+          });
+          result = '照明生效 · 区域内敌军受到伤害 +2';
+        }
+        if (card.resource === 'AP') ap -= card.cost;
+        else cp -= card.cost;
+        discardCard(selectedCard);
+        updateEnemyStatus();
+        readout.textContent = `${card.name} · ${result} · 消耗 ${card.cost} ${card.resource}`;
+        showToast(`${card.name} · ${result}`);
+        advanceGuide(1);
+        checkWaveClear();
+      };
+
+      const neighborsOf = (col, row) => [[col + 1, row], [col - 1, row], [col, row + 1], [col, row - 1]];
+      const getReachableCells = (unit) => {
+        if (!unit) return new Set();
+        const result = new Set();
+        const queue = [{ col: unit.col, row: unit.row, cost: 0 }];
+        const visited = new Set([`${unit.col},${unit.row}`]);
+        while (queue.length) {
+          const current = queue.shift();
+          if (current.cost > 0) result.add(getCellIndex(current.col, current.row));
+          if (current.cost >= unitCatalog[unit.type].move) continue;
+          neighborsOf(current.col, current.row).forEach(([col, row]) => {
+            const key = `${col},${row}`;
+            if (!isInside(col, row) || visited.has(key) || isBlocked(col, row) || (getUnitAt(col, row) && !(col === unit.col && row === unit.row))) return;
+            visited.add(key);
+            queue.push({ col, row, cost: current.cost + 1 });
+          });
+        }
+        return result;
+      };
+
+      const inAttackRange = (unit, enemy) => unit && enemy &&
+        Math.abs(enemy.col - unit.col) + Math.abs(enemy.row - unit.row) <= unitCatalog[unit.type].attack;
+
+      const getCanvasMetrics = () => {
+        const dpr = window.devicePixelRatio || 1;
+        const width = board.clientWidth;
+        const height = board.clientHeight;
+        if (!width || !height) return null;
+        if (unitCanvas.width !== Math.round(width * dpr)) unitCanvas.width = Math.round(width * dpr);
+        if (unitCanvas.height !== Math.round(height * dpr)) unitCanvas.height = Math.round(height * dpr);
+        unitContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const gap = Number.parseFloat(getComputedStyle(board).columnGap) || 4;
+        return { width, height, gap, cellWidth: (width - gap * 9) / 10, cellHeight: (height - gap * 6) / 7 };
+      };
+
+      const cellRect = (metrics, col, row) => ({
+        x: col * (metrics.cellWidth + metrics.gap),
+        y: row * (metrics.cellHeight + metrics.gap),
+        width: metrics.cellWidth,
+        height: metrics.cellHeight
+      });
+
+      const roundRect = (context, x, y, width, height, radius) => {
+        const r = Math.min(radius, width / 2, height / 2);
+        context.beginPath();
+        context.moveTo(x + r, y);
+        context.arcTo(x + width, y, x + width, y + height, r);
+        context.arcTo(x + width, y + height, x, y + height, r);
+        context.arcTo(x, y + height, x, y, r);
+        context.arcTo(x, y, x + width, y, r);
+        context.closePath();
+      };
+
+      const drawLittlePerson = (metrics, unit) => {
+        if (!unit.alive) return;
+        const catalog = unitCatalog[unit.type];
+        const rect = cellRect(metrics, unit.col, unit.row);
+        const x = rect.x + rect.width / 2;
+        const y = rect.y + rect.height / 2 - 5;
+        const ctx = unitContext;
+        const color = catalog.color;
+        const scale = Math.min(1, (rect.width - 2) / 46, (rect.height - 13) / 36);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.shadowColor = rgba(color, 0.7);
+        ctx.shadowBlur = 15;
+        ctx.fillStyle = rgba(color, 0.24);
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 21, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = rgba(color, 0.26);
+        ctx.strokeStyle = rgba(color, 0.9);
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.ellipse(0, 11, 18, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = rgba(color, 0.18);
+        ctx.strokeStyle = rgba(color, 0.98);
+        ctx.beginPath();
+        ctx.arc(0, -8, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = rgba(color, 0.42);
+        ctx.strokeStyle = rgba(color, 0.98);
+        roundRect(ctx, -7, -2, 14, 14, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-5, 12); ctx.lineTo(-7, 19);
+        ctx.moveTo(5, 12); ctx.lineTo(7, 19);
+        ctx.moveTo(-6, 2); ctx.lineTo(-11, 8);
+        ctx.moveTo(6, 2); ctx.lineTo(11, 8);
+        ctx.stroke();
+
+        if (unit.type === 'archer') {
+          ctx.beginPath(); ctx.arc(12, 1, 9, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(12, -8); ctx.lineTo(12, 10); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(22, 0); ctx.stroke();
+        } else if (unit.type === 'gunner') {
+          ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(4, 3); ctx.lineTo(21, -3); ctx.stroke();
+          ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(14, -5); ctx.lineTo(24, -8); ctx.stroke();
+        } else if (unit.type === 'mage') {
+          ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(10, 13); ctx.lineTo(13, -17); ctx.stroke();
+          ctx.fillStyle = rgba(color, 0.95); ctx.beginPath(); ctx.arc(13, -19, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(8, -3); ctx.stroke();
+        } else if (unit.type === 'healer') {
+          ctx.fillStyle = rgba(color, 0.95); ctx.fillRect(-2, -1, 4, 9); ctx.fillRect(-5, 2, 10, 3);
+          ctx.strokeStyle = rgba(color, 0.45); ctx.beginPath(); ctx.arc(0, -8, 9, Math.PI, Math.PI * 2); ctx.stroke();
+        } else if (unit.type === 'heavy') {
+          ctx.fillStyle = rgba(color, 0.22); ctx.strokeStyle = rgba(color, 0.98);
+          ctx.beginPath(); ctx.moveTo(-11, -6); ctx.lineTo(-19, -1); ctx.lineTo(-17, 10); ctx.lineTo(-9, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-13, -5); ctx.lineTo(-13, 8); ctx.stroke();
+        } else if (unit.type === 'cavalry') {
+          ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(21, -16); ctx.stroke();
+          ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(11, -9); ctx.lineTo(18, -5); ctx.stroke();
+          ctx.fillStyle = rgba(color, 0.3); ctx.beginPath(); ctx.ellipse(-4, 8, 11, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+
+        if (unit.id === selectedUnitId && selectedCard < 0 && !discarding && !enemyPhase && !deployMode) {
+          ctx.strokeStyle = rgba([255, 255, 255], 0.92);
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.arc(0, 1, 20, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.restore();
+
+        drawActorLabel(rect, unit, catalog, false);
+      };
+
+      const drawActorLabel = (rect, actor, catalog, hostile) => {
+        const ctx = unitContext;
+        const center = rect.x + rect.width / 2;
+        const bottom = rect.y + rect.height;
+        const small = rect.width < 54;
+        const name = actor.type === 'boss' && small ? '首领' : catalog.name;
+        const label = small ? name : `${name} ${actor.hp}`;
+        const width = Math.min(rect.width - 3, small ? 40 : 66);
+        ctx.save();
+        ctx.font = `700 ${small ? 9 : 10}px "Noto Sans CJK SC", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = hostile ? '#2a121df5' : '#061724f5';
+        roundRect(ctx, center - width / 2, bottom - 15, width, 14, 3);
+        ctx.fill();
+        ctx.fillStyle = hostile ? '#ffc0ae' : rgba(catalog.color, 1);
+        ctx.fillText(label, center, bottom - 9.5, width - 2);
+        ctx.fillStyle = '#3b414d';
+        ctx.fillRect(center - width / 2, bottom - 3, width, 2.5);
+        ctx.fillStyle = hostile ? '#ff8877' : '#61d9f3';
+        ctx.fillRect(center - width / 2, bottom - 3, width * actor.hp / actor.maxHp, 2.5);
+        ctx.restore();
+      };
+
+      const drawRoutes = (metrics) => {
+        routes.forEach((route, routeIndex) => {
+          unitContext.save();
+          unitContext.strokeStyle = routeIndex === 1 ? 'rgba(255, 196, 95, 0.24)' : 'rgba(87, 213, 238, 0.2)';
+          unitContext.lineWidth = 1.5;
+          unitContext.setLineDash([3, 5]);
+          unitContext.beginPath();
+          route.forEach(([col, row], index) => {
+            const rect = cellRect(metrics, col, row);
+            const x = rect.x + rect.width / 2;
+            const y = rect.y + rect.height / 2;
+            if (index === 0) unitContext.moveTo(x, y); else unitContext.lineTo(x, y);
+          });
+          unitContext.stroke();
+          unitContext.restore();
+        });
+      };
+
+      const drawEnemy = (metrics, enemy) => {
+        if (!enemy.alive) return;
+        const catalog = enemyCatalog[enemy.type];
+        const rect = cellRect(metrics, enemy.col, enemy.row);
+        const x = rect.x + rect.width / 2;
+        const y = rect.y + rect.height / 2 - 5;
+        const ctx = unitContext;
+        const color = catalog.color;
+        const boss = enemy.type === 'boss';
+        const size = boss ? Math.min(1.25, rect.width / 46, (rect.height - 10) / 51) : Math.min(1, rect.width / 46, (rect.height - 13) / 36);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(size, size);
+        ctx.shadowColor = rgba(color, 0.72);
+        ctx.shadowBlur = boss ? 22 : 13;
+        ctx.fillStyle = rgba(color, 0.28);
+        ctx.beginPath();
+        ctx.ellipse(0, 13, boss ? 27 : 20, boss ? 8 : 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = rgba(color, 0.96);
+        ctx.fillStyle = rgba(color, 0.34);
+        ctx.lineWidth = boss ? 1.8 : 1.25;
+        if (enemy.type === 'flyer') {
+          ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(12, 1); ctx.lineTo(0, 11); ctx.lineTo(-12, 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-7, -3); ctx.lineTo(-17, -11); ctx.moveTo(7, -3); ctx.lineTo(17, -11); ctx.stroke();
+        } else if (enemy.type === 'brute' || enemy.type === 'siege') {
+          roundRect(ctx, -10, -10, 20, 24, 4); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-12, -4); ctx.lineTo(-18, 6); ctx.lineTo(-10, 12); ctx.moveTo(12, -4); ctx.lineTo(18, 6); ctx.lineTo(10, 12); ctx.stroke();
+          if (enemy.type === 'siege') { ctx.lineWidth = 2.3; ctx.beginPath(); ctx.moveTo(8, 7); ctx.lineTo(23, -9); ctx.stroke(); }
+        } else if (enemy.type === 'boss') {
+          ctx.beginPath(); ctx.arc(0, -2, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-10, -15); ctx.lineTo(-16, -25); ctx.lineTo(-3, -19); ctx.moveTo(10, -15); ctx.lineTo(16, -25); ctx.lineTo(3, -19); ctx.stroke();
+          ctx.fillStyle = rgba([255, 255, 255], 0.9); ctx.beginPath(); ctx.arc(-6, -4, 2, 0, Math.PI * 2); ctx.arc(6, -4, 2, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.arc(0, -8, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-8, -1); ctx.lineTo(-5, 14); ctx.lineTo(5, 14); ctx.lineTo(8, -1); ctx.closePath(); ctx.fill(); ctx.stroke();
+          if (enemy.type === 'raider') { ctx.beginPath(); ctx.moveTo(8, 2); ctx.lineTo(21, -8); ctx.stroke(); }
+          if (enemy.type === 'shade') { ctx.beginPath(); ctx.arc(0, 6, 16, Math.PI, Math.PI * 2); ctx.stroke(); }
+          if (enemy.type === 'parasite') { ctx.beginPath(); ctx.arc(-12, 7, 5, 0, Math.PI * 2); ctx.arc(12, 7, 5, 0, Math.PI * 2); ctx.stroke(); }
+        }
+        ctx.restore();
+        drawActorLabel(rect, enemy, catalog, true);
+      };
+
+      const drawDamageNumbers = (metrics) => {
+        damageNumbers.forEach((number) => {
+          const remaining = number.remaining;
+          if (remaining <= 0) return;
+          const rect = cellRect(metrics, number.col, number.row);
+          const progress = 1 - remaining / 900;
+          const x = rect.x + rect.width / 2 + Math.min(18, rect.width / 5);
+          const y = rect.y + rect.height / 2 - progress * 24;
+          unitContext.save();
+          unitContext.globalAlpha = Math.min(1, remaining / 250);
+          unitContext.font = '800 14px "SFMono-Regular", Consolas, monospace';
+          unitContext.textAlign = 'center';
+          unitContext.fillStyle = rgba(number.color, 1);
+          unitContext.shadowColor = rgba(number.color, 0.8);
+          unitContext.shadowBlur = 10;
+          unitContext.fillText(`−${number.amount}`, x, y);
+          unitContext.restore();
+        });
+      };
+
+      const syncBoardState = () => {
+        const selectedUnit = getUnit();
+        const beacon = beaconState();
+        renderBeacon(beacon);
+        clearPreview();
+        const normalAction = !enemyPhase && !deployMode && selectedCard < 0 && !discarding;
+        const canAct = normalAction && ap > 0;
+        const moveCells = canAct ? getReachableCells(selectedUnit) : new Set();
+        cells.forEach((cell, index) => {
+          cell.classList.remove('move-range', 'attack-range', 'deploy-range', 'selected-unit-cell', 'card-target', 'card-preview', 'card-source');
+          const col = index % 10;
+          const row = Math.floor(index / 10);
+          const ally = getUnitAt(col, row);
+          const enemy = getEnemyAt(col, row);
+          cell.classList.toggle('beacon', index === beacon?.index);
+          cell.classList.toggle('guarded', index === beacon?.index && beacon.held);
+          cell.classList.toggle('incoming', index === beacon?.index && beacon.due && !beacon.held);
+          cell.classList.toggle('has-actor', !!(ally || enemy) || cell === facilityCell);
+          cell.classList.toggle('acting', !!enemy && enemyPhase?.active === enemy.id);
+          cell.classList.toggle('illuminated', illuminated.has(index));
+          if (enemy?.frozen) cell.dataset.status = '冻结';
+          else if (ally?.inspired) cell.dataset.status = '鼓舞';
+          else if (enemy && isHidden(enemy)) cell.dataset.status = '潜行';
+          else delete cell.dataset.status;
+          if (normalAction && selectedUnit && selectedUnit === ally) cell.classList.add('selected-unit-cell');
+          if (blinkUnit && ally === blinkUnit) cell.classList.add('card-source');
+          if (selectedCard >= 0 && isCardTarget(hand[selectedCard], index)) cell.classList.add('card-target');
+          if (deployMode && isOpenForDeploy(col, row)) cell.classList.add('deploy-range');
+          if (moveCells.has(index)) cell.classList.add('move-range');
+          if (canAct && inAttackRange(selectedUnit, enemy) && !isHidden(enemy)) cell.classList.add('attack-range');
+        });
+        drawBoard();
+      };
+
+      const drawBoard = () => {
+        const metrics = getCanvasMetrics();
+        if (!metrics) return;
+        unitContext.clearRect(0, 0, metrics.width, metrics.height);
+        drawRoutes(metrics);
+        enemies.forEach((enemy) => drawEnemy(metrics, enemy));
+        units.forEach((unit) => drawLittlePerson(metrics, unit));
+        drawDamageNumbers(metrics);
+      };
+
+      const selectUnit = (type, unit = units.find((candidate) => candidate.type === type && candidate.alive)) => {
+        selectedType = type;
+        selectedUnitId = unit?.id ?? null;
+        deployMode = false;
+        unitCards.forEach((card) => card.classList.toggle('active', card.dataset.unit === type));
+        deployBtn.classList.remove('active');
+        const catalog = unitCatalog[type];
+        readout.textContent = unit ? `${catalog.name} · 生命 ${unit.hp}/${unit.maxHp} · 移动 ${catalog.move} 格 · 射程 ${catalog.attack} 格` : `${catalog.name}未在场 · 可部署增援`;
+      };
+
+      const getDamageMultiplier = (unit, enemy) => {
+        const counter = enemyCatalog[enemy.type].counter;
+        if (counter === unit.type) return 1.5;
+        if (unit.type === 'mage' && ['shade', 'parasite', 'boss'].includes(enemy.type)) return 1.35;
+        if (unit.type === 'cavalry' && enemy.type === 'raider') return 1.25;
+        if (unit.type === 'healer') return 0.65;
+        return 1;
+      };
+
+      const stopClock = () => {
+        clearTimeout(tickTimer);
+        tickTimer = null;
+      };
+      const runClock = () => {
+        if (tickTimer || commandDialog.open || !choiceLayer.hidden || document.hidden || (!enemyPhase && !damageNumbers.length)) return;
+        lastTick = performance.now();
+        tickTimer = setTimeout(tick, 24);
+      };
+      const tick = () => {
+        const now = performance.now();
+        const elapsed = (now - lastTick) * speed;
+        lastTick = now;
+        const animating = damageNumbers.length > 0;
+        damageNumbers.forEach((number) => { number.remaining -= elapsed; });
+        while (damageNumbers.length && damageNumbers[0].remaining <= 0) damageNumbers.shift();
+        if (enemyPhase) enemyPhase.remaining -= elapsed;
+        if (enemyPhase && enemyPhase.remaining <= 0) advanceEnemy();
+        else if (animating) drawBoard();
+        tickTimer = choiceLayer.hidden && (enemyPhase || damageNumbers.length) ? setTimeout(tick, 24) : null;
+      };
+      const addDamageNumber = (target, amount, color) => {
+        damageNumbers.push({ col: target.col, row: target.row, amount, color, remaining: 900 });
+        if (damageNumbers.length > 12) damageNumbers.shift();
+        runClock();
+      };
+      const damageEnemy = (enemy, base, color) => {
+        const amount = base + (illuminated.has(getCellIndex(enemy.col, enemy.row)) ? 2 : 0);
+        enemy.hp = Math.max(0, enemy.hp - amount);
+        enemy.alive = enemy.hp > 0;
+        addDamageNumber(enemy, amount, color);
+        return amount;
+      };
+
+      const updateEnemyStatus = () => {
+        const aliveEnemies = enemies.filter((enemy) => enemy.alive);
+        enemyCountText.textContent = `剩余 ${aliveEnemies.length} / ${enemies.length}`;
+        enemyIndex.innerHTML = enemies.map(enemy => {
+          const info = enemyCatalog[enemy.type];
+          const state = !enemy.alive ? 'down' : enemyPhase?.active === enemy.id ? 'acting' : '';
+          return `<div class="enemy-entry ${state}"><b>${info.name}</b><i style="--health:${100 * enemy.hp / enemy.maxHp}%"></i><strong>${enemy.hp}</strong><span>${enemy.alive ? unitCatalog[info.counter].name : '已击破'}</span></div>`;
+        }).join('');
+        document.querySelector('#waveProgress').textContent = `已击破 ${enemies.length - aliveEnemies.length} / ${enemies.length}`;
+        document.querySelector('#waveText').textContent = `WAVE ${pad(waveIndex + 1)} / ${pad(waves.length)} · 敌 ${aliveEnemies.length}`;
+      };
+
+      const spawnWave = () => {
+        const wave = waves[waveIndex];
+        enemies.length = 0;
+        wave.line.forEach(([type, route, start]) => {
+          const path = routes[route];
+          const routeIndex = [start, ...path.keys()].find((index) => {
+            const [col, row] = path[index];
+            return !getUnitAt(col, row) && !getEnemyAt(col, row) && !getCell(col, row).classList.contains('wall');
+          });
+          if (routeIndex === undefined) return;
+          const [col, row] = path[routeIndex];
+          const { hp, behavior } = enemyCatalog[type];
+          enemies.push({ id: `${type}-${night}-${waveIndex}`, type, route, routeIndex, col, row, hp, maxHp: hp, alive: true, aiState: behavior });
+        });
+      };
+      const renderWave = () => {
+        const wave = waves[waveIndex];
+        const next = waves[(waveIndex + 1) % waves.length];
+        document.querySelector('#nightTrack').innerHTML = waves.map((stage, index) => `<span class="${index === waveIndex ? 'current' : index < waveIndex ? 'cleared' : ''}"><b>${index < waveIndex ? '✓' : pad(index + 1)}</b>${stage.name}</span>`).join('');
+        document.querySelector('#battleNote').textContent = wave.interval ? beaconRule() : '清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。';
+        document.querySelector('#nightText').textContent = `tactical overlay / night ${pad(night)}`;
+        document.querySelector('#waveHead').innerHTML = `<span class="wave-no">${pad(waveIndex + 1)}</span><b>${wave.name}</b><span>${enemies.length} 体</span>`;
+        document.querySelector('#waveHint').textContent = wave.hint;
+        document.querySelector('#nextWave').innerHTML = `<span class="tag">${waveIndex === waves.length - 1 ? '下夜' : '下波'} · ${next.name}</span><span class="tag hot">${next.line.length} 体</span>`;
+        enemyAiNote.textContent = '夜潮已抵达，结束回合后敌军行动。';
+      };
+
+      const buildMeter = (school, preview = false) => `<span class="build-meter" aria-hidden="true">${[0, 1, 2, 3].map((step) =>
+        `<i class="${step < ranks[school] ? 'on' : preview && step === ranks[school] ? 'gain' : ''}"></i>`).join('')}</span>`;
+      const progressText = (school, preview = false) => {
+        const rank = ranks[school];
+        if (rank >= 4) return '两项流派加成均已激活';
+        const goal = rank < 2 ? 2 : 4;
+        return `${preview && rank + 1 === goal ? '本次解锁' : `${goal} 阶`} · ${schools[school].bonuses[goal / 2 - 1]}`;
+      };
+      const updateBuild = () => {
+        document.querySelector('#buildCount').textContent = acquired.length;
+        document.querySelector('#relicCount').textContent = `遗物 ${relics.size}`;
+        document.querySelector('#buildList').innerHTML = Object.entries(schools).map(([school, info]) => `
+          <div class="build-entry" data-school="${school}"><b>${info.name}</b>${buildMeter(school)}<b>${ranks[school]} 阶</b>
+          <small>${progressText(school)}</small></div>`).join('');
+        const latest = acquired.at(-1);
+        if (latest) {
+          document.querySelector('#lastReward').textContent = `最近获得 · ${latest.name}`;
+        }
+      };
+      const openLayer = (kicker, title, sub, foot) => {
+        stopClock();
+        toast.classList.remove('show');
+        document.querySelector('#choiceKicker').textContent = kicker;
+        document.querySelector('#choiceTitle').textContent = title;
+        document.querySelector('#choiceSub').textContent = sub;
+        document.querySelector('#choiceFoot').textContent = foot;
+        app.inert = true;
+        choiceLayer.hidden = false;
+        choiceBody.scrollTop = 0;
+        choiceLayer.querySelector('.choice-shell').focus({ preventScroll: true });
+      };
+      const closeLayer = () => {
+        choiceLayer.hidden = true;
+        app.inert = false;
+        viewBuild.focus({ preventScroll: true });
+        runClock();
+      };
+      const showCollection = () => {
+        choiceBody.className = 'collection';
+        choiceBody.innerHTML = Object.entries(schools).map(([school, info]) => {
+          const owned = acquired.filter((item) => item.school === school);
+          return `<section class="collection-school" data-school="${school}">
+            <h3>${info.name} · ${ranks[school]} 阶</h3>${buildMeter(school)}
+            ${info.bonuses.map((bonus, index) => {
+              const threshold = (index + 1) * 2;
+              const unlocked = ranks[school] >= threshold;
+              return `<p class="${unlocked ? 'unlocked' : ''}">${unlocked ? '✓ ' : ''}${threshold} 阶 · ${bonus}</p>`;
+            }).join('')}
+            ${owned.map((item) => `<p class="owned"><b>${item.kind} · ${item.name}</b>${item.desc}</p>`).join('') || '<p class="owned">尚未获得该流派的强化</p>'}
+          </section>`;
+        }).join('');
+        confirmReward.disabled = false;
+        confirmReward.textContent = '返回战场';
+        openLayer(`夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波`, '本局构筑', `牌组 ${hand.length + drawPile.length + discardPile.length} 张　 · 　强化 ${acquired.length} 项　 · 　遗物 ${relics.size} 件`, '每项强化累积 1 阶，同一流派的加成可叠加。');
+      };
+
+      const rewardInfo = (type) => {
+        if (Object.hasOwn(relicCatalog, type)) {
+          return { kind: '遗物', type, ...relicCatalog[type], rule: relics.has(type) ? '重铸遗物 · 效果叠加' : '被动生效 · 不占牌组' };
+        }
+        const school = Object.keys(schools).find((key) => [schools[key].card, schools[key].upgrade].includes(type));
+        if (type === schools[school].card) {
+          const card = cardCatalog[type];
+          return { kind: '新卡', type, school, name: card.name, rule: `${card.cost} ${card.resource} · 加入下波起手`, desc: card.desc };
+        }
+        const { upgrade, gain } = schools[school];
+        const card = cardCatalog[upgrade];
+        const effect = school === 'wall' ? '修复量' : '伤害';
+        return {
+          kind: '升级', school, type: upgrade, name: `${card.name} +${(card.level || 0) + 1}`,
+          rule: `全部同名牌 · ${effect} ${card.power} → ${card.power + gain}`,
+          desc: school === 'wall' ? '每次修复量 +2，同时城墙耐久上限和当前耐久各 +2。' : `每次命中的${effect}提高 ${gain} 点，施放费用不变。`
+        };
+      };
+      const rollRewards = () => {
+        const available = Object.keys(relicCatalog).filter((key) => !relics.has(key));
+        const relic = shuffle(available.length ? available : ['quiver', 'prism', 'stone'])[0];
+        const paths = shuffle(Object.keys(schools).filter((school) => school !== relicCatalog[relic].school));
+        return [schools[paths[0]].card, schools[paths[1]].upgrade, relic].map(rewardInfo);
+      };
+
+      const checkWaveClear = () => {
+        if (!choiceLayer.hidden) return;
+        if (enemies.some((enemy) => enemy.alive)) return saveGame();
+        if (!offers.length) offers = rollRewards();
+        choiceBody.className = 'reward-options';
+        choiceBody.innerHTML = offers.map(({ school, kind, name, rule, desc }, index) => `
+          <button class="reward" data-school="${school}" data-kind="${kind}" data-offer="${index}" aria-pressed="false" aria-keyshortcuts="${index + 1}">
+            <span class="reward-scene"><svg viewBox="0 0 300 200" aria-hidden="true"><use href="#rewardSky"/><use href="#emblem-${school}"/></svg></span>
+            <span class="reward-kind">${kind}</span><span class="reward-key" aria-hidden="true">${index + 1}</span>
+            <span class="reward-copy"><b class="reward-title">${name}</b><span class="reward-rule">${rule}</span><span class="reward-detail">${desc}</span></span>
+            <span class="reward-progress"><b>${schools[school].name}</b>${buildMeter(school, true)}<b>${ranks[school]} → ${ranks[school] + 1} 阶</b>
+              <small>${progressText(school, true)}</small></span>
+          </button>`).join('');
+        confirmReward.disabled = true;
+        confirmReward.textContent = '请先选择一项强化';
+        phaseText.textContent = `夜 ${pad(night)} · 波次结算`;
+        const dawn = waveIndex === waves.length - 1;
+        openLayer(`第 ${pad(waveIndex + 1)} 波 · ${waves[waveIndex].name}已肃清`, dawn ? `夜 ${pad(night)} 守卫成功` : '选择一项强化',
+          dawn ? `灯塔迎来黎明 · ${units.filter(unit => unit.alive).length} 人存活 · 城墙 ${facilityHp}/${maxFacilityHp}。选择强化，继续下一夜。` : '三选一，效果持续至本局结束。每次选择使对应流派提升 1 阶。', '按 1 / 2 / 3 选择　 · 　Enter 确认');
+        if (picked >= 0) pickReward(picked);
+        else saveGame();
+      };
+      const pickReward = (index) => {
+        if (!offers[index]) return;
+        picked = index;
+        [...choiceBody.children].forEach((button, position) => button.setAttribute('aria-pressed', String(position === picked)));
+        confirmReward.disabled = false;
+        confirmReward.textContent = `确认强化 · ${waveIndex === waves.length - 1 ? `进入夜 ${pad(night + 1)}` : `迎战${waves[waveIndex + 1].name}`} →`;
+        saveGame();
+      };
+      const applyReward = (reward) => {
+        const { kind, type, school } = reward;
+        acquired.push(reward);
+        ranks[school] += 1;
+        const previousMax = maxFacilityHp;
+        if (kind === '新卡') drawPile.push(type);
+        if (kind === '升级') {
+          const card = cardCatalog[type];
+          card.power += schools[school].gain;
+          card.level = (card.level || 0) + 1;
+          if (type === 'repair') maxFacilityHp += 2;
+        }
+        if (kind === '遗物') {
+          relics.add(type);
+          if (type === 'stone') maxFacilityHp += 3;
+          if (type === 'quiver') {
+            cardCatalog.arrows.power += 3;
+            cardCatalog.snipe.power += 3;
+          }
+          if (type === 'prism') {
+            cardCatalog.freeze.power += 3;
+            cardCatalog.frost.power += 3;
+          }
+        }
+        if (school === 'wall' && ranks.wall === 2) maxFacilityHp += 2;
+        facilityHp += maxFacilityHp - previousMax;
+        if (school === 'bow' && ranks.bow === 4) {
+          unitCatalog.archer.attack += 1;
+          document.querySelector('[data-unit="archer"] .unit-card-meta').textContent = `射${unitCatalog.archer.attack} · 移3`;
+        }
+        if (school === 'spell' && ranks.spell === 4) maxCp += 1;
+      };
+
+      const renderPhase = () => {
+        const locked = !!enemyPhase;
+        phaseText.textContent = `夜 ${pad(night)} · ${locked ? '敌军' : '玩家'}回合 ${pad(turn)}`;
+        document.querySelector('.layout').inert = locked;
+        document.querySelector('.hand-area').inert = locked;
+        endTurn.disabled = locked;
+        renderHand();
+        updateEnemyStatus();
+        syncBoardState();
+      };
+      const startTurn = (first) => {
+        ap = maxAp;
+        cp = maxCp;
+        if (relics.has('forge')) facilityHp = Math.min(maxFacilityHp, facilityHp + 1);
+        if (ranks.wall >= 4) units.filter((unit) => unit.alive).forEach((unit) => { unit.hp = Math.min(unit.hp + 1, unit.maxHp); });
+        const drawSummary = drawCards((first ? 5 : 2) + Number(relics.has('tome')));
+        if (!first) readout.textContent = `回合 ${turn} · ${drawSummary} · ${ap} AP / ${cp} CP`;
+        renderPhase();
+        saveGame();
+        if (!first) showToast(`回合 ${turn} 开始 · ${drawSummary}`);
+      };
+      const resetTurnEffects = () => {
+        clearCard();
+        deployMode = false;
+        deployBtn.classList.remove('active');
+        illuminated.clear();
+        units.forEach((unit) => { unit.inspired = false; });
+      };
+      const startWave = (reward) => {
+        if (reward) {
+          waveIndex = (waveIndex + 1) % waves.length;
+          if (waveIndex === 0) night += 1;
+          drawPile.push(...hand.splice(0), ...discardPile.splice(0));
+          shuffle(drawPile);
+          if (reward.kind !== '遗物') drawPile.push(...drawPile.splice(drawPile.indexOf(reward.type), 1));
+          readout.textContent = `获得「${reward.name}」 · ${schools[reward.school].name} ${ranks[reward.school]} 阶`;
+        }
+        turn = 1;
+        supplyUsed = false;
+        handPage = 0;
+        damageNumbers.length = 0;
+        resetTurnEffects();
+        spawnWave();
+        renderWave();
+        updateBuild();
+        startTurn(true);
+      };
+      const confirmChoice = () => {
+        if (choiceLayer.hidden) return;
+        if (defeatReason()) return restartGame();
+        if (!offers.length) return closeLayer();
+        const reward = offers[picked];
+        if (!reward) return;
+        offers = [];
+        picked = -1;
+        closeLayer();
+        applyReward(reward);
+        startWave(reward);
+        showToast(waves[waveIndex].interval ? beaconRule() : `${reward.name} · ${waves[waveIndex].name}开始`);
+      };
+
+      const handleAttack = (col, row) => {
+        const selectedUnit = getUnit();
+        const enemy = getEnemyAt(col, row);
+        if (!enemy) return false;
+        if (isHidden(enemy)) {
+          showToast('影兽正在潜行，先用脉冲照明或范围攻击');
+          return true;
+        }
+        if (!inAttackRange(selectedUnit, enemy)) {
+          readout.textContent = `${enemyCatalog[enemy.type].name} · 生命 ${enemy.hp}/${enemy.maxHp} · ${selectedUnit ? '超出射程' : '请先选择友军'}`;
+          return true;
+        }
+        if (ap < 1) {
+          showToast('行动点不足，无法攻击');
+          return true;
+        }
+        ap -= 1;
+        const multiplier = getDamageMultiplier(selectedUnit, enemy);
+        const base = Math.max(1, Math.round((selectedUnit.type === 'healer' ? 2 : 5) * multiplier));
+        let bonus = selectedUnit.inspired ? 3 : 0;
+        if (selectedUnit.type === 'archer') bonus += (ranks.bow >= 2 ? 2 : 0) + (relics.has('hawk') ? 2 : 0);
+        if (selectedUnit.type === 'mage' && ranks.spell >= 2) bonus += 2;
+        const damage = damageEnemy(enemy, base + bonus, multiplier > 1 ? [255, 196, 95] : enemyCatalog[enemy.type].color);
+        const counter = multiplier > 1 ? ` · 职业克制 ×${multiplier}` : '';
+        const action = enemy.alive ? '命中' : '击破';
+        readout.textContent = `${unitCatalog[selectedUnit.type].name}${action}${enemyCatalog[enemy.type].name} · ${damage} 伤害${counter}`;
+        showToast(readout.textContent);
+        updateResources();
+        updateEnemyStatus();
+        syncBoardState();
+        advanceGuide(0);
+        checkWaveClear();
+        return true;
+      };
+
+      const handleCellClick = (cell, index) => {
+        if (enemyPhase || !choiceLayer.hidden || commandDialog.open) return;
+        toast.classList.remove('show');
+        if (selectedCard >= 0) return playCard(index);
+        if (discarding) return showToast(cardPrompt());
+        const col = index % 10;
+        const row = Math.floor(index / 10);
+        const clickedUnit = getUnitAt(col, row);
+        if (clickedUnit) {
+          selectUnit(clickedUnit.type, clickedUnit);
+          updateResources();
+          syncBoardState();
+          return;
+        }
+
+        if (deployMode) {
+          if (!isOpenForDeploy(col, row)) {
+            showToast('该地块无法部署，请选择绿色高亮地块');
+            return;
+          }
+          if (ap < 2) {
+            showToast('行动点不足，部署需要 2 AP');
+            return;
+          }
+          reinforcementCount += 1;
+          const deployed = { id: `${selectedType}-reinforcement-${reinforcementCount}`, type: selectedType, col, row, hp: 10, maxHp: 10, alive: true };
+          units.push(deployed);
+          selectedUnitId = deployed.id;
+          ap -= 2;
+          deployMode = false;
+          deployBtn.classList.remove('active');
+          updateResources();
+          showToast(`${unitCatalog[selectedType].name}已部署到 ${String(col + 1).padStart(2, '0')},${row + 1}`);
+          readout.textContent = `${unitCatalog[selectedType].name}增援到位 · 剩余 ${ap} AP`;
+          syncBoardState();
+          advanceGuide(2);
+          saveGame();
+          return;
+        }
+
+        if (handleAttack(col, row)) return;
+        const selectedUnit = getUnit();
+        const moveCells = getReachableCells(selectedUnit);
+        if (!moveCells.has(index)) {
+          const terrain = cell.querySelector('.terrain-mark')?.textContent || '未知';
+          readout.textContent = `目标：${terrain}地块 · 坐标 ${String(col + 1).padStart(2, '0')},${row + 1}`;
+          return;
+        }
+        if (ap < 1) {
+          showToast('行动点不足，无法移动');
+          return;
+        }
+        selectedUnit.col = col;
+        selectedUnit.row = row;
+        ap -= 1;
+        updateResources();
+        readout.textContent = `${unitCatalog[selectedUnit.type].name}移动至 ${String(col + 1).padStart(2, '0')},${row + 1} · 剩余 ${ap} AP`;
+        syncBoardState();
+        advanceGuide(0);
+        saveGame();
+      };
+
+      const chooseEnemyTarget = (enemy) => {
+        const aliveUnits = units.filter((unit) => unit.alive);
+        if (!aliveUnits.length) return { kind: 'facility', col: 9, row: 0 };
+        if (enemy.type === 'siege') return { kind: 'facility', col: 9, row: 0 };
+        if (enemy.type === 'boss') return aliveUnits.slice().sort((first, second) => first.hp - second.hp)[0];
+        return aliveUnits.slice().sort((first, second) => {
+          const firstDistance = Math.abs(first.col - enemy.col) + Math.abs(first.row - enemy.row);
+          const secondDistance = Math.abs(second.col - enemy.col) + Math.abs(second.row - enemy.row);
+          return firstDistance - secondDistance;
+        })[0];
+      };
+
+      const inEnemyRange = (position, target) => Math.abs(target.col - position.col) + Math.abs(target.row - position.row) <= (target.kind === 'facility' ? 3 : 1);
+      const findEnemyPath = (enemy, target) => {
+        const route = routes[enemy.route];
+        const queue = [{ col: enemy.col, row: enemy.row, path: [] }];
+        const visited = new Set([getCellIndex(enemy.col, enemy.row)]);
+        while (queue.length) {
+          const current = queue.shift();
+          if (inEnemyRange(current, target)) return current.path;
+          const neighbors = neighborsOf(current.col, current.row);
+          const waypoint = route.findIndex(([col, row]) => col === current.col && row === current.row);
+          const forward = waypoint >= 0 && route[waypoint + 1];
+          if (forward) {
+            const preferred = neighbors.findIndex(([col, row]) => col === forward[0] && row === forward[1]);
+            if (preferred > 0) neighbors.unshift(...neighbors.splice(preferred, 1));
+          }
+          for (const [col, row] of neighbors) {
+            const index = getCellIndex(col, row);
+            if (!isInside(col, row) || visited.has(index)) continue;
+            visited.add(index);
+            if (cells[index] === facilityCell || getEnemyAt(col, row) || getUnitAt(col, row)) continue;
+            if (enemy.type !== 'flyer' && cells[index].classList.contains('wall')) continue;
+            queue.push({ col, row, path: [...current.path, { col, row }] });
+          }
+        }
+        return [];
+      };
+
+      const addUnitDamage = (unit, amount) => {
+        unit.hp -= amount;
+        addDamageNumber(unit, amount, [255, 129, 109]);
+        if (unit.hp <= 0) {
+          unit.hp = 0;
+          unit.alive = false;
+          if (selectedUnitId === unit.id) {
+            const replacement = units.find(candidate => candidate.alive);
+            if (replacement) selectUnit(replacement.type, replacement);
+          }
+          showToast(`${unitCatalog[unit.type].name}被夜潮击溃`);
+        }
+      };
+
+      const damageWall = () => {
+        facilityHp = Math.max(0, facilityHp - 1);
+        addDamageNumber({ col: 9, row: 0 }, 1, [255, 129, 109]);
+      };
+      const finishDefeat = () => {
+        const reason = defeatReason();
+        if (!reason) return false;
+        enemyPhase = null;
+        offers = [];
+        picked = -1;
+        endTurn.disabled = true;
+        phaseText.textContent = `夜 ${pad(night)} · 防线失守`;
+        choiceBody.className = 'defeat';
+        choiceBody.innerHTML = `<svg viewBox="0 0 500 100" aria-hidden="true"><use href="#harborView"/></svg>
+          <b>城墙 ${facilityHp}/${maxFacilityHp}　·　存活 ${units.filter(unit => unit.alive).length} 人　·　强化 ${acquired.length} 项</b>`;
+        confirmReward.disabled = false;
+        confirmReward.textContent = '重新出击 · 开始新局';
+        openLayer(`夜 ${pad(night)} · 第 ${waveIndex + 1} 波 · 回合 ${turn}`, '防线失守', reason, '本局已结束，重新出击将从侦察波开始。');
+        saveGame();
+        return true;
+      };
+      const actEnemy = (enemy) => {
+        const catalog = enemyCatalog[enemy.type];
+        if (enemy.frozen) {
+          enemy.frozen = false;
+          return '冻结 · 跳过行动';
+        }
+        const target = chooseEnemyTarget(enemy);
+        if (inEnemyRange(enemy, target)) {
+          if (target.kind === 'facility') {
+            damageWall();
+            return '攻城 · 炮台耐久 -1';
+          }
+          const damage = enemy.type === 'boss' ? 4 : enemy.type === 'brute' || enemy.type === 'siege' ? 3 : 2;
+          addUnitDamage(target, damage);
+          return `集火${unitCatalog[target.type].name} · 生命 -${damage}`;
+        }
+        const path = findEnemyPath(enemy, target).slice(0, catalog.speed);
+        if (!path.length) return '受阻 · 等待通路';
+        const destination = path.at(-1);
+        const matches = ([col, row]) => col === destination.col && row === destination.row;
+        const forward = routes[enemy.route][enemy.routeIndex + path.length];
+        const detour = !forward || !matches(forward);
+        enemy.col = destination.col;
+        enemy.row = destination.row;
+        const lane = routes[enemy.route].some(matches) ? enemy.route : routes.findIndex((route) => route.some(matches));
+        if (lane >= 0) {
+          enemy.route = lane;
+          enemy.routeIndex = routes[lane].findIndex(matches);
+        }
+        return `${detour ? '绕路' : '推进'} ${path.length} 格`;
+      };
+      const advanceEnemy = () => {
+        const alive = enemies.filter((enemy) => enemy.alive);
+        const enemy = alive[enemyPhase.index];
+        if (!enemy) {
+          enemyPhase = null;
+          turn += 1;
+          startTurn(false);
+          return;
+        }
+        enemy.aiState = actEnemy(enemy);
+        enemyPhase.index += 1;
+        enemyPhase.active = enemy.id;
+        enemyPhase.remaining = Math.max(0, 540 + enemyPhase.remaining);
+        const action = `${enemyCatalog[enemy.type].name} · ${enemy.aiState}`;
+        readout.textContent = `敌军 ${enemyPhase.index}/${alive.length} · ${action}`;
+        enemyAiNote.textContent = action;
+        updateResources();
+        updateEnemyStatus();
+        if (finishDefeat()) return;
+        syncBoardState();
+        saveGame();
+      };
+
+      const renderGuide = () => {
+        guide.hidden = guideIndex >= guideSteps.length;
+        guideBtn.setAttribute('aria-expanded', String(!guide.hidden));
+        app.dataset.guide = guide.hidden ? '' : String(guideIndex + 1);
+        if (guide.hidden) return;
+        document.querySelector('#guideStep').textContent = `${pad(guideIndex + 1)} / ${pad(guideSteps.length)}`;
+        document.querySelector('#guideText').textContent = compact.matches && guideIndex === 0
+          ? '蓝格移动，金框攻击，各耗 1 AP。长按敌军查看战况。'
+          : compact.matches && guideIndex === 2 ? '点「增援」选择兵种，确认部署后再点绿色地块，消耗 2 AP。' : guideSteps[guideIndex];
+        guideNext.textContent = guideIndex === guideSteps.length - 1 ? '完成' : '下一步 ›';
+      };
+      const setGuide = (index) => {
+        guideIndex = index;
+        renderGuide();
+        saveGame();
+      };
+      const advanceGuide = (step) => {
+        if (guideIndex !== step) return;
+        guideIndex += 1;
+        renderGuide();
+      };
+      const renderSpeed = () => {
+        document.querySelector('#speedText').textContent = `${speed}×`;
+        speedBtn.setAttribute('aria-label', `战斗倍速 ${speed} 倍，点击切换`);
+        speedBtn.classList.toggle('fast', speed > 1);
+      };
+
+      let storageWarning = false;
+      const saveGame = () => {
+        const state = {
+          night, waveIndex, turn, ap, cp, facilityHp, units, enemies, reinforcementCount, selectedUnitId, selectedType,
+          hand, drawPile, discardPile, illuminated: [...illuminated], enemyPhase, speed, guideIndex, supplyUsed,
+          acquired: acquired.map((item) => item.type), offers: offers.map((item) => item.type), picked
+        };
+        try {
+          localStorage.setItem(saveKey, JSON.stringify(state));
+          saveStatus.textContent = `已自动保存至本机 · ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`;
+          return true;
+        } catch {
+          saveStatus.textContent = '本机存储不可用，刷新后无法恢复进度。';
+          if (!storageWarning) showToast(saveStatus.textContent);
+          storageWarning = true;
+          return false;
+        }
+      };
+      const hasCompleteDeck = (state) => {
+        const newCards = Object.values(schools).map((school) => school.card);
+        const expected = [...opening, ...reserve, ...state.acquired.filter((type) => newCards.includes(type))].sort();
+        const actual = [...state.hand, ...state.drawPile, ...state.discardPile].sort();
+        return actual.length === expected.length && actual.every((type, index) => type === expected[index]);
+      };
+      const readSave = () => {
+        try {
+          const state = JSON.parse(localStorage.getItem(saveKey));
+          if (!state) return null;
+          const validInt = (value, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value >= 0 && value <= max;
+          const validActor = (actor, catalog) => Object.hasOwn(catalog, actor.type) && typeof actor.id === 'string' &&
+            validInt(actor.col, 9) && validInt(actor.row, 6) && validInt(actor.maxHp) && actor.maxHp > 0 &&
+            validInt(actor.hp, actor.maxHp) && actor.alive === (actor.hp > 0);
+          const rewards = [...Object.keys(relicCatalog), ...Object.values(schools).flatMap((school) => [school.card, school.upgrade])];
+          const pending = state.enemyPhase;
+          if (![state.units, state.enemies, state.hand, state.drawPile, state.discardPile, state.acquired, state.offers, state.illuminated].every(Array.isArray) ||
+              !validInt(state.night) || !validInt(state.waveIndex, waves.length - 1) || !validInt(state.turn) || !state.turn ||
+              !validInt(state.ap, maxAp + 1) || !validInt(state.cp, 2) || !validInt(state.facilityHp) || !validInt(state.reinforcementCount) ||
+              !validInt(state.guideIndex, guideSteps.length) || ![1, 2, 3].includes(state.speed) || typeof state.supplyUsed !== 'boolean' ||
+              !Object.hasOwn(unitCatalog, state.selectedType) || !state.units.length || !state.units.every((unit) => validActor(unit, unitCatalog)) ||
+              !state.enemies.length || !state.enemies.every((enemy) => validActor(enemy, enemyCatalog) && validInt(enemy.route, routes.length - 1) && validInt(enemy.routeIndex, routes[enemy.route].length - 1)) ||
+              !state.illuminated.every((index) => validInt(index, cells.length - 1)) ||
+              !hasCompleteDeck(state) ||
+              ![...state.acquired, ...state.offers].every((type) => rewards.includes(type)) ||
+              ![0, 3].includes(state.offers.length) || (state.picked !== -1 && !validInt(state.picked, state.offers.length - 1)) ||
+              (pending !== null && (!validInt(pending.index, state.enemies.length) || !Number.isFinite(pending.remaining) || pending.remaining < 0 || pending.remaining > 540))) {
+            throw new Error('Invalid save');
+          }
+          return state;
+        } catch {
+          showToast('无法读取存档，已开始新战斗');
+          return null;
+        }
+      };
+      const restoreGame = (state) => {
+        ({ night, waveIndex, turn, ap, cp, reinforcementCount, selectedType, selectedUnitId, speed, guideIndex, supplyUsed, enemyPhase, picked } = state);
+        state.acquired.forEach((type) => applyReward(rewardInfo(type)));
+        facilityHp = Math.min(maxFacilityHp, state.facilityHp);
+        units.splice(0, units.length, ...state.units);
+        enemies.push(...state.enemies);
+        drawPile.splice(0, drawPile.length, ...state.drawPile);
+        hand.push(...state.hand);
+        discardPile.push(...state.discardPile);
+        state.illuminated.forEach((index) => illuminated.add(index));
+        offers = state.offers.map(rewardInfo);
+        selectUnit(selectedType, getUnit());
+        renderWave();
+        updateBuild();
+        renderPhase();
+        if (finishDefeat()) return;
+        if (enemyPhase) {
+          readout.textContent = '已恢复敌军行动 · 继续战斗后接续结算';
+          openPause();
+        } else if (!enemies.some((enemy) => enemy.alive)) checkWaveClear();
+        else showToast(`已续接存档 · 第 ${waveIndex + 1} 波 · 回合 ${turn}`);
+      };
+
+      let adTimer;
+      let adElapsed = 0;
+      let adTick = 0;
+      const openCommand = (panel, title, kicker) => {
+        stopClock();
+        toast.classList.remove('show');
+        document.querySelector('#commandTitle').textContent = title;
+        document.querySelector('#commandKicker').textContent = kicker;
+        commandDialog.querySelectorAll(':scope > div:not(.dialog-hero)').forEach((section) => { section.hidden = section.id !== panel; });
+        if (!commandDialog.open) commandDialog.showModal();
+        document.querySelector('#closeCommand').focus({ preventScroll: true });
+      };
+      const closeCommand = () => {
+        clearInterval(adTimer);
+        adTimer = null;
+        if (rosterSlot.contains(rosterPanel)) document.querySelector('.sidebar').children[0].after(rosterPanel);
+        commandDialog.close();
+        runClock();
+      };
+      const openPause = () => {
+        const phase = enemyPhase ? '敌军行动' : '玩家回合';
+        document.querySelector('#pauseSummary').textContent = `夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波 · ${phase} ${pad(turn)} · ${speed}×`;
+        openCommand('pausePanel', '战斗暂停', 'TACTICAL PAUSE');
+        saveGame();
+      };
+      const openSupply = () => {
+        if (supplyUsed || enemyPhase) return;
+        document.querySelector('#adPlayback').hidden = true;
+        document.querySelector('#watchBtn').hidden = false;
+        document.querySelector('#leaveAd').textContent = '返回战场';
+        openCommand('supplyPanel', '灯塔补给', '模拟激励广告');
+      };
+      const updateAd = () => {
+        const now = performance.now();
+        if (!document.hidden) adElapsed += now - adTick;
+        adTick = now;
+        document.querySelector('#adProgress').value = adElapsed;
+        document.querySelector('#adTime').textContent = `模拟广告播放中 · 剩余 ${Math.ceil((5000 - adElapsed) / 1000)} 秒`;
+        if (adElapsed < 5000 || supplyUsed) return;
+        closeCommand();
+        supplyUsed = true;
+        ap += 1;
+        updateResources();
+        syncBoardState();
+        readout.textContent = `补给送达 · 行动点 +1 · 当前 ${ap} AP`;
+        saveGame();
+        showToast('已领取补给 · 本回合 +1 AP');
+      };
+      document.querySelector('#watchBtn').addEventListener('click', () => {
+        if (adTimer || supplyUsed || !commandDialog.open || document.querySelector('#supplyPanel').hidden) return;
+        document.querySelector('#watchBtn').hidden = true;
+        document.querySelector('#adPlayback').hidden = false;
+        document.querySelector('#leaveAd').textContent = '提前退出 · 放弃奖励';
+        adElapsed = 0;
+        adTick = performance.now();
+        updateAd();
+        adTimer = setInterval(updateAd, 100);
+      });
+      supplyBtn.addEventListener('click', openSupply);
+      document.querySelector('#leaveAd').addEventListener('click', closeCommand);
+      document.querySelector('#closeCommand').addEventListener('click', closeCommand);
+      commandDialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeCommand();
+      });
+      document.querySelector('#pauseBtn').addEventListener('click', openPause);
+      document.querySelector('#resumeBtn').addEventListener('click', closeCommand);
+      document.querySelector('#saveBtn').addEventListener('click', () => {
+        if (saveGame()) saveStatus.textContent = '保存成功 · 下次打开将自动继续';
+      });
+      document.querySelector('#restartBtn').addEventListener('click', () => openCommand('restartPanel', '重新开始？', 'RESTART'));
+      document.querySelector('#cancelRestart').addEventListener('click', openPause);
+      const restartGame = () => {
+        try {
+          localStorage.removeItem(saveKey);
+        } catch {
+          if (!storageWarning) {
+            if (defeatReason()) document.querySelector('#choiceSub').textContent = '无法清空本地存档，请检查浏览器存储设置。';
+            else openPause();
+            return;
+          }
+        }
+        location.reload();
+      };
+      document.querySelector('#confirmRestart').addEventListener('click', restartGame);
+      rosterBtn.addEventListener('click', () => {
+        if (deployMode) return deployBtn.click();
+        rosterSlot.append(rosterPanel);
+        openCommand('rosterSlot', '部署增援', '选择兵种 · 2 AP');
+      });
+      speedBtn.addEventListener('click', () => {
+        speed = speed % 3 + 1;
+        renderSpeed();
+        saveGame();
+      });
+      guideNext.addEventListener('click', () => setGuide(guideIndex + 1));
+      document.querySelector('#guideSkip').addEventListener('click', () => setGuide(guideSteps.length));
+      guideBtn.addEventListener('click', () => setGuide(guide.hidden ? 0 : guideSteps.length));
+      document.addEventListener('visibilitychange', () => {
+        if (adTimer) adTick = performance.now();
+        if (document.hidden) {
+          stopClock();
+          if (enemyPhase && !commandDialog.open) openPause();
+        } else runClock();
+      });
+
+      const previewTarget = (index, touch = false) => {
+        if (selectedCard < 0) return;
+        const valid = cells[index]?.classList.contains('card-target');
+        const type = hand[selectedCard];
+        cells.forEach((target, targetIndex) => target.classList.toggle('card-preview', !!valid && inArea(type, index, targetIndex)));
+        if (['arrows', 'pulse', 'frost'].includes(type)) {
+          const count = enemiesInArea(type, index).length;
+          readout.textContent = valid ? `${cardCatalog[type].name} · 范围内 ${count} 名敌军 · ${touch ? '松手' : '点击'}施放` : cardPrompt();
+        }
+      };
+      const clearPreview = () => {
+        board.querySelectorAll('.card-preview').forEach((cell) => cell.classList.remove('card-preview'));
+        if (selectedCard >= 0) readout.textContent = cardPrompt();
+      };
+      const cellAtPointer = (event) => {
+        const bounds = board.getBoundingClientRect();
+        const col = Math.floor((event.clientX - bounds.left) * 10 / bounds.width);
+        const row = Math.floor((event.clientY - bounds.top) * 7 / bounds.height);
+        return isInside(col, row) ? getCellIndex(col, row) : -1;
+      };
+      let boardPointer = null;
+      cells.forEach((cell, index) => {
+        cell.addEventListener('click', (event) => {
+          if (event.pointerType !== 'touch') handleCellClick(cell, index);
+        });
+        cell.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'touch') previewTarget(index);
+        });
+      });
+      board.addEventListener('pointerleave', clearPreview);
+      board.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'touch' || !event.isPrimary) return;
+        boardPointer = event.pointerId;
+        board.setPointerCapture(boardPointer);
+        previewTarget(cellAtPointer(event), true);
+      });
+      board.addEventListener('pointermove', (event) => {
+        if (event.pointerId === boardPointer) previewTarget(cellAtPointer(event), true);
+      });
+      board.addEventListener('lostpointercapture', (event) => {
+        if (event.pointerId !== boardPointer) return;
+        boardPointer = null;
+        clearPreview();
+      });
+      board.addEventListener('pointerup', (event) => {
+        if (event.pointerId !== boardPointer) return;
+        boardPointer = null;
+        clearPreview();
+        const index = cellAtPointer(event);
+        if (index >= 0 && !enemyPhase && !commandDialog.open && choiceLayer.hidden) handleCellClick(cells[index], index);
+      });
+
+      unitCards.forEach((card) => card.addEventListener('click', () => {
+        clearCard();
+        selectUnit(card.dataset.unit);
+        renderHand();
+        syncBoardState();
+      }));
+
+      deployBtn.addEventListener('click', () => {
+        if (!deployMode && ap < 2) {
+          if (commandDialog.open) closeCommand();
+          return showToast('行动点不足，部署需要 2 AP');
+        }
+        if (commandDialog.open) closeCommand();
+        clearCard();
+        deployMode = !deployMode;
+        deployBtn.classList.toggle('active', deployMode);
+        renderHand();
+        if (deployMode) {
+          readout.textContent = `${unitCatalog[selectedType].name}部署模式 · 绿色地块需要 2 AP`;
+          showToast('部署模式开启：点击绿色地块召唤增援');
+        } else {
+          readout.textContent = `${unitCatalog[selectedType].name}已选 · 蓝格可移动，金框敌军可攻击`;
+        }
+        syncBoardState();
+      });
+
+      let swipeStart = null;
+      let swiped = false;
+      handView.addEventListener('pointerdown', (event) => {
+        swiped = false;
+        swipeStart = event.pointerType === 'touch' && event.isPrimary ? event : null;
+      });
+      handView.addEventListener('pointerup', (event) => {
+        if (event.pointerId !== swipeStart?.pointerId) return;
+        const distance = event.clientX - swipeStart.clientX;
+        const vertical = event.clientY - swipeStart.clientY;
+        swipeStart = null;
+        if (Math.abs(distance) < 36 || Math.abs(distance) <= Math.abs(vertical)) return;
+        swiped = true;
+        const control = distance < 0 ? nextCards : prevCards;
+        if (!control.disabled) control.click();
+      });
+      handView.addEventListener('click', (event) => {
+        if (swiped && event.detail) return;
+        const button = event.target.closest('.card');
+        if (button) selectCard(Number(button.dataset.index));
+      });
+      discardBtn.addEventListener('click', () => {
+        if (discarding) return cancelSelection();
+        clearCard();
+        deployMode = false;
+        deployBtn.classList.remove('active');
+        discarding = true;
+        readout.textContent = cardPrompt();
+        renderHand();
+        syncBoardState();
+      });
+      cancelCard.addEventListener('click', cancelSelection);
+      const changePage = (step) => {
+        if (selectedCard >= 0) {
+          clearCard();
+          readout.textContent = '已切换手牌 · 请选择战术';
+          syncBoardState();
+        }
+        handPage += step;
+        renderHand();
+      };
+      prevCards.addEventListener('click', () => changePage(-1));
+      nextCards.addEventListener('click', () => changePage(1));
+      app.addEventListener('click', (event) => {
+        if (commandDialog.open || !choiceLayer.hidden || (enemyPhase && !event.target.closest('.commands'))) event.stopImmediatePropagation();
+      }, true);
+      viewBuild.addEventListener('click', showCollection);
+      choiceBody.addEventListener('click', (event) => {
+        const option = event.target.closest('[data-offer]');
+        if (option) pickReward(Number(option.dataset.offer));
+      });
+      confirmReward.addEventListener('click', confirmChoice);
+      document.addEventListener('keydown', (event) => {
+        if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+        if (commandDialog.open) {
+          if (event.key.toLowerCase() === 'p' && !document.querySelector('#pausePanel').hidden) closeCommand();
+          return;
+        }
+        if (!choiceLayer.hidden) {
+          if (defeatReason()) return;
+          if (event.key === 'Escape' && !offers.length) closeLayer();
+          if (offers.length && ['1', '2', '3'].includes(event.key)) {
+            pickReward(Number(event.key) - 1);
+            confirmReward.focus({ preventScroll: true });
+          }
+          if (event.key === 'Enter' && (!event.target.matches?.('.reward') || event.target.dataset.offer === String(picked))) {
+            event.preventDefault();
+            confirmChoice();
+          }
+          return;
+        }
+        if (event.key.toLowerCase() === 'p') return openPause();
+        if (enemyPhase) return;
+        if (event.key === 'Escape' && (selectedCard >= 0 || discarding)) return cancelSelection();
+        if (event.key === 'Escape' && deployMode) return deployBtn.click();
+        const offset = cardKeys.indexOf(event.key.toUpperCase());
+        if (offset >= 0 && offset < pageSize()) selectCard(handPage * pageSize() + offset);
+      });
+
+      endTurn.addEventListener('click', () => {
+        if (enemyPhase || !choiceLayer.hidden || commandDialog.open) return;
+        toast.classList.remove('show');
+        advanceGuide(3);
+        resetTurnEffects();
+        const beacon = beaconState();
+        if (beacon?.due) {
+          if (!beacon.held) damageWall();
+          updateResources();
+          if (finishDefeat()) return;
+          showToast(beacon.held ? '信标防守成功 · 已挡下潮击' : '信标失守 · 潮击使城墙耐久 −1');
+        }
+        enemyPhase = { index: 0, remaining: 320, active: null };
+        readout.textContent = '敌军正在行动…';
+        renderPhase();
+        saveGame();
+        runClock();
+      });
+
+      window.addEventListener('resize', () => {
+        if (!compact.matches && rosterSlot.contains(rosterPanel)) closeCommand();
+        renderGuide();
+        renderHand();
+        syncBoardState();
+      });
+      new ResizeObserver(drawBoard).observe(board);
+      const saved = readSave();
+      if (saved) restoreGame(saved);
+      else startWave();
+      renderGuide();
+      renderSpeed();
+      drawBoard();
+    })();
+  </script>
+</body>
+</html>
