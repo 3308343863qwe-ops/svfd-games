@@ -330,6 +330,9 @@
     .cell.rapid, .cell.bridge { background: linear-gradient(120deg, #125470, #153955 40%, #18617b 75%, #123853); }
     .cell.rapid::after, .cell.bridge::after { background: none; }
     .cell.rapid .tile-art, .cell.bridge .tile-art { width: 102%; height: 102%; }
+    .cell.vent { background: radial-gradient(ellipse at 50% 60%, #c75930, #5a2930 68%, #321f2a); }
+    .cell.vent .tile-art { width: 102%; height: 102%; opacity: .92; }
+    .cell.vent.has-actor .tile-art, .cell.vent.beacon .tile-art { opacity: .58; }
     .cell.shadow { background: linear-gradient(130deg,#181834,#29204a); }
     .cell.ruin { background: linear-gradient(145deg, #373535, #202631); }
     .tile-art { position: absolute; width: 100%; height: 100%; pointer-events: none; }
@@ -607,13 +610,9 @@
     #commandDialog > div:not(.dialog-hero) { padding: 22px; display: grid; gap: 12px; text-align: center; }
     #commandDialog p { margin: 0 0 4px; color: #c2d5e1; font-size: 13px; line-height: 1.8; }
     #commandDialog .save-status { font-size: 12px; color: #97b4c4; margin: 4px 0 0; }
-    .stage-option { display: grid; position: relative; gap: 6px; text-align: left; padding: 16px; overflow: hidden; border-radius: 9px; border: 1px solid #435970; background: #101f32; color: #edfaff; text-decoration: none; isolation: isolate; }
-    .stage-option svg { position: absolute; width: 100%; height: 100%; z-index: -1; mask-image: linear-gradient(105deg, transparent, #0003 50%, #000a); }
-    .stage-option small { color: #c4dde9; font-size: 12px; text-shadow: 0 1px 3px #081529; }
-    .stage-option[aria-current] { color: #ffe0a0; border-color: #cf9950; }
-    .stage-option[aria-current] b::after { content: ' · 当前'; font-size: 12px; }
-    .stage-option:hover, .stage-option:focus-visible { border-color: var(--cyan); }
-    #otherStage { color: #a0e8fa; font-size: 13px; padding: 10px; text-underline-offset: 4px; }
+    #otherStage { color: #a0e8fa; background: none; border: none; cursor: pointer; font-size: 14px; padding: 12px; }
+    #otherStage.advance { background: linear-gradient(#ffe5aa,#e6b55f); border: 1px solid #ffe1a7; border-radius: 8px; color: #2e210e; padding: 12px 32px; font-weight: 800; margin-bottom: 10px; }
+    .choice-shell:has(#otherStage.advance:not([hidden])) .choice-actions button { min-width: 0; background: #152336; border-color: #435970; color: #cfdeea; box-shadow: none; }
     #commandDialog :is(#pausePanel,#restartPanel,#supplyPanel) button, #commandDialog .deploy-btn { cursor: pointer; min-height: 46px; border: 1px solid #546b7c; background: #182a3e; color: #d2e6ef; border-radius: 8px; font-size: 14px; font-weight: 700; letter-spacing: .06em; }
     #commandDialog #pausePanel .primary, #commandDialog #supplyPanel .primary, #commandDialog #rosterSlot .deploy-btn { background: var(--cyan); color: #071620; }
     #commandDialog #restartPanel .danger { border-color: #c16b59; background: #44272a; color: #ffac9c; }
@@ -1098,6 +1097,130 @@
       #shopFunds .stock small { width: auto; }
       .shop-foot { padding-block: 5px; }
     }
+    #campaignMap {
+      width: min(1160px, 96vw, 165vh); max-width: none; padding: 0; max-height: calc(100dvh - 24px); overscroll-behavior: contain;
+      border-radius: 17px; border: 1px solid #a38a5d; color: #ecf4f8; box-shadow: 0 25px 120px #000d;
+      background: radial-gradient(ellipse at 20% 0%, #203548, transparent 55%), linear-gradient(120deg, #101e2b, #0a1423);
+      --gold: #ffda91; --serif: 'Noto Serif CJK SC', 'Songti SC', serif;
+    }
+    #campaignMap::backdrop { background: #020813c9; backdrop-filter: blur(6px); }
+    #campaignMap button { cursor: pointer; }
+    #campaignMap :is(a, button):focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    .chart-head, #mapFunds, .sailing, .chart-foot, .sailing-title, .cargo { display: flex; align-items: center; }
+    .chart-head { gap: 18px; padding: 19px 25px; }
+    .chart-head > svg { width: 50px; height: 50px; color: var(--gold); filter: drop-shadow(0 0 9px #efbf6955); }
+    .chart-head h2, .sailing-title h3 { margin: 0; font: 900 29px/1.35 var(--serif); letter-spacing: .12em; color: #fff1cf; }
+    .chart-head small, .sailing-title small { font: bold 11px/1.6 var(--mono); letter-spacing: .19em; color: #d1b278; }
+    #mapFunds { margin-left: auto; font-size: 13px; gap: 22px; }
+    #mapFunds .stock { gap: 8px; }
+    #mapFunds strong { font-size: 20px; }
+    #mapFunds .symbol { width: 22px; height: 22px; }
+    #closeMap { margin-left: 10px; padding: 0; width: 40px; height: 40px; border-radius: 50%; background: #0b1728; border: 1px solid #577285; color: #ccdae4; font-size: 22px; line-height: 1; }
+    .sea-chart { position: relative; isolation: isolate; width: 100%; aspect-ratio: 1120 / 430; border-block: 1px solid #887955; background: #0a2435; }
+    .sea-chart > svg { width: 100%; height: 100%; position: absolute; inset: 0; z-index: -1; }
+    .sea-chart::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 42px #041323a8; }
+    .sea-route { fill: none; stroke: #97d7e6c4; stroke-dasharray: 4 9; stroke-width: 3; stroke-linecap: round; }
+    .sea-route.sailed { stroke: #84e5c6; stroke-dasharray: none; }
+    .sea-route.bound { stroke: #ffda8c; stroke-width: 3.5; stroke-dasharray: 7 9; filter: drop-shadow(0 0 4px #ffc55b8a); }
+    .port { --flag: #a2e2fa; position: absolute; width: max-content; padding: 0; border: 0; background: none; transform: translateX(-50%); color: var(--flag); text-align: center; }
+    .port::before { content: ''; position: absolute; inset: -125px -12px 0; }
+    .port b { display: flex; align-items: center; gap: 11px; position: relative; padding: 8px 18px; border-radius: 6px; border: 1px solid var(--flag); background: #0a1a2cf5; box-shadow: 0 5px 15px #03101fad; font: 900 18px/1.5 var(--serif); letter-spacing: .07em; }
+    .port i { font: 700 15px var(--mono); padding-right: 11px; border-right: 1px solid #90afb66b; }
+    .port span { display: inline-block; position: relative; margin-top: 5px; text-shadow: 0 2px 4px #020f20, 0 0 6px #031322; font-weight: 700; font-size: 13px; letter-spacing: .08em; }
+    .port.done { --flag: #8ee6c7; }
+    .port.locked { --flag: #a3b3c1; }
+    .port[aria-pressed="true"] { --flag: var(--gold); }
+    .port[aria-pressed="true"] b { background: linear-gradient(#493b2c, #271f1b); box-shadow: 0 0 0 3px #ffd58325, 0 0 24px #ffbe4766, inset 0 0 12px #ffd46624; }
+    .port[aria-pressed="true"] b::before, .port[aria-pressed="true"] b::after { content: ''; position: absolute; left: -5px; width: 8px; height: 8px; transform: rotate(45deg); background: #ffe4a7; }
+    .port[aria-pressed="true"] b::after { left: auto; right: -5px; }
+    .port:hover b, #closeMap:hover { filter: brightness(1.35); }
+    #harborNode { left: 18.3%; top: 69%; }
+    #fjordNode { left: 49.5%; top: 42%; }
+    #forgeNode { left: 81.7%; top: 69%; }
+    .cargo { gap: 16px; min-height: 55px; padding: 10px 29px; background: #0a1624; border-bottom: 1px solid #324555; font-size: 13px; color: #c7dae4; }
+    .cargo b { color: #83e1cc; white-space: nowrap; }
+    #mapManifest { margin-left: auto; color: #e5c797; text-align: right; }
+    .sailing { position: relative; isolation: isolate; padding: 22px 29px; gap: 25px; min-height: 126px; }
+    .sailing > svg { position: absolute; top: 0; left: 0; z-index: -1; height: 100%; width: 35%; mask-image: linear-gradient(90deg,#0009, #0003 65%, transparent); }
+    .sailing-title { flex-direction: column; align-items: flex-start; gap: 6px; text-shadow: 0 1px 5px #031121; min-width: 22%; }
+    .sailing-title h3 { font-size: 25px; }
+    .sailing-title small { color: #ffdc99; letter-spacing: .09em; }
+    #stageIntel { font-size: 14px; line-height: 1.85; color: #cadde9; }
+    #stageIntel strong { color: #ffdd9c; }
+    #stageIntel b { color: #98dbea; }
+    .sail-orders { margin-left: auto; text-align: center; min-width: 220px; }
+    #embark { min-width: 0; width: 100%; padding-inline: 12px; }
+    #embark:disabled { cursor: default; }
+    #stageSaveHint { margin: 7px 0 0; font-size: 12px; color: #a1b9c9; }
+    .chart-foot { gap: 18px; flex-wrap: wrap; border-top: 1px solid #334352; padding: 9px 29px; color: #91aabc; font-size: 13px; }
+    .chart-foot a, .chart-foot button { color: #afdaeb; font-size: inherit; text-decoration: none; border: 0; background: none; padding: 6px 0; }
+    .chart-foot :is(a,button):hover { color: white; text-decoration: underline; }
+    .chart-foot a[aria-current], .chart-foot #resumeCampaign { color: var(--gold); }
+    .chart-foot a[aria-current]::after { content: ' · 当前'; }
+    .chart-foot span { margin-left: auto; }
+    @media (max-height: 790px), (max-width: 1050px) {
+      #campaignMap { width: min(96vw, 1040px); }
+      .chart-head { padding: 10px 18px; }
+      .chart-head h2 { font-size: 23px; }
+      .sailing { padding: 14px 20px; gap: 16px; min-height: 100px; }
+      .sailing-title { min-width: 19%; }
+      #stageIntel { font-size: 13px; }
+      .sail-orders { min-width: 188px; }
+      .cargo { min-height: 44px; padding: 7px 20px; gap: 12px; }
+      .chart-foot { padding: 6px 20px; }
+      .port b { font-size: 16px; padding: 6px 12px; }
+      .port::before { top: -85px; }
+    }
+    @media (max-width: 760px), (max-height: 540px) {
+      #campaignMap { max-height: calc(100dvh - 12px); border-radius: 11px; }
+      .chart-head { gap: 8px; padding: 10px 12px; }
+      .chart-head > svg, #mapFunds .stock-label, .sailing > svg { display: none; }
+      .chart-head h2 { font-size: 20px; }
+      .chart-head small { font-size: 9px; letter-spacing: .06em; }
+      #mapFunds { gap: 9px; }
+      #mapFunds .stock { gap: 2px; }
+      #mapFunds .symbol { width: 16px; height: 16px; }
+      #mapFunds strong { font-size: 15px; }
+      #closeMap { width: 34px; height: 34px; margin: 0; }
+      .sea-chart { aspect-ratio: 2.15; min-height: 188px; }
+      .port::before { inset: -48px 0 0; }
+      .port b { font: 700 13px/1.5 var(--sans); gap: 5px; padding: 5px 8px; letter-spacing: 0; }
+      .port i { font-size: 11px; padding-right: 5px; }
+      .port span { font-size: 11px; margin-top: 3px; }
+      .cargo { display: grid; grid-template-columns: auto 1fr; gap: 5px 8px; padding: 10px 13px; font-size: 12px; }
+      #mapManifest { grid-column: 1/-1; margin: 0; text-align: left; }
+      .sailing { display: grid; gap: 9px; padding: 13px; }
+      .sailing-title { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 12px; }
+      .sailing-title h3 { font-size: 20px; }
+      .sailing-title small { font-size: 11px; }
+      #stageIntel { line-height: 1.7; }
+      .sail-orders { width: 100%; }
+      #embark { min-height: 43px; font-size: 14px; }
+      .chart-foot { gap: 0 12px; padding: 6px 13px; font-size: 12px; }
+      .chart-foot span { width: 100%; text-align: right; }
+      #routeTerms { display: none; }
+    }
+    @media (max-width: 360px) {
+      .port i, .chart-head small { display: none; }
+      .chart-foot { gap: 0 7px; }
+      .sea-chart { min-height: 165px; }
+      .chart-head, .cargo, .sailing { padding-block: 7px; }
+      .sailing { gap: 5px; }
+    }
+    @media (min-width: 560px) and (max-height: 540px), (min-width: 560px) and (max-width: 760px) and (max-height: 720px) {
+      #campaignMap[open] { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(216px, 1fr); }
+      .chart-head, .chart-foot { grid-column: 1 / -1; padding-block: 4px; }
+      .chart-head small { display: none; }
+      .chart-head h2 { font-size: 18px; }
+      .sea-chart { aspect-ratio: auto; height: 100%; min-height: clamp(152px, 50vh, 232px); }
+      .port i { display: none; }
+      .port b { padding: 3px 7px; }
+      .sailing { grid-area: 2 / 2 / 4; align-content: center; gap: 7px; padding: 8px 12px; border-top: 1px solid #887955; }
+      .sailing-title h3 { font-size: 17px; }
+      #stageIntel { font-size: 12px; line-height: 1.55; }
+      .cargo { padding: 5px 9px; font-size: 11px; gap: 2px 8px; }
+      .chart-foot span { width: auto; }
+    }
   </style>
 </head>
 <body>
@@ -1185,7 +1308,7 @@
 
         <div class="board-wrap">
           <div class="board-meta">
-            <button id="stageBtn" aria-haspopup="dialog" aria-label="选择关卡" title="选择关卡 · 进度独立保存"><span class="map-name" id="stageName">01 · 旧港外环</span></button>
+            <button id="stageBtn" aria-haspopup="dialog" aria-label="战役地图 · 选择关卡" title="战役地图 · 选择关卡"><span class="map-name" id="stageName">战役 · 旧港外环</span></button>
             <button id="beaconInfo" hidden></button>
             <span><span class="grid-size">GRID 10 × 7 · </span><b id="waveText"></b></span>
             <span class="wall-status"><svg class="symbol" aria-hidden="true"><use href="#castle"/></svg><span id="wallStatus"></span></span>
@@ -1344,23 +1467,12 @@
       <p id="pauseSummary"></p>
       <button class="primary" id="resumeBtn">继续战斗</button>
       <button id="saveBtn">保存进度</button>
-      <button id="changeStage">选择关卡</button>
+      <button id="changeStage">战役地图 · 选择关卡</button>
       <button id="restartBtn">重新开始</button>
       <p class="save-status" id="saveStatus" role="status"></p>
     </div>
-    <div id="stagePanel" hidden>
-      <a class="stage-option" id="harborStage" href="index.html">
-        <svg viewBox="0 0 500 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#harborView"/></svg>
-        <b>01　旧港外环</b><small>堤岸防线 · 夜 03 起</small><small>守住灯塔，拦截北路破城者。</small>
-      </a>
-      <a class="stage-option" id="fjordStage" href="index.html?stage=fjord">
-        <svg viewBox="0 0 500 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#fjordView"/></svg>
-        <b>02　霜潮峡湾</b><small>双桥防线 · 夜 04 起</small><small>急流仅飞行体可进入，桥上普攻 +2。</small>
-      </a>
-      <p id="stageSaveHint">每关独立存档，切换后可回来续战。</p>
-    </div>
     <div id="restartPanel" hidden>
-      <p>将覆盖本地存档，清空本局的手牌、增援和强化，从第一波重新开始。</p>
+      <p id="restartNote">将覆盖本关存档，清空本局的物资、增援和强化，从第一波重新开始。</p>
       <button id="confirmRestart" class="danger">确认重开</button>
       <button id="cancelRestart">取消</button>
     </div>
@@ -1376,18 +1488,50 @@
     </div>
     <div id="rosterSlot" hidden></div>
   </dialog>
+  <dialog id="campaignMap" aria-labelledby="mapTitle">
+    <header class="chart-head">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#compass"/></svg>
+      <div><small>NIGHTFALL　/　CAMPAIGN</small><h2 id="mapTitle">战役地图</h2></div>
+      <div id="mapFunds" aria-label="远征物资"></div>
+      <button id="closeMap" aria-label="关闭战役地图">×</button>
+    </header>
+    <section class="sea-chart" aria-label="点选岛屿侦察防线">
+      <svg viewBox="0 0 1120 430" preserveAspectRatio="none" aria-hidden="true">
+        <use href="#coastChart"/>
+        <path class="sea-route" id="harbor-fjord" d="M285 268Q350 179 451 158"/>
+        <path class="sea-route" id="fjord-forge" d="M661 157Q762 171 828 264"/>
+        <path class="sea-route" id="harbor-forge" d="M299 299C455 390 652 400 811 299"/>
+        <use href="#islands"/>
+      </svg>
+      <button class="port" id="harborNode"><b><i>01</i>旧港外环</b><span id="harborFlag"></span></button>
+      <button class="port" id="fjordNode"><b><i>02</i>霜潮峡湾</b><span id="fjordFlag"></span></button>
+      <button class="port" id="forgeNode"><b><i>03</i>赤烬熔城</b><span id="forgeFlag"></span></button>
+    </section>
+    <div class="cargo"><b id="mapStatus"></b><span id="mapRoute"></span><span id="mapManifest"></span></div>
+    <section class="sailing" aria-live="polite">
+      <svg viewBox="90 0 320 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use id="mapView" href="#harborView"/></svg>
+      <div class="sailing-title"><small id="mapFront"></small><h3 id="mapTarget"></h3></div>
+      <div id="stageIntel"></div>
+      <div class="sail-orders"><button class="confirm-reward" id="embark"></button><p id="stageSaveHint"></p></div>
+    </section>
+    <footer class="chart-foot">
+      单关存档<a id="harborStage" href="index.html">旧港外环</a><a id="fjordStage" href="index.html?stage=fjord">霜潮峡湾</a><a id="forgeStage" href="index.html?stage=forge">赤烬熔城</a>
+      <span id="routeTerms" hidden>物资全额结转，队员满血重新布阵，临时增援不随行。</span>
+      <span id="resumeLink" hidden><a id="resumeCampaign" href="index.html?stage=campaign"></a></span>
+    </footer>
+  </dialog>
   <div class="choice-layer" id="choiceLayer" hidden>
     <section class="choice-shell" id="choiceDialog" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" aria-describedby="choiceSub" tabindex="-1">
       <div class="choice-kicker" id="choiceKicker"></div>
       <h2 id="choiceTitle"></h2>
       <p class="choice-sub" id="choiceSub"></p>
       <div id="choiceBody"></div>
+      <button id="otherStage" hidden>战役地图 · 选择关卡</button>
       <div class="choice-actions">
         <button class="confirm-reward" id="continueEndless" hidden>继续无尽 →</button>
         <button class="confirm-reward" id="confirmReward"></button>
       </div>
       <p class="choice-foot" id="choiceFoot"></p>
-      <a id="otherStage" hidden></a>
     </section>
     <section class="shop" id="shop" role="dialog" aria-modal="true" aria-labelledby="shopTitle" tabindex="-1" hidden>
       <header class="shop-head">
@@ -1476,6 +1620,12 @@
         <path stroke="#f8cd88" stroke-width="1.5" fill="none" d="M0 6q40 6 80 0M0 39q40 6 80 0M8 14v11m10-5v13m20-20v9m20-5v12m10-7v10"/>
         <path fill="#624433" stroke="#ffd792" d="M3 4h5v9H3zm69 0h5v9h-5zM3 34h5v9H3zm69 0h5v9h-5z"/>
       </g>
+      <g id="tile-vent">
+        <path fill="#452837" stroke="#a04c35" d="M0 0h25l6 10-14 9-17-6zm38 0h24L51 14l-6 1zM0 22l15 2 13 12-6 12H0zm38 26 5-15 13-7 24 7v15zM80 0v22l-15-4-3-8z"/>
+        <path fill="#ff6b2b" d="m27 0 9 12-14 10 13 3 19-9 11-16h6L60 18l20 8v6l-22-9-16 8-12 17h-6l8-17-15-9L0 19v-5l16 6 15-10z"/>
+        <path fill="none" stroke="#ffe087" stroke-width="1.8" d="m0 16 19 5 15-10-4-11m-11 21 18 7 20-9L68 0M37 28 27 48m30-29 23 9"/>
+        <path fill="#ffd184" d="m7 29 2-4 2 4-2 2zm33-12 2-6 3 5-2 3zm22 19 2-5 2 5-2 2z"/>
+      </g>
       <g id="tile-shadow" fill="#9884d2">
         <path opacity=".65" d="M44 11a12 12 0 1 0 9 18A13 13 0 0 1 44 11Z"/>
         <path opacity=".6" d="m51 11 1 4 4 1-4 1-1 4-1-4-4-1 4-1zM15 33h25v1H15zm23 4h21v1H38z"/>
@@ -1495,6 +1645,160 @@
       <radialGradient id="blueDawn" cx="55%" cy="82%" r="59%"><stop stop-color="#63acb9"/><stop offset=".45" stop-color="#2e5d78"/><stop offset="1" stop-color="#0b172b"/></radialGradient>
       <linearGradient id="beam"><stop stop-color="#fce4a1" stop-opacity="0"/><stop offset="1" stop-color="#ffecad" stop-opacity=".94"/></linearGradient>
       <radialGradient id="lamp"><stop stop-color="#fff"/><stop offset=".2" stop-color="#ffeaaa"/><stop offset="1" stop-color="#ffc65b" stop-opacity="0"/></radialGradient>
+      <linearGradient id="emberSky" x2="0" y2="1"><stop stop-color="#201933"/><stop offset=".56" stop-color="#a73f42"/><stop offset="1" stop-color="#ffad4d"/></linearGradient>
+      <radialGradient id="fireLight"><stop stop-color="#fff8aa"/><stop offset=".28" stop-color="#ff8b2f"/><stop offset="1" stop-color="#fc3f22" stop-opacity="0"/></radialGradient>
+      <g id="chimney">
+        <path fill="#211b2d" d="M-10 0h20L6-66H-6Z"/><path fill="#994041" d="M-7 0h4l1-63h-3Z"/>
+        <path stroke="#100f24" stroke-width="4" d="M-9-65H9M-9-54H9M-9-34H9"/>
+        <path stroke="#ffad55" stroke-width="2" d="M-7-67H7M-6-59H6M-5-31v15"/>
+        <circle cy="-68" r="16" fill="url(#fireLight)" opacity=".55"/>
+        <path fill="#ffd26a" d="M-5-67q-4-5 0-11l2 5 4-15 2 13 5-6-3 14Z"/>
+      </g>
+      <g id="furnace">
+        <path fill="#4a2535" d="M-133 0v-26h19v-16h26v10h12v-32h29v15h92v-24h20v19h23v23h14v-12h14v20h20V0Z"/>
+        <use href="#chimney" transform="translate(-89 -14) scale(.78)"/><use href="#chimney" transform="translate(-57 -12) scale(1.22)"/>
+        <use href="#chimney" transform="translate(63 -18) scale(1.08)"/><use href="#chimney" transform="translate(92 -11) scale(.86)"/>
+        <path fill="#16162a" d="M-117 3v-27l15 5v-14l23 10v-16l21 12v-10h15v-20h10v-16h12l9-23 12-10 11 11 11 22h12v17h11v30h17v-12l16 7 20-8v19l22-7V3Z"/>
+        <path fill="#69303a" d="M-24 0v-54l12-10v-25L0-101v101zm52 0v-47l10-5V0zm-125-6v-12l17 7v5z"/>
+        <path fill="none" stroke="#ab4e42" stroke-width="3" d="M-42-2v-39l11-11h61l11 11v39m-69-67h56m-50-9h43m-87 59h-33m182 5H56"/>
+        <path fill="#ffa748" d="M-68-21h6v12h-6zm10 0h6v12h-6zm82-24h5v21h-5zm-53 0h5v21h-5zM-6-89h4v10h-4zm9 0h4v10H3zM57-24h4v13h-4zm9 1h4v11h-4zm9 1h4v11h-4zM-93-19h4v6h-4zm121-45h4v8h-4zm-48 0h4v7h-4z"/>
+        <path fill="#100f1f" stroke="#e4713e" stroke-width="3" d="M-19 2v-29q0-15 19-25 19 10 19 25V2Z"/>
+        <path fill="#ff8532" d="M-12 2v-27L0-42l12 17V2Z"/><path fill="#ffe493" d="M-7 2v-21l7-11 7 11V2z"/>
+        <circle cy="-16" r="41" fill="url(#fireLight)" opacity=".53"/>
+      </g>
+      <g id="forgeView">
+        <path fill="url(#emberSky)" d="M0 0h500v100H0z"/>
+        <circle fill="#ffc474" cx="203" cy="43" r="26"/>
+        <path fill="#733443" d="M0 0l80 39 22-17 76 44 20-15 61 13 21-20 53 15 69-45 30 14 35-21 33 28v65H0z"/>
+        <path fill="#3b2236" d="M0 5l110 40 13-7 78 39 38-25 65 30 61-48 14 5 52-18 69 18v61H0Z"/>
+        <path fill="#f7673b" d="M68 40l42 16-4 6 62 24-71-23 4-5zm362-11-37 23 7 4-49 16 59-15-6-6z"/>
+        <use href="#furnace" transform="translate(268 83) scale(.72)"/>
+        <path fill="#141528" d="M0 50l128 16 95 17 43-2 41 2 55-11 138-11v39H0Z"/>
+        <path fill="#ff8d3c" d="M259 81h17l-8 6 24 5-16 8h-35l33-8-22-5zM120 74l93 17-44-4 38 13h-21l-38-17 25 1z"/>
+        <path fill="#ffe18b" d="M267 81h5l-11 6 19 6-18 7h-9l23-7-19-6z"/>
+      </g>
+      <radialGradient id="deepSea" cx="48%" cy="40%" r="72%"><stop stop-color="#235a6e"/><stop offset=".52" stop-color="#123952"/><stop offset="1" stop-color="#071728"/></radialGradient>
+      <radialGradient id="shoal"><stop stop-color="#64ffe2" stop-opacity=".65"/><stop offset="1" stop-color="#40d6ca" stop-opacity="0"/></radialGradient>
+      <linearGradient id="coastRock" x2=".1" y2="1"><stop stop-color="#467784"/><stop offset=".52" stop-color="#285264"/><stop offset="1" stop-color="#112638"/></linearGradient>
+      <linearGradient id="glacier" x2=".65" y2="1"><stop stop-color="#baf8f1"/><stop offset=".57" stop-color="#4488a0"/><stop offset="1" stop-color="#244461"/></linearGradient>
+      <pattern id="chartGrid" width="70" height="70" patternUnits="userSpaceOnUse">
+        <path stroke="#b2eaff" opacity=".09" fill="none" d="M0 70V0H70"/><path stroke="#a9e3f8" opacity=".24" d="M0 0h4M0 0v4M66 0h4M0 66v4"/>
+      </pattern>
+      <pattern id="ripples" width="184" height="105" patternUnits="userSpaceOnUse">
+        <path fill="none" stroke="#91e4dd" stroke-width="1.2" stroke-linecap="round" d="M17 12h18m4 1h6m82 34h28m-31 4h13M46 80h5m8 0h24m-12 5h22m56-76h9m-58 20h7M5 65h9m153 25h10"/>
+        <path fill="#c8faff" d="M94 56h2v2h-2zm68-27h2v2h-2zM15 32h2v2h-2zm117 59h2v2h-2z"/>
+      </pattern>
+      <g id="soundings" fill="none" stroke="#88d4cd" stroke-width="1">
+        <path id="shelf" d="M-163-4l12-11 51-8 28-16 35-1 9-11 32 1 28-8 63 22 18 18 44 7 7 13-25 13-38 6-25 14-60 2-21 9-36-3-38-12-41-1-26-12 7-9z"/>
+        <use href="#shelf" transform="scale(1.08 1.18)" opacity=".58"/><use href="#shelf" transform="scale(1.16 1.43)" opacity=".37"/>
+        <use href="#shelf" transform="scale(1.24 1.62)" opacity=".24"/><use href="#shelf" transform="scale(1.33 1.82)" opacity=".15"/>
+      </g>
+      <g id="skerry">
+        <path fill="#0c2436" stroke="#43858c" d="M-33 4-16-3 0-7 26-5l12 9-22 4h-34Z"/>
+        <path fill="#376273" d="m-22 0 11-7 5 2 14-13 11 15 7 3z"/><path fill="#72939b" d="m-14-3 3-4 5 2 14-13-6 13 7-2-4 4Z"/>
+        <path stroke="#88d4cd" opacity=".68" d="M-32 8h21m15 4h20"/>
+      </g>
+      <g id="coastChart">
+        <path fill="url(#deepSea)" d="M0 0h1120v430H0z"/>
+        <path fill="url(#ripples)" opacity=".31" d="M0 0h1120v430H0z"/>
+        <g opacity=".4" fill="none" stroke="#629eb1">
+          <path id="oceanLine" d="M-10 155Q92 99 181 107t162-39Q403 31 393-10M1008-10Q925 25 955 45t105 19q32 0 76 33M324 440q60-38 4-61T201 380Q67 411-8 354m755 88q-18-29 44-51t150-15q127 12 192-47"/>
+          <use href="#oceanLine" y="-12" opacity=".69"/><use href="#oceanLine" y="-28" opacity=".44"/><use href="#oceanLine" y="-47" opacity=".25"/>
+        </g>
+        <path fill="url(#chartGrid)" d="M0 0h1120v430H0z"/>
+        <g transform="translate(82 76)" fill="none" stroke="#efd698" opacity=".77">
+          <circle r="41" stroke-dasharray="1 3" stroke-width="3"/><circle r="35"/><circle r="22" opacity=".45"/>
+          <path d="M-31-31 31 31M-31 31 31-31M-54 0H54M0 50v-99" opacity=".52"/>
+          <path d="M0-47 8-8 47 0 8 8 0 47-8 8-47 0-8-8Z" fill="#112e40"/>
+          <path fill="#f9dfac" d="M0-47 8-8 0 0-8 8 0 47V0L-47 0-8-8 0 0 47 0 8 8 0 0Z" stroke="none"/>
+          <circle r="4" fill="#113147"/><text fill="#ffedce" stroke="none" x="-4" y="-53" font-size="13" font-family="serif">N</text>
+        </g>
+        <use href="#skerry" transform="translate(347 84) scale(.72)"/><use href="#skerry" transform="translate(312 96) scale(.33)"/>
+        <use href="#skerry" transform="translate(785 96) scale(.52)"/><use href="#skerry" transform="translate(810 89) scale(.3)"/>
+        <use href="#skerry" transform="translate(435 265) scale(.43)"/><use href="#skerry" transform="translate(406 277) scale(.67)"/>
+        <use href="#skerry" transform="translate(696 270) scale(.49)"/><use href="#skerry" transform="translate(725 265) scale(.24)"/>
+        <use href="#skerry" transform="translate(1037 387) scale(.73)"/><use href="#skerry" transform="translate(64 361) scale(.5)"/>
+        <g transform="translate(550 318)">
+          <ellipse rx="66" ry="19" fill="url(#shoal)" opacity=".48"/>
+          <path fill="#122537" stroke="#b78b54" stroke-width="1.6" d="M-31-11Q0-4 34-14L20 0h-40Z"/>
+          <path stroke="#e0c094" stroke-width="2" d="M-4-8v-51m17 48v-33M-23-46h39"/>
+          <path fill="#fff0bf" d="M-5-44q-22 11-24 27l24 3ZM0-44l14 27-16 3zm15 7 13 17-12 3Z"/>
+          <path fill="#f4a952" d="M-5-59l22 4-22 4Z"/><path stroke="#b1e4d5" d="M-35 3h58m-35 4h27m-22 5H5"/>
+        </g>
+        <path d="M18 40V15h29M1073 15h29v25M18 390v25h29m1026 0h29v-25" stroke="#d6c394" fill="none" opacity=".7"/>
+        <g fill="#b1ccd0" font-family="monospace" letter-spacing="3" font-size="11" opacity=".76"><text x="42" y="397">WESTERN INLET</text><text x="935" y="36">N 42° 18′</text><text x="935" y="54">E 126° 05′</text></g>
+      </g>
+      <g id="cabin">
+        <path fill="#172537" d="M-14 0v-18L-5-29h13l9 13V0Z"/><path fill="#6a4439" d="M-14 0v-18L-5-29 4-18V0Z"/>
+        <path fill="#b36445" d="M-18-16-6-31h16l11 15H3L-5-26l-9 10Z"/>
+        <path stroke="#fad693" fill="none" d="m-17-16 11-15h16l11 15"/><path fill="#ffdd8e" d="M-11-15h4v6h-4zm8 0h4v6h-4zm11 3h5v7H8z"/>
+      </g>
+      <g id="peak">
+        <path fill="url(#glacier)" d="M-68 0-52-45-36-60-29-81-20-85 0-120 23-76 31-66 53-27 68 0Z"/>
+        <path fill="#224567" d="M0-120 23-76 31-66 53-27 68 0H2L-8-34 6-63-5-75Z"/>
+        <path fill="#89cfde" d="M-53-24-25-69-42-28-50-24-62 0h-5zm75-58-2 23 12 28-6-41zm-27 13-14 30 5 16-4 22-13-24z"/>
+        <path fill="#edfffa" d="M0-120 22-79 9-88 12-72-1-92-12-65-14-79-33-63-25-83-18-86Z"/>
+        <path fill="#4f849e" d="M2-45 5-53 19-18 36 0H24Z"/>
+      </g>
+      <g id="islands">
+        <g transform="translate(205 258)">
+          <ellipse rx="209" ry="72" fill="url(#shoal)"/><use href="#soundings" opacity=".63"/>
+          <path fill="url(#coastRock)" stroke="#8fc4bd" d="M-150 0-132-17-104-21-94-42-79-46-55-85-36-74-21-80 29-71 48-53 94-41 100-17 132-12 151 4 116 14 93 13 71 27 15 30-11 22-57 31-80 18-126 17Z"/>
+          <path fill="#142d40" d="m-148 2 32-12 28 12 17-26 30 11 22-20 18 3 29-12 25 11 16 25 23-6 17 10 25-4 14 10-33 9-23-1-20 11-57 4-26-8-48 9-22-15-45 1z"/>
+          <path fill="#477a6f" d="M-125-18-84-32-47-60-16-50 20-66 61-34 80-22 112-12 90-9 49-17 26-11-14-22-51-16-73-25Z"/>
+          <g fill="#0e3035" stroke="#578c76" stroke-width=".8">
+            <use href="#pine" transform="translate(-100 -60) scale(1.12)"/><use href="#pine" transform="translate(-76 -81) scale(1.48)"/>
+            <use href="#pine" transform="translate(-58 -100) scale(1.43)"/><use href="#pine" transform="translate(-42 -81) scale(1.17)"/>
+            <use href="#pine" transform="translate(36 -91) scale(1.43)"/><use href="#pine" transform="translate(60 -71) scale(1.13)"/>
+            <use href="#pine" transform="translate(78 -68) scale(1.3)"/><use href="#pine" transform="translate(94 -51) scale(.94)"/>
+          </g>
+          <path fill="url(#beam)" opacity=".85" d="M-6-129-160-159v56L-6-119Z"/>
+          <path fill="#c9d1bd" stroke="#16273a" stroke-width="3" d="M-25-48-17-111H6l8 64Z"/>
+          <path fill="#b24939" d="M-20-93 8-102l2 14-32 10zm-4 29 35-13 2 13-37 13Z"/>
+          <path fill="#112535" opacity=".51" d="M4-110l10 62H-3v-62Z"/>
+          <path fill="#122435" d="M-22-110v-6h3v-16l13-11 14 11v16h4v6zm-7 69v-10h46v10Z"/>
+          <path fill="#d1684e" d="m-22-131 16-13 17 13Z"/><path stroke="#f6dfa5" d="M-6-144v-10m-14 39H9M-24-51h36"/>
+          <path fill="#fff2a4" d="M-16-129h20v11h-20zm6 25h5v9h-5zm-1 28h6v9h-6z"/>
+          <path stroke="#8a5636" stroke-width="2" d="M-11-129v11m10-11v11"/><circle cx="-6" cy="-124" r="39" fill="url(#lamp)" opacity=".76"/>
+          <use href="#cabin" transform="translate(-53 -24) scale(1.16)"/><use href="#cabin" transform="translate(30 -20) scale(1.22)"/>
+          <use href="#cabin" transform="translate(-83 -11) scale(.83)"/><use href="#cabin" transform="translate(64 -7) scale(.8)"/>
+          <path fill="#92583b" stroke="#dea573" stroke-width="1.4" d="M-61-6h75v9h-75zm46 9 23 21h-17L-30 3Z"/>
+          <path stroke="#101f2b" stroke-width="3" d="M-55-9v21m17-20v21m30-19v14m13 8v13m-16-11v14"/>
+          <path stroke="#ffdb83" stroke-width="1.7" d="M-56-10h3m43 3h4m9 21h4M-68 12h16M22 1h18m-7 5h15"/>
+          <path stroke="#bdeddf" fill="none" stroke-width="1.6" d="M-128 19h45m-4 6h25m93 4h38m34-13h22m-171-142q6-4 11 2 3-7 9-6m61 13q5-3 9 2 5-5 9-3m12-19q5-3 8 3 4-7 11-4"/>
+        </g>
+        <g transform="translate(555 147)">
+          <ellipse rx="209" ry="75" fill="url(#shoal)"/><use href="#soundings" opacity=".62" transform="scale(1 .83)"/>
+          <use href="#peak" transform="translate(21 -21) scale(.94 .73)"/><use href="#peak" transform="translate(-47 -12) scale(1.09 .98)"/>
+          <use href="#peak" transform="translate(70 -11) scale(.91 .88)"/><use href="#peak" transform="translate(-106 -3) scale(.63 .53)"/>
+          <path fill="#357188" d="M-139-7-84-27-49-21-11-51 24-18 67-45 95-25 136-13 143 4 94 20 44 15-13 22-68 19-114 12Z"/>
+          <path fill="#5dd6df" d="M-16-30h56L12-15l14 10L-6 5l72 13-55 11-70-11 39-19-13-10 40-8z"/>
+          <path fill="#d1fdfb" d="m-14-30 30 6 19-6zM-25-8l27-5-9 4 7 2-18 2zM-6 9l15 4-33 1zm9 10 44 1-32 3z"/>
+          <path fill="#18344f" d="M-148 2-132-16-99-23-86-32-42-24-26-8-38-1-33 13-60 26-105 15-131 16zm180 4 9-44 35 10 22-1 44 29-27 15-28 2-24 10Z"/>
+          <path fill="#accfd8" d="m-148 2 16-18 31-7 18-11 42 8 10 12-21-4-4 12-4-11-32-2-15 8-20 2zM32 7l9-45 42 6 35 13 26 21-32-14-27 3 1-7-22 3-16-7z"/>
+          <g fill="#122942"><use href="#pine" transform="translate(-98 -54) scale(.77)"/><use href="#pine" transform="translate(-74 -69) scale(1.15)"/>
+            <use href="#pine" transform="translate(80 -58) scale(.83)"/><use href="#pine" transform="translate(103 -55) scale(1)"/></g>
+          <path stroke="#071c30" stroke-width="5" fill="none" d="M-57-15Q2-8 60-16M-46-44v35M48-44v33"/>
+          <path stroke="#ffdb9e" d="M-57-17Q2-11 60-18" fill="none"/>
+          <path fill="none" stroke="#152037" stroke-width="1.8" d="M-79-21-46-42Q1-8 48-42L75-20M-31-33v17m15-11v12M0-25v10m15-12v12m17-18v16"/>
+          <g fill="url(#lamp)"><circle cx="-46" cy="-42" r="10"/><circle cx="48" cy="-42" r="10"/></g>
+          <path fill="#aceaff" d="m-92 20 12 4-6-9Zm-55-8 6 5 9-4-9-6Zm248 13 10 4 11-7-8-6Zm34-12 14 3-6-9Zm-261-30 2 15 5-17zm193 9 5 16 3-17Z"/>
+        </g>
+        <g transform="translate(915 258)">
+          <ellipse rx="195" ry="78" fill="url(#fireLight)" opacity=".57"/><use href="#soundings" opacity=".45"/>
+          <path fill="#472e42" stroke="#cf7760" d="M-147-3-128-40-115-34-89-80-82-66-53-95-41-84-13-100 17-87 37-91 53-72 82-105 112-45 125-56 147-5 125 8 112 9 76 25 50 21 26 31-44 28-107 15-112 6Z"/>
+          <path fill="#211c32" d="M-140-9-112-22-91-62-86-46-58-73 25-57 81-101 71-64 99-42 113-16 132-22 142-5 112 6 88 7 66 18 14 23-53 24-116 4z"/>
+          <path fill="#ec6037" d="m-140-2 32-17-1-16 21-43-17 43 5 16-24 20zm220-102 4 17-7 15 13 15-21 13 14-14-12-12zm45 50-3 24 22 26-19-13-8-14z"/>
+          <ellipse cy="-73" rx="99" ry="101" fill="url(#fireLight)" opacity=".78"/>
+          <g fill="#8c5360" opacity=".5"><path d="M-55-101q-22-15 2-31-14-16 15-23 8-18 52-7-35 6-34 23-20 9-35 38Z"/>
+            <path d="M54-110q-5-19 13-21-5-19 18-18 15-17 56-11-32 4-33 21-29 4-54 29Z"/></g>
+          <use href="#furnace" transform="translate(0 -14) scale(.91 1.02)"/>
+          <path fill="#ed4d21" d="M-131-14-64-6-95 2-39 10-100 9-110 1-83-6Zm113-3H16L7-5l33 8-13 10 17 9-23 9-55-7 51-20-37-6zm74 3 32 5-10 9 36 2-10 11-27 4 23-11L60 3l20-10Z"/>
+          <path fill="#ffca58" d="M-10-15H9L-1-4l31 8-14 8 20 10-18 5-27-4 31-12-8-3 10-4-36-6zM-115-10l51 4-33 7 42 7-47-6 23-8zM78 1l29 4-14 6 6-5Z"/>
+          <path d="M-118 11h18m21 12h25m37 10h47m41-8h17m22-13h14" stroke="#ff9661" stroke-width="2"/>
+          <path fill="#ffce72" d="m-69-115 3 5-4 2zm47-20 3 3-4 5zm104 8 3 6-5-1zm-173 22 4 4-5 4zm189 8 3 4-5 3zM-11-146l3 4-4 2zm35 37 4 4-4 3z"/>
+        </g>
+      </g>
       <linearGradient id="polarSky" x2="0" y2="1"><stop stop-color="#101734"/><stop offset=".58" stop-color="#388592"/><stop offset="1" stop-color="#0b2541"/></linearGradient>
       <g id="fjordView">
         <path fill="url(#polarSky)" d="M0 0h500v100H0z"/>
@@ -1752,23 +2056,44 @@
       const guideBtn = document.querySelector('#guideBtn');
       const saveStatus = document.querySelector('#saveStatus');
       const compact = matchMedia('(max-width: 860px), (max-height: 540px)');
-      const fjord = new URLSearchParams(location.search).get('stage') === 'fjord';
-      const saveKey = fjord ? 'nightfall-front.run.v1.fjord' : 'nightfall-front.run.v1';
-      const stageName = fjord ? '霜潮峡湾' : '旧港外环';
-      const bridgeRule = '急流仅飞行体可通行，桥上友军普攻 +2。';
+      const stages = {
+        harbor: { name: '旧港外环', night: 3, front: '堤岸防线', mission: '守住灯塔',
+          rule: '夜幕中的影兽会潜行。照明可破隐，范围攻击也能命中。', threat: '北路破城者架炮，贴身拦截可保护灯塔。' },
+        fjord: { name: '霜潮峡湾', night: 4, front: '双桥防线', mission: '守住双桥',
+          rule: '急流仅飞行体可通行，桥上友军普攻 +2。', threat: '双翼越河突袭。首波可选遗物「潮汐罗盘」。' },
+        forge: { name: '赤烬熔城', night: 5, front: '炉心防线', mission: '守住炉心',
+          rule: '熔脉上地面敌军受伤 +3，友军受到的近战伤害 +2。', threat: '重装体穿越熔脉，破城者与母巢夹击炉心。' }
+      };
+      const campaignKey = 'nightfall-front.campaign.v1';
+      const readCampaign = () => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(campaignKey));
+          const path = saved?.trail;
+          if (Array.isArray(path) && path.length && path[0] !== 'forge' && new Set(path).size === path.length &&
+              path.every((id, index) => typeof id === 'string' && Object.hasOwn(stages, id) && (id !== 'forge' || index === path.length - 1))) return saved;
+        } catch {}
+        return null;
+      };
+      const requested = new URLSearchParams(location.search).get('stage');
+      const campaign = requested === 'campaign';
+      const journey = campaign && readCampaign();
+      const trail = journey?.trail || [Object.hasOwn(stages, requested) ? requested : 'harbor'];
+      const stage = trail.at(-1);
+      const fjord = stage === 'fjord';
+      const forge = stage === 'forge';
+      const saveKey = campaign ? campaignKey : 'nightfall-front.run.v1' + (stage === 'harbor' ? '' : `.${stage}`);
+      const { name: stageName, rule: terrainRule } = stages[stage];
+      const campaignMap = document.querySelector('#campaignMap');
       const otherStage = document.querySelector('#otherStage');
-      const currentStage = document.querySelector(fjord ? '#fjordStage' : '#harborStage');
-      currentStage.setAttribute('aria-current', 'page');
-      otherStage.href = document.querySelector(fjord ? '#harborStage' : '#fjordStage').href;
-      otherStage.textContent = fjord ? '返回第 01 关 · 旧港外环' : '前往第 02 关 · 霜潮峡湾 →';
+      if (campaign) document.querySelector('#restartNote').textContent = `将清空整条战役的进度、物资和构筑，从首站${stages[trail[0]].name}重新出击。单关存档不受影响。`;
       const guideSteps = [
-        fjord ? `${bridgeRule}点蓝格移动，点金框攻击。` : '选友军，点蓝格移动或点金框敌军攻击。每次消耗 1 AP。',
+        fjord || forge ? `${terrainRule}点蓝格移动，点金框攻击。` : '选友军，点蓝格移动或点金框敌军攻击。每次消耗 1 AP。',
         '选牌后点高亮目标施放。再点原牌可免费取消。',
         '选择兵种并部署到绿色地块，增援消耗 2 AP。',
         '结束回合后敌军行动。击退四波即胜，墙破或全队阵亡即败。'
       ];
       const mobileSteps = [
-        fjord ? '急流仅飞行体可过，桥上普攻 +2。选目标后在底栏确认。' : '蓝格移动、金框攻击，确认耗 1 AP。长按敌军查看战况。',
+        forge ? terrainRule : fjord ? '急流仅飞行体可过，桥上普攻 +2。选目标后在底栏确认。' : '蓝格移动、金框攻击，确认耗 1 AP。长按敌军查看战况。',
         '选牌后在棋盘上滑动预览，松手选定目标。底栏确认才扣费。',
         '点「增援」选择兵种，选绿色地块后确认部署，消耗 2 AP。',
         '点「结束回合」再确认。击退四波获胜，墙破或全灭则败。'
@@ -1783,9 +2108,17 @@
       let maxCp = 1;
       let maxFacilityHp = 5;
       const facilityCell = board.querySelector('.unit.facility').closest('.cell');
-      if (fjord) {
-        const terrainNames = { '.': 'road', '#': 'wall', '~': 'rapid', '=': 'bridge', 'R': 'rift', 'N': 'shadow', 'X': 'ruin' };
-        const terrain = [
+      if (fjord || forge) {
+        const terrainNames = { '.': 'road', '#': 'wall', '~': 'rapid', '=': 'bridge', 'R': 'rift', 'N': 'shadow', 'X': 'ruin', '*': 'vent' };
+        const terrain = (forge ? [
+          'RN.X#*..X.',
+          'R..**..*..',
+          'X.#..*.#..',
+          'RN..**..X.',
+          '.N#.*..#..',
+          'R..*.**...',
+          'XN..#..X..'
+        ] : [
           'RN.X~~..X.',
           'R...==....',
           'X#N.~~.#..',
@@ -1793,19 +2126,19 @@
           'N.#.~~.#..',
           '..N.==....',
           'RN.X~~.X..'
-        ].join('');
+        ]).join('');
         cells.forEach((cell, index) => {
           if (cell === facilityCell) return;
           cell.classList.remove('road', 'wall', 'rift', 'ruin', 'water', 'shadow');
           cell.classList.add(terrainNames[terrain[index]]);
           cell.innerHTML = '';
-          if (terrain[index] === '~' || terrain[index] === '=') cell.title = bridgeRule;
+          if ('~=*'.includes(terrain[index])) cell.title = terrainRule;
         });
-        document.querySelectorAll('.harbor use, .mission use').forEach(art => art.setAttribute('href', '#fjordView'));
-        document.querySelector('#stageTitle').textContent = `${stageName} · 双桥防线`;
-        document.querySelector('#stageName').textContent = `02 · ${stageName}`;
-        document.querySelector('.mission h2').textContent = '守住双桥';
+        document.querySelectorAll('.harbor use, .mission use, #shopView').forEach(art => art.setAttribute('href', `#${stage}View`));
+        document.querySelector('#stageTitle').textContent = `${stageName} · ${stages[stage].front}`;
+        document.querySelector('.mission h2').textContent = stages[stage].mission;
       }
+      document.querySelector('#stageName').textContent = `战役 · ${stageName}`;
       const cardKeys = 'QWERT';
       const cardCatalog = {
         pierce: { name: '贯阵箭', cost: 2, resource: 'AP', sky: '#d88e4a', ink: '#622f26', power: 7,
@@ -1846,7 +2179,7 @@
         stone: { school: 'wall', name: '灯塔基石', desc: '城墙耐久上限永久 +3，立即恢复 3 点耐久。' },
         forge: { school: 'wall', name: '余烬熔炉', desc: '每个玩家回合开始时，自动恢复 1 点城墙耐久。' }
       };
-      if (fjord) relicCatalog.compass = { school: 'wall', name: '潮汐罗盘', desc: '每波首回合额外获得 1 AP，可与补给叠加。' };
+      if (trail.includes('fjord')) relicCatalog.compass = { school: 'wall', name: '潮汐罗盘', desc: '每波首回合额外获得 1 AP，可与补给叠加。' };
       const relics = new Set();
       const ranks = { bow: 0, spell: 0, wall: 0 };
       const acquired = [];
@@ -1860,7 +2193,7 @@
         return pile;
       };
       const standard = ['arrows', 'freeze', 'rally', 'repair', 'blink'];
-      const opening = fjord ? ['pierce', 'thunder', 'medkit', 'repair', 'blink'] : standard;
+      const opening = trail[0] === 'fjord' ? ['pierce', 'thunder', 'medkit', 'repair', 'blink'] : standard;
       const reserve = [...standard, 'pulse', 'pulse'];
       const drawPile = shuffle(reserve.slice());
       drawPile.push(...opening.slice().reverse());
@@ -1906,20 +2239,26 @@
         { id: 'heavy-01', type: 'heavy', col: 7, row: 3, hp: 14, maxHp: 14, alive: true },
         { id: 'cavalry-01', type: 'cavalry', col: 9, row: 5, hp: 11, maxHp: 11, alive: true }
       ];
-      if (fjord) {
-        const formation = [28, 26, 46, 48, 36, 57];
+      if (fjord || forge) {
+        const formation = forge ? [28, 16, 36, 48, 37, 57] : [28, 26, 46, 48, 36, 57];
         units.forEach((unit, index) => {
           unit.col = formation[index] % 10;
           unit.row = Math.floor(formation[index] / 10);
         });
       }
-      const routes = fjord ? [
+      const routes = fjord || forge ? (forge ? [
+        [0, 1, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+        [30, 31, 32, 33, 34, 35, 36, 37, 38, 39],
+        [50, 51, 52, 53, 54, 55, 56, 57, 58, 59],
+        [10, 11, 12, 13, 14, 15, 16, 17, 18],
+        [50, 51, 52, 42, 43, 44, 45, 46, 47, 48]
+      ] : [
         [0, 1, 11, 12, 13, 14, 15, 16, 17, 18, 19],
         [30, 31, 32, 33, 43, 53, 54, 55, 56, 57, 58],
         [60, 61, 51, 52, 53, 54, 55, 56, 57, 58, 59],
         [10, 11, 12, 13, 14, 15, 16, 17, 18],
         [30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
-      ].map(route => route.map(index => [index % 10, Math.floor(index / 10)])) : [
+      ]).map(route => route.map(index => [index % 10, Math.floor(index / 10)])) : [
         [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2]],
         [[0, 3], [1, 3], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4]],
         [[0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [4, 5], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4]],
@@ -1935,7 +2274,16 @@
           range: 3, wallDamage: 2, blastRadius: 5, blastDamage: 3, melee: 1 },
         boss: { name: '夜潮母巢', glyph: '王', hp: 80, speed: 1, color: [255, 76, 119], behavior: '集火', counter: 'mage' }
       };
-      const waves = fjord ? [
+      const waves = forge ? [
+        { name: '熔脉前锋', hint: '趁敌人还在发光的熔脉上集火。飞行体不受熔脉影响。',
+          line: [['brute', 0, 5], ['raider', 1, 4], ['flyer', 4, 5], ['parasite', 2, 3], ['shade', 1, 1]] },
+        { name: '焦土列阵', hint: '两路重装压境。南侧信标在熔脉上，驻守时注意近战。', beacon: 56, interval: 3, impact: 1,
+          line: [['brute', 1, 5], ['brute', 2, 5], ['raider', 0, 5], ['flyer', 4, 6], ['parasite', 2, 3], ['shade', 1, 1]] },
+        { name: '铸铁攻城', hint: '贴身拦截北路火炮。敌军站在熔脉上时，用范围牌一并击破。', beacon: 35, interval: 3, impact: 2,
+          line: [['siege', 3, 7], ['brute', 0, 5], ['brute', 1, 4], ['raider', 2, 5], ['flyer', 4, 5], ['shade', 1, 1], ['parasite', 2, 3]] },
+        { name: '炉心决战', hint: '母巢正在穿越熔脉，先封锁北路炮火，再集火母巢。', beacon: 45, interval: 2, impact: 2,
+          line: [['siege', 3, 7], ['boss', 1, 4], ['brute', 0, 5], ['brute', 2, 5], ['raider', 1, 3], ['flyer', 4, 6], ['shade', 1, 1]] }
+      ] : fjord ? [
         { name: '渡口伏兵', hint: '贯阵箭横扫南桥，引雷术纵击同列敌军。飞行体能越过急流。',
           line: [['brute', 0, 3], ['raider', 0, 4], ['flyer', 4, 3], ['parasite', 2, 4], ['shade', 2, 3]] },
         { name: '双翼奔袭', hint: '双翼从河心突入，优先迎击，再派人驻守南桥。', beacon: 55, interval: 3, impact: 1,
@@ -1955,7 +2303,7 @@
           line: [['siege', 3, 5], ['raider', 0, 6], ['brute', 0, 5], ['flyer', 3, 2], ['shade', 2, 4], ['parasite', 1, 5], ['boss', 1, 4]] }
       ];
       const enemies = [];
-      const firstNight = fjord ? 4 : 3;
+      const firstNight = stages[trail[0]].night + trail.length - 1;
       let waveIndex = 0;
       let night = firstNight;
       let endless = false;
@@ -2017,15 +2365,21 @@
         return inEnemyRange(enemy, target) ? { enemy, target } : null;
       };
       const inBlast = unit => unit.alive && distance(unit, cannon) <= enemyCatalog.siege.blastRadius;
+      const onVent = actor => actor.type !== 'flyer' && getCell(actor.col, actor.row).classList.contains('vent');
+      const meleeDamage = (enemy, target) => {
+        const power = enemyCatalog[enemy.type].melee ?? (enemy.type === 'boss' ? 4 : enemy.type === 'brute' ? 3 : 2);
+        const covered = getCellIndex(target.col, target.row) === waves[waveIndex].beacon;
+        return { covered, damage: Math.max(1, power - (covered ? 2 : 0) + (onVent(target) ? 2 : 0)) };
+      };
       const renderThreats = (beacon, siege) => {
-        const { wallDamage, blastRadius, blastDamage, melee } = enemyCatalog.siege;
+        const { wallDamage, blastRadius, blastDamage } = enemyCatalog.siege;
         const firing = siege?.target === cannon;
         siegeAlert.hidden = !siege || selectedCard >= 0 || discarding;
         if (!siegeAlert.hidden) {
           siegeAlert.classList.toggle('blocked', !firing);
           siegeAlert.textContent = firing
             ? `炮击 · 墙 −${wallDamage}，炮台 ${blastRadius} 格内友军 −${blastDamage}。贴身或冰冻可阻止。`
-            : `${unitCatalog[siege.target.type].name}已拦截 · 破城者改为近战，伤害 ${melee}`;
+            : `${unitCatalog[siege.target.type].name}已拦截 · 破城者改为近战，伤害 ${meleeDamage(siege.enemy, siege.target).damage}`;
         }
         beaconInfo.hidden = !beacon;
         const danger = beacon?.due && !beacon.held && !enemyPhase;
@@ -2686,7 +3040,7 @@
         tickTimer = null;
       };
       const runClock = () => {
-        if (tickTimer || commandDialog.open || !choiceLayer.hidden || document.hidden || (!enemyPhase && !damageNumbers.length)) return;
+        if (tickTimer || commandDialog.open || campaignMap.open || !choiceLayer.hidden || document.hidden || (!enemyPhase && !damageNumbers.length)) return;
         lastTick = performance.now();
         tickTimer = setTimeout(tick, 24);
       };
@@ -2717,7 +3071,7 @@
         if (unit.type === 'mage' && ranks.spell >= 2) bonus += 2;
         return { multiplier, power: base + bonus };
       };
-      const damageAmount = (enemy, base) => base + (illuminated.has(getCellIndex(enemy.col, enemy.row)) ? 2 : 0);
+      const damageAmount = (enemy, base) => base + (illuminated.has(getCellIndex(enemy.col, enemy.row)) ? 2 : 0) + (onVent(enemy) ? 3 : 0);
       const damageEnemy = (enemy, base, color) => {
         const amount = damageAmount(enemy, base);
         enemy.hp = Math.max(0, enemy.hp - amount);
@@ -2764,8 +3118,8 @@
           document.querySelector('.mission p').textContent = '每四波进入下一夜。城墙归零或全队阵亡即失守。';
         }
         document.querySelector('#nightTrack').innerHTML = waves.map((stage, index) => `<span class="${index === waveIndex ? 'current' : index < waveIndex ? 'cleared' : ''}"><b>${index < waveIndex ? '✓' : pad(index + 1)}</b>${stage.name}</span>`).join('');
-        document.querySelector('#battleNote').textContent = fjord ? bridgeRule : wave.interval ? beaconRule() : '清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。';
-        document.querySelector('#nightText').textContent = `tactical overlay / night ${pad(night)}`;
+        document.querySelector('#battleNote').textContent = fjord || forge ? terrainRule : wave.interval ? beaconRule() : '清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。';
+        document.querySelector('#nightText').textContent = `${campaign ? `战役 · 第 ${trail.length} 站` : 'tactical overlay'} / night ${pad(night)}`;
         document.querySelector('#waveHead').innerHTML = `<span class="wave-no">${pad(waveIndex + 1)}</span><b>${wave.name}</b><span>${enemies.length} 体</span>`;
         document.querySelector('#waveHint').textContent = wave.hint;
         document.querySelector('#nextWave').innerHTML = !endless && waveIndex === waves.length - 1
@@ -2858,7 +3212,7 @@
         };
       };
       const rollRewards = () => {
-        const available = Object.keys(relicCatalog).filter((key) => !relics.has(key));
+        const available = Object.keys(relicCatalog).filter((key) => !relics.has(key) && (key !== 'compass' || fjord));
         const relic = fjord && !endless && waveIndex === 0 ? 'compass' : shuffle(available.length ? available : ['quiver', 'prism', 'stone'])[0];
         const paths = shuffle(Object.keys(schools).filter((school) => school !== relicCatalog[relic].school));
         const { upgrade, card } = schools[paths[1]];
@@ -2985,7 +3339,7 @@
       };
       const confirmChoice = () => {
         if (choiceLayer.hidden || economy.shop) return;
-        if (outcome) return restartGame();
+        if (outcome) return campaign ? openCommand('restartPanel', '重开战役？', 'RESTART') : restartGame();
         if (!offers.length) return closeLayer();
         const reward = offers[picked];
         if (!reward) return;
@@ -2996,8 +3350,7 @@
         openShop();
       };
       const shopButtons = ['buyCard0', 'buyCard1', 'buyCard2', 'mendWall', 'hireUnit', 'removeCard'];
-      const recruitSite = () => {
-        const next = waves[(waveIndex + 1) % waves.length];
+      const recruitSite = (next = waves[(waveIndex + 1) % waves.length]) => {
         const spawns = next.line.map(([, route, start]) => getCellIndex(...routes[route][start]));
         return cells.findIndex((cell, index) => index % 10 >= 6 && !spawns.includes(index) && isOpenForDeploy(index % 10, Math.floor(index / 10)));
       };
@@ -3013,7 +3366,7 @@
           const site = recruitSite();
           return { label: '招募', target: type, price: { battery: 2, parts: 2 }, blocked: site < 0 ? '后排无空位' : !Object.hasOwn(unitCatalog, type) && '请选择兵种',
             summary: `招募${unitCatalog[type]?.name} · 10 生命 · 第 ${site % 10 + 1} 列第 ${Math.floor(site / 10) + 1} 行`,
-            apply: () => addReinforcement(type, site % 10, Math.floor(site / 10)) };
+            apply: () => { addReinforcement(type, site % 10, Math.floor(site / 10)).hired = true; } };
         }
         if (id === 'removeCard') {
           const type = removeType.value;
@@ -3082,7 +3435,6 @@
       const openShop = () => {
         const reward = acquired.at(-1);
         phaseText.textContent = `夜 ${pad(night)} · 安全屋`;
-        if (fjord) document.querySelector('#shopView').setAttribute('href', '#fjordView');
         document.querySelector('#shopLocation').textContent = `${stageName} · 夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波已清`;
         document.querySelector('#shopReward').textContent = `已获得「${reward.name}」 · ${schools[reward.school].name} ${ranks[reward.school]} 阶`;
         hireType.innerHTML = Object.entries(unitCatalog).map(([type, unit]) => `<option value="${type}">${unit.glyph} · ${unit.name}　射 ${unit.attack} / 移 ${unit.move}</option>`).join('');
@@ -3121,7 +3473,7 @@
         showToast(waves[waveIndex].interval ? beaconRule() : `${reward.name} · ${waves[waveIndex].name}开始`);
       });
       continueEndless.addEventListener('click', () => {
-        if (outcome !== 'victory') return;
+        if (outcome !== 'victory' || continueEndless.hidden) return;
         outcome = null;
         endless = true;
         continueEndless.hidden = true;
@@ -3150,7 +3502,7 @@
         const damage = damageEnemy(enemy, power, multiplier > 1 ? [255, 196, 95] : enemyCatalog[enemy.type].color);
         const counter = multiplier > 1 ? ` · 职业克制 ×${multiplier}` : '';
         const action = enemy.alive ? '命中' : '击破';
-        readout.textContent = `${unitCatalog[selectedUnit.type].name}${action}${enemyCatalog[enemy.type].name} · ${damage} 伤害${counter}${onBridge(selectedUnit) ? ' · 桥上 +2' : ''}`;
+        readout.textContent = `${unitCatalog[selectedUnit.type].name}${action}${enemyCatalog[enemy.type].name} · ${damage} 伤害${counter}${onBridge(selectedUnit) ? ' · 桥上 +2' : ''}${onVent(enemy) ? ' · 熔脉 +3' : ''}`;
         showToast(readout.textContent);
         updateResources();
         updateEnemyStatus();
@@ -3218,7 +3570,7 @@
         selectedUnit.row = row;
         ap -= 1;
         updateResources();
-        readout.textContent = `${unitCatalog[selectedUnit.type].name}移动至 ${String(col + 1).padStart(2, '0')},${row + 1} · 剩余 ${ap} AP${onBridge(selectedUnit) ? ' · 桥上普攻 +2' : ''}`;
+        readout.textContent = `${unitCatalog[selectedUnit.type].name}移动至 ${String(col + 1).padStart(2, '0')},${row + 1} · 剩余 ${ap} AP${onBridge(selectedUnit) ? ' · 桥上普攻 +2' : ''}${onVent(selectedUnit) ? ' · 熔脉近战受伤 +2' : ''}`;
         syncBoardState();
         advanceGuide(0);
         saveGame();
@@ -3282,9 +3634,9 @@
         outcome = runOutcome({ units, enemies, facilityHp, waveIndex, endless });
         if (!outcome) return false;
         const won = outcome === 'victory';
-        const title = won ? '防守胜利' : '防线失守';
-        const reason = won ? (fjord ? '双桥仍在，霜潮峡湾迎来黎明。' : '四波夜潮尽退，灯塔迎来黎明。') : !facilityHp ? '城墙炮台已被摧毁' : '防线小队全员阵亡';
-        const cleared = (night - firstNight) * waves.length + waveIndex + Number(won);
+        const title = won ? (campaign && forge ? '战役胜利' : '防守胜利') : '防线失守';
+        const reason = won ? (forge ? '炉心重燃，赤烬熔城迎来黎明。' : fjord ? '双桥仍在，霜潮峡湾迎来黎明。' : '四波夜潮尽退，灯塔迎来黎明。') : !facilityHp ? '城墙炮台已被摧毁' : '防线小队全员阵亡';
+        const cleared = (night - firstNight + trail.length - 1) * waves.length + waveIndex + Number(won);
         enemyPhase = null;
         if (won) settleWave();
         else {
@@ -3295,19 +3647,22 @@
         endTurn.disabled = true;
         phaseText.textContent = `夜 ${pad(night)} · ${title}`;
         choiceBody.className = `settlement ${outcome}`;
-        choiceBody.innerHTML = `<svg viewBox="60 0 380 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="${fjord ? '#fjordView' : won ? '#dawnView' : '#harborView'}"/></svg>
+        choiceBody.innerHTML = `<svg viewBox="60 0 380 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#${won && stage === 'harbor' ? 'dawn' : stage}View"/></svg>
           <div class="run-stats">
             <span>击退波数<b>${cleared}</b></span>
             <span>城墙耐久<b>${facilityHp}/${maxFacilityHp}</b></span>
             <span>小队存活<b>${units.filter(unit => unit.alive).length}/${units.length}</b></span>
             <span>获得强化<b>${acquired.length}</b></span>
           </div>`;
-        continueEndless.hidden = !won;
+        continueEndless.hidden = !won || (campaign && !forge);
         otherStage.hidden = false;
+        otherStage.classList.toggle('advance', won && !forge);
+        otherStage.textContent = won && !forge ? '携带构筑与物资 · 选择下一站 →' : '战役地图 · 选择关卡';
         confirmReward.disabled = false;
-        confirmReward.textContent = won ? '重新出击' : '重新出击 · 开始新局';
-        openLayer(`${endless ? '无尽 · ' : ''}夜 ${pad(night)} · 第 ${waveIndex + 1} 波 · 回合 ${turn}`, title, reason,
-          won ? `${stockText(economy.income, '+')}。继续无尽可领取强化，整备后进入夜 ${pad(night + 1)}。` : `本局已结束，重新出击将从${waves[0].name}开始。`);
+        confirmReward.textContent = campaign ? '重开战役' : won ? '重新出击' : '重新出击 · 开始新局';
+        const summary = campaign ? trail.map(id => stages[id].name).join(' → ') : `夜 ${pad(night)} · 第 ${waveIndex + 1} 波 · 回合 ${turn}`;
+        openLayer(`${endless ? '无尽 · ' : ''}${summary}`, title, reason,
+          won ? `${stockText(economy.income, '+')}。${forge ? '继续无尽可领取强化，整备后进入下一夜。' : '选择下一站时，末波物资一并带走。'}` : `本局已结束，重新出击将从${stages[trail[0]].name}开始。`);
         if (!saveGame()) document.querySelector('#choiceFoot').textContent = saveStatus.textContent;
         return true;
       };
@@ -3325,11 +3680,9 @@
             hit.forEach(unit => addUnitDamage(unit, catalog.blastDamage));
             return `炮击 · 墙 −${catalog.wallDamage} · 波及 ${hit.length} 人`;
           }
-          const power = catalog.melee ?? (enemy.type === 'boss' ? 4 : enemy.type === 'brute' ? 3 : 2);
-          const covered = getCellIndex(target.col, target.row) === waves[waveIndex].beacon;
-          const damage = covered ? Math.max(1, power - 2) : power;
+          const { covered, damage } = meleeDamage(enemy, target);
           addUnitDamage(target, damage);
-          return `${enemy.type === 'siege' ? '被拦截 · 反击' : '集火'}${unitCatalog[target.type].name} · ${covered ? '掩护 ' : ''}生命 -${damage}`;
+          return `${enemy.type === 'siege' ? '被拦截 · 反击' : '集火'}${unitCatalog[target.type].name} · ${covered ? '掩护 ' : ''}${onVent(target) ? '熔脉 ' : ''}生命 -${damage}`;
         }
         const path = findEnemyPath(enemy, target).slice(0, catalog.speed);
         if (!path.length) return '受阻 · 等待通路';
@@ -3399,10 +3752,12 @@
         const state = {
           night, waveIndex, endless, outcome, turn, ap, cp, facilityHp, units, enemies, reinforcementCount, selectedUnitId, selectedType,
           hand, drawPile, discardPile, illuminated: [...illuminated], enemyPhase, speed, guideIndex, supplyUsed,
-          acquired: acquired.map((item) => item.type), offers: offers.map((item) => item.type), picked, economy
+          acquired: acquired.map((item) => item.type), offers: offers.map((item) => item.type), picked, economy,
+          trail: campaign ? trail : undefined
         };
         try {
           localStorage.setItem(saveKey, JSON.stringify(state));
+          storageWarning = false;
           saveStatus.textContent = `已自动保存至本机 · ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`;
           return true;
         } catch {
@@ -3434,15 +3789,25 @@
       };
       const readSave = () => {
         try {
-          const state = JSON.parse(localStorage.getItem(saveKey));
+          const state = campaign ? journey : JSON.parse(localStorage.getItem(saveKey));
           if (!state) return null;
+          const rewards = [...Object.keys(relicCatalog), ...Object.values(schools).flatMap((school) => [school.card, school.upgrade])];
+          if (state.entry) {
+            if (!campaign || state.entry !== true) throw new Error('Invalid campaign');
+            if (trail.length === 1) return null;
+            if (![state.recruits, state.acquired, state.hand, state.drawPile, state.discardPile].every(Array.isArray) ||
+                state.hand.length || state.discardPile.length || state.recruits.length > 3 * (trail.length - 1) ||
+                !state.recruits.every(type => Object.hasOwn(unitCatalog, type)) || ![1, 2, 3].includes(state.speed) ||
+                !state.acquired.every(type => rewards.includes(type)) || state.economy.income !== null || state.economy.shop !== null ||
+                !validEconomy(state) || !hasCompleteDeck(state)) throw new Error('Invalid campaign entry');
+            return state;
+          }
           if (state.endless === undefined) state.endless = state.night > firstNight;
           if (state.economy === undefined) state.economy = economy;
           const validInt = (value, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value >= 0 && value <= max;
           const validActor = (actor, catalog) => Object.hasOwn(catalog, actor.type) && typeof actor.id === 'string' &&
             validInt(actor.col, 9) && validInt(actor.row, 6) && validInt(actor.maxHp) && actor.maxHp > 0 &&
             validInt(actor.hp, actor.maxHp) && actor.alive === (actor.hp > 0);
-          const rewards = [...Object.keys(relicCatalog), ...Object.values(schools).flatMap((school) => [school.card, school.upgrade])];
           const pending = state.enemyPhase;
           if (![state.units, state.enemies, state.hand, state.drawPile, state.discardPile, state.acquired, state.offers, state.illuminated].every(Array.isArray) ||
               !validInt(state.night) || state.night < firstNight || typeof state.endless !== 'boolean' ||
@@ -3466,14 +3831,24 @@
         }
       };
       const restoreGame = (state) => {
-        ({ night, waveIndex, endless, turn, ap, cp, reinforcementCount, selectedType, selectedUnitId, speed, guideIndex, supplyUsed, enemyPhase, picked } = state);
         Object.assign(economy, state.economy);
         updateWallet();
         state.acquired.forEach((type) => applyReward(rewardInfo(type)));
+        drawPile.splice(0, drawPile.length, ...state.drawPile);
+        if (state.entry) {
+          speed = state.speed;
+          shuffle(drawPile);
+          for (const type of state.recruits) {
+            const index = recruitSite(waves[0]);
+            addReinforcement(type, index % 10, Math.floor(index / 10)).hired = true;
+          }
+          readout.textContent = `抵达${stageName} · 携带 ${drawPile.length} 张牌、${acquired.length} 项强化 · ${stockText(economy.wallet, '')}`;
+          return startWave();
+        }
+        ({ night, waveIndex, endless, turn, ap, cp, reinforcementCount, selectedType, selectedUnitId, speed, guideIndex, supplyUsed, enemyPhase, picked } = state);
         facilityHp = Math.min(maxFacilityHp, state.facilityHp);
         units.splice(0, units.length, ...state.units);
         enemies.push(...state.enemies);
-        drawPile.splice(0, drawPile.length, ...state.drawPile);
         hand.push(...state.hand);
         discardPile.push(...state.discardPile);
         state.illuminated.forEach((index) => illuminated.add(index));
@@ -3521,16 +3896,110 @@
         openCommand('pausePanel', '战斗暂停', 'TACTICAL PAUSE');
         saveGame();
       };
-      const chooseStage = () => {
-        if (!choiceLayer.hidden) return;
-        openCommand('stagePanel', '选择关卡', 'SELECT STAGE');
-        if (!saveGame()) document.querySelector('#stageSaveHint').textContent = '本机存储不可用，切换关卡将丢失当前进度。';
+      const embark = document.querySelector('#embark');
+      const stageHint = document.querySelector('#stageSaveHint');
+      const resumeCampaign = document.querySelector('#resumeCampaign');
+      const canAdvance = () => outcome === 'victory' && !forge;
+      const onMission = () => campaign && !outcome;
+      const availablePort = id => onMission() ? id === stage : canAdvance() ? !trail.includes(id) : id !== 'forge';
+      const hires = () => units.filter(unit => unit.hired).map(unit => unit.type);
+      let destination;
+      let replaceRoute = false;
+      const inspectPort = id => {
+        destination = id;
+        replaceRoute = false;
+        const port = stages[id];
+        const sailing = canAdvance();
+        const active = onMission();
+        const cleared = sailing ? trail : active ? trail.slice(0, -1) : [];
+        const available = availablePort(id);
+        const path = [...cleared, ...(available ? [id] : [])];
+        for (const name of Object.keys(stages)) {
+          const node = document.querySelector(`#${name}Node`);
+          node.setAttribute('aria-pressed', String(id === name));
+          node.classList.toggle('done', cleared.includes(name));
+          node.classList.toggle('locked', !availablePort(name) && !cleared.includes(name));
+          document.querySelector(`#${name}Flag`).textContent = cleared.includes(name) ? '✓ 已攻克'
+            : active ? (name === stage ? '正在防守' : forge ? '已绕过' : '待解锁') : name === 'forge' ? (sailing ? '终局决战' : '首胜解锁') : sailing ? '绕行补给' : '可作首站';
+        }
+        for (const [from, to] of [['harbor', 'fjord'], ['harbor', 'forge'], ['fjord', 'forge']]) {
+          const route = document.querySelector(`#${from}-${to}`);
+          const connected = path.includes(from) && path.includes(to) && Math.abs(path.indexOf(from) - path.indexOf(to)) === 1;
+          route.classList.toggle('bound', connected && sailing && [from, to].includes(id));
+          route.classList.toggle('sailed', connected && (!sailing || ![from, to].includes(id)));
+        }
+        document.querySelector('#mapRoute').textContent = active ? trail.map(name => stages[name].name).join(' → ')
+          : sailing ? path.map(name => stages[name].name).join(' → ') : '首战任选旧港或峡湾，获胜后可直抵熔城。';
+        document.querySelector('#mapView').setAttribute('href', `#${id}View`);
+        document.querySelector('#mapFront').textContent = `${port.front}　/　4 波`;
+        document.querySelector('#mapTarget').textContent = port.name;
+        document.querySelector('#stageIntel').innerHTML = `<strong>地形　</strong>${port.rule}<br><b>敌情　</b>${port.threat}`;
+        embark.disabled = !available || (storageWarning && !active);
+        embark.textContent = !available ? (cleared.includes(id) ? '已攻克 · 不可回航' : '尚未解锁') : active ? '返回战斗' : `${sailing ? '前往' : '首战'}${port.name}　→`;
+        stageHint.textContent = storageWarning ? '存储不可用，无法保存战役。' : active ? (forge ? '已抵达终点，不能折返。' : '清完本关四波后再选择航线。')
+          : !available ? '点选其他岛屿查看航线。' : !sailing ? '新战役独立保存，不覆盖单关。'
+          : id === 'forge' ? '熔城是终点，抵达后不能折返。' : '再守一关，积累物资后进军熔城。';
       };
-      document.querySelector('#stageBtn').addEventListener('click', chooseStage);
-      document.querySelector('#changeStage').addEventListener('click', chooseStage);
-      currentStage.addEventListener('click', event => {
-        event.preventDefault();
-        closeCommand();
+      const chooseStage = () => {
+        if (!choiceLayer.hidden && !outcome) return;
+        if (commandDialog.open) closeCommand();
+        stopClock();
+        cancelInput();
+        saveGame();
+        const savedRoute = readCampaign();
+        const resume = !campaign && savedRoute;
+        document.querySelector('#resumeLink').hidden = !resume;
+        if (resume) resumeCampaign.textContent = `继续战役 · ${stages[savedRoute.trail.at(-1)].name} →`;
+        const carrying = canAdvance() || onMission();
+        document.querySelector('#routeTerms').hidden = !carrying || !!resume;
+        document.querySelector('#mapFunds').innerHTML = stockIcons(carrying ? economy.wallet : { battery: 0, parts: 0, intel: 0 });
+        document.querySelector('#mapStatus').textContent = canAdvance() ? '选择下一站' : onMission() ? '当前航线' : '选择首站';
+        document.querySelector('#mapManifest').textContent = carrying
+          ? `随行　牌组 ${deckCards().length} 张　强化 ${acquired.length} 项　遗物 ${relics.size} 件　招募 ${hires().length} 人`
+          : '跨关保留牌组、强化、遗物、招募与全部物资';
+        inspectPort(onMission() ? stage : Object.keys(stages).find(availablePort));
+        campaignMap.showModal();
+        campaignMap.scrollTop = 0;
+      };
+      const closeMap = () => {
+        campaignMap.close();
+        runClock();
+      };
+      for (const id of Object.keys(stages)) document.querySelector(`#${id}Node`).addEventListener('click', () => inspectPort(id));
+      for (const button of [document.querySelector('#stageBtn'), document.querySelector('#changeStage'), otherStage]) button.addEventListener('click', chooseStage);
+      document.querySelector('#closeMap').addEventListener('click', closeMap);
+      campaignMap.addEventListener('cancel', event => { event.preventDefault(); closeMap(); });
+      if (!campaign) {
+        const currentStage = document.querySelector(`#${stage}Stage`);
+        currentStage.setAttribute('aria-current', 'page');
+        currentStage.addEventListener('click', event => { event.preventDefault(); closeMap(); });
+      }
+      embark.addEventListener('click', () => {
+        if (!campaignMap.open || !availablePort(destination)) return;
+        if (onMission()) return closeMap();
+        if (!replaceRoute && !(campaign && canAdvance()) && readCampaign()) {
+          replaceRoute = true;
+          embark.textContent = '确认覆盖战役存档 →';
+          stageHint.textContent = '原战役将被替换，单关进度保留。';
+          return;
+        }
+        const entry = { trail: [destination], entry: true };
+        if (canAdvance()) {
+          entry.trail = [...trail, destination];
+          Object.assign(entry, {
+            acquired: acquired.map(item => item.type), hand: [], discardPile: [], drawPile: deckCards(), recruits: hires(), speed,
+            economy: { ...economy, income: null, wallHit: false, shop: null }
+          });
+        }
+        try {
+          localStorage.setItem(campaignKey, JSON.stringify(entry));
+        } catch {
+          stageHint.textContent = '保存失败，未离开当前关卡。';
+          return;
+        }
+        embark.disabled = true;
+        if (campaign) location.reload();
+        else location.href = 'index.html?stage=campaign';
       });
       const openSupply = () => {
         if (supplyUsed || enemyPhase || !choiceLayer.hidden) return;
@@ -3578,10 +4047,11 @@
         if (saveGame()) saveStatus.textContent = '保存成功 · 下次打开将自动继续';
       });
       document.querySelector('#restartBtn').addEventListener('click', () => openCommand('restartPanel', '重新开始？', 'RESTART'));
-      document.querySelector('#cancelRestart').addEventListener('click', openPause);
+      document.querySelector('#cancelRestart').addEventListener('click', () => outcome ? closeCommand() : openPause());
       const restartGame = () => {
         try {
-          localStorage.removeItem(saveKey);
+          if (campaign) localStorage.setItem(saveKey, JSON.stringify({ trail: [trail[0]], entry: true }));
+          else localStorage.removeItem(saveKey);
         } catch {
           if (!storageWarning) {
             if (outcome) document.querySelector('#choiceSub').textContent = '无法清空本地存档，请检查浏览器存储设置。';
@@ -3610,7 +4080,7 @@
         if (document.hidden) {
           cancelInput();
           stopClock();
-          if (enemyPhase && !commandDialog.open) openPause();
+          if (enemyPhase && !commandDialog.open && !campaignMap.open) openPause();
         } else runClock();
       });
 
@@ -3672,7 +4142,7 @@
           const { multiplier, power } = attackPower(getUnit(), enemy);
           const remaining = previewHit(enemy, power);
           const effect = multiplier > 1 ? `克制 ×${multiplier}` : '普攻';
-          return showForecast(`${summary} → ${remaining || '击破'} · ${effect}${onBridge(getUnit()) ? ' · 桥上 +2' : ''}${touch ? inspectNote : ' · 1 AP'}`);
+          return showForecast(`${summary} → ${remaining || '击破'} · ${effect}${onBridge(getUnit()) ? ' · 桥上 +2' : ''}${onVent(enemy) ? ' · 熔脉 +3' : ''}${touch ? inspectNote : ' · 1 AP'}`);
         }
         if (!cells[index].classList.contains('card-target')) return;
         const type = hand[selectedCard];
@@ -3719,7 +4189,7 @@
         if (forecast.hidden) {
           const unit = getUnitAt(index % 10, Math.floor(index / 10)) || blinkUnit || getUnit();
           const name = unitCatalog[deployMode ? selectedType : unit.type].name;
-          showForecast(`${name} · 目标 ${index % 10 + 1} 列 ${Math.floor(index / 10) + 1} 行 · 可点其他格改选`);
+          showForecast(`${name} · 目标 ${index % 10 + 1} 列 ${Math.floor(index / 10) + 1} 行 · ${cell.classList.contains('vent') ? '熔脉近战受伤 +2' : '可点其他格改选'}`);
         }
         cell.classList.add('aimed');
         previewCells.add(cell);
@@ -3727,8 +4197,8 @@
       };
       const cellAtPointer = (event) => cells.indexOf(document.elementFromPoint(event.clientX, event.clientY)?.closest('.cell'));
       cells.forEach((cell, index) => {
-        const terrain = ['wall', 'ruin', 'water', 'shadow', 'rapid', 'bridge'].find(name => cell.classList.contains(name));
-        const fit = terrain === 'rapid' || terrain === 'bridge' ? 'none' : 'xMidYMid meet';
+        const terrain = ['wall', 'ruin', 'water', 'shadow', 'rapid', 'bridge', 'vent'].find(name => cell.classList.contains(name));
+        const fit = ['rapid', 'bridge', 'vent'].includes(terrain) ? 'none' : 'xMidYMid meet';
         if (terrain) cell.insertAdjacentHTML('afterbegin', `<svg class="tile-art" viewBox="0 0 80 48" preserveAspectRatio="${fit}" aria-hidden="true"><use href="#tile-${terrain}"/></svg>`);
         cell.insertAdjacentHTML('beforeend', '<span class="cell-hp" role="img"></span>');
         cell.addEventListener('click', (event) => {
@@ -3857,7 +4327,7 @@
       });
       confirmReward.addEventListener('click', confirmChoice);
       document.addEventListener('keydown', (event) => {
-        if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+        if (campaignMap.open || event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
         if (commandDialog.open) {
           if (event.key.toLowerCase() === 'p' && !document.querySelector('#pausePanel').hidden) closeCommand();
           return;
