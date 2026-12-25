@@ -1386,6 +1386,165 @@
       .level { padding-block: 4px; }
       .briefing-footer label, #confirmRestart { min-height: 42px; height: 42px; }
     }
+    #archiveBtn, .archive-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; border: 0; background: none; padding: 0; color: #ffda91; }
+    #archiveBtn .symbol { width: 15px; height: 15px; }
+    #archiveBtn:hover, .archive-link:hover { color: white; }
+    button.enemy-entry { padding: 0; text-align: left; border: 0; cursor: pointer; }
+    button.enemy-entry:not(.acting) { background: none; }
+    button.enemy-entry:hover, button.enemy-entry:focus-visible { background: #82d5ff17; opacity: 1; }
+    .archive-link { font-size: 14px; min-height: 42px; }
+    #briefArchive { position: absolute; right: 15px; top: 14px; padding-inline: 14px; background: #061323d9; border: 1px solid #d5bc85a6; border-radius: 8px; }
+    #resultArchive { margin: -14px 0 6px; }
+    #medalNotice { position: fixed; top: max(12px,env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 30; pointer-events: none; display: flex; align-items: center; gap: 9px; width: max-content; max-width: 96vw; padding: 6px 20px 6px 10px; font-size: 14px; font-weight: 700; color: #ffdf9a; background: linear-gradient(110deg,#433221,#142234 55%); border: 1px solid #d7b068; border-radius: 10px; box-shadow: 0 7px 28px #01091596; }
+    #medalNotice .medal-art { width: 39px; }
+    body:has(#archiveDialog[open]) { overflow: hidden; }
+    #archiveDialog {
+      --display: 'Noto Serif CJK SC', 'Songti SC', serif;
+      --gutter: clamp(18px, 2.1vw, 30px);
+      --gold: #ffda91;
+      width: min(1140px,96vw); max-width: none; max-height: calc(100dvh - 24px); padding: 0; overflow: hidden;
+      color: var(--text); background: linear-gradient(145deg,#17293c,#0b1625 65%); border: 1px solid #ae905e; border-radius: 17px;
+      box-shadow: 0 30px 100px #000c, 0 0 0 4px #091420cc, inset 0 0 1px #ffe59d;
+    }
+    #archiveDialog[open] { display: flex; flex-direction: column; }
+    #archiveDialog::backdrop { background: #030812bb; backdrop-filter: blur(4px); }
+    #archiveDialog button { cursor: pointer; }
+    #archiveDialog button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    .archive-banner { flex: none; display: flex; align-items: center; gap: 17px; position: relative; isolation: isolate; overflow: hidden; height: 124px; padding: 0 var(--gutter); border-bottom: 1px solid #be9a5fb3; background: #112338; }
+    .archive-sea { position: absolute; z-index: -1; top: -8%; left: 52%; transform: translateX(-50%); height: 118%; width: auto; aspect-ratio: 5; mask-image: linear-gradient(90deg,transparent,#000 20% 78%,transparent); }
+    .archive-banner::before { content: ''; z-index: 0; position: absolute; inset: 0; background: linear-gradient(90deg,#0a182bec 2%,#0a1b2fb8 24%,transparent 46% 68%,#081428db 90%),linear-gradient(0deg,#0a162756,transparent 50%); }
+    .archive-banner > :not(.archive-sea) { position: relative; }
+    .archive-seal { width: 65px; height: 65px; color: var(--gold); filter: drop-shadow(0 0 12px #ffcd7355); }
+    .archive-banner h2 { margin: 0; font: 900 34px/1.4 var(--display); color: #ffefc7; letter-spacing: .15em; text-shadow: 0 2px 5px #0009; }
+    .archive-banner small { display: block; margin-top: 5px; font: 11px/1.5 var(--mono); letter-spacing: .23em; color: #dfc591; }
+    .archive-total { margin-left: auto; text-align: right; font-size: 13px; line-height: 1.4; }
+    .archive-total b { margin-left: 6px; color: var(--gold); font: 700 23px var(--mono); }
+    .archive-total small { color: #bed0de; font: 12px var(--sans); letter-spacing: .04em; }
+    #closeArchive { width: 42px; height: 42px; border-radius: 9px; color: #f2e8d5; background: #091526bf; border: 1px solid #e2cfac5c; font: 24px/1 var(--mono); margin-left: 14px; }
+    #closeArchive:hover { border-color: var(--gold); }
+    .archive-tabs { display: none; }
+    .archive-inner { display: grid; grid-template-columns: 37% 63%; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #536e80 #101d30; }
+    .archive-inner > section { padding: 24px var(--gutter) 28px; min-width: 0; display: flex; flex-direction: column; }
+    #medalPanel { border-right: 1px solid #99b6c72e; background: #050d1733; }
+    .archive-inner h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; color: #fbebc6; font: 900 21px/1.5 var(--display); letter-spacing: .08em; }
+    .archive-inner h3 .symbol { width: 22px; height: 22px; color: var(--gold); }
+    .archive-inner h3 small { margin-left: auto; color: #a0b3c5; font: 13px var(--sans); letter-spacing: .02em; }
+    .archive-inner h3 b { margin-left: 6px; color: var(--gold); font: 700 17px var(--mono); }
+    #medalList { flex: 1; display: grid; grid-auto-rows: 1fr; gap: 6px; }
+    .medal { display: flex; align-items: center; gap: 13px; min-height: 64px; padding: 5px 14px 5px 8px; border-radius: 8px; background: #0b152281; border: 1px solid #819ab523; color: #abbcce; }
+    .medal.earned { background: linear-gradient(100deg,#5b472648,#25344885); border-color: #edc07c47; color: #ffdda1; }
+    .medal-art { flex: none; width: 51px; height: auto; filter: drop-shadow(0 3px 3px #020b18b3); }
+    .medal:not(.earned) .medal-art { filter: grayscale(1) brightness(.74); opacity: .65; }
+    .medal b { font-size: 15px; letter-spacing: .07em; }
+    .medal small { display: block; font-size: 12px; line-height: 1.5; margin-top: 2px; color: #97acbf; }
+    .earned small { color: #cad7df; }
+    .medal .symbol { flex: none; margin-left: auto; color: #748ca2; }
+    .earned .symbol { width: 21px; height: 21px; color: #ffce72; }
+    .medal-progress { margin-left: auto; white-space: nowrap; color: #afc8d8; font: 700 13px var(--mono); }
+    #speciesList { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 9px; margin-bottom: 17px; }
+    .species { display: grid; justify-items: center; gap: 5px; padding: 10px 0 8px; color: #d3dfeb; background: radial-gradient(ellipse at 50% 36%, rgba(var(--tone),.16), transparent 78%), #0a1523; border: 1px solid #6a859c58; border-radius: 8px; font-size: 12px; }
+    .species .piece-icon { width: 70%; max-width: 56px; height: 40px; color: rgb(var(--tone)); filter: drop-shadow(0 3px 2px #010810b3); }
+    .species.unseen { color: #9aafc0; background: #0b1420; }
+    .species.unseen .piece-icon { filter: grayscale(1); opacity: .48; }
+    .species:hover { border-color: #cfdeeb; }
+    .species[aria-pressed="true"] { color: var(--gold); border-color: #ffd382; background-color: #342a28; box-shadow: inset 0 0 0 2px #ffcd7236,0 0 16px #ffd48214; font-weight: 700; }
+    #dossier { flex: 1; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #58758d80; border-radius: 11px; background: linear-gradient(120deg,#18293c,#101e30); }
+    .specimen { flex: 1; position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; min-height: 268px; padding-left: 28px; background: radial-gradient(ellipse at 70% 55%,rgba(var(--tone),.68),transparent 66%),#16172d; border-bottom: 1px solid #aec9e135; }
+    .specimen > svg { position: absolute; top: 0; height: 100%; color: rgb(var(--tone)); pointer-events: none; }
+    .specimen .rift-sky { left: 0; width: 100%; z-index: -3; }
+    .specimen::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg,#091428f5 1%,#0e182ed9 26%,transparent 64%); }
+    .specimen .portrait { width: 60%; right: 0; z-index: -1; }
+    .specimen .portrait-piece { filter: drop-shadow(0 8px 6px #060922aa); }
+    .specimen .serial { display: flex; align-items: center; gap: 10px; font: 700 12px var(--mono); letter-spacing: .12em; color: #cedbeb; }
+    .serial b { color: #ffefe1; font: 700 12px var(--sans); padding: 2px 8px; border-radius: 4px; background: rgba(var(--tone),.23); border: 1px solid rgba(var(--tone),.6); }
+    .specimen h4 { font: 900 clamp(29px,3vw,37px)/1.5 var(--display); color: #fff2d9; margin: 8px 0 4px; text-shadow: 0 3px 10px #040b18; letter-spacing: .12em; }
+    .specimen small { color: #c5cfe0; font-size: 13px; }
+    .specimen small b { color: #ffe5aa; font-family: var(--mono); }
+    .attributes { display: flex; gap: 17px; margin-top: 29px; font-size: 12px; color: #b9ccdc; }
+    .attributes span + span { padding-left: 17px; border-left: 1px solid #b3bcd136; }
+    .attributes b { display: block; margin-top: 4px; font: 700 24px var(--mono); color: #faf4e9; }
+    .field-notes { padding: 18px 23px 20px; }
+    .field-notes p { display: flex; gap: 15px; margin: 0 0 10px; color: #d3dfeb; font-size: 14px; line-height: 1.7; }
+    .field-notes p b { color: #ffce86; flex: none; }
+    .field-notes p + p b { color: #88dded; }
+    .counter-unit { display: flex; align-items: center; gap: 12px; padding: 9px 15px; border-radius: 7px; margin-top: 16px; border: 1px solid #68d7db45; background: linear-gradient(100deg,#173c4e,#0b202f); color: #b5dce6; font-size: 13px; }
+    .counter-unit .piece-icon { display: block; width: 51px; height: 38px; }
+    .counter-unit strong { color: #edfcff; font-size: 16px; letter-spacing: .08em; }
+    .counter-unit b { margin-left: auto; color: #91efd2; font-size: 15px; }
+    @media (min-width: 861px) and (max-height: 790px) {
+      .archive-banner { height: 90px; }
+      .archive-inner > section { padding-block: 15px; }
+      .archive-inner h3, #speciesList { margin-bottom: 11px; }
+      .medal { min-height: 55px; padding-block: 2px; }
+      .medal-art { width: 44px; }
+      .specimen { min-height: 212px; }
+      .field-notes { padding-block: 12px; }
+    }
+    @media (max-width: 1000px) {
+      #archiveDialog { --gutter: 16px; }
+      .medal { gap: 8px; padding-inline: 6px 10px; }
+      .medal-art { width: 44px; }
+      #speciesList { gap: 5px; }
+      .specimen { padding-left: 18px; }
+      .attributes { gap: 11px; }
+      .attributes span + span { padding-left: 11px; }
+    }
+    @media (max-width: 860px) {
+      #archiveDialog { width: min(630px,96vw); height: min(760px,96dvh); border-radius: 13px; }
+      .archive-banner { height: 91px; gap: 10px; }
+      .archive-banner h2 { font-size: 24px; }
+      .archive-banner small { font-size: 10px; letter-spacing: .08em; margin-top: 2px; }
+      .archive-total { font-size: 12px; }
+      .archive-total small { font-size: 11px; letter-spacing: 0; }
+      .archive-total b { font-size: 18px; }
+      .archive-seal { width: 39px; height: 39px; }
+      #closeArchive { margin: 0; }
+      .archive-inner { display: block; flex: 1; }
+      .archive-inner > section { padding-block: var(--gutter); min-height: 100%; }
+      .archive-inner h3, #archiveDialog[data-page="enemies"] #medalPanel, #archiveDialog[data-page="medals"] #codexPanel { display: none; }
+      .archive-tabs { display: flex; flex: none; background: #071422; }
+      .archive-tabs button { flex: 1; min-height: 46px; background: none; border: none; border-bottom: 2px solid transparent; color: #afc4d8; font-size: 14px; font-weight: 700; }
+      .archive-tabs span { font: 700 13px var(--mono); margin-left: 3px; }
+      .archive-tabs [aria-pressed="true"] { color: var(--gold); border-color: var(--gold); background: linear-gradient(transparent,#ffcd7714); }
+    }
+    @media (max-width: 520px) {
+      #briefArchive { top: 8px; right: 9px; min-height: 36px; font-size: 12px; padding-inline: 9px; gap: 5px; }
+      #resultArchive { margin: -9px 0 2px; }
+      #archiveDialog { --gutter: 12px; }
+      .archive-banner { height: 80px; }
+      .archive-sea { top: 0; left: 50%; width: 100%; height: 100%; mask-image: linear-gradient(90deg, transparent 14%, black 41% 53%, transparent 72%); }
+      .archive-total { text-shadow: 0 1px 4px #031123; }
+      .archive-seal { display: none; }
+      .archive-banner h2 { font-size: 21px; }
+      .archive-banner small { letter-spacing: .02em; }
+      #speciesList { grid-template-columns: repeat(4, minmax(0,1fr)); margin-bottom: 10px; gap: 6px; }
+      .species { gap: 3px; padding: 6px 0; font-size: 11px; }
+      .species .piece-icon { height: 31px; }
+      .species[data-species="boss"] { grid-column: span 2; grid-template-columns: auto auto; place-content: center; align-items: center; gap: 7px; font-size: 12px; }
+      .species[data-species="boss"] .piece-icon { width: 54px; height: 40px; }
+      .specimen { min-height: 195px; padding-left: 13px; }
+      .specimen h4 { font-size: 23px; }
+      .specimen small, .specimen .serial, .serial b, .attributes { font-size: 11px; }
+      .specimen .portrait { width: 58%; }
+      .attributes { margin-top: 18px; gap: 8px; }
+      .attributes span + span { padding-left: 8px; }
+      .attributes b { font-size: 18px; }
+      .field-notes { padding: 14px 12px; }
+      .field-notes p { gap: 9px; font-size: 13px; }
+      .counter-unit { gap: 6px; font-size: 12px; margin-top: 10px; padding: 7px; }
+      .counter-unit .piece-icon { width: 35px; height: 29px; }
+      .counter-unit strong, .counter-unit b { font-size: 13px; }
+      .medal { min-height: 62px; }
+    }
+    @media (max-width: 350px) {
+      .counter-unit { padding-inline: 5px; gap: 4px; white-space: nowrap; }
+      .counter-unit strong, .counter-unit b { font-size: 12px; }
+    }
+    @media (max-height: 540px) {
+      .archive-banner { height: 58px; }
+      .archive-banner h2 { font-size: 20px; }
+      .archive-banner h2 + small, .archive-seal { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -1600,7 +1759,7 @@
 
         <section class="panel panel-block">
           <div class="eyebrow">threat scan</div>
-          <div class="block-title"><span>敌军与克星</span><span id="enemyCount"></span></div>
+          <div class="block-title"><button id="archiveBtn" title="成就与图鉴 (B)" aria-keyshortcuts="B"><svg class="symbol" aria-hidden="true"><use href="#fieldBook"/></svg>敌军图鉴 ›</button><span id="enemyCount"></span></div>
           <div class="enemy-index" id="enemyIndex"></div>
           <p class="enemy-ai-note" id="enemyAiNote"></p>
         </section>
@@ -1639,11 +1798,13 @@
       <h2 id="commandTitle"></h2>
       <p>击退四波夜潮。城墙归零或小队全灭即失守。</p>
       <button id="closeCommand" aria-label="关闭">×</button>
+      <button id="briefArchive" class="archive-link" hidden><svg class="symbol" aria-hidden="true"><use href="#fieldBook"/></svg>成就与图鉴</button>
     </div>
     <div id="pausePanel" hidden>
       <p id="pauseSummary"></p>
       <button class="primary" id="resumeBtn">继续战斗</button>
       <button id="saveBtn">保存进度</button>
+      <button id="pauseArchive">成就与图鉴</button>
       <button id="changeStage">战役地图 · 选择关卡</button>
       <button id="restartBtn">重新开始 · 选择难度</button>
       <p class="save-status" id="saveStatus" role="status"></p>
@@ -1714,12 +1875,38 @@
       <span id="resumeLink" hidden><a id="resumeCampaign" href="index.html?stage=campaign"></a></span>
     </footer>
   </dialog>
+  <dialog id="archiveDialog" aria-labelledby="archiveTitle" data-page="enemies">
+    <header class="archive-banner">
+      <svg class="archive-sea" viewBox="0 0 500 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#harborView"/></svg>
+      <svg class="archive-seal" viewBox="0 0 48 48" aria-hidden="true"><use href="#compass"/></svg>
+      <div><h2 id="archiveTitle">防线档案</h2><small>NIGHTFALL ARCHIVE</small></div>
+      <div class="archive-total"><span>累计击破 <b id="killTotal"></b></span><small id="archiveSave"></small></div>
+      <button id="closeArchive" aria-label="关闭防线档案" autofocus>×</button>
+    </header>
+    <nav class="archive-tabs" aria-label="档案分类">
+      <button id="medalsTab" aria-controls="medalPanel">战斗成就 <span id="medalCount"></span></button>
+      <button id="enemiesTab" aria-controls="codexPanel">敌军图鉴 <span id="speciesCount"></span></button>
+    </nav>
+    <div class="archive-inner" id="archiveInner">
+      <section id="medalPanel" aria-label="战斗成就">
+        <h3><svg class="symbol" aria-hidden="true"><use href="#trophy"/></svg>战斗成就<small id="medalSummary"></small></h3>
+        <div id="medalList"></div>
+      </section>
+      <section id="codexPanel" aria-label="敌军图鉴">
+        <h3><svg class="symbol" aria-hidden="true"><use href="#fieldBook"/></svg>敌军图鉴<small id="speciesSummary"></small></h3>
+        <div id="speciesList" role="group" aria-label="选择敌军"></div>
+        <article id="dossier" aria-live="polite"></article>
+      </section>
+    </div>
+  </dialog>
+  <div id="medalNotice" role="status" hidden></div>
   <div class="choice-layer" id="choiceLayer" hidden>
     <section class="choice-shell" id="choiceDialog" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" aria-describedby="choiceSub" tabindex="-1">
       <div class="choice-kicker" id="choiceKicker"></div>
       <h2 id="choiceTitle"></h2>
       <p class="choice-sub" id="choiceSub"></p>
       <div id="choiceBody"></div>
+      <button id="resultArchive" class="archive-link" hidden><svg class="symbol" aria-hidden="true"><use href="#trophy"/></svg>成就与图鉴</button>
       <button id="otherStage" hidden>战役地图 · 选择关卡</button>
       <div class="choice-actions">
         <button class="confirm-reward" id="continueEndless" hidden>继续无尽 →</button>
@@ -1988,6 +2175,82 @@
         <path fill="#9a1043" d="M28 14 33 19 28 27 23 19Z"/>
         <path fill="#260f28" d="M28 14 30 20 28 26 26 20Z"/>
         <path fill="#fffde2" d="M18 19 25 16 21 21ZM27 17H30V20H27ZM20 26 24 28 24 33ZM36 26 32 28 32 33Z"/>
+      </g>
+      <symbol id="fieldBook" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></symbol>
+      <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3h12v5q0 7-6 8-6-1-6-8ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 4v4m-5 1h10"/></symbol>
+      <symbol id="earned" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m7.6 12 3 3 6-6"/></symbol>
+      <symbol id="locked" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+      <symbol id="blades" viewBox="0 0 24 24"><path d="m4 20 4-4m-4-2 6 6M7 15 19 3h2v3L9 17m11 3-4-4m4-2-6 6M9 11 3 5V3h3l5 6m3 3 3 3-2 2-3-3"/></symbol>
+      <symbol id="volley" viewBox="0 0 24 24"><path d="M12 21V3l-3 4m3-4 3 4m-9 12L3 7l-2 4m2-4 4 2m11 10 3-12 2 4m-2-4-4 2"/></symbol>
+      <symbol id="sight" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+      <symbol id="peaks" viewBox="0 0 24 24"><path d="m1 19 7-12 3 5 4-9 8 16Zm6 0 4-7m2-3 2 2 2-2"/></symbol>
+      <linearGradient id="medalGold" x1="0" y1="0" x2=".45" y2="1"><stop stop-color="#fff5b9"/><stop offset=".36" stop-color="#ffdb78"/><stop offset=".68" stop-color="#bd6d2a"/><stop offset="1" stop-color="#ffe892"/></linearGradient>
+      <g id="medalFrame" stroke-linejoin="round">
+        <path fill="currentColor" stroke="#171328" stroke-width="2" d="M15 30 9 56l11-4 5 7 7-24 7 24 5-7 11 4-6-26Z"/>
+        <path fill="#090d25" opacity=".46" d="m15 30-4 20 12-3 2 9 6-19 8 19 3-12 10 6-6-18Z"/>
+        <path fill="url(#medalGold)" stroke="#482124" stroke-width="1.5" d="m32 2 8 5 10 1 3 10 6 8-6 8-3 10-10 1-8 6-8-6-10-1-3-10-6-8 6-8 3-10 10-1Z"/>
+        <path fill="#814222" d="m32 2 2 8 16-2-7 9 16 9-17 1 8 17-12-9-6 16-4-17-14 10 7-16-16-2 17-7-8-11 15 4Z"/>
+        <circle cx="32" cy="26" r="19" fill="#29202d" stroke="#ffe99d" stroke-width="1.4"/>
+        <circle cx="32" cy="26" r="16.6" fill="currentColor"/>
+        <path fill="#150e27" opacity=".33" d="M16 24q12 6 32-5A17 17 0 0 1 16 31Z"/>
+        <path fill="#fff8d6" d="m17 6 1 5 6 2-6 1-1 6-2-6-5-1 5-2Z"/>
+      </g>
+      <g id="riftLandscape">
+        <g fill="#fff4da" opacity=".74">
+          <circle cx="189" cy="31" r="1.2"/><circle cx="351" cy="27" r="1.4"/><circle cx="573" cy="60" r="1.7"/><circle cx="624" cy="36" r="1.1"/>
+          <circle cx="289" cy="85" r="1.2"/><circle cx="310" cy="47" r="1"/><circle cx="383" cy="93" r="1.4"/><circle cx="539" cy="36" r="1"/>
+          <path d="m277 14 1 6 4 1-4 1-1 6-1-6-4-1 4-1ZM614 76l1 6 5 1-5 1-1 6-1-6-6-1 6-1Z"/>
+        </g>
+        <path fill="currentColor" opacity=".45" d="m160 130 60-24 47 30 44-57 65 66 86-24 33 30 82-65 22 31 61-52v167H0Z"/>
+        <path fill="#261d3d" opacity=".52" d="m90 122 129-13 47 26 45-56-8 48 62 39 98-27 56 5 56-57-13 52 42-26 57-48v170H80Z"/>
+        <path fill="#16182f" opacity=".83" d="M0 147 152 81l70 38 44 38 26-16 44 24 63-3 94 21 64-11 53-48 20 5 30-42v173H0Z"/>
+        <path fill="currentColor" opacity=".37" d="M195 177h465v83H150Z"/>
+        <path fill="#10192e" opacity=".84" d="M0 182h399l-98 5 144 4-86 6 82 5-165 4 191 5-118 8 156 6-76 3 231 5v27H0ZM660 182H510l83 5-98 5 87 3-67 6 145 5Z"/>
+        <path fill="#0a1123" d="M660 117 626 166l16-7-34 41-56 22-27 2-61 36h196ZM0 101l212 51 31 22 4-35 21 42 66 35 29 5 32 16 51 23H0Z"/>
+        <path fill="currentColor" opacity=".54" d="m536 244 77-27 33-51-18 48 32-9v6l-45 12Zm17-22 50-32 16-43-6 44-11 12Zm-175 18-47-23-33-34 11 24-37-16 54 32Z"/>
+      </g>
+      <g id="scanOrbit" fill="none" stroke="currentColor">
+        <circle r="117" stroke-dasharray="1 5" stroke-width="2.8" opacity=".55"/>
+        <circle r="111" stroke-width="1.5" opacity=".5"/><circle r="95" fill="currentColor" opacity=".19"/>
+        <path opacity=".65" stroke="#fff0ca" d="M-108-24A111 111 0 0 1-65-90M74-82A111 111 0 0 1 107-29M-82 74A111 111 0 0 0-40 104M58 95A111 111 0 0 0 94 59"/>
+        <path fill="currentColor" d="m0-125 5 14-5 7-5-7Zm-131 125 17-3 15 3-15 3Zm262 0-17-3-15 3 15 3Zm-131 125 5-14-5-7-5 7Z"/>
+        <path fill="currentColor" stroke="none" d="m-159-67 19 12-1 22Zm-22 84 22 16-12 7Zm315-36 21-19-19 49Zm10 84 20-19-5 12Zm-251 41-13-18 3 15Z"/>
+        <path stroke="#fff1e7" opacity=".71" d="m-159-67 19 12-1 22m296-5-21 19 2 30m-256 77 3 15"/>
+      </g>
+      <linearGradient id="hiveShell" x1=".2" y1="0" x2=".42" y2="1">
+        <stop stop-color="#ff9369"/><stop offset=".25" stop-color="#ff416f"/><stop offset=".53" stop-color="#a61f58"/><stop offset="1" stop-color="#31123e"/>
+      </linearGradient>
+      <linearGradient id="hiveIvory" x2="0" y2="1"><stop stop-color="#fff9b6"/><stop offset=".44" stop-color="#ff9953"/><stop offset="1" stop-color="#e82d54"/></linearGradient>
+      <radialGradient id="hiveLight"><stop stop-color="#ffec8a"/><stop offset=".34" stop-color="#ff7c50"/><stop offset="1" stop-color="#ff2065" stop-opacity="0"/></radialGradient>
+      <g id="hiveFlank" stroke-linejoin="round">
+        <path fill="#240c32" stroke="#ff6787" stroke-width="1.5" d="M-75 7Q-140 4-158-43q-8 53 38 77l-25-1q16 33 75 42l-28 16q53 1 80-30L-8 9Z"/>
+        <path fill="url(#hiveShell)" d="M-158-43Q-123 5-66-1l12 22q-48 20-80-9 58 34 94 9l-24 22q-60-1-78-10 25 27 67 23l47-32-12 29q-24 27-55 35l36-29q-67 2-81-23l32 1q-40-19-50-80Z"/>
+        <path fill="#ff7482" d="M-142-22q21 30 48 36l-25-2Zm19 65 32 11-25-3Zm37 39 21-16-11 14Z"/>
+        <path fill="#260e35" stroke="#170e2a" stroke-width="5" d="M-15-30-82-74l17 48Q-111-37-126-87q0 70 45 88l-25 16 55 7-27 48 41-17-8 40 45-22V-38Z"/>
+        <path fill="url(#hiveShell)" d="M-12-25-82-74l19 52Q-98-24-126-87q-3 54 34 82l25 10-35 9 58 5-32 52 45-24-13 46 46-37V-46Z"/>
+        <path fill="#54113f" d="M-82-74-49-21l27-8Zm-36 14q21 47 59 47l35 4-47 7q-34-13-47-58Zm20 73 42-3 26-19-20 25Zm26 54 29-36 19-1-7 11Zm34 15 17-33L0 54v9Z"/>
+        <path fill="#ff6080" d="M-82-74-28-36l-24-9ZM-126-87Q-111-37-63-25l-21 1Q-119-44-126-87Zm20 102 53-16-10 11Zm29 56 31-55 7 9Zm32 24 14-44 6 6Z"/>
+        <path fill="url(#hiveIvory)" d="m-126-87 36 52-22-15-10-7Zm44 13 37 35-21-11ZM-97 15l27-8-7 6Zm34 35 9-21 6-2Zm29 20 3-13 5-4Z"/>
+        <path fill="#ff7e8b" d="M-93-8q24 8 38 1l30-19 28 6-28 13-36 12Zm30 31 10-3-10 19-8 3Zm29 11 8-3-8 13-10 2Z"/>
+        <path fill="#ffd274" d="m-63-31 14 8-10 4Zm-26 13 11 5-5 2Zm20 48 6-6-3 13-6 4Z"/>
+      </g>
+      <g id="hivePortrait">
+        <ellipse cy="4" rx="180" ry="134" fill="url(#hiveLight)" opacity=".72"/>
+        <use href="#hiveFlank"/><use href="#hiveFlank" transform="scale(-1 1)"/>
+        <path fill="#320d32" stroke="#190e2b" stroke-width="5" stroke-linejoin="round" d="M0-103 26-52 55-63 42-19 79-4 50 28 0 89-50 28-79-4-42-19-55-63-26-52Z"/>
+        <path fill="url(#hiveShell)" d="M0-103 28-46 55-63 44-16 74-3 41 30 0 89-41 30-74-3-44-16-55-63-28-46Z"/>
+        <path fill="#ff6a7d" d="M0-103 0-32-21-50ZM-55-63-28-46-1-29-44-39ZM55-63 45-15 21-24ZM-47 4 0 27 0 89Z"/>
+        <path fill="#741443" d="M0-83 15-45 42-39 33-23 0-30-25-28-47-52-14-45ZM0 89 8 38 40 24Z"/>
+        <path fill="url(#hiveIvory)" d="M0-103 10-66 0-49-10-66ZM-55-63-40-41-51-48ZM55-63 51-48 40-41ZM0 89-9 52 0 60 9 52Z"/>
+        <path fill="#ffecb7" d="M0-103v54l-5-17ZM0 53-7 40 0 46 7 40Z"/>
+        <path fill="#321032" d="m0-37 40 10 38 27-51 32-27 13-27-13-51-32 38-27Z"/>
+        <path fill="#ff6783" d="M-69-4Q0-72 69-4L20-24H-20ZM-61 6Q0 62 61 6L24 36 0 42-24 36Z"/>
+        <ellipse rx="90" ry="52" fill="url(#hiveLight)" opacity=".86"/>
+        <path fill="#ffd15d" stroke="#8c183c" stroke-width="3" d="M-53-2Q0-43 53-2Q0 62-53-2Z"/>
+        <path fill="#fff6b9" d="M-50-2Q-9-27 24-12L-9 26Q-35 17-50-2ZM47-2 24 4 12 23Z"/>
+        <path fill="#e04b36" d="M0-22Q30-3 0 29Q-30-3 0-22Z"/>
+        <path fill="#370b2e" d="M0-22 9-1 0 29-9-1Z"/>
+        <path fill="#fffce2" d="m-11-11 2 6 7 2-7 2-2 7-2-7-7-2 7-2ZM4 6l4 2-4 3Z"/>
       </g>
       <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
       <symbol id="fast" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 5l10 7-10 7zm10 0 10 7-10 7z"/></symbol>
@@ -2458,6 +2721,9 @@
       const speedBtn = document.querySelector('#speedBtn');
       const supplyBtn = document.querySelector('#supplyBtn');
       const commandDialog = document.querySelector('#commandDialog');
+      const archiveDialog = document.querySelector('#archiveDialog');
+      const resultArchive = document.querySelector('#resultArchive');
+      const briefArchive = document.querySelector('#briefArchive');
       const rosterPanel = document.querySelector('#rosterPanel');
       const rosterSlot = document.querySelector('#rosterSlot');
       const rosterBtn = document.querySelector('#rosterBtn');
@@ -2700,13 +2966,25 @@
       ];
       const enemyCatalog = {
         raider: { name: '突袭者', glyph: '刃', hp: 8, speed: 2, color: [255, 84, 74], behavior: '绕路', counter: 'heavy' },
-        brute: { name: '重装体', glyph: '甲', hp: 18, speed: 1, color: [239, 164, 111], behavior: '直推', counter: 'gunner' },
+        brute: { name: '重装体', glyph: '甲', hp: 18, speed: 1, melee: 3, color: [239, 164, 111], behavior: '直推', counter: 'gunner' },
         flyer: { name: '飞行体', glyph: '翼', hp: 10, speed: 2, color: [155, 136, 255], behavior: '集火', counter: 'archer' },
         shade: { name: '影兽', glyph: '影', hp: 9, speed: 2, color: [237, 126, 243], behavior: '潜行', counter: 'mage' },
         parasite: { name: '寄生体', glyph: '孢', hp: 12, speed: 1, color: [199, 236, 78], behavior: '扩散', counter: 'cavalry' },
         siege: { name: '破城者', glyph: '炮', hp: 32, speed: 1, color: [255, 142, 47], behavior: '攻城', counter: 'gunner',
           range: 3, wallDamage: 2, blastRadius: 5, blastDamage: 3, melee: 1 },
-        boss: { name: '夜潮母巢', glyph: '王', hp: 80, speed: 1, color: [255, 61, 126], behavior: '集火', counter: 'mage' }
+        boss: { name: '夜潮母巢', glyph: '王', hp: 80, speed: 1, melee: 4, color: [255, 61, 126], behavior: '集火', counter: 'mage' }
+      };
+      const enemyHealth = (type, level) => Math.round(enemyCatalog[type].hp * difficulties[level].health / 100);
+      const enemyMelee = type => enemyCatalog[type].melee ?? 2;
+      const species = Object.keys(enemyCatalog);
+      const fieldNotes = {
+        raider: ['轻装', '追赶最近的友军，遇到阻挡会寻找绕行路线。', '让铁砧扼守窄口，等突袭者靠近后再出手。'],
+        brute: ['重甲', '生命较高，每次只推进一格，贴身后近战伤害较高。', '用哨火在射程内连续攻击，别让伤员挡在最前面。'],
+        flyer: ['空中', '可以飞越急流，也不受熔脉的额外伤害。', '弦歌擅长对空。穿云箭和引雷术对飞行体额外造成 4 点伤害。'],
+        shade: ['潜行', '藏在夜幕格时，普攻无法锁定它。', '用脉冲照明破隐，或直接用箭雨覆盖它所在的格子。'],
+        parasite: ['地面', '行动缓慢，会向最近的友军靠拢，贴身后发动攻击。', '派逐风绕到侧翼拦截。若它与其他敌军扎堆，可用范围牌一起打击。'],
+        siege: ['攻城', `炮台进入 ${enemyCatalog.siege.range} 格射程时，炮击扣墙 ${enemyCatalog.siege.wallDamage} 点，炮台 ${enemyCatalog.siege.blastRadius} 格内友军受 ${enemyCatalog.siege.blastDamage} 点伤害。`, '派人贴身迫使它改为近战，或用冰冻阻止本次炮击。'],
+        boss: ['首领', '优先追击生命最低的友军，直到与目标相邻才发动攻击。', '让伤员后撤，利用冰冻拖住母巢，集中火力逐步削减它的生命。']
       };
       const flank = (...options) => ({ options });
       const artillery = flank(['siege', 3, 7], ['siege', 3, 8]);
@@ -2886,6 +3164,66 @@
 
       const rgba = (color, alpha = 1) => `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
       const pieceIcon = type => `<svg class="piece-icon" viewBox="${type === 'boss' ? '-5 0 66 40' : '0 0 56 40'}" aria-hidden="true"><use href="#piece-${type}"/></svg>`;
+      const archiveKey = 'nightfall-front.archive.v1';
+      const archive = { kills: {}, awards: {} };
+      const totalKills = () => Object.values(archive.kills).reduce((sum, count) => sum + count, 0);
+      const seenCount = () => Object.keys(archive.kills).length;
+      const medals = [
+        { id: 'first', name: '初露锋芒', goal: '首次击破敌军', icon: 'blades', color: '#b54542', earned: () => totalKills() >= 1 },
+        { id: 'volley', name: '火力覆盖', goal: '单张战术牌命中至少 3 名敌军', icon: 'volley', color: '#287b93', earned: event => event.hits >= 3 },
+        { id: 'guard', name: '逆潮而立', goal: '驻守信标，挡下一次潮击', icon: 'castle', color: '#337864', earned: event => event.guarded },
+        { id: 'siege', name: '巨炮沉寂', goal: '首次击破破城者', icon: 'sight', color: '#b95425', earned: () => archive.kills.siege > 0 },
+        { id: 'scout', name: '洞察夜潮', goal: `遭遇全部 ${species.length} 种敌军`, icon: 'intel', color: '#7356ad', earned: () => seenCount() === species.length, progress: () => `${seenCount()}/${species.length}` },
+        { id: 'victory', name: '守至破晓', goal: '首次守住任意关卡', icon: 'trophy', color: '#b5701b', earned: event => event.won },
+        { id: 'hunter', name: '夜潮猎手', goal: '累计击破 50 名敌军', icon: 'moon', color: '#395fa4', earned: () => totalKills() >= 50, progress: () => `${totalKills()}/50` },
+        { id: 'campaign', name: '远征终章', goal: '在战役中攻克赤烬熔城', icon: 'peaks', color: '#932350', earned: event => event.won && campaign && forge }
+      ];
+      let archiveWarning = false;
+      const syncArchive = () => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(archiveKey));
+          for (const type of species) {
+            const count = saved?.kills?.[type];
+            if (Number.isSafeInteger(count) && count >= 0) archive.kills[type] = Math.max(count, archive.kills[type] ?? 0);
+          }
+          for (const { id } of medals) {
+            const stamp = saved?.awards?.[id];
+            if (Number.isSafeInteger(stamp) && stamp > 0 && stamp <= 8640000000000000) archive.awards[id] = stamp;
+          }
+        } catch (error) {
+          if (!(error instanceof SyntaxError)) archiveWarning = true;
+        }
+      };
+      const medalArt = medal => `<svg viewBox="0 0 64 60" class="medal-art" style="color:${medal.color}" aria-hidden="true">
+        <use href="#medalFrame"/><use href="#${medal.icon}" x="20" y="14" width="24" height="24" fill="none" stroke="#fff3c6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+      const medalNotice = document.querySelector('#medalNotice');
+      let noticeTimer;
+      const recentMedals = [];
+      const announceMedals = unlocked => {
+        if (medalNotice.hidden) recentMedals.length = 0;
+        recentMedals.push(...unlocked);
+        medalNotice.innerHTML = `${medalArt(recentMedals[0])}成就解锁 · ${recentMedals.map(medal => medal.name).join('、')}`;
+        medalNotice.hidden = false;
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => { medalNotice.hidden = true; }, 2600);
+      };
+      const recordArchive = (event) => {
+        if (awaitingStart) return;
+        syncArchive();
+        const seen = seenCount();
+        for (const { type } of event.encounter ?? []) archive.kills[type] ??= 0;
+        for (const { type } of event.defeated ?? []) archive.kills[type] = (archive.kills[type] ?? 0) + 1;
+        const unlocked = medals.filter(medal => !archive.awards[medal.id] && medal.earned(event));
+        if (!unlocked.length && seen === seenCount() && !event.defeated?.length && !archiveWarning) return;
+        for (const medal of unlocked) archive.awards[medal.id] = Date.now();
+        try {
+          localStorage.setItem(archiveKey, JSON.stringify(archive));
+          archiveWarning = false;
+        } catch {
+          archiveWarning = true;
+        }
+        if (unlocked.length) announceMedals(unlocked);
+      };
       unitCards.forEach(card => {
         const type = card.dataset.unit;
         card.setAttribute('style', `color:${rgba(unitCatalog[type].color)}`);
@@ -2937,7 +3275,7 @@
       const inBlast = unit => unit.alive && distance(unit, cannon) <= enemyCatalog.siege.blastRadius;
       const onVent = actor => actor.type !== 'flyer' && getCell(actor.col, actor.row).classList.contains('vent');
       const meleeDamage = (enemy, target) => {
-        const power = enemyCatalog[enemy.type].melee ?? (enemy.type === 'boss' ? 4 : enemy.type === 'brute' ? 3 : 2);
+        const power = enemyMelee(enemy.type);
         const covered = getCellIndex(target.col, target.row) === waves[waveIndex].beacon;
         return { covered, damage: Math.max(1, power - (covered ? 2 : 0) + (onVent(target) ? 2 : 0)) };
       };
@@ -3176,8 +3514,9 @@
         let result;
         let cue = 'support';
         let broken = false;
+        let targets = [];
         if (areaStrikes.has(type)) {
-          const targets = enemiesInArea(type, index);
+          targets = enemiesInArea(type, index);
           const color = card.resource === 'CP' ? [185, 163, 255] : [255, 196, 95];
           targets.forEach((enemy) => {
             damageEnemy(enemy, strikePower(type, enemy), color, type === 'arrows');
@@ -3189,12 +3528,14 @@
           result = `命中 ${targets.length} 名敌军 · 击破 ${kills}`;
         } else if (type === 'snipe' || type === 'cannon') {
           const enemy = getEnemyAt(col, row);
+          targets.push(enemy);
           const amount = damageEnemy(enemy, strikePower(type, enemy), [255, 216, 136]);
           cue = type === 'cannon' ? 'blast' : 'arrow';
           broken = !enemy.alive;
           result = `${enemyCatalog[enemy.type].name}受到 ${amount} 点伤害`;
         } else if (type === 'freeze') {
           const enemy = getEnemyAt(col, row);
+          targets.push(enemy);
           damageEnemy(enemy, strikePower(type, enemy), [137, 229, 255]);
           cue = 'magic';
           broken = !enemy.alive;
@@ -3242,7 +3583,7 @@
         readout.textContent = `${card.name} · ${result} · 消耗 ${card.cost} ${card.resource}`;
         showToast(`${card.name} · ${result}`);
         advanceGuide(1);
-        checkWaveClear();
+        checkWaveClear(targets);
       };
 
       const neighborsOf = (col, row) => [[col + 1, row], [col - 1, row], [col, row + 1], [col, row - 1]];
@@ -3693,7 +4034,7 @@
         tickTimer = null;
       };
       const clockActive = () => (enemyPhase || impacts.length) && (choiceLayer.hidden || choiceLayer.classList.contains('finishing'))
-        && !commandDialog.open && !campaignMap.open && !document.hidden;
+        && !commandDialog.open && !campaignMap.open && !archiveDialog.open && !document.hidden;
       const runClock = () => {
         if (tickTimer || !clockActive()) return;
         lastTick = performance.now();
@@ -3757,7 +4098,7 @@
         enemyIndex.innerHTML = enemies.map(enemy => {
           const info = enemyCatalog[enemy.type];
           const state = !enemy.alive ? 'down' : enemyPhase?.active === enemy.id ? 'acting' : '';
-          return `<div class="enemy-entry ${state}" style="color:${rgba(info.color)}">${pieceIcon(enemy.type)}<b>${info.name}</b><i style="--health:${100 * enemy.hp / enemy.maxHp}%"></i><strong>${enemy.hp}</strong><span>${enemy.alive ? unitCatalog[info.counter].name : '已击破'}</span></div>`;
+          return `<button class="enemy-entry ${state}" data-species="${enemy.type}" title="查看${info.name}图鉴" style="color:${rgba(info.color)}">${pieceIcon(enemy.type)}<b>${info.name}</b><i style="--health:${100 * enemy.hp / enemy.maxHp}%"></i><strong>${enemy.hp}</strong><span>${enemy.alive ? unitCatalog[info.counter].name : '已击破'}</span></button>`;
         }).join('');
         document.querySelector('#waveProgress').textContent = `已击破 ${enemies.length - aliveEnemies.length} / ${enemies.length}`;
         const prefix = endless ? '无尽 ' : compact.matches ? '' : 'WAVE ';
@@ -3791,10 +4132,11 @@
         enemies.length = 0;
         waveLine(waveIndex, night).forEach(([type, route, routeIndex], slot) => {
           const [col, row] = routes[route][routeIndex];
-          const { hp: baseHp, behavior } = enemyCatalog[type];
-          const hp = Math.round(baseHp * difficulties[difficulty].health / 100);
+          const { behavior } = enemyCatalog[type];
+          const hp = enemyHealth(type, difficulty);
           enemies.push({ id: `${type}-${night}-${waveIndex}-${slot}`, type, route, routeIndex, col, row, hp, maxHp: hp, alive: true, aiState: behavior });
         });
+        recordArchive({ encounter: enemies });
       };
       const renderWave = () => {
         const wave = waves[waveIndex];
@@ -3933,7 +4275,9 @@
         if (picked >= 0) pickReward(picked);
         else saveGame();
       };
-      const checkWaveClear = () => {
+      const checkWaveClear = (targets) => {
+        const defeated = targets.filter(enemy => !enemy.alive);
+        if (defeated.length || targets.length >= 3) recordArchive({ defeated, hits: targets.length });
         if (!choiceLayer.hidden || finishRun()) return;
         if (enemies.some(enemy => enemy.alive)) return saveGame();
         showRewards();
@@ -4178,6 +4522,7 @@
         endless = true;
         continueEndless.hidden = true;
         otherStage.hidden = true;
+        resultArchive.hidden = true;
         showRewards();
       });
 
@@ -4211,12 +4556,12 @@
         syncBoardState();
         if (guideIndex === 4 && multiplier > 1) advanceGuide(4);
         else advanceGuide(0);
-        checkWaveClear();
+        checkWaveClear([enemy]);
         return true;
       };
 
       const handleCellClick = (cell, index) => {
-        if (enemyPhase || !choiceLayer.hidden || commandDialog.open) return;
+        if (enemyPhase || !choiceLayer.hidden || commandDialog.open || archiveDialog.open) return;
         toast.classList.remove('show');
         if (selectedCard >= 0) return playCard(index);
         if (discarding) return showToast(cardPrompt());
@@ -4348,8 +4693,10 @@
         const reason = won ? (forge ? '炉心重燃，赤烬熔城迎来黎明。' : fjord ? '双桥仍在，霜潮峡湾迎来黎明。' : '四波夜潮尽退，灯塔迎来黎明。') : !facilityHp ? '城墙炮台已被摧毁' : '防线小队全员阵亡';
         const cleared = (night - firstNight + trail.length - 1) * waves.length + waveIndex + Number(won);
         enemyPhase = null;
-        if (won) settleWave();
-        else {
+        if (won) {
+          settleWave();
+          recordArchive({ won });
+        } else {
           economy.shop = null;
           offers = [];
           picked = -1;
@@ -4367,6 +4714,7 @@
           </div>`;
         continueEndless.hidden = !won || (campaign && !forge);
         otherStage.hidden = false;
+        resultArchive.hidden = false;
         otherStage.classList.toggle('advance', won && !forge);
         otherStage.textContent = won && !forge ? '携带构筑与物资 · 选择下一站 →' : '战役地图 · 选择关卡';
         confirmReward.disabled = false;
@@ -4677,6 +5025,7 @@
         facilityHp = Math.min(maxFacilityHp, state.facilityHp);
         units.splice(0, units.length, ...state.units);
         enemies.push(...state.enemies);
+        recordArchive({ encounter: enemies });
         hand.push(...state.hand);
         discardPile.push(...state.discardPile);
         state.illuminated.forEach((index) => illuminated.add(index));
@@ -4710,6 +5059,7 @@
         commandDialog.classList.toggle('briefing', panel === 'restartPanel');
         commandDialog.setAttribute('closedby', awaitingStart ? 'none' : 'closerequest');
         document.querySelector('#closeCommand').hidden = awaitingStart;
+        briefArchive.hidden = !awaitingStart;
         commandDialog.querySelectorAll(':scope > div:not(.dialog-hero)').forEach((section) => { section.hidden = section.id !== panel; });
         if (!commandDialog.open) commandDialog.showModal();
         commandDialog.scrollTop = 0;
@@ -4935,6 +5285,87 @@
         location.reload();
       };
       document.querySelector('#confirmRestart').addEventListener('click', restartGame);
+      const speciesList = document.querySelector('#speciesList');
+      const medalList = document.querySelector('#medalList');
+      const medalsTab = document.querySelector('#medalsTab');
+      const enemiesTab = document.querySelector('#enemiesTab');
+      const archivePage = page => {
+        archiveDialog.dataset.page = page;
+        medalsTab.setAttribute('aria-pressed', String(page === 'medals'));
+        enemiesTab.setAttribute('aria-pressed', String(page === 'enemies'));
+        document.querySelector('#archiveInner').scrollTop = 0;
+      };
+      const showDossier = type => {
+        const info = enemyCatalog[type];
+        const [role, traits, tactics] = fieldNotes[type];
+        const counter = unitCatalog[info.counter];
+        const level = awaitingStart ? pendingDifficulty : difficulty;
+        const defeated = archive.kills[type];
+        const portrait = type === 'boss' ? '<use href="#hivePortrait"/>' : `<use href="#piece-${type}" transform="scale(4.25) translate(-28 -20)"/>`;
+        speciesList.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.species === type)));
+        document.querySelector('#dossier').innerHTML = `
+          <div class="specimen" style="--tone:${info.color}">
+            <svg class="rift-sky" viewBox="0 0 660 260" preserveAspectRatio="none" aria-hidden="true"><use href="#riftLandscape"/></svg>
+            <svg class="portrait" viewBox="-190 -130 380 260" aria-hidden="true"><use href="#scanOrbit"/><g class="portrait-piece">${portrait}</g></svg>
+            <div class="serial">NO. ${pad(species.indexOf(type) + 1)} <b>${role}</b></div>
+            <h4>${info.name}</h4>
+            <small>${defeated === undefined ? '尚未遭遇 · 遇敌点亮' : `已遭遇　·　击破 <b>${defeated}</b> 次`}</small>
+            <div class="attributes"><span>${difficulties[level].name}生命<b>${enemyHealth(type, level)}</b></span><span>近战<b>${enemyMelee(type)}</b></span><span>移动<b>${info.speed}</b></span></div>
+          </div>
+          <div class="field-notes">
+            <p><b>行动特性</b>${traits}</p><p><b>应对策略</b>${tactics}</p>
+            <div class="counter-unit">推荐克星<span style="color:${rgba(counter.color)}">${pieceIcon(info.counter)}</span><strong>${counter.name} · ${counter.glyph}</strong><b>普攻 ×${getDamageMultiplier({ type: info.counter }, { type })}</b></div>
+          </div>`;
+      };
+      const openArchive = type => {
+        if (archiveDialog.open || campaignMap.open || (!choiceLayer.hidden && !outcome)) return;
+        stopClock();
+        silence();
+        cancelInput();
+        medalNotice.hidden = true;
+        syncArchive();
+        const earned = Object.keys(archive.awards).length;
+        document.querySelector('#archiveSave').textContent = archiveWarning ? '存储不可用 · 仅本次有效' : '仅保存在本机';
+        document.querySelector('#killTotal').textContent = totalKills();
+        document.querySelector('#medalCount').textContent = `${earned}/${medals.length}`;
+        document.querySelector('#speciesCount').textContent = `${seenCount()}/${species.length}`;
+        document.querySelector('#medalSummary').innerHTML = `已解锁 <b>${earned}</b> / ${medals.length}`;
+        document.querySelector('#speciesSummary').innerHTML = `已遭遇 <b>${seenCount()}</b> / ${species.length}`;
+        medalList.innerHTML = medals.map(medal => {
+          const stamp = archive.awards[medal.id];
+          const status = stamp ? `已解锁 · ${new Date(stamp).toLocaleDateString('zh-CN')}` : '未解锁';
+          const mark = !stamp && medal.progress ? `<span class="medal-progress">${medal.progress()}</span>`
+            : `<svg class="symbol" aria-hidden="true"><use href="#${stamp ? 'earned' : 'locked'}"/></svg>`;
+          return `<div class="medal${stamp ? ' earned' : ''}" title="${status}">${medalArt(medal)}<div><b aria-label="${medal.name}，${status}">${medal.name}</b><small>${medal.goal}</small></div>${mark}</div>`;
+        }).join('');
+        speciesList.innerHTML = species.map(key => {
+          const info = enemyCatalog[key];
+          const seen = Object.hasOwn(archive.kills, key);
+          return `<button class="species${seen ? '' : ' unseen'}" style="--tone:${info.color}" data-species="${key}" aria-label="${info.name}，${seen ? '已遭遇' : '尚未遭遇'}">${pieceIcon(key)}${info.name}</button>`;
+        }).join('');
+        showDossier(type ?? species.filter(key => Object.hasOwn(archive.kills, key)).at(-1) ?? 'boss');
+        archivePage('enemies');
+        archiveDialog.showModal();
+      };
+      const closeArchive = () => {
+        archiveDialog.close();
+        runClock();
+      };
+      for (const button of [briefArchive, resultArchive, document.querySelector('#archiveBtn'), document.querySelector('#pauseArchive')]) {
+        button.addEventListener('click', () => openArchive());
+      }
+      enemyIndex.addEventListener('click', event => {
+        const entry = event.target.closest('[data-species]');
+        if (entry) openArchive(entry.dataset.species);
+      });
+      speciesList.addEventListener('click', event => {
+        const entry = event.target.closest('[data-species]');
+        if (entry) showDossier(entry.dataset.species);
+      });
+      medalsTab.addEventListener('click', () => archivePage('medals'));
+      enemiesTab.addEventListener('click', () => archivePage('enemies'));
+      document.querySelector('#closeArchive').addEventListener('click', closeArchive);
+      archiveDialog.addEventListener('cancel', event => { event.preventDefault(); closeArchive(); });
       rosterBtn.addEventListener('click', () => {
         if (deployMode) return deployBtn.click();
         rosterSlot.append(rosterPanel);
@@ -4955,7 +5386,7 @@
           silence();
           cancelInput();
           stopClock();
-          if (enemyPhase && !commandDialog.open && !campaignMap.open) openPause();
+          if (enemyPhase && !commandDialog.open && !campaignMap.open && !archiveDialog.open) openPause();
         } else runClock();
       });
 
@@ -5201,7 +5632,7 @@
       prevCards.addEventListener('click', () => changePage(-1));
       nextCards.addEventListener('click', () => changePage(1));
       app.addEventListener('click', (event) => {
-        if (commandDialog.open || !choiceLayer.hidden || (enemyPhase && !event.target.closest('.commands'))) event.stopImmediatePropagation();
+        if (archiveDialog.open || commandDialog.open || !choiceLayer.hidden || (enemyPhase && !event.target.closest('.commands'))) event.stopImmediatePropagation();
       }, true);
       viewBuild.addEventListener('click', showCollection);
       choiceBody.addEventListener('click', (event) => {
@@ -5211,6 +5642,13 @@
       confirmReward.addEventListener('click', confirmChoice);
       document.addEventListener('keydown', (event) => {
         if (campaignMap.open || event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+        if (archiveDialog.open) {
+          if (event.key === 'Escape' || event.key.toLowerCase() === 'b') {
+            event.preventDefault();
+            closeArchive();
+          }
+          return;
+        }
         if (commandDialog.open) {
           if (awaitingStart && event.key === 'Escape') event.preventDefault();
           if (event.key.toLowerCase() === 'p' && !document.querySelector('#pausePanel').hidden) closeCommand();
@@ -5235,6 +5673,7 @@
           return;
         }
         if (event.key.toLowerCase() === 'm') return soundBtn.click();
+        if (event.key.toLowerCase() === 'b') return openArchive();
         if (event.key.toLowerCase() === 'p') return openPause();
         if (enemyPhase) return;
         if (event.key === 'Escape' && pendingAction) return cancelInput();
@@ -5245,7 +5684,7 @@
       });
 
       const finishTurn = () => {
-        if (enemyPhase || !choiceLayer.hidden || commandDialog.open) return;
+        if (enemyPhase || !choiceLayer.hidden || commandDialog.open || archiveDialog.open) return;
         toast.classList.remove('show');
         advanceGuide(3);
         resetTurnEffects();
@@ -5253,6 +5692,7 @@
         if (!beacon?.due || beacon.held) playSound('turn');
         if (beacon?.due) {
           if (!beacon.held) damageWall(beacon.impact);
+          else recordArchive({ guarded: true });
           updateResources();
           if (finishRun()) return;
           showToast(beacon.held ? '信标防守成功 · 已挡下潮击' : `信标失守 · 潮击使城墙耐久 −${beacon.impact}`);
