@@ -270,6 +270,13 @@ nav [data-open="crew"]{position:relative}
 .civicBar{display:flex;gap:4px;height:7px}.civicBar i{border-radius:5px;background:#ecd3ab;flex:1}.civicBar .built{background:#218678}.civicBar .next{background:#ec8837}
 .civicStats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;color:#743f37;font-size:14px;align-items:center}
 .civicStats span+span{border-left:1px dashed #ce9c70}.civicStats b{display:block;color:#1c6a60;font-size:17px}
+#inside .duelLink{color:#fff3cd;background:linear-gradient(110deg,#313558,#366580);border-color:#342642;box-shadow:inset 0 2px #8895a0,0 2px #392840}
+.duelSky{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 87% 124%,#f48e51,#485580 56%,#25223f);padding:13px 10px;color:#fff5d2;border:3px solid #392744;display:grid;gap:5px}
+.duelSky svg{position:absolute;right:0;bottom:0;width:45%;max-width:166px;z-index:-1}.duelSky h3{font-size:23px;letter-spacing:1px;text-shadow:0 2px #311d32}.duelSky span,.duelSky small{font-size:13px;font-weight:700}.duelSky b{font-size:14px;color:#ffdc89}.duelSky small{color:#b5f4df}
+.duelShare{display:flex;height:12px;overflow:hidden;border-radius:8px;background:#ca5137;border:2px solid #733d3b}.duelShare i{background:#208576;border-right:2px solid #fff5cb}
+.duelBoard .spread b{color:#176961}.duelBoard .spread strong{color:#aa402b}.duelBoard p{font-size:13px;line-height:1.45}.duelBoard .spread{flex-wrap:wrap;font-size:14px}
+#inside .duelPlay button{display:grid;gap:2px;padding:6px 1px;line-height:1.24;font-size:15px;align-content:center}#inside .duelPlay span{font-size:12px;font-weight:700}#inside .duelPlay button+button:not(:disabled){background:linear-gradient(#33847c,#136459);color:#fff6d8;border-color:#244b4b;text-shadow:none;box-shadow:inset 0 2px #63afa2,0 2px #323543}
+.duelLog>div{display:grid;gap:3px;border-bottom:1px dashed #dfa36a;padding-bottom:7px;font-size:14px}.duelLog>div:last-child{border:none;padding:0}.duelLog b{color:#235961}
 .projectList{display:grid;gap:8px}.projectList div{font-size:14px;border-left:4px solid #dcbaa2;padding-left:8px}.projectList .built{border-color:#268672}.projectList .next{border-color:#f19131}
 .projectList small{display:block;margin-top:3px}#inside .civicParty{background:linear-gradient(130deg,#ffdf93,#fff7d8);border-color:#d99447}
 @media(max-width:349px){.civicSky{padding:10px;min-height:118px}.civicSky h3{font-size:20px}.civicSky small,.civicStats{font-size:12px}.civicStats b{font-size:15px}}
@@ -509,7 +516,9 @@ const Market=(()=>{
   const guestBook=()=>patrons.map(()=>({met:0,visits:0,stars:0,prepared:false,next:0,shares:0,buzz:0}));
   const almanac=()=>({listed:-1,theme:-1,owned:Array(4).fill(false),served:Array(24).fill(0)});
   const civicState=()=>({stage:0,paid:false,renew:true,fees:0,party:-1,until:0,orders:0,praise:0});
-  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),civic:civicState()});
+  const vendor=owner=>({owner,capital:180,booths:1,tier:0,dish:0,age:0,move:0,profit:0});
+  const contestState=()=>({vendors:shops.map(()=>vendor(0)),turn:-1,mode:0,elapsed:0,lost:0,saved:0,totalLost:0,totalSaved:0,history:[]});
+  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),contest:contestState(),civic:civicState()});
   function remember(game,index,kind,stars){
     const guest=game.lane.book[index];
     if(kind!==patrons[index][1])return;
@@ -911,7 +920,10 @@ const Market=(()=>{
     const shop=game.shops[index],bill=cost(game,index);
     if(index>openCount(game)||shop.level>=12||game.coins<bill)return false;
     game.coins-=bill;shop.level++;
-    if(shop.level===1){receive(shop,openingStock,game.seconds+life(shop,index));for(const amount of [1,2,1])enqueue(game,index,amount);game.active=index}
+    if(shop.level===1){
+      receive(shop,openingStock,game.seconds+life(shop,index));for(const amount of [1,2,1])enqueue(game,index,amount);game.active=index;
+      if(index===4)game.lane.contest.turn=roundIndex(game)
+    }
     return true
   }
   const duration=(game,index)=>shops[index][3]*(has(game,'双灶')?.7:has(game,'快手')?.9:1)/(1+.135*(game.shops[index].level-1)+contribution(game,0));
@@ -930,18 +942,97 @@ const Market=(()=>{
     return 1+shop.decor*.07+shop.sign*(period(game)>=2?.2:.13)
   }
   const rivals=['火苗串铺','甜云冰室','老桥拌面','方家香豆','渔火小灶'];
-  const rival=game=>game.shops[4].level?(nightIndex(game)+game.district*2)%shops.length:-1;
-  function competition(game,index){
-    if(rival(game)!==index)return 1;
-    const shop=game.shops[index];
-    return .82+.02*(shop.sign+shop.decor)
+  const challengers=[rivals,['炭鸽小串','白桃小站','双喜面档','脆皮方块','潮头铁板'],['青竹炙屋','雪巷凉茶','阿圆手擀','一口金砖','八爪夜船']];
+  const rivalDishes=[['椒盐鸡串','梅子肉串'],['山楂冰粉','茶冻奶露'],['藤椒油面','金蒜捞面'],['柚香脆豆','红油豆泡'],['海盐烤贝','黑椒鱿鱼']];
+  const moves=['试营业','压价揽客','跟价反击','新品首发','增开一档','回调保本','守住招牌','资金耗尽','新主接手'];
+  const roundTime=60,roundIndex=game=>Math.floor(game.seconds/roundTime);
+  const rivalAt=(turn,district)=>(Math.floor(turn*roundTime/nightLength)+district*2)%shops.length;
+  const rival=game=>game.shops[4].level?rivalAt(roundIndex(game),game.district):-1;
+  const vendorName=(index,owner)=>challengers[owner%challengers.length][index];
+  const rivalStyle=(index,owner)=>(index+owner)%3;
+  function pressure(game,index,tier=game.shops[index].price,mode=game.lane.contest.mode){
+    const shop=game.shops[index],opponent=game.lane.contest.vendors[index];
+    const stars=rating(shop),regular=game.lane.book[index],clean=game.lane.hygiene.score;
+    const spread=clamp(tier-opponent.tier,-3,4)*3;
+    const draw=18+spread+(opponent.booths-1)*2+(opponent.move===3?4:0);
+    const trust=(stars>=4.6?3:stars<3.6?-4:0)+(regular.prepared?2+Math.floor(regular.buzz/2):0)-(clean>=90?0:clean>=75?1:clean>=55?4:7);
+    const fittings=(shop.sign+shop.decor)*2;
+    const counter=mode===1&&tier<0?6:mode===2?6+(stars>=4.2?3:0)+(regular.prepared?4:0)+(clean>=90?2:0):0;
+    const loss=opponent.capital?clamp(draw-trust-fittings-counter,0,38):0;
+    return {draw,spread,trust,fittings,counter,loss}
   }
-  function interval(game,index){
+  function competition(game,index,tier){
+    return rival(game)===index?(100-pressure(game,index,tier).loss)/100:1
+  }
+  function finishRound(game,index){
+    const board=game.lane.contest,opponent=board.vendors[index];
+    const {owner,tier,booths,move}=opponent,style=rivalStyle(index,owner),shop=game.shops[index];
+    const profit=Math.round(board.lost*(36+12*tier)-(110+45*(booths-1))*board.elapsed/roundTime);
+    if(!opponent.capital){
+      board.vendors[index]={...vendor(owner+1),move:8}
+    }else{
+      opponent.profit=profit;opponent.capital=clamp(opponent.capital+profit,0,900);opponent.age++;
+      if(!opponent.capital)opponent.move=7;
+      else if(tier<0&&(opponent.capital<100||profit<0&&move===2)){
+        opponent.tier++;opponent.move=5
+      }else if(shop.price<0&&tier>shop.price){
+        opponent.tier--;opponent.move=2
+      }else if(opponent.capital>=400&&booths<3&&opponent.age%(style===2?2:3)===0&&profit>0){
+        opponent.capital-=180;opponent.booths++;opponent.move=4
+      }else if(move!==3&&opponent.capital>=100&&(board.mode===2||opponent.age%(style===1?2:4)===0)){
+        opponent.capital-=35;opponent.dish=opponent.dish===1?2:1;opponent.move=3
+      }else if(tier>-2&&opponent.capital>=100&&(profit<0||style===0&&tier===0)){
+        opponent.tier--;opponent.move=1
+      }else if(tier<1&&(profit>100||tier<0&&shop.price>tier)){
+        opponent.tier++;opponent.move=5
+      }else opponent.move=6
+    }
+    const next=board.vendors[index];
+    board.history.unshift({index,owner:next.owner,move:next.move,tier:next.tier,profit:move===7?0:profit,lost:Math.round(board.lost),saved:Math.round(board.saved),mode:board.mode});
+    board.history.length=Math.min(board.history.length,5);
+    board.elapsed=board.lost=board.saved=board.mode=0
+  }
+  function advanceContest(game,start){
+    if(!game.shops[4].level)return;
+    const board=game.lane.contest,end=roundIndex(game);
+    for(let turn=Math.floor(start/roundTime);turn<=end;turn++){
+      if(board.turn!==turn){
+        if(board.elapsed>0)finishRound(game,rivalAt(board.turn,game.district));
+        board.turn=turn;board.mode=0
+      }
+      const elapsed=Math.min(game.seconds,(turn+1)*roundTime)-Math.max(start,turn*roundTime);
+      if(elapsed<=0)continue;
+      const index=rivalAt(turn,game.district),tier=game.shops[index].price;
+      const share=elapsed/interval(game,index,tier,1)/100,loss=pressure(game,index).loss;
+      const lost=share*loss,saved=board.mode?share*(pressure(game,index,tier,0).loss-loss):0;
+      board.elapsed+=elapsed;board.lost+=lost;board.saved+=saved;board.totalLost+=lost;board.totalSaved+=saved
+    }
+  }
+  function challenge(game){
+    const index=rival(game);if(index<0)return null;
+    const board=game.lane.contest,opponent=board.vendors[index],shop=game.shops[index];
+    const turn=roundIndex(game),left=(turn+1)*roundTime-game.seconds;
+    const ready=board.turn===turn&&!board.mode&&!!opponent.capital;
+    const tier=Math.max(-2,Math.min(-1,shop.price-1)),fee=Math.ceil(price(game,index,0)*2*left/roundTime);
+    return {index,opponent,turn,left,ready,tier,fee,clean:game.lane.hygiene.score>=75,
+      current:pressure(game,index),cut:pressure(game,index,tier,1),taste:pressure(game,index,shop.price,2)}
+  }
+  function respond(game,mode,turn,district){
+    const offer=challenge(game);
+    if(!offer?.ready||offer.turn!==turn||game.district!==district||![1,2].includes(mode))return false;
+    if(mode===1){game.shops[offer.index].price=offer.tier;game.adjusted=true}
+    else{
+      if(!offer.clean||game.coins<offer.fee)return false;
+      game.coins-=offer.fee
+    }
+    game.lane.contest.mode=mode;return true
+  }
+  function interval(game,index,tier,retained=competition(game,index,tier)){
     const reach=1+.085*(game.shops[index].level-1)+contribution(game,1);
     const event=has(game,'雨巷')?1.7:has(game,'打卡潮')?.46:has(game,'借伞')?.75:has(game,'放学潮')?1/1.4:has(game,'花灯客')?.8:1;
     const lanterns=fairOpen(game)?festivalFlow:1;
     const hygieneState=game.lane.hygiene,penalty=hygieneState.penaltyUntil>game.seconds&&hygieneState.score<55?.96:1;
-    return shops[index][4]*event/(reach*appeal(game,index)*climate(game,index).rate*seasonFlow(game,index)*wordOfMouth(game.shops[index],game.lane.book[index])*hygieneFlow(hygieneState)*penalty*lanterns*competition(game,index)*relayFlow(game)*landmarkFlow(game))
+    return shops[index][4]*event/(reach*appeal(game,index)*climate(game,index).rate*seasonFlow(game,index)*wordOfMouth(game.shops[index],game.lane.book[index])*hygieneFlow(hygieneState)*penalty*lanterns*retained*relayFlow(game)*landmarkFlow(game))
   }
   const hireCost=(game,index)=>Math.round(workers[index][2]*(game.lane.staff[index].alumni?.level*2||2.25**game.crew[index]));
   function hire(game,index){
@@ -972,8 +1063,8 @@ const Market=(()=>{
   const perfectTime=game=>timing(game)>=.68&&timing(game)<=.88;
   const boost=game=>(1+.3*game.branch)*(1+contribution(game,2))*(game.double>game.seconds?2:1)*(has(game,'赏灯')?1.1:has(game,'宴席')?1.55:has(game,'热搜')?1.25:1);
   const gratuity=(game,kind)=>guests[kind].tip+(guests[kind].tip>1?[0,.18,.4][specialty(game,2)]*efficiency(game,2):0);
-  function forecast(game,index,tier=game.shops[index].price){
-    const arrival=interval(game,index)*100/purchase(game,index,tier),cook=cookTime(game,index);
+  function forecast(game,index,tier=game.shops[index].price,retained){
+    const arrival=interval(game,index,tier,retained)*100/purchase(game,index,tier),cook=cookTime(game,index);
     let orders=0,portions=0,value=0;
     mix(game).forEach((weight,kind)=>{
       const count=weight*chance(index,tier,kind),amount=count*(1+guests[kind].pair);
@@ -1079,6 +1170,7 @@ const Market=(()=>{
       game.deadline=game.seconds+22
     }
     if(canPresent&&game.pending&&game.seconds>=game.deadline)choose(game,1,random,true);
+    advanceContest(game,start);
     serveStreet(game,elapsed,random,onSale,onLeave,false);
     inspect(game,()=>inspectionRoll(game));
     if(game.branch){
@@ -1086,6 +1178,7 @@ const Market=(()=>{
       across(game,()=>{
         advanceRoster(game,elapsed,start);
         if(closing)closeNight(game);
+        advanceContest(game,start);
         serveStreet(game,elapsed,random,order=>orders.push(order),null,true);inspect(game,()=>inspectionRoll(game))
       });
       for(const order of orders)onSale(order)
@@ -1142,7 +1235,7 @@ const Market=(()=>{
   }
   const storageKey='alley-lights:1';
   function save(game,storage,now=Date.now()){
-    storage.setItem(storageKey,JSON.stringify({stamp:now,streetVersion:7,game}))
+    storage.setItem(storageKey,JSON.stringify({stamp:now,streetVersion:8,game}))
   }
   function offline(game,absence){
     const time=clamp(Math.floor(absence),0,14400);
@@ -1153,7 +1246,7 @@ const Market=(()=>{
     return {time,coins:sum('coins'),expense:sum('expense'),portions:sum('portions'),streets}
   }
   function offlineStreet(game,time,managed){
-    const base={...game,seconds:0,until:0,double:0,lane:{...game.lane,calendar:almanac(),civic:civicState()},roster:game.roster.map((worker,index)=>({...worker,mode:onShift(game,index)?0:3}))};
+    const base={...game,seconds:0,until:0,double:0,lane:{...game.lane,calendar:almanac(),civic:civicState(),contest:contestState()},roster:game.roster.map((worker,index)=>({...worker,mode:onShift(game,index)?0:3}))};
     let gross=0,expense=0,portions=0;
     game.shops.forEach((shop,index)=>{
       if(!shop.level)return;
@@ -1210,6 +1303,21 @@ const Market=(()=>{
     }
     return total===shop.stock&&stale<=reserved(shop)
   }
+  function validContest(street,turn,district){
+    const board=street.lane.contest,limit=Number.MAX_SAFE_INTEGER;
+    if(!board||!Number.isSafeInteger(turn)||!integer(board.turn,-1,turn)||!integer(board.mode,0,2)||!Array.isArray(board.vendors)||board.vendors.length!==shops.length)return false;
+    if(![board.elapsed,board.lost,board.saved,board.totalLost,board.totalSaved].every(nonnegative)||board.lost>board.totalLost||board.saved>board.totalSaved||
+      board.elapsed>roundTime+.001||!board.mode&&board.saved||!board.elapsed&&(board.saved||board.lost))return false;
+    if(!board.vendors.every(({owner,capital,booths,tier,dish,age,move,profit})=>integer(owner,0,turn)&&integer(age,0,turn)&&
+      integer(capital,0,900)&&integer(booths,1,3)&&integer(tier,-2,1)&&integer(dish,0,2)&&integer(move,0,moves.length-1)&&
+      Number.isSafeInteger(profit)&&(capital===0)===(move===7)&&(move!==3||dish>0)&&(move!==4||booths>1)&&
+      (move===0||move===8?capital===180&&booths===1&&!tier&&!dish&&!age&&!profit&&(move===8)===(owner>0):age>0)))return false;
+    if(!Array.isArray(board.history)||board.history.length>5||!board.history.every(({index,owner,move,tier,profit,lost,saved,mode})=>
+      integer(index,0,4)&&integer(owner,0,board.vendors[index].owner)&&integer(move,1,moves.length-1)&&integer(tier,-2,1)&&
+      Number.isSafeInteger(profit)&&integer(lost,0,limit)&&integer(saved,0,limit)&&integer(mode,0,2)))return false;
+    if(!street.shops[4].level)return board.turn===-1&&!board.mode&&!board.history.length&&!board.elapsed&&!board.totalLost&&!board.totalSaved&&board.vendors.every(item=>!item.move);
+    return board.turn>=0&&(!board.mode||board.turn===turn&&board.vendors[rivalAt(turn,district)].capital>0)
+  }
   function validGame(game){
     if(![game.coins,game.earned,game.seconds,game.nextEvent,game.until,game.double,game.sold,game.perfect,game.manual,game.autoFloor].every(nonnegative))return false;
     if(!integer(game.active,0,4)||!integer(game.goal,0,goals.length)||!integer(game.branch,0,1000))return false;
@@ -1231,7 +1339,7 @@ const Market=(()=>{
     if(game.outcome&&(!integer(game.outcome.story,1,stories.length)||![0,1].includes(game.outcome.option)||!Number.isSafeInteger(game.outcome.delta)))return false;
     if(!integer(game.stampNight,0,nightIndex(game))||!integer(game.specialSold,0,Number.MAX_SAFE_INTEGER)||!integer(game.stamps,0,nightIndex(game)+1))return false;
     return validStreet(game)&&validStreet(game.streetStates[1-game.district])&&validRelay(game)&&validTrade(game)&&
-      game.streetStates.every((street,index)=>validCivic(street,index,game.seconds)&&street.shops.every((shop,item)=>validStore(shop,item,game.branch||index===game.district?game.seconds:0))&&street.lane.calendar.listed<=termNumber(game)&&street.lane.staff.every(({deadline})=>!deadline||deadline>game.seconds&&deadline<=game.seconds+210.001))
+      game.streetStates.every((street,index)=>validContest(street,roundIndex(game),index)&&validCivic(street,index,game.seconds)&&street.shops.every((shop,item)=>validStore(shop,item,game.branch||index===game.district?game.seconds:0))&&street.lane.calendar.listed<=termNumber(game)&&street.lane.staff.every(({deadline})=>!deadline||deadline>game.seconds&&deadline<=game.seconds+210.001))
   }
   function validStreet(game){
     const book=game.lane.book;
@@ -1317,10 +1425,15 @@ const Market=(()=>{
           const now=game.branch||district===game.district?game.seconds:0;
           if(shop.stock)shop.lots.push({qty:shop.stock,until:now+life({...shop,cold:shop.cold??0},index)})
         }
-      }else if(data.streetVersion!==7||data.game.trade===undefined||data.game.invoice===undefined)return empty;
+      }else if(![7,8].includes(data.streetVersion)||data.game.trade===undefined||data.game.invoice===undefined)return empty;
       if((data.streetVersion??0)<4)for(const street of game.streetStates)street.lane??=neighborhood();
       for(const street of game.streetStates){
+        if(data.streetVersion===8&&!street.lane?.contest)return empty;
         street.lane??=neighborhood();
+        if((data.streetVersion??0)<8){
+          street.lane.contest=contestState();
+          if(street.shops[4].level)street.lane.contest.turn=roundIndex(game)
+        }
         if(street.lane.civic===undefined&&(data.streetVersion??0)<6)street.lane.civic=civicState();
         if(street.lane.calendar===undefined)street.lane.calendar=almanac();
         street.lane.hygiene={...hygieneState(),...(street.lane.hygiene??{})};
@@ -1352,7 +1465,7 @@ const Market=(()=>{
     const keep={branch:game.branch+1,district:1,adFree:game.adFree,auto:game.auto,muted:game.muted};
     Object.assign(game,fresh(),keep,{lastTap:-1,lastCall:-1,chain:0,cooldown:0,pending:0,lastStory:0,outcome:null});initStreetStates(game);return true
   }
-  return {landmarks,plans,partyTimes,prestige,project,build,upkeep,renew,lit,celebrate,landmarkFlow,
+  return {moves,vendorName,rivalStyle,rivalDishes,challenge,respond,roundTime,landmarks,plans,partyTimes,prestige,project,build,upkeep,renew,lit,celebrate,landmarkFlow,
     sizes,storeNames,storeSizes,storeCost,room,life,expandStore,creditNames,ceilings,termsDue,rates,grade,quote,settle,debt,
     calendar,seasons,terms,seasonFlow,listDish,dress,sealGoal,termLength,patrons,prepare,links,pairing,partner,affinity,stayCost,retain,milestones,crewSteps,ranks,paths,rank,lesson,train,ability,warmup,statement,relay,relayGoal,relayReward,relayCargo,relayFlow,claimRelay,rivals,rival,competition,specials,festival,feature,specialQuote,festivalGoal,festivalFlow,suppliers,contract,bids,bargain,signDeal,lockedCost,spot,nightIndex,
     districts,move,transfer,fresh,shops,workers,shifts,schedule,onShift,efficiency,rating,wordOfMouth,reviewLimit,guests,mix,chance,climate,periods,period,skies,hour,ingredients,capacity,marketPeriod,reserved,available,wholesale,buy,emergency,fit,fitCost,appeal,openCount,purchase,price,adjust,cost,upgrade,duration,interval,forecast,automatic,timing,perfectTime,tap,tick,boost,credit,hire,hireCost,goals,claim,save,load,offline,branch,branchTarget,stories,eventCost,choose,has,menu,toggleBundle,nightLength,lossRates,spoilage,coldCost,refrigerate,hygiene,hygieneLabel,hygieneFlow,hygieneCost,inspect,remediate}
@@ -1731,7 +1844,10 @@ function backdrop(){
     move(portrait?718:950,portrait?289:368,portrait?.78:1);gateArt(game.lane.civic.stage,Market.lit(game));back()
   }
   const rival=Market.rival(game);
-  if(rival>=0)littleShop(portrait?797:1066,403,portrait?.46:.72,'#457593',Market.rivals[rival]);
+  if(rival>=0){
+    const opponent=game.lane.contest.vendors[rival];
+    if(opponent.capital)littleShop(portrait?797:1066,403,(portrait?.46:.72)+.035*(opponent.booths-1),rivalColors[Market.rivalStyle(rival,opponent.owner)],Market.vendorName(rival,opponent.owner))
+  }
   if(Market.festival(game).live){
     const random=randomStream(37);
     for(let idx=0;idx<38;idx++){
@@ -2352,7 +2468,8 @@ function bubble(amount,progress){
 const scenery=document.createElement('canvas');
 let cachedKey='';
 function backgroundLayer(){
-  const shop=game.shops[active],key=[active,game.district,Market.rival(game),Market.festival(game).live,Math.round(night*32),shop.sign,game.lane.calendar.theme,game.lane.civic.stage,Market.lit(game)].join(':');
+  const vendor=game.lane.contest.vendors[Market.rival(game)];
+  const shop=game.shops[active],key=[active,game.district,Market.rival(game),vendor?.owner,vendor?.booths,!!vendor?.capital,Market.festival(game).live,Math.round(night*32),shop.sign,game.lane.calendar.theme,game.lane.civic.stage,Market.lit(game)].join(':');
   if(cachedKey!==key){
     scenery.width=canvas.width;scenery.height=canvas.height;
     brush=scenery.getContext('2d');brush.setTransform(pen.getTransform());brush.lineJoin=brush.lineCap='round';
@@ -2543,10 +2660,84 @@ function fairStatus(){
     <div class="ribbon" aria-hidden="true">${lights}</div><p>${live?'全街客流 +14%':'连办七夜 · 每晚 20:00–22:00'} · ${game.featured<0?'未选限定菜':Market.specials[game.featured]}</p>
     <small>今夜售出 ${sold} 份${sold>=Market.festivalGoal?' · 已领 200 金':' / 8 份'}　累计 ${game.stamps} 枚灯印</small>`
 }
+titles.duel=['街口争客','shop'];
+const rivalColors=['#477bb1','#ae537d','#218882'];
+const tactics=['观望','价格战','招牌试吃'];
 function rivalLine(){
-  const index=Market.rival(game);
-  if(index<0)return '开齐五摊后，每夜有一家对手出摊。';
-  return `今晚「${Market.rivals[index]}」与${Market.shops[index][0]}争客，分走 ${percent(1-Market.competition(game,index))} 客流。花架和灯牌每级挽回 2 个百分点。`
+  const offer=Market.challenge(game);
+  if(!offer)return '本街开齐五摊后，每夜有一家对手出摊。';
+  const {index,opponent,current}=offer,name=Market.vendorName(index,opponent.owner);
+  return opponent.capital?`${name} · ${Market.moves[opponent.move]}，分走${Market.shops[index][0]} ${current.loss}% 客流。`:`${name}倒闭 · 暂无分流，空档结束后由新主接手。`
+}
+function duelLink(){
+  return button('街口争客 · '+(Market.rival(game)<0?'五摊解锁':'查看对手与反击'),'duel',0,false,'soft duelLink')
+}
+function vendorArt(style,opponent){
+  const shade=rivalColors[style];
+  return `<svg viewBox="0 0 166 132" aria-hidden="true">
+    <circle fill="#ffe9a0" cx="119" cy="29" r="22"/><path d="M5 9L44 19L95 21L166 7" fill="none" stroke="#392340" stroke-width="2"/>
+    <g fill="#ffbe60" stroke="#542139" stroke-width="2"><rect x="21" y="11" width="13" height="19" rx="6"/><rect x="146" y="8" width="13" height="19" rx="6"/></g>
+    <g stroke="#44223a" stroke-width="3" stroke-linejoin="round"><path fill="#963f33" d="M31 51H140V132H31Z"/><path fill="#ffb759" d="M39 59H132V116H39Z"/>
+    ${opponent.capital?`<path fill="${shade}" d="M55 115Q56 89 81 89Q105 88 110 115Z"/><circle cx="81" cy="80" r="19" fill="#ffce91"/><path fill="#322037" d="M61 80Q60 56 82 59Q105 57 102 81L91 70Q79 79 61 80Z"/>
+    <path d="M62 72Q80 65 101 70" stroke="#fc6446" stroke-width="6"/><path d="M74 81v3m14-3v3m-10 4q3 3 7 0" fill="none" stroke-linecap="round"/>
+    <path d="M92 102h41q-5 13-20 13t-21-13" fill="#d74038"/><path d="M111 98q6-6 0-11m10 9q5-6 0-11" fill="none" stroke="#fff5d9" stroke-linecap="round"/>`:'<path d="M38 63H133V117H38Z" fill="#87707a"/><path d="M38 79H133M38 94H133M38 109H133"/>'}
+    <path fill="${shade}" d="M19 55L35 30H132L151 55V60Q141 72 132 60Q123 72 113 60Q103 72 94 60Q85 72 75 60Q66 72 56 60Q47 72 38 60Q28 72 19 60Z"/>
+    <path fill="#ffcf79" d="M38 60L49 31H62L56 60Q47 72 38 60M75 60L76 31H91L94 60Q85 72 75 60M113 60L105 31H119L132 60Q123 72 113 60"/>
+    <rect x="23" y="112" width="123" height="24" rx="4" fill="${shade}"/><rect x="19" y="109" width="131" height="8" rx="3" fill="#ffcf76"/>
+    ${Array.from({length:opponent.capital?opponent.booths:0},(_,item)=>`<circle cx="${84+(item-(opponent.booths-1)/2)*16}" cy="125" r="5" fill="#ffd365"/>`).join('')}</g></svg>`
+}
+function duelPage(){
+  const offer=Market.challenge(game),board=game.lane.contest;
+  if(!offer)return `<section class="duelSky">${vendorArt(0,board.vendors[0])}<small>街口预告</small><h3>五摊齐开</h3><b>今晚谁来争客？</b><span>已开 ${Market.openCount(game)} / 5 摊</span></section>`+button('去开摊','shops')+note('开齐后，每夜轮到一摊与同行打擂。可以降价抢客，也能靠口碑、专属配方与卫生评级守住客人。未开齐不分流。');
+  const {index,opponent,turn}=offer,{owner,capital,tier,booths,dish,move,profit}=opponent;
+  const name=Market.vendorName(index,owner),style=Market.rivalStyle(index,owner);
+  const log=board.history.map(record=>`<div><b>${Market.vendorName(record.index,record.owner)} · ${Market.moves[record.move]}${record.move===7?'退场':record.move===8?'':' · 价指 '+(100+record.tier*12)}</b>
+    <small>${record.move===8?'空档结束 · 新本钱 180 点':`上轮${tactics[record.mode]} · 分走约 ${record.lost} / 挽回约 ${record.saved} 人 · 敌方盈亏 ${record.profit>0?'+':''}${record.profit}`}</small></div>`).join('');
+  return `<section class="duelSky" id="duelHead" data-turn="${turn}" data-district="${game.district}">${vendorArt(style,opponent)}
+    <small>${Market.districts[game.district]} · ${['薄利派','新味派','扩摊派'][style]}</small><h3>${name}</h3>
+    <b>${capital?Market.moves[move]+(move===3?' · '+Market.rivalDishes[index][dish-1]:' · '+booths+' 档'):'倒闭 · 空档招租'}</b>
+    <span>${capital?'价指 '+(100+tier*12)+' · 本钱 '+capital:'空档后新主接手'}</span></section>
+    <section class="entry duelBoard"><div class="spread"><h3>守住${Market.shops[index][0]}</h3><b id="duelClock"></b></div>
+      <div class="spread"><b id="duelKeep"></b><strong id="duelLoss"></strong></div><div class="duelShare"><i></i></div>
+      <p id="duelFactor"></p><div class="duo duelPlay">${button('价格战<span></span>','counter',1)}${button('招牌试吃<span></span>','counter',2)}</div>
+      <small id="duelForecast"></small><p id="duelHint"></p><small id="duelScore"></small></section>
+    <section class="entry duelBoard"><div class="spread"><h3>不降价也能留人</h3><b id="duelTrust"></b></div>
+      <p id="duelRegular"></p><div class="duo">${button('启用专属','prepare',index,false,'soft')}${button('卫生整改','hygiene',index,false,'soft')}${button('调整售价','price',index,false,'soft')}${button('装修招牌','fit',index,false,'soft')}</div>
+      <p>灯牌、花架每级挽回 2 个百分点。4.6 星起再留 3 点，低于 3.6 星多流失 4 点。卫生 B / C / D 多流失 1 / 4 / 7 点。</p></section>
+    <section class="entry duelLog"><h3>街口快报 · 近五轮</h3><p id="duelTotal"></p>${log||'<small>还没打完一轮，等对手第一次结算。</small>'}</section>
+    <section class="entry"><h3>对手账 · ${name}</h3><p>${capital?`上轮盈亏 ${profit} 点 · ${booths} 档${dish?' · 菜单「'+Market.rivalDishes[index][dish-1]+'」':''}`:'本钱耗尽，本轮不分客'}。双方以原价为 100，每档价差 12，影响分流 3 个百分点，价差影响封顶 −9 至 +12。总分流限 0–38%。</p>
+      <p>按分走的潜在客流估算，每人赚价指减 64 点，整轮租金 110 点，每多一档再付 45 点。对手可能跟价、回调，花 35 点推新品（本轮多抢 4 点），或攒到 400 点花 180 扩摊（每档多抢 2 点，最多三档）。</p>
+      <p>每 60 营业秒结算，换夜后各摊暂停至下次轮值。倒闭后空一轮再换新主。分走与挽回是入队前估算，并非成交；挽回只算反击加成。对手本钱不计入你的钱包。</p><p>预估差额按剩余时间、普通单与托管速度算，比不出手多收或少收多少。扣试吃费，不扣进货费，不含排队旧单、套餐和手动小费。</p></section>`+button('回街区','outing',0,false,'soft')
+}
+function updateDuel(){
+  const head=find('#duelHead');if(!head)return;
+  const {turn,left,index,current,opponent,ready,tier,fee,clean,cut,taste}=Market.challenge(game);
+  if(+head.dataset.turn!==turn)return show('duel');
+  const board=game.lane.contest,shop=game.shops[index],guest=game.lane.book[index],stars=Market.rating(shop),grade=Market.hygieneLabel(game.lane.hygiene.score);
+  const showText=(selector,value)=>{const element=find(selector);if(element.textContent!==value)element.textContent=value};
+  showText('#duelClock',`${Math.ceil(left)} 秒后换${(turn+1)*Market.roundTime%Market.nightLength?'轮':'摊'}`);
+  showText('#duelKeep',`我方 ${100-current.loss}% · 价指 ${100+shop.price*12}`);showText('#duelLoss',`分走 ${current.loss}%`);
+  find('.duelShare i').style.width=100-current.loss+'%';
+  showText('#duelFactor',opponent.capital?`对手 ${current.draw} − 装修 ${current.fittings} ${current.trust<0?'+':'−'} 街坊 ${Math.abs(current.trust)} − 反击 ${current.counter}（百分点）`:'对手已退场，客流全部归你，仍需满足购买意愿。');
+  const first=find('[data-do="counter"][data-index="1"]'),second=find('[data-do="counter"][data-index="2"]');
+  first.disabled=!ready;second.disabled=!ready||!clean||game.coins<fee;
+  showText('[data-do="counter"][data-index="1"] span',ready?`改 ${Market.price(game,index,tier)} 金 · 失 ${cut.loss}%`:board.mode===1?'本轮已选':'本轮不可用');
+  showText('[data-do="counter"][data-index="2"] span',ready?!clean?'需卫生 B':`${game.coins<fee?'差 '+(fee-game.coins):'付 '+fee} 金 · 失 ${taste.loss}%`:board.mode===2?'本轮已选':'本轮不可用');
+  find('#duelForecast').hidden=!ready;
+  if(ready){
+    const base=Market.forecast(game,index).income;
+    const delta=(price,loss,cost)=>{
+      const change=Math.round((Market.forecast(game,index,price,1-loss/100).income-base)*left/60-cost);
+      return (change>0?'+':'')+change+' 金'
+    };
+    showText('#duelForecast',`本轮托管预估差额 · 降价 ${delta(tier,cut.loss,0)}${clean?' / 试吃 '+delta(shop.price,taste.loss,fee):''}`)
+  }
+  showText('#duelHint',!opponent.capital?'空档期可先整改或改价。':board.mode===1?'标价跨轮保留，可手动调回。低于原价本轮多留 6 点，对手可能跟价。':board.mode===2?'本轮试吃中，标价不变。口碑、专属与卫生越好越有效，对手可能上新。':'每轮限选一次，旧单不变。价格战改价且跨轮保留；试吃不改价。预估扣试吃费，不扣进货费。');
+  showText('#duelScore',`本轮约分走 ${board.lost.toFixed(1)} 人 · 反击挽回 ${board.saved.toFixed(1)} 人`);
+  showText('#duelTotal',`本街累计约分走 ${Math.round(board.totalLost)} 人 · 反击挽回 ${Math.round(board.totalSaved)} 人`);
+  showText('#duelTrust',`${stars.toFixed(2)} 星 · 卫生 ${grade}`);
+  showText('#duelRegular',`${Market.patrons[index][0]} · ${guest.met===2?guest.prepared?'专属留客 '+(2+Math.floor(guest.buzz/2))+' 点':'可设专属，替换本街原配方':'再得 '+(2-guest.met)+' 次好评可设专属'}。试吃留 6 点，4.2 星再加 3，专属加 4，卫生 A 加 2。`);
+  const prepare=find('[data-do="prepare"]');prepare.disabled=guest.met!==2;showText('[data-do="prepare"]',guest.prepared?'取消专属':'启用专属')
 }
 function relayCard(){
   const {route,source,destination,step}=Market.relay(game);
@@ -2666,6 +2857,7 @@ function outingPage(){
     <g transform="translate(${dock?302:138} 58)"><path d="M0 0Q-32-38 0-38T0 0" fill="#ff6240"/><circle cy="-23" r="6" fill="#ffefb7"/></g></g></svg><div class="duo">${places}</div>
     ${game.branch?'<div class="duo banks" aria-label="分街销量与营业额、烤串车库存、伙计数和烤串车口碑"><span data-bank="0"></span><span data-bank="1"></span></div>':''}</section>
     ${button(civicLabel(),'civic',0,false,'soft civicLink')}
+    ${duelLink()}
     ${game.branch?button('两街同时营业 · 查看分账','ledger',0,false,'soft'):''}
     ${seasonLink()}
     ${game.branch?'<section class="entry relayPass" id="relayPass"></section>':''}
@@ -3156,6 +3348,7 @@ function ledgerPage(){
 }
 function livePanel(){
   updateDebt();
+  if(panel==='duel')updateDuel();
   if(panel==='warehouse')updateWarehouse();
   if(panel==='civic')updateCivic();
   const civicLink=find('.civicLink');
@@ -3287,7 +3480,10 @@ function show(name,index=active){
   const [title,art]=titles[name];find('#heading').textContent=title;find('#emblem').innerHTML=icon(art);
   const pages={civic:civicPage,calendar:calendarPage,study:studyPage,supply:supplyPage,outing:outingPage,fair:fairPage,recipes:recipePage,fit:fitPage,traffic:trafficPage,hygiene:hygienePage,stock:stockPage,shops:shopPage,price:pricePage,crew:crewPage,goals:goalsPage,ledger:ledgerPage,settings:settingsPage,offline:offlinePage,branch:branchPage,event:eventPage,gift:giftPage};
   pages.warehouse=warehousePage;
+  pages.duel=duelPage;
   find('#inside').innerHTML=pages[name]?.()||'';
+  if(name==='duel')updateDuel();
+  if(['price','traffic','hygiene','fit'].includes(name)&&Market.rival(game)>=0)find('#inside .entry').insertAdjacentHTML('afterend',duelLink());
   updateDebt();
   if(name==='warehouse')updateWarehouse();
   if(name==='hygiene')find('#inside').insertAdjacentHTML('beforeend',button(civicLabel(),'civic',0,false,'soft civicLink'));
@@ -3335,7 +3531,12 @@ function act(action,index){
     const entry=document.querySelectorAll('#inside > .entry')[position];
     if(entry){entry.classList.add('guided');entry.scrollIntoView({block:'nearest'})}return
   }
-  if(['goals','ledger','branch','outing','fair','calendar','civic'].includes(action))return show(action);
+  if(['goals','ledger','branch','outing','fair','calendar','civic','duel'].includes(action))return show(action);
+  if(panel==='duel'&&action==='counter'){
+    const head=find('#duelHead');
+    if(!head||!Market.respond(game,index,+head.dataset.turn,+head.dataset.district))return toast('条件已变，请重新查看本轮');
+    toast(index===1?'价格战开始 · 标价已更新':'招牌试吃 · 本轮生效');refresh();return show('duel')
+  }
   if(panel==='civic'&&action==='reserveCash'){
     const control=find('[data-do="reserveCash"]'),guarded=control.getAttribute('aria-pressed')==='false';
     control.setAttribute('aria-pressed',guarded);control.textContent=guarded?'保留开摊金 · 已开':'保留开摊金 · 本次关闭';
