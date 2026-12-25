@@ -5,9 +5,10 @@
 <title>巷口夜市 · 灯火小巷</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-:root{--ink:#492336;--cream:#fff1cf;--gold:#ffcb56;--shadow:#773e39;--pad:max(16px,env(safe-area-inset-bottom));font:700 16px/1.35 'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;color:var(--ink)}
+:root{--ink:#492336;--cream:#fff1cf;--gold:#ffcb56;--shadow:#773e39;--pad:max(16px,env(safe-area-inset-bottom));--safe-top:max(13px,env(safe-area-inset-top));--safe-right:max(13px,env(safe-area-inset-right));--safe-bottom:max(12px,env(safe-area-inset-bottom));--safe-left:max(13px,env(safe-area-inset-left));font:700 16px/1.35 'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;color:var(--ink)}
 body{margin:0;overflow:hidden;background:#30203e;touch-action:manipulation}
 #market,#street{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#street{touch-action:pan-y}
 canvas{display:block}
 button{cursor:pointer;position:relative;font:inherit;color:inherit;border:none;background:none;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;transition:transform .1s,filter .15s}
 button:active:not(:disabled){transform:translateY(3px) scale(.97);filter:brightness(1.08)}
@@ -63,9 +64,12 @@ nav button+button:before{content:'';position:absolute;left:0;width:2px;height:42
 #gift .icon{font-size:56px;filter:drop-shadow(0 3px #4d2336)}
 #toast,#effects{position:absolute;top:15%;left:50%;transform:translateX(-50%);background:#422036ee;color:#fff1c2;padding:11px 19px;border:2px solid #ffbd6c;box-shadow:0 3px #4b2433;border-radius:25px;width:max-content;max-width:90vw;text-align:center;pointer-events:none;z-index:10}
 #effects{top:auto;bottom:157px;font-size:14px;padding:6px 13px;z-index:1}
+#gestureHint{position:absolute;left:50%;bottom:calc(184px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1;pointer-events:none;color:#ffe7a4;background:#382039b8;border:1px solid #ffbd6c99;border-radius:16px;padding:4px 10px;font-size:12px;white-space:nowrap;text-shadow:0 1px #4b2433}
 #stall.guideTarget,#mission.guideTarget,nav .guideTarget{box-shadow:0 0 0 3px #ffe47b,0 0 14px #ff9b3d;animation:guidePulse 1.2s ease-in-out infinite;border-radius:14px}
 @keyframes guidePulse{50%{filter:brightness(1.14)}}
 @media(max-width:699px){#mission{left:12px;top:122px;font-size:13px;padding:6px 8px 9px 6px;gap:6px;border-width:2px}#mission>.icon{font-size:32px}#mission small{font-size:12px;gap:5px}.track{width:47px}#gift{right:19px;top:123px;font-size:14px}#gift .icon{font-size:44px}#effects{bottom:194px}}
+@media(max-width:699px) and (orientation:portrait){#gestureHint{display:block}}
+@media(min-width:700px), (max-height:680px) and (orientation:portrait){#gestureHint{display:none}}
 [hidden]{display:none!important}
 #veil{position:absolute;inset:0;z-index:4;background:#28162e94;display:grid;place-items:center;padding:14px}
 #panel{width:min(100%,490px);max-height:min(86dvh,690px);min-width:0;display:flex;flex-direction:column;padding:0 15px 16px;overflow:hidden;animation:arrive .18s ease-out}
@@ -134,13 +138,14 @@ nav button+button:before{content:'';position:absolute;left:0;width:2px;height:42
 @media(max-height:680px) and (orientation:portrait){#effects{top:121px;left:auto;right:65px;transform:none;font-size:11px;padding:4px 6px;max-width:28vw}#effects.guide{top:auto;bottom:160px;left:12px;right:auto;max-width:90vw;font-size:12px}}
 #toast{top:max(8px,env(safe-area-inset-top));font-size:14px}
 @media(max-width:699px){
+  header{left:var(--safe-left);right:var(--safe-right);top:var(--safe-top)}
   #auto,#clock{top:52px}#clock{height:44px}#auto{border-radius:22px}
-  #mission,#gift{top:calc(max(13px,env(safe-area-inset-top)) + 108px)}
+  #mission{left:var(--safe-left);top:calc(var(--safe-top) + 108px)}#gift{right:var(--safe-right);top:calc(var(--safe-top) + 108px)}
   #wallet b{font-size:17px}.brand{font-size:clamp(21px,6.6vw,32px)}
   #panelTop{gap:5px}#panelTop #emblem .icon{font-size:27px}
-  #veil{padding:10px}#panel{max-height:calc(100dvh - 44px)}
+  #veil{padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));}#panel{max-height:calc(100dvh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
   #panelTop .cash{font-size:13px}#panelTop .cash .icon{font-size:17px}
-  #toast{font-size:13px;padding:8px 12px}
+  #toast{top:var(--safe-top);font-size:13px;padding:8px 12px}
   .details strong{font-size:clamp(15px,4.2vw,17px)}
 }
 @media(max-width:374px){
@@ -643,9 +648,9 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
 @media(max-width:699px){
   #auto,#clock,#sound,header .round,#wallet{min-height:48px}header .round{min-width:48px}
   #sound,.large #sound{right:106px}#auto,.large #auto{width:101px;gap:3px;padding:0 3px}
-  #outing,#gift{min-width:48px}#gift{right:13px}#outing{right:70px}
+  #outing,#gift{min-width:48px}#gift{right:var(--safe-right)}#outing{right:calc(var(--safe-right) + 57px);top:calc(var(--safe-top) + 108px)}
   #mission{max-width:calc(100% - 137px)}#mission #target{white-space:normal}
-  nav{gap:5px}nav button{flex:1;width:auto;min-width:0}
+  nav{gap:5px}nav button{flex:1;width:auto;min-width:0;min-height:52px;touch-action:manipulation}
   .large #mission .track{display:none}.large #mission small{justify-content:flex-start}
 }
 @media(max-width:359px){
@@ -655,6 +660,7 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
 @media(max-height:680px) and (orientation:portrait){
   .large #stall .details{line-height:1.13}
   :is(.large,.contrast) #effects:is(.guide,.raceTicker),:is(.large,.contrast) #effects{left:50%;right:auto;bottom:auto;top:calc(max(13px,env(safe-area-inset-top)) + 175px);transform:translateX(-50%);max-width:94vw;padding:3px 6px;font-size:14px}
+  #gestureHint{bottom:calc(147px + env(safe-area-inset-bottom));font-size:11px}
 }
 @media(min-width:700px) and (max-width:950px){
   header{left:12px;right:12px}.row{gap:6px}.brand{font-size:23px;letter-spacing:0;margin-right:0}.brand .icon{font-size:34px}
@@ -747,7 +753,7 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
   <symbol id="i-map" viewBox="0 0 64 64"><g stroke="#502237" stroke-width="3.5"><path d="M3 21 20 14 41 21 58 13 62 48 43 57 22 50 5 57Z" fill="#ffe69c"/><path d="M21 16 23 49M41 22 43 55" stroke="#dd8738"/><path d="M6 45Q15 32 25 37T58 31" fill="none" stroke="#26a5a2" stroke-width="7"/><path d="M32 38Q7 16 24 6Q42-3 46 15Q47 24 32 38Z" fill="url(#red)"/><circle cx="32" cy="17" r="6" fill="#fff7c7"/></g></symbol>
 </defs></svg>
 <main id="market">
-  <canvas id="street" aria-label="灯火下的巷口夜市"></canvas>
+  <canvas id="street" aria-label="灯火下的巷口夜市，可左右滑动切换摊位，长按查看当前摊位"></canvas>
   <header>
     <div class="row"><div class="brand"><svg class="icon"><use href="#i-lamp"/></svg>巷口夜市</div><button id="clock" class="capsule" data-open="traffic" aria-label="节气、天气与客流预报"><svg class="icon"><use href="#i-moon"/></svg><span>立春 · 晴</span><b>18:00</b></button></div>
     <div class="row"><button id="wallet" class="capsule" data-open="gift" aria-label="金币与福利" aria-describedby="walletAmount"><svg class="icon"><use href="#i-coin"/></svg><b id="walletAmount">120</b><span class="plus">+</span></button>
@@ -758,12 +764,12 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
   <button class="paper" id="mission" data-open="goals"><svg class="icon"><use href="#i-list"/></svg><span><span id="target"></span><small><span class="track"><i></i></span><span id="done"></span><b><svg class="icon"><use href="#i-coin"/></svg><span id="bonus"></span></b></small></span></button>
   <button id="outing" data-open="outing" aria-label="街区地图、导览、地标与灯会"><svg class="icon"><use href="#i-map"/></svg><span>街区</span></button>
   <button id="gift" class="dot" data-open="gift"><svg class="icon"><use href="#i-gift"/></svg>福利</button>
-  <div id="toast" role="status" hidden></div><div id="effects" hidden></div>
-  <section class="paper" id="dock">
+  <div id="toast" role="status" hidden></div><div id="effects" hidden></div><div id="gestureHint" role="status">左右滑动切摊 · 长按街景查看</div>
+  <section class="paper" id="dock" aria-label="单手操作区：当前摊位、出餐和底部导航">
     <span id="orderRead"></span>
     <button id="stall" data-open="price" aria-label="调整当前摊位售价"><span class="tile"><svg class="icon"><use href="#i-stick"/></svg></span><span class="details"><strong><span id="stallName">烤串车</span><span class="level">Lv.1</span></strong><span><svg class="icon"><use href="#i-coin"/></svg> <span id="rate">12 / 份</span><em id="chance">购买率 90%</em></span></span></button>
     <button class="primary" id="serve"><span><svg class="icon"><use href="#i-hand"/></svg><span id="serveText">点击出餐</span></span><div class="meter" aria-hidden="true"><div class="sweet"></div><div id="pin"></div></div><b id="beat"></b></button>
-    <nav><button data-open="shops"><svg class="icon"><use href="#i-shop"/></svg>摊位</button><button data-open="stock"><svg class="icon"><use href="#i-basket"/></svg>进货</button><button data-open="crew"><svg class="icon"><use href="#i-team"/></svg>伙计</button><button data-open="ledger"><svg class="icon"><use href="#i-book"/></svg>账本</button></nav>
+  <nav aria-label="底部导航"><button data-open="shops" aria-label="摊位管理"><svg class="icon"><use href="#i-shop"/></svg>摊位</button><button data-open="stock" aria-label="进货仓库"><svg class="icon"><use href="#i-basket"/></svg>进货</button><button data-open="crew" aria-label="伙计排班"><svg class="icon"><use href="#i-team"/></svg>伙计</button><button data-open="ledger" aria-label="经营账本"><svg class="icon"><use href="#i-book"/></svg>账本</button></nav>
   </section>
   <div id="veil" hidden><section id="panel" class="paper" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1">
     <div id="panelTop"><span id="emblem"></span><h2 id="heading"></h2><span id="balance" class="cash"></span><button data-do="close" class="round" aria-label="关闭">×</button></div>
@@ -5470,6 +5476,15 @@ function selectShop(index){
   game.shops[index].tickets.forEach((order,position)=>people.push(takePerson(queueX(position),guestLook(order))));
   menuTile();refresh()
 }
+function switchShopByGesture(direction){
+  const open=game.shops.map((shop,index)=>shop.level?index:-1).filter(index=>index>=0);
+  if(open.length<2)return toast('先开两处摊位，才能左右切摊');
+  const position=open.indexOf(active),next=open[(position+direction+open.length)%open.length];
+  if(next===active)return;
+  game.switched=true;selectShop(next);persist();
+  find('#gestureHint').textContent=`已切到${Market.shops[next][0]} · 左右滑动继续`;
+  toast(`${Market.shops[next][0]} · 可继续左右滑动切摊`)
+}
 function sale(order){
   if(!order)return;
   if(order.art)craftReceipts.set(game.streetStates[order.district].shops[order.index],order);
@@ -9407,6 +9422,7 @@ function toast(label){
 }
 const needsStock=shop=>!shop.queue.length&&!Market.available(shop);
 function cook(){
+  if(gestureHandled){gestureHandled=false;return}
   if(panel)return;
   if(Market.storm(game).closed)return show('storm');
   if(needsStock(game.shops[active]))return show('stock');
@@ -9414,6 +9430,44 @@ function cook(){
   if(!reduced)find('#serve').animate([{transform:'translateY(3px) scale(.965)'},{transform:'none'}],{duration:140})
 }
 find('#serve').onclick=cook;canvas.onclick=cook;
+let gestureStart=null,gestureTimer=0,gestureHandled=false,gestureReleaseTimer=0;
+function markGesture(){
+  gestureHandled=true;clearTimeout(gestureReleaseTimer);
+  gestureReleaseTimer=setTimeout(()=>{gestureHandled=false},600)
+}
+function beginStreetGesture(event){
+  if(panel||event.pointerType==='mouse'||event.isPrimary===false)return;
+  gestureHandled=false;
+  gestureStart={x:event.clientX,y:event.clientY,time:performance.now(),pointerId:event.pointerId};
+  clearTimeout(gestureTimer);
+  gestureTimer=setTimeout(()=>{
+    if(!gestureStart||gestureHandled||panel)return;
+    markGesture();show('price',active);toast('长按查看当前摊位');
+  },540);
+  try{canvas.setPointerCapture(event.pointerId)}catch{}
+}
+function moveStreetGesture(event){
+  if(!gestureStart||event.pointerId!==gestureStart.pointerId)return;
+  const moved=Math.hypot(event.clientX-gestureStart.x,event.clientY-gestureStart.y);
+  if(moved>14)clearTimeout(gestureTimer)
+}
+function endStreetGesture(event){
+  if(!gestureStart||event.pointerId!==gestureStart.pointerId)return;
+  clearTimeout(gestureTimer);
+  const start=gestureStart;gestureStart=null;
+  const deltaX=event.clientX-start.x,deltaY=event.clientY-start.y;
+  if(Math.abs(deltaX)>54&&Math.abs(deltaX)>Math.abs(deltaY)*1.25){
+    markGesture();event.preventDefault();switchShopByGesture(deltaX<0?1:-1);return
+  }
+  if(gestureHandled){
+    event.preventDefault();
+    if(panel){gestureHandled=false;clearTimeout(gestureReleaseTimer)}
+  }
+}
+canvas.addEventListener('pointerdown',beginStreetGesture);
+canvas.addEventListener('pointermove',moveStreetGesture);
+canvas.addEventListener('pointerup',endStreetGesture);
+canvas.addEventListener('pointercancel',endStreetGesture);
 find('#auto').onclick=()=>{game.auto=!game.auto;refresh();toast(game.auto?'本街自动出餐':game.branch?'本街手动出餐 · 对岸仍托管':'托管暂停 · 点击出餐赚小费')};
 function frame(elapsed=0){
   const weatherTime=reduced?0:seconds,sky=Market.climate(game,active).sky,wet=rainLight(sky);
