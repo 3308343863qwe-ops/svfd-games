@@ -176,7 +176,7 @@
     .commands button, #closeCommand { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 40px; min-height: 40px; border: 1px solid #41576b; background: #101f30e6; color: #d2e1ee; border-radius: 8px; cursor: pointer; font-size: 12px; padding: 0 10px; }
     .commands button:hover, .commands button:focus-visible, .commands #speedBtn.fast { border-color: var(--cyan); color: var(--cyan); }
     .commands b { font: 700 15px var(--mono); }
-    .map-name, #rosterBtn, .pile-totals { display: none; }
+    #rosterBtn, .pile-totals { display: none; }
     .night-track { display: flex; align-items: center; gap: 12px; margin: 0 20px 0 auto; }
     .night-track span { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #879cac; }
     .night-track span + span::before { content: ''; width: clamp(12px, 2vw, 32px); height: 1px; margin-right: 5px; background: #365060; }
@@ -301,6 +301,12 @@
     .board-wrap::before { position: absolute; inset: 7px; border: 1px solid rgba(87, 213, 238, 0.07); border-radius: 8px; pointer-events: none; content: ""; }
     .board-meta { display: flex; justify-content: space-between; align-items: center; margin: 0 2px 10px; color: var(--muted); font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }
     .board-meta b { color: var(--amber); font-weight: 600; }
+    @media (max-width: 1280px) {
+      .board-meta:has(#beaconInfo:not([hidden])) .grid-size { display: none; }
+    }
+    #stageBtn { display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 5px; border: 1px solid #428095; color: #abedff; background: #143343; font: 700 12px/1.5 var(--sans); cursor: pointer; white-space: nowrap; }
+    #stageBtn::after { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-1px) rotate(45deg); }
+    #stageBtn:hover, #stageBtn:focus-visible { color: white; border-color: var(--cyan); }
     .board { position: relative; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(7, minmax(58px, 1fr)); gap: 4px; min-height: 436px; }
     .unit-canvas { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .cell { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; min-width: 0; border: 1px solid rgba(106, 145, 158, 0.12); border-radius: 5px; background: #16262d; cursor: crosshair; transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease; }
@@ -320,6 +326,9 @@
     .cell.road .terrain-mark { display: none; }
     .cell.wall { background: linear-gradient(155deg, #394853, #172531); }
     .cell.water { background: radial-gradient(ellipse at 60% 40%, #1b5664, #103843); }
+    .cell.rapid, .cell.bridge { background: linear-gradient(120deg, #125470, #153955 40%, #18617b 75%, #123853); }
+    .cell.rapid::after, .cell.bridge::after { background: none; }
+    .cell.rapid .tile-art, .cell.bridge .tile-art { width: 102%; height: 102%; }
     .cell.shadow { background: linear-gradient(130deg,#181834,#29204a); }
     .cell.ruin { background: linear-gradient(145deg, #373535, #202631); }
     .tile-art { position: absolute; width: 100%; height: 100%; pointer-events: none; }
@@ -378,7 +387,7 @@
     .wall-status .critical, #beaconInfo.urgent { color: #ff9685; }
     #beaconInfo { padding: 0 6px; border: 1px solid #a780475e; border-radius: 5px; background: #362a21; font: 700 11px/1.5 var(--sans); color: #ffda88; cursor: help; white-space: nowrap; }
     #beaconInfo.held { color: #89f6bd; border-color: #437167; background: #153332; }
-    .board-meta:has(#beaconInfo:not([hidden])) .map-name { display: none; }
+    .cell.bridge.has-actor .tile-art, .cell.bridge.beacon .tile-art { opacity: .52; }
     .board .beacon { --signal: #ffd479; outline: 2px solid var(--signal); outline-offset: -3px; background: radial-gradient(ellipse, #755024, #302827); }
     .board .beacon.guarded { --signal: #8affbf; background: #11453f; }
     .board .beacon.incoming { --signal: #ff8a72; background: #5e2732; }
@@ -597,6 +606,13 @@
     #commandDialog > div:not(.dialog-hero) { padding: 22px; display: grid; gap: 12px; text-align: center; }
     #commandDialog p { margin: 0 0 4px; color: #c2d5e1; font-size: 13px; line-height: 1.8; }
     #commandDialog .save-status { font-size: 12px; color: #97b4c4; margin: 4px 0 0; }
+    .stage-option { display: grid; position: relative; gap: 6px; text-align: left; padding: 16px; overflow: hidden; border-radius: 9px; border: 1px solid #435970; background: #101f32; color: #edfaff; text-decoration: none; isolation: isolate; }
+    .stage-option svg { position: absolute; width: 100%; height: 100%; z-index: -1; mask-image: linear-gradient(105deg, transparent, #0003 50%, #000a); }
+    .stage-option small { color: #c4dde9; font-size: 12px; text-shadow: 0 1px 3px #081529; }
+    .stage-option[aria-current] { color: #ffe0a0; border-color: #cf9950; }
+    .stage-option[aria-current] b::after { content: ' · 当前'; font-size: 12px; }
+    .stage-option:hover, .stage-option:focus-visible { border-color: var(--cyan); }
+    #otherStage { color: #a0e8fa; font-size: 13px; padding: 10px; text-underline-offset: 4px; }
     #commandDialog :is(#pausePanel,#restartPanel,#supplyPanel) button, #commandDialog .deploy-btn { cursor: pointer; min-height: 46px; border: 1px solid #546b7c; background: #182a3e; color: #d2e6ef; border-radius: 8px; font-size: 14px; font-weight: 700; letter-spacing: .06em; }
     #commandDialog #pausePanel .primary, #commandDialog #supplyPanel .primary, #commandDialog #rosterSlot .deploy-btn { background: var(--cyan); color: #071620; }
     #commandDialog #restartPanel .danger { border-color: #c16b59; background: #44272a; color: #ffac9c; }
@@ -793,7 +809,9 @@
       .board-wrap { display: flex; flex: 1 0 auto; flex-direction: column; padding: 0 5px 5px; background: linear-gradient(150deg, #112030, #0a131f); }
       .board-wrap::before { display: none; }
       .board-meta { flex: none; height: 34px; margin: 0 5px; font: 11px var(--mono); letter-spacing: 0; }
-      .map-name { display: inline; font: 700 14px var(--sans); color: #e4f1fc; letter-spacing: .06em; }
+      #stageBtn { padding: 0 5px; height: calc(100% - 2px); font-size: 11px; gap: 4px; }
+      .board-meta:has(#beaconInfo:not([hidden])) .map-name { display: none; }
+      .board-meta:has(#beaconInfo:not([hidden])) #stageBtn::before { content: '关卡'; }
       .wall-status { gap: 4px; font-size: 11px; }
       .board { flex: 1 0 208px; min-height: 0; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 2px; }
       .cell { border-radius: 4px; }
@@ -856,7 +874,6 @@
       .resource-strip { gap: 6px; margin-right: 6px; }
       .resource b { font-size: 12px; }
       .board-meta { font-size: 10px; }
-      .map-name { font-size: 12px; }
       .guide > div { font-size: 11px; }
       .card-desc { font-size: 10px; }
       .deck-btn { min-width: 40px; }
@@ -898,7 +915,7 @@
     @media (min-width: 560px) and (max-height: 540px) {
       .app { display: grid; grid-template-columns: 1fr clamp(280px, 40%, 380px); grid-template-rows: auto 1fr auto auto; width: min(100% - 12px, 1120px); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
       .topbar { grid-column: 1 / -1; grid-template-columns: 1fr auto auto auto; grid-template-rows: 44px; gap: 10px; min-height: 0; }
-      .topbar .harbor { left: 22%; }
+      .topbar .harbor { height: 100%; left: 22%; }
       .brand h1 { font-size: 17px; }
       .brand p, .insignia, .pile-totals { display: none; }
       .commands, .phase, .resource-strip { grid-area: auto; }
@@ -906,7 +923,7 @@
       .resource-strip { margin: 0; gap: 6px; }
       .board-wrap { grid-area: 2 / 1 / -1; }
       .board-meta { font-size: 10px; margin-inline: 2px; }
-      .map-name { font-size: 12px; }
+      .wall-status svg { display: none; }
       .board { flex-basis: 180px; }
       .guide { grid-area: 2 / 2; padding-left: 6px; }
       .guide button { padding-inline: 5px; }
@@ -984,7 +1001,7 @@
         <div class="battle-head">
           <div class="battle-title">
             <div class="eyebrow" id="nightText">tactical overlay / night 03</div>
-            <h2>旧港外环 · 堤岸防线</h2>
+            <h2 id="stageTitle">旧港外环 · 堤岸防线</h2>
             <p id="battleNote">清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。</p>
           </div>
           <div class="head-actions">
@@ -997,7 +1014,7 @@
 
         <div class="board-wrap">
           <div class="board-meta">
-            <span class="map-name">旧港外环</span>
+            <button id="stageBtn" aria-haspopup="dialog" aria-label="选择关卡" title="选择关卡 · 进度独立保存"><span class="map-name" id="stageName">01 · 旧港外环</span></button>
             <button id="beaconInfo" hidden></button>
             <span><span class="grid-size">GRID 10 × 7 · </span><b id="waveText"></b></span>
             <span class="wall-status"><svg class="symbol" aria-hidden="true"><use href="#castle"/></svg><span id="wallStatus"></span></span>
@@ -1156,8 +1173,20 @@
       <p id="pauseSummary"></p>
       <button class="primary" id="resumeBtn">继续战斗</button>
       <button id="saveBtn">保存进度</button>
+      <button id="changeStage">选择关卡</button>
       <button id="restartBtn">重新开始</button>
       <p class="save-status" id="saveStatus" role="status"></p>
+    </div>
+    <div id="stagePanel" hidden>
+      <a class="stage-option" id="harborStage" href="index.html">
+        <svg viewBox="0 0 500 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#harborView"/></svg>
+        <b>01　旧港外环</b><small>堤岸防线 · 夜 03 起</small><small>守住灯塔，拦截北路破城者。</small>
+      </a>
+      <a class="stage-option" id="fjordStage" href="index.html?stage=fjord">
+        <svg viewBox="0 0 500 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#fjordView"/></svg>
+        <b>02　霜潮峡湾</b><small>双桥防线 · 夜 04 起</small><small>急流仅飞行体可进入，桥上普攻 +2。</small>
+      </a>
+      <p id="stageSaveHint">每关独立存档，切换后可回来续战。</p>
     </div>
     <div id="restartPanel" hidden>
       <p>将覆盖本地存档，清空本局的手牌、增援和强化，从第一波重新开始。</p>
@@ -1187,6 +1216,7 @@
         <button class="confirm-reward" id="confirmReward"></button>
       </div>
       <p class="choice-foot" id="choiceFoot"></p>
+      <a id="otherStage" hidden></a>
     </section>
   </div>
 
@@ -1216,6 +1246,24 @@
         <path d="M30 25q8 3 16 0M20 21q-16 9 10 11m19-12q16 4 5 9" opacity=".65"/>
         <path d="M38 15q-5 7 0 7t0-7" fill="#6cd5df" opacity=".8"/>
       </g>
+      <g id="tile-rapid">
+        <path fill="#3095af" opacity=".5" d="M8 0h19c-5 12-15 23-6 32q9 8 4 16h-9C20 30 1 28 8 0M47 0h23c-16 16-1 26-8 48H46C61 25 41 19 47 0"/>
+        <g fill="none" stroke-linecap="round">
+          <path stroke="#77d9e9" stroke-width="1.4" d="M28 0Q14 18 23 30t3 18M57 0q-6 8-3 17m3 13q2 8-3 18M5 19q0 7 4 11m65-20-3 8"/>
+          <path stroke="#bde9ff" d="M14 1l-4 9m22-7-3 6m20 3q-2 8 1 14M24 35l1 5m43-7-1 8M39 31l-2 9"/>
+          <path stroke="#4baacb" d="M37 0c-3 14-12 21-2 29m31-20c-3 8-1 12 0 17M12 24q-2-5 2-10M45 34l-4 14"/>
+        </g>
+        <path fill="#b5edff" d="m31 21 4-5 7 2 4 7-4 4-7-2zm29 8 1-5 5 1 2 5-4 3zM5 39l3-4 6 1-2 6z"/>
+        <path fill="#577b9a" d="m31 21 7-1 4-2 3 6-4 3-6-1zm30 6 5-1 1 4-4 1zM5 39l7-1v3z"/>
+      </g>
+      <g id="tile-bridge">
+        <use href="#tile-rapid"/>
+        <path fill="#251d25" d="M0 8h80v33H0z"/>
+        <path fill="#966144" stroke="#d89c5f" d="M0 10h80v27H0z"/>
+        <path stroke="#4e342d" stroke-width="2" d="M5 10v27m10 0V10m10 0v27m10 0V10m10 0v27m10 0V10m10 0v27m10 0V10"/>
+        <path stroke="#f8cd88" stroke-width="1.5" fill="none" d="M0 6q40 6 80 0M0 39q40 6 80 0M8 14v11m10-5v13m20-20v9m20-5v12m10-7v10"/>
+        <path fill="#624433" stroke="#ffd792" d="M3 4h5v9H3zm69 0h5v9h-5zM3 34h5v9H3zm69 0h5v9h-5z"/>
+      </g>
       <g id="tile-shadow" fill="#9884d2">
         <path opacity=".65" d="M44 11a12 12 0 1 0 9 18A13 13 0 0 1 44 11Z"/>
         <path opacity=".6" d="m51 11 1 4 4 1-4 1-1 4-1-4-4-1 4-1zM15 33h25v1H15zm23 4h21v1H38z"/>
@@ -1231,6 +1279,19 @@
       <radialGradient id="blueDawn" cx="55%" cy="82%" r="59%"><stop stop-color="#63acb9"/><stop offset=".45" stop-color="#2e5d78"/><stop offset="1" stop-color="#0b172b"/></radialGradient>
       <linearGradient id="beam"><stop stop-color="#fce4a1" stop-opacity="0"/><stop offset="1" stop-color="#ffecad" stop-opacity=".94"/></linearGradient>
       <radialGradient id="lamp"><stop stop-color="#fff"/><stop offset=".2" stop-color="#ffeaaa"/><stop offset="1" stop-color="#ffc65b" stop-opacity="0"/></radialGradient>
+      <linearGradient id="polarSky" x2="0" y2="1"><stop stop-color="#101734"/><stop offset=".58" stop-color="#388592"/><stop offset="1" stop-color="#0b2541"/></linearGradient>
+      <g id="fjordView">
+        <path fill="url(#polarSky)" d="M0 0h500v100H0z"/>
+        <path fill="#65ffd9" opacity=".33" d="M10 0q125 66 228 23T460 0H260Q146 42 71 0zm151 35q90-6 153-33l110 17Q335 9 161 35"/>
+        <circle fill="#e3fff3" cx="243" cy="33" r="18"/>
+        <path fill="#386383" d="M0 70 98 18l49 33 41-18 50 30 54-36 18 13 52-33 73 57 65-44v60H0z"/>
+        <path fill="#b3eaf5" d="m58 39 40-21 28 19-29-10-9 9 2-8zm206 7 28-19 18 13-19-5-6 8 1-7zm57-13 41-26 46 36-45-23-14 18 4-14z"/>
+        <path fill="#162e49" d="m0 24 73 7 55 23 30-20 57 34H0zm274 45 59-31 28 11 81-36 58 8v49z"/>
+        <path fill="#67b9cd" d="M144 74h179l-76 3zm76 7h65l-28 2zm-23 8h60l-18 2zm45 6h40l-21 2z"/>
+        <path fill="#0c1a30" d="M0 53h100l86 13 29 34H0zm285 47 22-12 13-37h9V32h14v19h91l66-10v59zM175 64h157v5H175z"/>
+        <path fill="none" stroke="#0c1a30" stroke-width="2" d="M169 43q77 39 166-3M174 41v27m17-16v14m17-9v9m86-11v11m19-16v16"/>
+        <path fill="#ffd687" d="M327 35h17v5h-17zM180 60h4v3h-4zm25 0h4v3h-4zm88 0h4v3h-4zm22 0h4v3h-4zm38-9h6v4h-6z"/>
+      </g>
       <g id="harborView">
         <path fill="url(#blueDawn)" d="M0 0h500v100H0z"/>
         <g fill="#d5f6ff"><circle cx="223" cy="33" r="1"/><circle cx="154" cy="44" r="1.2"/><circle cx="286" cy="13" r="1.1"/><circle cx="327" cy="29" r=".85"/><circle cx="74" cy="25" r="1"/><circle cx="355" cy="9" r="1"/><circle cx="381" cy="41" r="1.2"/><circle cx="188" cy="12" r=".7"/><circle cx="248" cy="19" r=".8"/></g>
@@ -1285,6 +1346,22 @@
         <use href="#shaft" transform="translate(68 53) rotate(-42) scale(.79)"/>
         <use href="#shaft" transform="translate(132 61) rotate(-42) scale(.76)"/>
         <path opacity=".6" d="M89 40l36-36-28 30zm42 4 48-44-35 36zM52 50L90 14 66 39zm107 1 41-38-28 29z"/>
+      </g>
+      <g id="pierce" fill="currentColor">
+        <path d="m35 46 123-11-73-3 83-2-16-11 53 16-49 24 13-15-81 12 52-12z"/>
+        <path fill="#fff2ba" d="m41 44 145-10-20 6-72 3zm119-20 32 10-14 3z"/>
+        <path d="M79 15q-19 24 8 48-37-21-8-48m27 0q-18 22 6 45-34-19-6-45"/>
+      </g>
+      <g id="thunder" fill="currentColor" stroke="#513b79" stroke-linejoin="round">
+        <path d="m82 29 8-12 14-2 10-10 18 3 7 7 15 2 9 11z"/>
+        <path fill="#fff5bb" stroke-width="2" d="M118 18h24l-21 19 17-2-35 36 10-25-15 2z"/>
+        <path fill="#fff4d1" d="m89 33-8 10 8-1-8 12 16-15h-8l7-6zm60 0-5 9 8-1-6 10 14-13-8 1 5-6z"/>
+      </g>
+      <g id="medkit" fill="currentColor">
+        <path d="M84 23h72l4 7-6 34H86l-6-34zM104 25V12h32v13h-6v-7h-20v7z"/>
+        <path fill="#589b87" d="m84 25 72 1-4 15-33 6-31-6zM88 45l31 6 34-6-3 15H90z"/>
+        <circle cx="120" cy="43" r="16"/><path fill="#fff4c1" d="M116 32h8v7h7v8h-7v7h-8v-7h-7v-8h7z"/>
+        <use href="#spark" x="78" y="21"/><use href="#spark" x="161" y="48"/>
       </g>
       <g id="freeze" fill="currentColor" stroke="#c2faff" stroke-width="1.3" stroke-linejoin="round">
         <path d="M119 73L86 59 74 30l24 9 9 11 15-45 12 25-1 14 30-24-7 37z"/>
@@ -1435,9 +1512,17 @@
       const guideBtn = document.querySelector('#guideBtn');
       const saveStatus = document.querySelector('#saveStatus');
       const compact = matchMedia('(max-width: 860px), (max-height: 540px)');
-      const saveKey = 'nightfall-front.run.v1';
+      const fjord = new URLSearchParams(location.search).get('stage') === 'fjord';
+      const saveKey = fjord ? 'nightfall-front.run.v1.fjord' : 'nightfall-front.run.v1';
+      const stageName = fjord ? '霜潮峡湾' : '旧港外环';
+      const bridgeRule = '急流仅飞行体可通行，桥上友军普攻 +2。';
+      const otherStage = document.querySelector('#otherStage');
+      const currentStage = document.querySelector(fjord ? '#fjordStage' : '#harborStage');
+      currentStage.setAttribute('aria-current', 'page');
+      otherStage.href = document.querySelector(fjord ? '#harborStage' : '#fjordStage').href;
+      otherStage.textContent = fjord ? '返回第 01 关 · 旧港外环' : '前往第 02 关 · 霜潮峡湾 →';
       const guideSteps = [
-        '选友军，点蓝格移动或点金框敌军攻击。每次消耗 1 AP。',
+        fjord ? `${bridgeRule}点蓝格移动，点金框攻击。` : '选友军，点蓝格移动或点金框敌军攻击。每次消耗 1 AP。',
         '选牌后点高亮目标施放。再点原牌可免费取消。',
         '选择兵种并部署到绿色地块，增援消耗 2 AP。',
         '结束回合后敌军行动。击退四波即胜，墙破或全队阵亡即败。'
@@ -1452,8 +1537,37 @@
       let maxCp = 1;
       let maxFacilityHp = 5;
       const facilityCell = board.querySelector('.unit.facility').closest('.cell');
+      if (fjord) {
+        const terrainNames = { '.': 'road', '#': 'wall', '~': 'rapid', '=': 'bridge', 'R': 'rift', 'N': 'shadow', 'X': 'ruin' };
+        const terrain = [
+          'RN.X~~..X.',
+          'R...==....',
+          'X#N.~~.#..',
+          'R..N~~..X.',
+          'N.#.~~.#..',
+          '..N.==....',
+          'RN.X~~.X..'
+        ].join('');
+        cells.forEach((cell, index) => {
+          if (cell === facilityCell) return;
+          cell.classList.remove('road', 'wall', 'rift', 'ruin', 'water', 'shadow');
+          cell.classList.add(terrainNames[terrain[index]]);
+          cell.innerHTML = '';
+          if (terrain[index] === '~' || terrain[index] === '=') cell.title = bridgeRule;
+        });
+        document.querySelectorAll('.harbor use, .mission use').forEach(art => art.setAttribute('href', '#fjordView'));
+        document.querySelector('#stageTitle').textContent = `${stageName} · 双桥防线`;
+        document.querySelector('#stageName').textContent = `02 · ${stageName}`;
+        document.querySelector('.mission h2').textContent = '守住双桥';
+      }
       const cardKeys = 'QWERT';
       const cardCatalog = {
+        pierce: { name: '贯阵箭', cost: 2, resource: 'AP', sky: '#d88e4a', ink: '#622f26', power: 7,
+          desc: '横排所有敌军各受 7 点伤害。', prompt: '选择有敌军的横排，可命中潜行目标' },
+        thunder: { name: '引雷术', cost: 1, resource: 'CP', sky: '#8774c8', ink: '#352b65', power: 4,
+          desc: '整列各伤 4 点，飞行体额外 +4。', prompt: '选择有敌军的竖列，飞行体额外受伤 +4' },
+        medkit: { name: '战地包扎', cost: 1, resource: 'AP', sky: '#56b9a4', ink: '#194740', power: 6,
+          desc: '为一名受伤友军恢复 6 点生命。', prompt: '选择一名受伤友军，生命不超过上限' },
         arrows: { name: '箭雨', cost: 2, resource: 'AP', sky: '#c77d4c', ink: '#502b26', power: 6,
           get desc() { return `3×3 格内的敌军各受 ${this.power} 点伤害。`; }, prompt: '选择覆盖敌军的 3×3 区域' },
         freeze: { name: '冰冻', cost: 1, resource: 'CP', sky: '#68b3d0', ink: '#183f60', power: 3,
@@ -1486,6 +1600,7 @@
         stone: { school: 'wall', name: '灯塔基石', desc: '城墙耐久上限永久 +3，立即恢复 3 点耐久。' },
         forge: { school: 'wall', name: '余烬熔炉', desc: '每个玩家回合开始时，自动恢复 1 点城墙耐久。' }
       };
+      if (fjord) relicCatalog.compass = { school: 'wall', name: '潮汐罗盘', desc: '每波首回合额外获得 1 AP，可与补给叠加。' };
       const relics = new Set();
       const ranks = { bow: 0, spell: 0, wall: 0 };
       const acquired = [];
@@ -1498,8 +1613,9 @@
         }
         return pile;
       };
-      const opening = ['arrows', 'freeze', 'rally', 'repair', 'blink'];
-      const reserve = [...opening, 'pulse', 'pulse'];
+      const standard = ['arrows', 'freeze', 'rally', 'repair', 'blink'];
+      const opening = fjord ? ['pierce', 'thunder', 'medkit', 'repair', 'blink'] : standard;
+      const reserve = [...standard, 'pulse', 'pulse'];
       const drawPile = shuffle(reserve.slice());
       drawPile.push(...opening.slice().reverse());
       const hand = [];
@@ -1525,7 +1641,20 @@
         { id: 'heavy-01', type: 'heavy', col: 7, row: 3, hp: 14, maxHp: 14, alive: true },
         { id: 'cavalry-01', type: 'cavalry', col: 9, row: 5, hp: 11, maxHp: 11, alive: true }
       ];
-      const routes = [
+      if (fjord) {
+        const formation = [28, 26, 46, 48, 36, 57];
+        units.forEach((unit, index) => {
+          unit.col = formation[index] % 10;
+          unit.row = Math.floor(formation[index] / 10);
+        });
+      }
+      const routes = fjord ? [
+        [0, 1, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+        [30, 31, 32, 33, 43, 53, 54, 55, 56, 57, 58],
+        [60, 61, 51, 52, 53, 54, 55, 56, 57, 58, 59],
+        [10, 11, 12, 13, 14, 15, 16, 17, 18],
+        [30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+      ].map(route => route.map(index => [index % 10, Math.floor(index / 10)])) : [
         [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2]],
         [[0, 3], [1, 3], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4]],
         [[0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [4, 5], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4]],
@@ -1541,7 +1670,16 @@
           range: 3, wallDamage: 2, blastRadius: 5, blastDamage: 3, melee: 1 },
         boss: { name: '夜潮母巢', glyph: '王', hp: 80, speed: 1, color: [255, 76, 119], behavior: '集火', counter: 'mage' }
       };
-      const waves = [
+      const waves = fjord ? [
+        { name: '渡口伏兵', hint: '贯阵箭横扫南桥，引雷术纵击同列敌军。飞行体能越过急流。',
+          line: [['brute', 0, 3], ['raider', 0, 4], ['flyer', 4, 3], ['parasite', 2, 4], ['shade', 2, 3]] },
+        { name: '双翼奔袭', hint: '双翼从河心突入，优先迎击，再派人驻守南桥。', beacon: 55, interval: 3, impact: 1,
+          line: [['flyer', 4, 5], ['flyer', 4, 4], ['brute', 2, 5], ['raider', 0, 5], ['shade', 2, 3], ['parasite', 0, 4]] },
+        { name: '北桥重围', hint: '破城者架炮。贴身拦截，靠桥上火力压制两名重装体。', beacon: 15, interval: 3, impact: 2,
+          line: [['siege', 3, 7], ['brute', 0, 5], ['brute', 2, 5], ['shade', 1, 3], ['shade', 2, 3], ['flyer', 4, 4]] },
+        { name: '裂冰终潮', hint: '母巢从南桥逼近，北岸还有炮击。守标时别忘了照看伤员。', beacon: 56, interval: 2, impact: 2,
+          line: [['siege', 3, 7], ['boss', 2, 5], ['flyer', 4, 4], ['flyer', 4, 5], ['raider', 0, 5], ['brute', 0, 4], ['shade', 2, 3]] }
+      ] : [
         { name: '侦察波', hint: '敌军集中在中段，试试箭雨与冰冻。',
           line: [['raider', 0, 6], ['flyer', 0, 5], ['shade', 1, 5]] },
         { name: '混合夜潮', hint: '飞行体绕到南翼。弦歌可迎击，哨火可驻守信标。', beacon: 25, interval: 3, impact: 1,
@@ -1552,7 +1690,7 @@
           line: [['siege', 3, 5], ['raider', 0, 6], ['brute', 0, 5], ['flyer', 3, 2], ['shade', 2, 4], ['parasite', 1, 5], ['boss', 1, 4]] }
       ];
       const enemies = [];
-      const firstNight = 3;
+      const firstNight = fjord ? 4 : 3;
       let waveIndex = 0;
       let night = firstNight;
       let endless = false;
@@ -1585,9 +1723,10 @@
       const cannon = { col: 9, row: 0 };
       const getCell = (col, row) => cells[getCellIndex(col, row)];
       const isInside = (col, row) => col >= 0 && col < 10 && row >= 0 && row < 7;
+      const blocksGround = cell => cell.classList.contains('wall') || cell.classList.contains('rapid');
       const isBlocked = (col, row) => {
         const cell = getCell(col, row);
-        return !cell || cell === facilityCell || cell.classList.contains('wall') || cell.classList.contains('rift') || getEnemyAt(col, row);
+        return !cell || cell === facilityCell || blocksGround(cell) || cell.classList.contains('rift') || getEnemyAt(col, row);
       };
       const isOpenForDeploy = (col, row) => !isBlocked(col, row) && !getUnitAt(col, row);
       const isHidden = (enemy) => enemy.type === 'shade' && getCell(enemy.col, enemy.row).classList.contains('shadow') && !illuminated.has(getCellIndex(enemy.col, enemy.row));
@@ -1718,9 +1857,12 @@
         updateResources();
       };
 
+      const areaStrikes = new Set(['arrows', 'frost', 'pierce', 'thunder']);
       const inArea = (type, center, index) => {
         const across = Math.abs(index % 10 - center % 10);
         const down = Math.abs(Math.floor(index / 10) - Math.floor(center / 10));
+        if (type === 'pierce') return down === 0;
+        if (type === 'thunder') return across === 0;
         if (type === 'arrows') return Math.max(across, down) <= 1;
         if (type === 'frost') return across + down <= 1;
         if (type === 'pulse') return across + down <= 2;
@@ -1730,12 +1872,16 @@
       const isCardTarget = (type, index) => {
         const col = index % 10;
         const row = Math.floor(index / 10);
-        if (type === 'arrows' || type === 'frost') return enemiesInArea(type, index).length > 0;
+        if (areaStrikes.has(type)) return enemiesInArea(type, index).length > 0;
         if (type === 'freeze' || type === 'snipe' || type === 'cannon') {
           const enemy = getEnemyAt(col, row);
           return enemy && (type !== 'freeze' || !enemy.frozen) && !isHidden(enemy);
         }
         if (type === 'repair') return cells[index] === facilityCell && facilityHp < maxFacilityHp;
+        if (type === 'medkit') {
+          const ally = getUnitAt(col, row);
+          return ally && ally.hp < ally.maxHp;
+        }
         if (type === 'blink' && blinkUnit) return Math.abs(col - blinkUnit.col) + Math.abs(row - blinkUnit.row) <= 3 && isOpenForDeploy(col, row);
         if (type === 'blink' || type === 'rally') return !!getUnitAt(col, row);
         return type === 'pulse';
@@ -1772,6 +1918,7 @@
         if (selectedCard === index) return cancelSelection();
         if (!canAfford(card)) return showToast(`${card.resource} 不足，${card.name}需要 ${card.cost} ${card.resource}`);
         if (!cells.some((cell, target) => isCardTarget(type, target))) {
+          if (type === 'medkit') return showToast('没有需要包扎的伤员');
           return showToast(type === 'repair' ? '城墙炮台耐久已满' : '当前没有可用目标');
         }
         deployMode = false;
@@ -1785,8 +1932,9 @@
 
       const strikePower = (type, enemy) => {
         if (type === 'cannon') return 4 + facilityHp;
-        return cardCatalog[type].power + (type === 'snipe' && enemy.type === 'flyer' ? 4 : 0);
+        return cardCatalog[type].power + (['snipe', 'thunder'].includes(type) && enemy.type === 'flyer' ? 4 : 0);
       };
+      const healedHp = (ally, card) => Math.min(ally.maxHp, ally.hp + card.power);
       const playCard = (index) => {
         const type = hand[selectedCard];
         const card = cardCatalog[type];
@@ -1795,10 +1943,10 @@
         const col = index % 10;
         const row = Math.floor(index / 10);
         let result;
-        if (type === 'arrows' || type === 'frost') {
+        if (areaStrikes.has(type)) {
           const targets = enemiesInArea(type, index);
           targets.forEach((enemy) => {
-            damageEnemy(enemy, strikePower(type, enemy), type === 'frost' ? [185, 163, 255] : [255, 196, 95]);
+            damageEnemy(enemy, strikePower(type, enemy), card.resource === 'CP' ? [185, 163, 255] : [255, 196, 95]);
             if (type === 'frost' && enemy.alive) enemy.frozen = true;
           });
           result = `命中 ${targets.length} 名敌军 · 击破 ${targets.filter(enemy => !enemy.alive).length}`;
@@ -1815,6 +1963,11 @@
           const ally = getUnitAt(col, row);
           ally.inspired = true;
           result = `${unitCatalog[ally.type].name}本回合普攻伤害 +3`;
+        } else if (type === 'medkit') {
+          const ally = getUnitAt(col, row);
+          const before = ally.hp;
+          ally.hp = healedHp(ally, card);
+          result = `${unitCatalog[ally.type].name}生命 +${ally.hp - before}（${ally.hp}/${ally.maxHp}）`;
         } else if (type === 'repair') {
           const restored = Math.min(card.power, maxFacilityHp - facilityHp);
           facilityHp += restored;
@@ -2022,8 +2175,9 @@
       const drawRoutes = (metrics) => {
         routes.forEach((route, routeIndex) => {
           if (routeIndex === 3 && !enemies.some(enemy => enemy.alive && enemy.type === 'siege')) return;
+          if (routeIndex === 4 && !enemies.some(enemy => enemy.alive && enemy.type === 'flyer')) return;
           unitContext.save();
-          unitContext.strokeStyle = routeIndex === 1 ? 'rgba(255, 196, 95, 0.44)' : 'rgba(112, 213, 238, 0.35)';
+          unitContext.strokeStyle = routeIndex === 4 ? '#ccafffbb' : routeIndex === 1 ? 'rgba(255, 196, 95, 0.44)' : 'rgba(112, 213, 238, 0.35)';
           unitContext.lineWidth = 1.5;
           unitContext.setLineDash([4, 6]);
           unitContext.beginPath();
@@ -2242,10 +2396,12 @@
         if (damageNumbers.length > 12) damageNumbers.shift();
         runClock();
       };
+      const onBridge = unit => getCell(unit.col, unit.row).classList.contains('bridge');
       const attackPower = (unit, enemy) => {
         const multiplier = getDamageMultiplier(unit, enemy);
         const base = Math.max(1, Math.round((unit.type === 'healer' ? 2 : 5) * multiplier));
         let bonus = unit.inspired ? 3 : 0;
+        if (onBridge(unit)) bonus += 2;
         if (unit.type === 'archer') bonus += (ranks.bow >= 2 ? 2 : 0) + (relics.has('hawk') ? 2 : 0);
         if (unit.type === 'mage' && ranks.spell >= 2) bonus += 2;
         return { multiplier, power: base + bonus };
@@ -2268,22 +2424,25 @@
           return `<div class="enemy-entry ${state}"><b>${info.name}</b><i style="--health:${100 * enemy.hp / enemy.maxHp}%"></i><strong>${enemy.hp}</strong><span>${enemy.alive ? unitCatalog[info.counter].name : '已击破'}</span></div>`;
         }).join('');
         document.querySelector('#waveProgress').textContent = `已击破 ${enemies.length - aliveEnemies.length} / ${enemies.length}`;
-        document.querySelector('#waveText').textContent = `${endless ? '无尽' : 'WAVE'} ${pad(waveIndex + 1)} / ${pad(waves.length)} · 敌 ${aliveEnemies.length}`;
+        const prefix = endless ? '无尽 ' : compact.matches ? '' : 'WAVE ';
+        const fraction = [pad(waveIndex + 1), pad(waves.length)].join(compact.matches ? '/' : ' / ');
+        document.querySelector('#waveText').textContent = `${prefix}${fraction} · 敌 ${aliveEnemies.length}`;
       };
 
       const spawnWave = () => {
         const wave = waves[waveIndex];
         enemies.length = 0;
-        wave.line.forEach(([type, route, start]) => {
+        wave.line.forEach(([type, route, start], slot) => {
           const path = routes[route];
           const routeIndex = [start, ...path.keys()].find((index) => {
             const [col, row] = path[index];
-            return !getUnitAt(col, row) && !getEnemyAt(col, row) && !getCell(col, row).classList.contains('wall');
+            const cell = getCell(col, row);
+            return cell !== facilityCell && !getUnitAt(col, row) && !getEnemyAt(col, row) && (type === 'flyer' || !blocksGround(cell));
           });
           if (routeIndex === undefined) return;
           const [col, row] = path[routeIndex];
           const { hp, behavior } = enemyCatalog[type];
-          enemies.push({ id: `${type}-${night}-${waveIndex}`, type, route, routeIndex, col, row, hp, maxHp: hp, alive: true, aiState: behavior });
+          enemies.push({ id: `${type}-${night}-${waveIndex}-${slot}`, type, route, routeIndex, col, row, hp, maxHp: hp, alive: true, aiState: behavior });
         });
       };
       const renderWave = () => {
@@ -2294,7 +2453,7 @@
           document.querySelector('.mission p').textContent = '每四波进入下一夜。城墙归零或全队阵亡即失守。';
         }
         document.querySelector('#nightTrack').innerHTML = waves.map((stage, index) => `<span class="${index === waveIndex ? 'current' : index < waveIndex ? 'cleared' : ''}"><b>${index < waveIndex ? '✓' : pad(index + 1)}</b>${stage.name}</span>`).join('');
-        document.querySelector('#battleNote').textContent = wave.interval ? beaconRule() : '清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。';
+        document.querySelector('#battleNote').textContent = fjord ? bridgeRule : wave.interval ? beaconRule() : '清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。';
         document.querySelector('#nightText').textContent = `tactical overlay / night ${pad(night)}`;
         document.querySelector('#waveHead').innerHTML = `<span class="wave-no">${pad(waveIndex + 1)}</span><b>${wave.name}</b><span>${enemies.length} 体</span>`;
         document.querySelector('#waveHint').textContent = wave.hint;
@@ -2381,7 +2540,7 @@
       };
       const rollRewards = () => {
         const available = Object.keys(relicCatalog).filter((key) => !relics.has(key));
-        const relic = shuffle(available.length ? available : ['quiver', 'prism', 'stone'])[0];
+        const relic = fjord && !endless && waveIndex === 0 ? 'compass' : shuffle(available.length ? available : ['quiver', 'prism', 'stone'])[0];
         const paths = shuffle(Object.keys(schools).filter((school) => school !== relicCatalog[relic].school));
         return [schools[paths[0]].card, schools[paths[1]].upgrade, relic].map(rewardInfo);
       };
@@ -2462,7 +2621,7 @@
         syncBoardState();
       };
       const startTurn = (first) => {
-        ap = maxAp;
+        ap = maxAp + Number(first && relics.has('compass'));
         cp = maxCp;
         if (relics.has('forge')) facilityHp = Math.min(maxFacilityHp, facilityHp + 1);
         if (ranks.wall >= 4) units.filter((unit) => unit.alive).forEach((unit) => { unit.hp = Math.min(unit.hp + 1, unit.maxHp); });
@@ -2516,6 +2675,7 @@
         outcome = null;
         endless = true;
         continueEndless.hidden = true;
+        otherStage.hidden = true;
         showRewards();
       });
 
@@ -2540,7 +2700,7 @@
         const damage = damageEnemy(enemy, power, multiplier > 1 ? [255, 196, 95] : enemyCatalog[enemy.type].color);
         const counter = multiplier > 1 ? ` · 职业克制 ×${multiplier}` : '';
         const action = enemy.alive ? '命中' : '击破';
-        readout.textContent = `${unitCatalog[selectedUnit.type].name}${action}${enemyCatalog[enemy.type].name} · ${damage} 伤害${counter}`;
+        readout.textContent = `${unitCatalog[selectedUnit.type].name}${action}${enemyCatalog[enemy.type].name} · ${damage} 伤害${counter}${onBridge(selectedUnit) ? ' · 桥上 +2' : ''}`;
         showToast(readout.textContent);
         updateResources();
         updateEnemyStatus();
@@ -2594,6 +2754,10 @@
         const selectedUnit = getUnit();
         const moveCells = getReachableCells(selectedUnit);
         if (!moveCells.has(index)) {
+          if (cell.classList.contains('rapid')) {
+            readout.textContent = '急流 · 仅飞行体可进入，地面部队请走栈桥';
+            return;
+          }
           const blocked = cell === facilityCell ? '城墙炮台' : cell.classList.contains('wall') ? '残墙' : cell.classList.contains('rift') ? '裂隙' : '';
           readout.textContent = blocked ? `${blocked} · 无法进入` : selectedUnit ? '超出移动范围或通路受阻' : '请先选择友军';
           return;
@@ -2606,7 +2770,7 @@
         selectedUnit.row = row;
         ap -= 1;
         updateResources();
-        readout.textContent = `${unitCatalog[selectedUnit.type].name}移动至 ${String(col + 1).padStart(2, '0')},${row + 1} · 剩余 ${ap} AP`;
+        readout.textContent = `${unitCatalog[selectedUnit.type].name}移动至 ${String(col + 1).padStart(2, '0')},${row + 1} · 剩余 ${ap} AP${onBridge(selectedUnit) ? ' · 桥上普攻 +2' : ''}`;
         syncBoardState();
         advanceGuide(0);
         saveGame();
@@ -2639,7 +2803,7 @@
             if (!isInside(col, row) || visited.has(index)) continue;
             visited.add(index);
             if (cells[index] === facilityCell || getEnemyAt(col, row) || getUnitAt(col, row)) continue;
-            if (enemy.type !== 'flyer' && cells[index].classList.contains('wall')) continue;
+            if (enemy.type !== 'flyer' && blocksGround(cells[index])) continue;
             queue.push({ col, row, path: [...current.path, { col, row }] });
           }
         }
@@ -2670,7 +2834,7 @@
         if (!outcome) return false;
         const won = outcome === 'victory';
         const title = won ? '防守胜利' : '防线失守';
-        const reason = won ? '四波夜潮尽退，灯塔迎来黎明。' : !facilityHp ? '城墙炮台已被摧毁' : '防线小队全员阵亡';
+        const reason = won ? (fjord ? '双桥仍在，霜潮峡湾迎来黎明。' : '四波夜潮尽退，灯塔迎来黎明。') : !facilityHp ? '城墙炮台已被摧毁' : '防线小队全员阵亡';
         const cleared = (night - firstNight) * waves.length + waveIndex + Number(won);
         enemyPhase = null;
         if (!won) {
@@ -2680,7 +2844,7 @@
         endTurn.disabled = true;
         phaseText.textContent = `夜 ${pad(night)} · ${title}`;
         choiceBody.className = `settlement ${outcome}`;
-        choiceBody.innerHTML = `<svg viewBox="60 0 380 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="${won ? '#dawnView' : '#harborView'}"/></svg>
+        choiceBody.innerHTML = `<svg viewBox="60 0 380 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="${fjord ? '#fjordView' : won ? '#dawnView' : '#harborView'}"/></svg>
           <div class="run-stats">
             <span>击退波数<b>${cleared}</b></span>
             <span>城墙耐久<b>${facilityHp}/${maxFacilityHp}</b></span>
@@ -2688,10 +2852,11 @@
             <span>获得强化<b>${acquired.length}</b></span>
           </div>`;
         continueEndless.hidden = !won;
+        otherStage.hidden = false;
         confirmReward.disabled = false;
         confirmReward.textContent = won ? '重新出击' : '重新出击 · 开始新局';
         openLayer(`${endless ? '无尽 · ' : ''}夜 ${pad(night)} · 第 ${waveIndex + 1} 波 · 回合 ${turn}`, title, reason,
-          won ? `选择末波强化后进入夜 ${pad(night + 1)}，保留小队和构筑。` : '本局已结束，重新出击将从侦察波开始。');
+          won ? `选择末波强化后进入夜 ${pad(night + 1)}，保留小队和构筑。` : `本局已结束，重新出击将从${waves[0].name}开始。`);
         if (!saveGame()) document.querySelector('#choiceFoot').textContent = saveStatus.textContent;
         return true;
       };
@@ -2759,7 +2924,7 @@
         app.dataset.guide = guide.hidden ? '' : String(guideIndex + 1);
         if (guide.hidden) return;
         document.querySelector('#guideStep').textContent = `${pad(guideIndex + 1)} / ${pad(guideSteps.length)}`;
-        document.querySelector('#guideText').textContent = compact.matches && guideIndex === 0
+        document.querySelector('#guideText').textContent = compact.matches && guideIndex === 0 && !fjord
           ? '蓝格移动，金框攻击，各耗 1 AP。长按敌军查看战况。'
           : compact.matches && guideIndex === 2 ? '点「增援」选择兵种，确认部署后再点绿色地块，消耗 2 AP。' : guideSteps[guideIndex];
         guideNext.textContent = guideIndex === guideSteps.length - 1 ? '完成' : '下一步 ›';
@@ -2818,7 +2983,7 @@
           if (![state.units, state.enemies, state.hand, state.drawPile, state.discardPile, state.acquired, state.offers, state.illuminated].every(Array.isArray) ||
               !validInt(state.night) || state.night < firstNight || typeof state.endless !== 'boolean' ||
               !validInt(state.waveIndex, waves.length - 1) || !validInt(state.turn) || !state.turn ||
-              !validInt(state.ap, maxAp + 1) || !validInt(state.cp, 2) || !validInt(state.facilityHp) || !validInt(state.reinforcementCount) ||
+              !validInt(state.ap, maxAp + 1 + Number(state.turn === 1 && state.acquired.includes('compass'))) || !validInt(state.cp, 2) || !validInt(state.facilityHp) || !validInt(state.reinforcementCount) ||
               !validInt(state.guideIndex, guideSteps.length) || ![1, 2, 3].includes(state.speed) || typeof state.supplyUsed !== 'boolean' ||
               !Object.hasOwn(unitCatalog, state.selectedType) || !state.units.length || !state.units.every((unit) => validActor(unit, unitCatalog)) ||
               !state.enemies.length || !state.enemies.every((enemy) => validActor(enemy, enemyCatalog) && validInt(enemy.route, routes.length - 1) && validInt(enemy.routeIndex, routes[enemy.route].length - 1)) ||
@@ -2884,10 +3049,21 @@
       const openPause = () => {
         if (!choiceLayer.hidden) return;
         const phase = enemyPhase ? '敌军行动' : '玩家回合';
-        document.querySelector('#pauseSummary').textContent = `夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波 · ${phase} ${pad(turn)} · ${speed}×`;
+        document.querySelector('#pauseSummary').textContent = `${stageName} · 夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波 · ${phase} ${pad(turn)} · ${speed}×`;
         openCommand('pausePanel', '战斗暂停', 'TACTICAL PAUSE');
         saveGame();
       };
+      const chooseStage = () => {
+        if (!choiceLayer.hidden) return;
+        openCommand('stagePanel', '选择关卡', 'SELECT STAGE');
+        if (!saveGame()) document.querySelector('#stageSaveHint').textContent = '本机存储不可用，切换关卡将丢失当前进度。';
+      };
+      document.querySelector('#stageBtn').addEventListener('click', chooseStage);
+      document.querySelector('#changeStage').addEventListener('click', chooseStage);
+      currentStage.addEventListener('click', event => {
+        event.preventDefault();
+        closeCommand();
+      });
       const openSupply = () => {
         if (supplyUsed || enemyPhase || !choiceLayer.hidden) return;
         document.querySelector('#adPlayback').hidden = true;
@@ -3006,7 +3182,7 @@
           const { multiplier, power } = attackPower(getUnit(), enemy);
           const remaining = previewHit(enemy, power);
           const effect = multiplier > 1 ? `克制 ×${multiplier}` : '普攻';
-          return showForecast(`${summary} → ${remaining || '击破'} · ${effect}${touch ? inspectNote : ' · 1 AP'}`);
+          return showForecast(`${summary} → ${remaining || '击破'} · ${effect}${onBridge(getUnit()) ? ' · 桥上 +2' : ''}${touch ? inspectNote : ' · 1 AP'}`);
         }
         if (!cells[index].classList.contains('card-target')) return;
         const type = hand[selectedCard];
@@ -3017,7 +3193,7 @@
           target.classList.add('card-preview');
         });
         const action = touch ? '松手' : '点击';
-        if (['arrows', 'pulse', 'frost'].includes(type)) {
+        if (areaStrikes.has(type) || type === 'pulse') {
           const targets = enemiesInArea(type, index);
           let kills = 0;
           if (type !== 'pulse') targets.forEach(target => {
@@ -3030,6 +3206,9 @@
           showForecast(`${card.name} · ${enemyCatalog[enemy.type].name} ${enemy.hp} → ${remaining || '击破'} · ${card.cost} ${card.resource}`);
         } else if (type === 'repair') {
           showForecast(`城墙耐久 ${facilityHp} → ${Math.min(maxFacilityHp, facilityHp + card.power)} · ${action}修复`);
+        } else if (type === 'medkit') {
+          const ally = getUnitAt(index % 10, Math.floor(index / 10));
+          showForecast(`${unitCatalog[ally.type].name}生命 ${ally.hp} → ${healedHp(ally, card)} · ${action}包扎`);
         }
       };
       const cellAtPointer = (event) => {
@@ -3041,8 +3220,9 @@
       let boardPointer = null;
       let inspectStart = null;
       cells.forEach((cell, index) => {
-        const terrain = ['wall', 'ruin', 'water', 'shadow'].find(name => cell.classList.contains(name));
-        if (terrain) cell.insertAdjacentHTML('afterbegin', `<svg class="tile-art" viewBox="0 0 80 48" aria-hidden="true"><use href="#tile-${terrain}"/></svg>`);
+        const terrain = ['wall', 'ruin', 'water', 'shadow', 'rapid', 'bridge'].find(name => cell.classList.contains(name));
+        const fit = terrain === 'rapid' || terrain === 'bridge' ? 'none' : 'xMidYMid meet';
+        if (terrain) cell.insertAdjacentHTML('afterbegin', `<svg class="tile-art" viewBox="0 0 80 48" preserveAspectRatio="${fit}" aria-hidden="true"><use href="#tile-${terrain}"/></svg>`);
         cell.addEventListener('click', (event) => {
           if (event.pointerType !== 'touch') handleCellClick(cell, index);
         });
@@ -3208,6 +3388,7 @@
         if (!compact.matches && rosterSlot.contains(rosterPanel)) closeCommand();
         renderGuide();
         renderHand();
+        updateEnemyStatus();
         syncBoardState();
       });
       new ResizeObserver(drawBoard).observe(board);
