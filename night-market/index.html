@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>巷口夜市 · 灯火小巷</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -538,6 +538,129 @@ nav [data-open="crew"]{position:relative}
   .vaultTabs~.vaultBanner{display:none}.vaultTabs~.vaultRow{padding-block:5px}
   #vaultCode{height:89px}
 }
+#accessDesk{border:2px solid #503044;border-radius:17px;background:#fffbec;overflow:hidden;box-shadow:0 3px #dc9a61;display:grid;grid-template-columns:minmax(0,1fr)}
+.accessBanner{display:flex;gap:13px;align-items:center;padding:0 14px;color:#fff4cc;background:radial-gradient(ellipse at 6% 115%,#416881,transparent 70%),linear-gradient(120deg,#273954,#3a2952);border-bottom:3px solid #efac58}
+.accessBanner svg{width:89px;flex:none;align-self:end}.accessBanner h3{font-size:22px;letter-spacing:1px}.accessBanner small{color:#ffdb88;font-size:13px}
+#accessDesk [role=switch]{min-height:61px;padding:8px 15px;justify-content:space-between;text-align:left;border-bottom:1px solid #e8cc9f;font-size:17px;line-height:1.4}
+#accessDesk [role=switch]:hover{background:#ffefc8}
+#accessDesk button small{display:block;color:#76513f;font-weight:600;font-size:14px}
+#accessDesk button b{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 8px 3px 3px;border-radius:25px;background:#60475a;color:white;box-shadow:inset 0 2px 3px #17263755;font-size:14px;flex:none}
+#accessDesk button b:before{content:'';width:23px;height:23px;background:#fff6da;border-radius:50%;box-shadow:0 2px #1a1d365e}
+#accessDesk [aria-checked=true] b{flex-direction:row-reverse;background:#155886;padding:3px 3px 3px 8px}
+#accessDesk [aria-checked=true] b:before{content:'✓';background:#ffd762;color:#18314e;text-align:center;font:900 17px/23px sans-serif}
+#motionMode{min-height:48px;background:#feefce;color:#174e78;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+#motionMode:disabled{color:#745034;text-decoration:none;cursor:default}
+.keyGuide{padding:12px 14px 14px}.keyGuide p{line-height:2.1;color:#674033;margin-top:6px}.keyGuide p+p{border-top:1px dashed #bf9970;padding-top:7px;display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:3px}
+.keyGuide span{display:flex;align-items:center;gap:6px;white-space:nowrap}.keyGuide span kbd{min-width:25px;text-align:center}
+.keyGuide kbd{font:700 14px Arial,sans-serif;background:#fff3d4;border:1px solid #a77b5e;border-radius:6px;padding:2px 6px;box-shadow:0 2px #d29c65;color:#53293b}
+html:not(.hotkeys) .keyGuide p+p{display:none}
+#inside{touch-action:pan-y pinch-zoom;scroll-padding-block:6px}
+#market :is(button,input,select,textarea):focus-visible{outline:3px solid #11456e;outline-offset:-3px;box-shadow:inset 0 0 0 5px #fff4ad,0 0 0 2px #ffdc6d;z-index:2}
+#market #panel:focus-visible{outline:3px solid #ffe686;outline-offset:2px}
+#market button{scroll-margin-block:5px}
+@media(max-width:399px){
+  .accessBanner{gap:8px;padding:0 8px}.accessBanner h3{font-size:19px}.accessBanner svg{width:72px}.accessBanner small{font-size:12px}
+  #accessDesk [role=switch]{padding:8px 9px;font-size:16px}#accessDesk button small{font-size:13px}
+  .keyGuide{padding:10px}.keyGuide p{font-size:13px}.keyGuide kbd{padding:2px 4px}
+}
+.quiet *,.quiet *::before,.quiet *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.quiet button:active:not(:disabled),.quiet nav button:hover .icon{transform:none;filter:none}
+#beat{display:none}.quiet .meter{display:none}.quiet #beat{display:block;font-size:14px;line-height:1.2;letter-spacing:1px;background:#522538;color:#fff4ce;min-width:80%;border-radius:10px;text-shadow:none}
+.quiet #beat.ready{background:#ffed94;color:#40202d}.quiet #serve{gap:0}
+#orderRead{position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);color:#fff8d8;background:#382037;border:2px solid #ffcd76;box-shadow:0 2px 0 #311d33;border-radius:14px;padding:4px 11px;text-align:center;font-size:18px;width:max-content;max-width:100%;pointer-events:none}
+#orderRead.urgent{background:#892b24;color:white;border-style:dashed}
+html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;border:0}
+@media(max-width:699px){#orderRead{font-size:16px;padding:4px 8px}}
+.contrast{--ink:#142e49;--signal:#ffda59;--blue:#104e7c;--stripe:repeating-linear-gradient(120deg,#ffdb55 0 5px,#85590c 5px 7px)}
+.contrast :is(.capsule,#orderRead,#toast,#effects){background:#132e4a;color:white;border-color:#87cbee}
+.contrast .switch{background:#687381}.contrast [aria-pressed=true] .switch{background:#1293cf}.contrast [aria-pressed=true] .switch:before{background:var(--signal)}
+.contrast #serve,.contrast #inside .primary:enabled{background:linear-gradient(#165e93,#103d69);color:#fff;box-shadow:inset 0 2px #78beed,0 3px #0b2437;text-shadow:none;border-color:#0c283f}
+.contrast #serve>span{-webkit-text-stroke:0}.contrast .meter,.contrast .track{background:#102036;border-color:#7396ba}
+.contrast .sweet,.contrast .bins b,.contrast .track i,.contrast .raceBar.urgent i{background:var(--stripe);box-shadow:none}
+.contrast #pin{background:#fff;box-shadow:0 0 0 2px #08192c}.contrast #beat{background:#132338;color:white}.contrast #beat.ready{background:var(--signal);color:#122c49}
+.contrast :is(#clock.alert,#orderRead.urgent,.dot:after,nav .empty:after){background:var(--signal);color:#0c253e;border-color:#112e4b}
+.contrast #clock.alert span{color:inherit}.contrast .dot:after{content:'!';display:grid;place-items:center;border-radius:6px;width:17px;height:17px;font:900 15px Arial;text-shadow:none;-webkit-text-stroke:0}
+.contrast #clock.relief,.contrast .bins i,.contrast .raceBar i,.contrast .strain i{background:var(--blue)}
+.contrast #inside :is(button[aria-pressed=true],button[aria-current=true]):not(.sample){background:var(--blue);color:#fff;border-color:#092238;box-shadow:inset 0 0 0 2px var(--signal)}
+.contrast #inside button[aria-pressed=true]:not(.sample) :is(span,small,b){color:#fff5bc}
+.contrast :is(.chosen,.onDuty,.vaultRow.live,.finAdvice,.finCheck,.badge){background:#dceeff;border-color:#135887;color:#143c63}
+.contrast :is(.entry p,.entry small,.note,.details,.forecast,.stockCard .deal){color:#353044}
+.contrast #market :is(.warning,.finAdvice.risk,.finCheck.risk,.finRatio.warn,.vaultRow.bad,.raceClock.urgent){background:#ffe184;color:#352113;text-decoration:underline;text-decoration-style:dashed;text-underline-offset:2px}
+.contrast #inside .primary:enabled :is(span,small,b){color:#fff6c1}
+.large #panel{width:min(100%,580px);max-height:min(94dvh,810px)}
+.large #panelTop h2{font-size:24px}.large #panelTop .cash{font-size:18px}
+.large #inside{font-size:18px;line-height:1.48;overflow-wrap:anywhere}
+.large #inside :is(.note,p,.forecast,.spread,.vaultRow strong,.keyGuide kbd,.vaultInfo,.vaultNote,.racePreview,.sceneHint,.soundCheck,.fader,.fader output){font-size:17px}
+.large #inside :is(.entry,.note,.accessBanner,.vaultRow,.vaultLink,.raceLine,.raceHead,.keyGuide,.soundCheck,.lots,#accessDesk) small,.large #inside :is(.badge,.lots span,.vaultRow>b,.vaultLink b){font-size:16px;white-space:normal}
+.large #inside :is(.primary,.soft,.vaultLink,.raceLink,.fader,.vaultRow,.auditions button,#motionMode){font-size:18px;min-height:50px}
+.large #inside :is(h3,#accessDesk [role=switch]){font-size:20px}.large #accessDesk .accessBanner h3{font-size:24px}
+.large #inside :is(.spread,.stockCard h3,.soundCheck){flex-wrap:wrap}.large #inside .spread>div{flex-basis:9em}
+.large #inside .auditions{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}.large #inside .fader{min-height:52px}
+.large :is(.capsule,nav button,#mission,#gift,#outing){font-size:19px}.large #clock b,.large #wallet b{font-size:22px}
+.large #mission small,.large .level{font-size:16px}.large #serve{font-size:28px}.large #beat{font-size:16px}
+.large #stall .details{font-size:18px;gap:1px}.large .details strong{font-size:26px}.large .details em{display:block;margin:0}
+.large #effects,.large #toast{font-size:17px}
+@media(max-width:1000px){
+  .large #stall .tile{display:none}.large #serve{font-size:22px;letter-spacing:0}.large #stall .details strong{font-size:21px}
+  .large #serve .icon{display:none}.large .capsule{font-size:16px}.large #clock b,.large #wallet b{font-size:18px}
+}
+@media(max-width:699px){
+  .large #dock{grid-template-columns:1.1fr 1fr}.large #serve{font-size:20px}.large #serve>span{line-height:1.3}
+  .large #stall .details{font-size:16px;line-height:1.25}.large .level{font-size:14px;padding:0 4px}
+  .large nav button{font-size:18px;gap:2px}.large nav .icon{font-size:30px}
+  .large #mission{font-size:16px;max-width:calc(100% - 142px)}.large #mission #target{white-space:normal}
+  .large #mission small,.large #mission.wide #bonus{font-size:14px;gap:4px}.large #mission .track,.large #mission>.icon{display:none}
+  .large #gift,.large #outing{font-size:17px}.large #clock .icon{display:none}.large #clock{gap:4px;padding:0 6px}
+  .large #effects,.large #toast{font-size:15px}.large #effects{max-width:94vw}
+  .large #panelTop h2{font-size:21px}.large #panelTop .cash{font-size:16px}
+  .large #auto{gap:2px;padding-left:7px}.large #sound{right:100px}
+}
+@media(max-width:389px){
+  .large #panelTop #emblem{display:none}.large #panelTop h2{font-size:19px}.large #inside .fader{grid-template-columns:5.6em minmax(0,1fr) 45px}.large .fader svg{display:none}
+  .large #accessDesk .accessBanner h3{font-size:20px}.large #accessDesk small{line-height:1.4}
+  .large #clock{font-size:15px}.large #clock b{font-size:16px;padding-left:4px}.large #stall .details strong{font-size:18px}
+  .large nav .icon{font-size:26px}.large #mission{max-width:calc(100% - 135px)}
+}
+#panelTop .round,.stepper .round{min-width:50px;min-height:50px;font:900 27px/1 Arial}
+.fader input{height:48px;touch-action:pan-y pinch-zoom}.fader input::-moz-range-thumb{height:21px;width:21px}.fader input::-webkit-slider-thumb{height:27px;width:27px}
+#stall{align-self:stretch}#inside :is(.shifts,.lots) button,.auditions button{min-height:48px}
+@media(min-width:1001px){.large #serve>span{line-height:42px}}
+@media(max-width:699px){
+  #auto,#clock,#sound,header .round,#wallet{min-height:48px}header .round{min-width:48px}
+  #sound,.large #sound{right:106px}#auto,.large #auto{width:101px;gap:3px;padding:0 3px}
+  #outing,#gift{min-width:48px}#gift{right:13px}#outing{right:70px}
+  #mission{max-width:calc(100% - 137px)}#mission #target{white-space:normal}
+  nav{gap:5px}nav button{flex:1;width:auto;min-width:0}
+  .large #mission .track{display:none}.large #mission small{justify-content:flex-start}
+}
+@media(max-width:359px){
+  #sound,.large #sound{right:97px}#auto,.large #auto{width:92px}
+  #clock,.large #clock{padding:0 4px}.large #clock{font-size:14px}.large #wallet b{font-size:16px}
+}
+@media(max-height:680px) and (orientation:portrait){
+  .large #stall .details{line-height:1.13}
+  :is(.large,.contrast) #effects:is(.guide,.raceTicker),:is(.large,.contrast) #effects{left:50%;right:auto;bottom:auto;top:calc(max(13px,env(safe-area-inset-top)) + 175px);transform:translateX(-50%);max-width:94vw;padding:3px 6px;font-size:14px}
+}
+@media(min-width:700px) and (max-width:950px){
+  header{left:12px;right:12px}.row{gap:6px}.brand{font-size:23px;letter-spacing:0;margin-right:0}.brand .icon{font-size:34px}
+  #clock,.large #clock{padding:0 7px;gap:5px}#clock b{padding-left:6px}#clock .icon{display:none}
+  #auto{padding:0 6px;gap:4px}#wallet{gap:4px;min-width:100px}
+  nav .icon{font-size:35px}.large #stall .details{font-size:16px}.large #stall .details strong{font-size:20px}
+}
+@media(min-width:700px) and (max-width:760px){.brand .icon{display:none}#stall .tile{display:none}.large #clock{font-size:15px}}
+@media(max-height:500px) and (orientation:landscape),(max-width:699px) and (orientation:landscape){
+  header{left:9px;right:9px;top:6px}.row{gap:5px}.brand{font-size:0;letter-spacing:0;margin:0}.brand .icon{display:block;font-size:36px;margin:0}
+  #clock,#auto,#sound,.large #sound{position:relative;top:auto;right:auto;left:auto}#clock .icon{display:none}
+  #mission,.large #mission,#gift,#outing{top:63px}#mission,.large #mission{padding:5px 7px;max-width:33vw;font-size:15px}#mission>.icon,#mission .track{display:none}
+  #gift .icon,#outing .icon{font-size:36px}#gift,#outing{font-size:14px;min-width:48px}#outing{right:71px}
+  #dock,.large #dock{bottom:10px;width:calc(100% - 16px);height:89px;gap:7px;padding:6px 9px 9px;grid-template-columns:1fr 1fr 1.45fr}
+  #stall .tile,#serve .icon{display:none}#stall .details,.large #stall .details{font-size:15px;line-height:1.25;gap:1px}.details em{display:block;margin:0}
+  #stall .details strong,.large #stall .details strong{font-size:17px;gap:4px}.level,.large .level{font-size:13px;padding:0 3px}
+  #serve,.large #serve{height:60px;padding:0 4px;font-size:19px;letter-spacing:0;gap:0}#serve>span,.large #serve>span{line-height:30px}
+  nav{gap:3px;margin:0}nav button,.large nav button{height:62px;min-width:44px;font-size:15px}nav .icon,.large nav .icon{font-size:34px}
+  #effects,.large #effects{top:62px;left:auto;right:9px;max-width:25vw;transform:none;font-size:13px;padding:4px 6px;margin-top:64px}
+  #orderRead{font-size:15px;padding:2px 8px}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
@@ -560,23 +683,24 @@ nav [data-open="crew"]{position:relative}
   <canvas id="street" aria-label="灯火下的巷口夜市"></canvas>
   <header>
     <div class="row"><div class="brand"><svg class="icon"><use href="#i-lamp"/></svg>巷口夜市</div><button id="clock" class="capsule" data-open="traffic" aria-label="节气、天气与客流预报"><svg class="icon"><use href="#i-moon"/></svg><span>立春 · 晴</span><b>18:00</b></button></div>
-    <div class="row"><button id="wallet" class="capsule" data-open="gift" aria-label="金币与福利"><svg class="icon"><use href="#i-coin"/></svg><b>120</b><span class="plus">+</span></button>
+    <div class="row"><button id="wallet" class="capsule" data-open="gift" aria-label="金币与福利" aria-describedby="walletAmount"><svg class="icon"><use href="#i-coin"/></svg><b id="walletAmount">120</b><span class="plus">+</span></button>
     <button class="capsule" id="auto" aria-pressed="false">托管<span class="switch"></span></button>
     <button class="round" id="sound" data-do="mute" aria-pressed="false" aria-label="音效"><svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 11H9L17 4V28L9 21H3Z" fill="currentColor"/><path class="silent" d="M22 12L30 20M30 12L22 20"/><path class="audible" d="M22 10Q28 16 22 22M26 6Q36 16 26 26"/></svg></button>
-    <button class="round" data-open="settings" aria-label="设置"><svg class="icon"><use href="#i-gear"/></svg></button></div>
+    <button class="round" data-open="settings" aria-label="设置" title="设置 · 无障碍与操作"><svg class="icon"><use href="#i-gear"/></svg></button></div>
   </header>
   <button class="paper" id="mission" data-open="goals"><svg class="icon"><use href="#i-list"/></svg><span><span id="target"></span><small><span class="track"><i></i></span><span id="done"></span><b><svg class="icon"><use href="#i-coin"/></svg><span id="bonus"></span></b></small></span></button>
   <button id="outing" data-open="outing" aria-label="街区地图、导览、地标与灯会"><svg class="icon"><use href="#i-map"/></svg><span>街区</span></button>
   <button id="gift" class="dot" data-open="gift"><svg class="icon"><use href="#i-gift"/></svg>福利</button>
   <div id="toast" role="status" hidden></div><div id="effects" hidden></div>
   <section class="paper" id="dock">
+    <span id="orderRead"></span>
     <button id="stall" data-open="price" aria-label="调整当前摊位售价"><span class="tile"><svg class="icon"><use href="#i-stick"/></svg></span><span class="details"><strong><span id="stallName">烤串车</span><span class="level">Lv.1</span></strong><span><svg class="icon"><use href="#i-coin"/></svg> <span id="rate">12 / 份</span><em id="chance">购买率 90%</em></span></span></button>
-    <button class="primary" id="serve"><span><svg class="icon"><use href="#i-hand"/></svg><span id="serveText">点击出餐</span></span><div class="meter"><div class="sweet"></div><div id="pin"></div></div></button>
+    <button class="primary" id="serve"><span><svg class="icon"><use href="#i-hand"/></svg><span id="serveText">点击出餐</span></span><div class="meter" aria-hidden="true"><div class="sweet"></div><div id="pin"></div></div><b id="beat"></b></button>
     <nav><button data-open="shops"><svg class="icon"><use href="#i-shop"/></svg>摊位</button><button data-open="stock"><svg class="icon"><use href="#i-basket"/></svg>进货</button><button data-open="crew"><svg class="icon"><use href="#i-team"/></svg>伙计</button><button data-open="ledger"><svg class="icon"><use href="#i-book"/></svg>账本</button></nav>
   </section>
   <div id="veil" hidden><section id="panel" class="paper" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1">
     <div id="panelTop"><span id="emblem"></span><h2 id="heading"></h2><span id="balance" class="cash"></span><button data-do="close" class="round" aria-label="关闭">×</button></div>
-    <div id="inside"></div>
+    <div id="inside" tabindex="-1"></div>
   </section></div>
 </main>
 <script id="model">
@@ -3606,6 +3730,22 @@ const Market=(()=>{
 const find = selector=>document.querySelector(selector);
 let storage;
 try{storage=localStorage}catch{}
+const accessKey='alley-lights:access',motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
+const access={palette:false,large:false,quiet:null,keys:true};
+try{
+  const saved=JSON.parse(storage.getItem(accessKey));
+  for(const key of Object.keys(access))if(typeof saved?.[key]==='boolean')access[key]=saved[key]
+}catch{}
+let reduced=false,accessSaved=true;
+function applyAccess(){
+  reduced=access.quiet??motionQuery.matches;
+  const root=document.documentElement;
+  root.classList.toggle('contrast',access.palette);
+  root.classList.toggle('large',access.large);
+  root.classList.toggle('quiet',reduced);
+  root.classList.toggle('hotkeys',access.keys)
+}
+applyAccess();
 const saves=Market.cabinet(storage);
 let away=saves.start,game=away.game,saveOk=false,switching=false,savedAt=0;
 function persist(){
@@ -3819,7 +3959,7 @@ const ink='#3d2032', cream='#ffedbd', tau=Math.PI*2;
 let brush=pen, width,height,scale,ground,origin,skyTop,leftEdge,rightEdge,portrait,ratio;
 let night=0,seconds=0;
 const mix=(start,end,amount)=>start+(end-start)*amount;
-const wave=(speed,offset=0)=>Math.sin(seconds*speed+offset);
+const wave=(speed,offset=0)=>reduced?0:Math.sin(seconds*speed+offset);
 function tint(first,last,factor=night){
   return 'rgb('+[1,3,5].map(index=>Math.round(mix(parseInt(first.slice(index,index+2),16),parseInt(last.slice(index,index+2),16),factor))).join(',')+')';
 }
@@ -4863,8 +5003,9 @@ function cat(){
 function bubble(amount,progress){
   const shop=game.shops[active],order=shop.tickets[0],urgent=order.left<=6;
   move(724,329+wave(3)*4,portrait?1.17:1);
-  rect(-83,-86,166,34,urgent?'#af302b':order.kind===3?'#724343':'#502939',16,urgent?'#ffbf55':'#ffdc96',2);
-  text(`${Market.guests[order.kind].name} · ${shop.queue.length}人 · ${Math.ceil(order.left)}秒`,0,-69,18,urgent||order.kind===3?'#ffeb89':cream);
+  const flag=access.palette?(urgent?'#ffda59':'#142e49'):urgent?'#af302b':order.kind===3?'#724343':'#502939';
+  rect(-83,-86,166,34,flag,16,urgent?'#ffbf55':'#ffdc96',2);
+  text(`${Market.guests[order.kind].name} · ${shop.queue.length}人 · ${Math.ceil(order.left)}秒`,0,-69,18,access.palette&&urgent?'#142e49':urgent||order.kind===3?'#ffeb89':cream);
   rect(-65,-45,130,80,'#723438',22,ink,4);rect(-65,-50,130,80,'#fff6da',22,ink,4);
   path([-12,31,-1,47,15,31],'#fff6da',ink,4);line([-12,30,15,30],'#fff6da',5);
   rect(-58,-43,116,66,null,16,'#ffd583',2);
@@ -4904,7 +5045,7 @@ const guestLook=order=>[1,4,5,3,6,7,8,9][order.kind];
 function walkout(index,position){
   if(index!==active)return;
   const [person]=people.splice(position,1);
-  if(person)leaving.push({...person,born:seconds,upset:true})
+  if(person&&!reduced)leaving.push({...person,born:seconds,upset:true})
 }
 const queueX=index=>730+index*126;
 function selectShop(index){
@@ -4924,6 +5065,11 @@ function sale(order){
   if(order.managed){refresh();return}
   const local=order.index===active;
   if(!panel&&local)sound(order.perfect?'perfect':order.manual?'coin':'auto',order.index);
+  if(reduced){
+    if(local)people.shift();
+    if(local&&order.manual&&!order.prize&&!order.sealed&&!order.stamp&&!order.photo)toast(`${order.perfect?'好时机 · ':''}出餐 +${short(order.coins)} 金`);
+    refresh();return
+  }
   const recent=profits.find(item=>item.local===local&&seconds-item.born<(local?.36:.86));
   if(recent){recent.coins+=order.coins;recent.perfect||=order.perfect;recent.born=seconds}
   else profits.push({...order,local,born:seconds});
@@ -4991,7 +5137,7 @@ function customers(elapsed){
   }
   for(let idx=people.length-1;idx>=0;idx--){
     const person=people[idx],gap=person.start-queueX(idx);
-    person.start-=Math.min(gap,elapsed*(300+gap*1.6));
+    person.start-=reduced?gap:Math.min(gap,elapsed*(300+gap*1.6));
     if(person.start<rightEdge+75)guest(person.start,548-idx*7,person.kind,1.12-idx*.035,person.kind*2,gap>2?wave(15,idx):0)
   }
   leaving=leaving.filter(person=>seconds-person.born<1.55);
@@ -5020,7 +5166,7 @@ function customers(elapsed){
     rect(-126,-18,252,36,'#163c50',17,'#ffdf87',3);
     text(`晒照 +${Market.exposure(shot)}% · ${Math.ceil(shot.at+Market.reachTime(shot.parts)-game.seconds)} 秒`,0,0,23,'#fff6cc');back()
   }
-  earnings();opening()
+  if(!reduced){earnings();opening()}
 }
 function refresh(){
   const shop=game.shops[active];
@@ -6713,7 +6859,7 @@ function teamPortraits(){
   })
 }
 const routes=[
-  ['close',0,'去出餐','连点出餐，白针到金色区时点一下，立即出餐并多赚 60%。'],
+  ['close',0,'去出餐','连点出餐，看准时机可立即出餐并多赚 60% 小费。'],
   ['shops',0,'去升级','在摊位页升级烤串车，卖价和出餐速度都会提高。'],
   ['close',0,'去营业','一次订单可能有两份。打开托管，手动出餐也有用。'],
   ['crew',0,'请帮厨','去招募市场选帮厨，签约后自动开启托管。'],
@@ -6806,7 +6952,7 @@ function vaultTransfer(){
       <div class="vaultPair">${exporting?button('复制存档码','vaultCopy')+button('保存 TXT','vaultText',0,false,'soft'):
         button('校验并预览','vaultCheck')+button('读取 TXT','vaultFile',0,false,'soft')}</div></section>`+
       (exporting?'':'<input id="vaultFile" type="file" accept=".txt,text/plain" hidden>')+
-      note(exporting?'存档码含完整进度、榜单和设置，妥善保管。只想晒成绩，请分享战报卡。':'只接受本游戏导出的存档码。校验和预览不写入，确认后才存到其他槽位。')+back
+      note(exporting?'存档码含进度、榜单和音量，不含本机无障碍偏好。请妥善保管；晒成绩请用战报卡。':'只接受本游戏导出的存档码。校验和预览不写入，确认后才存到其他槽位。')+back
   }
   if(view==='targets')return transferPreview()+`<h3>选择写入位置 · ${saves.current+1} 号档不变</h3>`+
     rows.map((item,slot)=>item?slotRow(slot,item,'vaultTarget',item.raw===null?'存入 ›':'替换 ›'):'').join('')+back;
@@ -7330,7 +7476,7 @@ function courseAdvice(index,slot){
   const open=Market.openCount(game);
   const stall=position=>[budget(Market.shops[position][1],'开张'),`去「摊位」找${Market.shops[position][0]}，点开张。新摊送 28 份料，开托管能一起出餐。`,'看开摊费','shops',position];
   if(index===0)return slot?[budget(72,'首次升级'),'找到烤串车，点「升级摊位」。同样一单，卖得更贵、做得更快。','看烤串车','shops',0]:
-    ['先看底栏的白针','点「出餐」接着做；白针进金区再点，一下出餐，多拿 60% 小费。卖够 5 份点左上领奖。','回街出餐','close'];
+    ['先看底栏的出餐键',`点「出餐」接着做；${timingHint()}再点，一下出餐，多拿 60% 小费。卖够 5 份点左上领奖。`,'回街出餐','close'];
   if(index===1)return slot?stall(1):[budget(Market.workers[0][2],'街坊价'),'先看帮厨，挑街坊可直接签约，不必试工。签下就开托管，仍可手动帮忙。','挑选帮厨','market',0];
   if(index===2){
     const dish=studyDish();
@@ -7693,6 +7839,7 @@ function livePanel(){
   }
 }
 const forecastKey=()=>`${Math.floor(game.seconds)}:${game.until>game.seconds}:${game.double>game.seconds}`;
+const timingHint=()=>reduced?'出现「好时机」':access.palette?'白针进斜纹区':'白针进金色区';
 function onboardingHint(){
   if(game.course.quiet||game.branch||game.seconds>=600)return null;
   const goal=Market.goals[game.goal],ready=goal&&goal[3](game)>=goal[1];
@@ -7700,7 +7847,7 @@ function onboardingHint(){
   const chapter=Market.currentChapter(game);
   if(chapter>=0&&Market.courseProgress(game,chapter).state==='ready')return {target:'#mission',text:Market.chapters[chapter][0]+'结业 · 点左上领章奖'};
   if(!game.manual&&Market.warmup(game))return {text:'点出餐两下 · 左上看手札'};
-  if(!game.manual&&game.seconds<24)return {text:'白针到金色区时出餐 · 小费 +60%'};
+  if(!game.manual&&game.seconds<24)return {text:timingHint()+'时出餐 · 小费 +60%'};
   if(game.goal===3&&!game.crew[0]&&game.coins>=Market.hireCost(game,0))return {target:'[data-open="crew"]',text:'点「伙计」挑帮厨 · 全街自动出餐'};
   const next=Market.openCount(game);
   if([4,7,10,12].includes(game.goal)&&next<5&&game.coins>=Market.cost(game,next))return {target:'[data-open="shops"]',text:`攒够了！点「摊位」开${Market.shops[next][0]}`};
@@ -7767,8 +7914,56 @@ document.addEventListener('input',event=>{
   updateSoundDesk();refresh()
 });
 document.addEventListener('change',event=>{if(event.target.matches('.fader input'))persist()});
+const preferences=[
+  ['palette','色盲友好','蓝黄配色，斜纹标出小费区'],
+  ['large','大字模式','放大常用操作、订单和说明'],
+  ['quiet','减少动画','静止摊景，出餐看「好时机」'],
+  ['keys','单键快捷操作','仅主街生效，不影响 Tab 导航']
+];
+const shortcuts={
+  '1':['[data-open="shops"]','摊位'],'2':['[data-open="stock"]','进货'],'3':['[data-open="crew"]','伙计'],'4':['[data-open="ledger"]','账本'],
+  d:['#serve','出餐'],a:['#auto','托管'],p:['#stall','调价'],g:['#mission','目标'],m:['#sound','声音'],'?':['[data-open="settings"]','设置']
+};
+function accessDesk(){
+  return `<section id="accessDesk" aria-labelledby="accessTitle">
+    <div class="accessBanner"><svg viewBox="0 0 114 88" aria-hidden="true">
+      <path fill="#44748a" d="M0 88V47l23-15 17 10 30-25 44 23v48Z"/>
+      <path fill="#ffdd78" d="M23 7a16 16 0 1 0 17 24A20 20 0 0 1 23 7M95 9l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>
+      <g stroke="#182f4a" stroke-width="4" stroke-linejoin="round">
+        <path fill="#ff9443" d="M7 33h98l-8 13H15Z"/><path fill="#ffe7a7" d="M20 35h15l-2 9H18Zm27 0h17l2 9H46Zm29 0h14l4 9H79Z" stroke="none"/>
+        <path d="M12 58h90M41 65q15-15 30 0" fill="none"/><g fill="#ffce59"><circle cx="34" cy="62" r="19"/><circle cx="79" cy="62" r="19"/></g>
+        <g fill="#a3e3eb" stroke-width="3"><circle cx="34" cy="62" r="12"/><circle cx="79" cy="62" r="12"/></g>
+        <path d="m29 63 7-7m38 7 7-7" stroke="white" stroke-linecap="round"/>
+      </g></svg><div><h3 id="accessTitle">无障碍与操作</h3><small id="accessScope" role="status"></small></div></div>
+    ${preferences.map(([key,title,detail])=>`<button data-pref="${key}" role="switch" aria-label="${title}" aria-describedby="hint-${key}"><span>${title}<small id="hint-${key}">${detail}</small></span><b aria-hidden="true"></b></button>`).join('')}
+    <button id="motionMode" data-pref="system"></button>
+    <div class="keyGuide"><h3>键盘操作</h3><p><kbd>Tab</kbd> 移动焦点 · 加 Shift 反向<br><kbd>Enter</kbd> 或空格按下 · <kbd>Esc</kbd> 关闭</p>
+      <p>${Object.entries(shortcuts).map(([key,[,label]])=>`<span><kbd>${key.toUpperCase()}</kbd>${label}</span>`).join('')}</p></div>
+  </section>`
+}
+function syncAccess(){
+  if(!find('#accessDesk'))return;
+  for(const [key] of preferences){
+    const control=find(`[data-pref="${key}"]`),on=key==='quiet'?reduced:access[key];
+    control.setAttribute('aria-checked',on);control.querySelector('b').textContent=on?'开':'关'
+  }
+  const auto=access.quiet===null;
+  find('#motionMode').textContent=auto?`动画跟随系统 · ${reduced?'已减少':'正常'}`:'恢复跟随系统动画设置';
+  find('#motionMode').disabled=auto;
+  find('#accessScope').textContent=accessSaved?'仅此浏览器 · 三个存档共用':'无法保存偏好 · 仅本页生效'
+}
+function changeAccess(key){
+  if(key==='system')access.quiet=null;
+  else if(key==='quiet')access.quiet=!reduced;
+  else access[key]=!access[key];
+  try{storage.setItem(accessKey,JSON.stringify(access));accessSaved=true}catch{accessSaved=false}
+  updateAccess();
+  const control=find(`[data-pref="${key==='system'?'quiet':key}"]`);
+  if(key==='system')control.focus({preventScroll:true});
+  control.scrollIntoView({block:'nearest'})
+}
 function settingsPage(){
-  return soundDesk()+courseLink()+note('连点出餐，白针落在金色区时点一下，立即出餐并多赚 60% 小费。首店前 90 秒，未雇帮厨且未开托管时，前 8 单手动烤串最多点两下。点左上目标领奖，点账本看开市小记。')+note('点时钟看天气与客群，点底栏摊名调价。进货页可趁低价囤货；自动补货独立于托管，开张时默认开启。摊位页可添置花架和灯牌。')+button('保存进度','save')
+  return soundDesk()+courseLink()+note('白针进入金色区（色盲模式为斜纹区），或减动时显示「好时机」，点一下立即出餐并多赚 60% 小费。首店前 90 秒，未雇帮厨且未开托管时，前 8 单手动烤串最多点两下。点左上目标领奖，点账本看开市小记。')+note('点时钟看天气与客群，点底栏摊名调价。进货页可趁低价囤货；自动补货独立于托管，开张时默认开启。摊位页可添置花架和灯牌。')+button('保存进度','save')
 }
 Object.assign(titles,{branch:['开分店','shop'],offline:['欢迎回巷','moon'],event:['巷口新鲜事','lamp']});
 let adRemaining=0;
@@ -7852,7 +8047,7 @@ function show(name,index=active){
   const previousFocus=document.activeElement;
   if(name&&!panel)returnFocus=previousFocus;
   if(!!name!==!!panel)for(const element of document.querySelectorAll('#market>header,#market>button,#dock,#street'))element.inert=!!name;
-  const keep=panel===name?find('#inside').scrollTop:0;
+  const samePanel=panel===name,keep=samePanel?find('#inside').scrollTop:0;
   panel=name;focusIndex=index;find('#veil').hidden=!panel;
   find('#panelTop button').hidden=name==='event';
   if(!name){returnFocus?.focus({preventScroll:true});returnFocus=null;return}
@@ -7897,7 +8092,7 @@ function show(name,index=active){
     find('.receipt').insertAdjacentHTML('beforeend',`<small>守夜算盘 · 卖食毛收入已加 18% · ${game.legacy.progress===goal?'传习达标':`传习 ${game.legacy.progress}/${goal} 份`}</small>`)
   }
   if(name==='ledger')find('#inside').insertAdjacentHTML('afterbegin',raceLink()+vaultLink()+financeLink());
-  if(name==='settings')find('#inside').insertAdjacentHTML('afterbegin',vaultLink());
+  if(name==='settings'){find('#inside').insertAdjacentHTML('afterbegin',accessDesk()+vaultLink());syncAccess()}
   if(name==='vault')mountVault();
   if(name==='finance')updateFinance(true);
   if(name==='brand')updateBrand();
@@ -7935,9 +8130,13 @@ function show(name,index=active){
   if(name==='market'||name==='meeting'){teamPortraits();updateHiring()}
   if(name==='study'){teamPortraits();updateStudy()}
   if(name==='price'||name==='traffic')find('#guests').dataset.state=forecastKey();
+  if(name==='price'){
+    find('[data-do="minus"]').setAttribute('aria-label','调低售价');
+    find('[data-do="plus"]').setAttribute('aria-label','调高售价')
+  }
   if(name==='ledger'&&game.outcome)find('#stats').insertAdjacentHTML('afterend',note('上次事件 · '+outcomeLabel()));
   find('#inside').scrollTop=keep;
-  const replacement=Array.from(document.querySelectorAll('#inside button:enabled')).find(item=>item.dataset.do===previousFocus?.dataset.do&&item.dataset.index===previousFocus.dataset.index);
+  const replacement=samePanel&&previousFocus?.dataset.do&&Array.from(document.querySelectorAll('#panel button:enabled')).find(item=>item.dataset.do===previousFocus.dataset.do&&item.dataset.index===previousFocus.dataset.index&&item.getClientRects().length);
   (replacement||find('#panel')).focus({preventScroll:true})
 }
 function act(action,index){
@@ -8271,7 +8470,12 @@ function act(action,index){
     const opening=!game.shops[index].level;
     if(!Market.upgrade(game,index))return toast('还差 '+pretty(Market.cost(game,index)-game.coins)+' 金币');
     sound('open');
-    if(opening){selectShop(index);openedAt=seconds;find('#effects').style.visibility='hidden';return show('')}
+    if(opening){
+      selectShop(index);
+      if(reduced)toast(Market.shops[index][0]+'开张啦');
+      else{openedAt=seconds;find('#effects').style.visibility='hidden'}
+      return show('')
+    }
     toast('升级成功 · 售价、速度和客流提高了')
   }
   if(action==='minus'||action==='plus')Market.adjust(game,index,action==='plus'?1:-1);
@@ -8282,17 +8486,35 @@ document.addEventListener('click',event=>{
   const control=event.target.closest('button');
   if(control&&control.id!=='serve'&&!['mute','audition'].includes(control.dataset.do))sound('click');
   if(event.target===find('#veil'))return act('close');
+  if(control?.dataset.pref)return changeAccess(control.dataset.pref);
   if(control?.dataset.open)show(control.dataset.open);
   if(control?.dataset.do){act(control.dataset.do,+control.dataset.index);if(!control.dataset.do.startsWith('vault'))persist()}
 });
 addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&panel)act('close');
-  if(event.key==='Tab'&&panel){
-    const buttons=Array.from(document.querySelectorAll('#panel button:enabled:not([hidden]),#panel textarea'));
-    if(event.shiftKey&&(document.activeElement===buttons[0]||document.activeElement===find('#panel'))){event.preventDefault();buttons.at(-1)?.focus()}
-    else if(!event.shiftKey&&document.activeElement===buttons.at(-1)){event.preventDefault();buttons[0]?.focus()}
+  if(event.defaultPrevented||event.isComposing||event.ctrlKey||event.metaKey||event.altKey)return;
+  const focused=document.activeElement;
+  if(event.repeat&&event.key==='Enter'&&focused.matches('button'))return event.preventDefault();
+  if(panel){
+    if(event.key==='Escape'){event.preventDefault();act('close')}
+    if(event.key==='Tab'){
+      const controls=Array.from(find('#panel').querySelectorAll('button:enabled,input:enabled,textarea:enabled,select:enabled')).filter(control=>control.tabIndex>=0&&control.getClientRects().length);
+      const position=controls.indexOf(focused),next=position+(event.shiftKey?-1:1);
+      if(position<0||next<0||next>=controls.length){
+        event.preventDefault();(event.shiftKey?controls.at(-1):controls[0])?.focus()
+      }
+    }
+    return
   }
-  if(event.code==='Space'&&!panel&&!event.repeat&&document.activeElement.tagName!=='BUTTON'){event.preventDefault();cook()}
+  if(focused.matches('input,textarea,select')||focused.isContentEditable)return;
+  if(event.code==='Space'&&!focused.matches('button')){
+    event.preventDefault();if(!event.repeat)cook();return
+  }
+  const key=event.key.toLowerCase();
+  if(!access.keys||event.shiftKey&&key!=='?'||!Object.hasOwn(shortcuts,key))return;
+  event.preventDefault();if(event.repeat)return;
+  const control=find(shortcuts[key][0]);
+  if(control.dataset.open)control.focus({preventScroll:true});
+  control.click()
 });
 let toastTimer;
 function toast(label){
@@ -8305,13 +8527,14 @@ function cook(){
   if(Market.storm(game).closed)return show('storm');
   if(needsStock(game.shops[active]))return show('stock');
   hitAt=seconds;const order=Market.tap(game);if(!order)sound('tap',active);sale(order);
-  find('#serve').animate([{transform:'translateY(3px) scale(.965)'},{transform:'none'}],{duration:140})
+  if(!reduced)find('#serve').animate([{transform:'translateY(3px) scale(.965)'},{transform:'none'}],{duration:140})
 }
 find('#serve').onclick=cook;canvas.onclick=cook;
 find('#auto').onclick=()=>{game.auto=!game.auto;refresh();toast(game.auto?'本街自动出餐':game.branch?'本街手动出餐 · 对岸仍托管':'托管暂停 · 点击出餐赚小费')};
 function frame(elapsed=0){
+  const weatherTime=reduced?0:seconds;
   backgroundLayer();
-  if(game.lane.civic.until>game.seconds&&Market.lit(game)){
+  if(!reduced&&game.lane.civic.until>game.seconds&&Market.lit(game)){
     const top=Math.max(skyTop,portrait?-205:-35);
     for(let idx=0;idx<34;idx++){
       const start=(idx*143+seconds*19)%(rightEdge-leftEdge),drop=(idx*79+seconds*53)%(380-top);
@@ -8321,7 +8544,7 @@ function frame(elapsed=0){
   }
   if(Market.onShift(game,0))coworker(0,307,327,.83);
   if(Market.onShift(game,2))coworker(2,534,317,.76);
-  move(0,Math.max(0,1-(seconds-hitAt)*6)*9);chef();back();cartFace();foodCounter();steam();cat();
+  move(0,reduced?0:Math.max(0,1-(seconds-hitAt)*6)*9);chef();back();cartFace();foodCounter();if(!reduced)steam();cat();
   if(game.shops[active].decor)flowerBoxes(game.shops[active].decor);
   teaTable(game.shops[active].look.parts[2]);
   if(Market.onShift(game,1))coworker(1,portrait?263:144,447,.89);
@@ -8331,25 +8554,25 @@ function frame(elapsed=0){
     rect(leftEdge,skyTop,rightEdge-leftEdge,height/scale,'#78c6eb35');
     for(let idx=0;idx<100;idx++){
       const across=leftEdge+idx*179%(rightEdge-leftEdge)+wave(1.5,idx)*18;
-      const down=skyTop+(seconds*(42+idx%4*10)+idx*83)%(620-skyTop);
+      const down=skyTop+(weatherTime*(42+idx%4*10)+idx*83)%(620-skyTop);
       if(idx%6===0)star(across,down,4,'#e3faffdd');else oval(across,down,1+idx%3,1+idx%3,'#f2fdffbb')
     }
   }else if(sky===5){
     rect(leftEdge,skyTop,rightEdge-leftEdge,height/scale,'#75607630');
     for(let idx=0;idx<32;idx++){
-      const across=leftEdge-100+(seconds*(320+idx%3*78)+idx*233)%(rightEdge-leftEdge+130),down=skyTop+(idx*137)%(540-skyTop)+wave(3,idx)*19;
+      const across=leftEdge-100+(weatherTime*(320+idx%3*78)+idx*233)%(rightEdge-leftEdge+130),down=skyTop+(idx*137)%(540-skyTop)+wave(3,idx)*19;
       line([across,down,across+55,down-8,across+86,down-9],'#fff2b88c',2);
       oval(across+85,down-9,7,3,idx%2?'#fcab79':'#b8d59e',null,0,wave(6,idx))
     }
   }else if(sky===4||sky===2||Market.has(game,'雨巷')||Market.has(game,'借伞')||game.pending===2){
     rect(leftEdge,skyTop,rightEdge-leftEdge,height/scale,sky===4?'#21335961':'#34396836');
     for(let idx=0;idx<(sky===4?234:126);idx++){
-      const vertical=skyTop+(seconds*(sky===4?704:476)+idx*81)%(610-skyTop),horizontal=leftEdge+((idx*151-vertical*.26+1760)%(rightEdge-leftEdge));
+      const vertical=skyTop+(weatherTime*(sky===4?704:476)+idx*81)%(610-skyTop),horizontal=leftEdge+((idx*151-vertical*.26+1760)%(rightEdge-leftEdge));
       line([horizontal,vertical,horizontal-(sky===4?12:5),vertical+(sky===4?30:19)],'#b8eafb88',1.5)
     }
   }else if(sky===1){
     for(let idx=0;idx<20;idx++){
-      const horizontal=leftEdge+(seconds*96+idx*233)%(rightEdge-leftEdge),vertical=90+idx*83%440+wave(2,idx)*22;
+      const horizontal=leftEdge+(weatherTime*96+idx*233)%(rightEdge-leftEdge),vertical=90+idx*83%440+wave(2,idx)*22;
       oval(horizontal,vertical,7,3,idx%2?'#ffcca8ca':'#ffc854cc',null,0,wave(3,idx))
     }
   }else if(sky===3)rect(leftEdge,skyTop,rightEdge-leftEdge,height/scale,'#ff6c2517');
@@ -8369,17 +8592,49 @@ function frame(elapsed=0){
       rect(184,roof+40,445,15,shade,7,ink,3);rect(193,roof+42,426,4,'#c8f1df',2)
     }
   }
+  if(reduced)return;
   for(let idx=0;idx<26;idx++){
     const vertical=558-((seconds*13+idx*97)%390);
     star(105+(idx*137)%1100+wave(1,idx)*9,vertical,(1+wave(2,idx))*2.6,'#ffef97cf')
   }
 }
+function updateAccess(){
+  applyAccess();syncAccess();
+  if(reduced){
+    for(const animation of document.getAnimations())animation.cancel();
+    profits=[];leaving=[];openedAt=-4;smileAt=-2;
+    find('#effects').style.visibility=''
+  }
+  for(const [key,[selector]] of Object.entries(shortcuts)){
+    const control=find(selector);
+    if(access.keys)control.setAttribute('aria-keyshortcuts',key.toUpperCase());
+    else control.removeAttribute('aria-keyshortcuts')
+  }
+  readOrder();resize()
+}
+motionQuery.addEventListener('change',()=>{if(access.quiet===null)updateAccess()});
+function readOrder(){
+  const shop=game.shops[active],head=shop.tickets[0],closed=Market.storm(game).closed;
+  const time=head?Math.ceil(head.left):0,urgent=!!head&&head.left<=6&&!closed;
+  const summary=closed?'临时歇业 · 查看天气':!head?needsStock(shop)?'已售罄 · 进货复售':'等客中 · 可吆喝揽客':
+    `${urgent?'急！':''}${Market.guests[head.kind].name} ×${shop.queue[0]} · ${shop.queue.length}人 · ${time}秒`;
+  const ticket=find('#orderRead');
+  if(ticket.textContent!==summary)ticket.textContent=summary;
+  ticket.classList.toggle('urgent',urgent);
+  if(reduced){
+    const ready=!!head&&!closed&&Market.perfectTime(game)&&game.seconds>=(game.cooldown||0);
+    const beat=find('#beat'),text=ready?'✓ 好时机':closed?'看预报':!head?needsStock(shop)?'缺料':'等客中':'候火';
+    if(beat.textContent!==text)beat.textContent=text;
+    beat.classList.toggle('ready',ready)
+  }else find('#pin').style.left=Market.timing(game)*100+'%'
+}
 function resize(){
   width=innerWidth;height=innerHeight;portrait=width<700&&height>width;
   ratio=Math.min(2,devicePixelRatio||1);canvas.width=width*ratio;canvas.height=height*ratio;
-  ground=find('#dock').getBoundingClientRect().top-15;
-  const clearance=find('#mission').getBoundingClientRect().bottom+9;
-  scale=portrait?Math.min(width/675,Math.max(.32,(ground-clearance)/458)):Math.min(width/1150,ground/554,Math.max(.36,(ground-clearance)/417));
+  ground=find('#dock').getBoundingClientRect().top-15-((access.large||access.palette)?find('#orderRead').offsetHeight+5:0);
+  const compactRead=portrait&&height<=680&&(access.large||access.palette);
+  const clearance=Math.max(find('#mission').getBoundingClientRect().bottom+9,compactRead?find('#gift').getBoundingClientRect().bottom+41:0);
+  scale=portrait?Math.min(width/675,Math.max(compactRead?.25:.32,(ground-clearance)/458)):Math.min(width/1150,ground/554,Math.max(.36,(ground-clearance)/417));
   origin=width/2-(portrait?508:640)*scale;
   skyTop=554-ground/scale;leftEdge=-origin/scale;rightEdge=(width-origin)/scale;
   pen.setTransform(scale*ratio,0,0,scale*ratio,origin*ratio,(ground-554*scale)*ratio);
@@ -8505,7 +8760,7 @@ function update(now){
     find('#clock b').textContent=String((18+Math.floor(minute%480/60))%24).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')
   }
   frame(elapsed);
-  find('#pin').style.left=Market.timing(game)*100+'%';
+  readOrder();
   const head=game.shops[active].tickets[0];
   const label=Market.storm(game).closed?'临时歇业':needsStock(game.shops[active])?'进货复售':!game.shops[active].queue.length?'吆喝揽客':game.chain>1&&seconds-hitAt<.62?'连击 ×'+game.chain:head?.term!==undefined?Market.terms[head.term][2]:head?.special?Market.specials[active]:head?.side!==undefined?'套餐出餐':'点击出餐';
   if(find('#serveText').textContent!==label)find('#serveText').textContent=label
@@ -8522,7 +8777,10 @@ document.addEventListener('visibilitychange',()=>{
     if(away.coins){adRemaining=0;refresh();show('offline');persist()}
   }
 });
-addEventListener('resize',resize);selectShop(game.active);resize();requestAnimationFrame(update);
+find('#serve').setAttribute('aria-describedby','orderRead');
+find('#stall').setAttribute('aria-describedby','stallName rate chance');
+for(const control of document.querySelectorAll('[data-open]'))control.setAttribute('aria-haspopup','dialog');
+addEventListener('resize',resize);selectShop(game.active);updateAccess();requestAnimationFrame(update);
 if(!persist())toast(saves.damaged?'原档异常已保护 · 请到存档页切槽':'存储不可用，本次仅临时经营');
 if(away.coins)show('offline');
 </script>
