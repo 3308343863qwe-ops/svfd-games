@@ -823,17 +823,21 @@ function think(foe,step){
 }
 const rank=id=>player.build[id];
 const partners={0:15,1:14,2:13,3:12,4:8,5:10,18:19,21:7};
-const bonds={0:'飞刀再加一把',1:'追加内圈双齿轮',2:'电弧减速 1 秒',3:'火焰暴击率 +25%',4:'对冰缓目标增伤 40%',5:'命中回复 1 生命',18:'往返命中同敌再击一次',21:'原地回响，再击 60% 威力'};
+const bonds={0:'飞刀再加一把',1:'追加内圈双齿轮',2:'电弧减速 1 秒',3:'火焰暴击率 +25%',4:'对冰缓目标增伤 40%',5:'命中回复 1 生命',18:'往返命中同敌再击一次',21:'首击减速 0.8 秒 · 随磁石回响 60%–100%'};
 const pairedWeapon=id=>weaponIds.find(weapon=>partners[weapon]===id)??-1;
 const weaponFor=id=>weaponIds.includes(id)?id:pairedWeapon(id);
 const linked=id=>rank(id)>=3&&rank(partners[id])>0;
-const bondEffect=id=>id===5&&run.recovery<100?`命中回复 ${run.recovery/100} 生命`:bonds[id];
+const bellEcho=magnet=>50+10*magnet;
+function bondEffect(id,offer){
+  if(id===21)return `减速0.8秒·回响${bellEcho(rank(7)+Number(offer===7))}%`;
+  return id===5&&run.recovery<100?`命中回复 ${run.recovery/100} 生命`:bonds[id];
+}
 function linkText(id){
   const weapon=weaponFor(id);
   if(weapon<0)return '';
   const passive=partners[weapon];
-  if(linked(weapon))return '共鸣中 · '+bondEffect(weapon);
-  if(rank(weapon)+Number(id===weapon)>=3&&(rank(passive)||id===passive))return '点亮 · '+bondEffect(weapon);
+  if(linked(weapon))return '共鸣中 · '+bondEffect(weapon,id);
+  if(rank(weapon)+Number(id===weapon)>=3&&(rank(passive)||id===passive))return '点亮 · '+bondEffect(weapon,id);
   return `共鸣：${upgrades[weapon][0]}Ⅲ + ${upgrades[passive][0]}`;
 }
 let audio,musicBus,muted=meta.muted;
@@ -1235,8 +1239,9 @@ function castBell(step){
     if(player.timers[21]>0)return;
     const target=nearest(player);
     if(!target)return;
-    run.bell={x:target.x,y:target.y,delay:.5,radius:(88+level*8)*(1+.15*rank(14)),power:26+level*10,resonant:linked(21),echo:false};
-    player.timers[21]=2.25/(1+rank(13)*.15+level*.064);
+    run.bell={x:target.x,y:target.y,delay:.5,radius:(88+level*8)*(1+.15*rank(14)),
+      power:37+level*11,repeat:linked(21)?bellEcho(rank(7))/100:0,echo:false};
+    player.timers[21]=1.86/(1+rank(13)*.15+level*.064);
     return;
   }
   const bell=run.bell;
@@ -1244,9 +1249,11 @@ function castBell(step){
   sound('attack',21);
   effect('chime',bell.x,bell.y,.38,{radius:bell.radius,echo:bell.echo});
   for(const foe of run.enemies){
-    if(squareDist(bell,foe)<=(bell.radius+foe.r)**2)strike(foe,bell.power*(bell.echo?.6:1),48);
+    if(foe.wait>0||foe.hp<=0||squareDist(bell,foe)>(bell.radius+foe.r)**2)continue;
+    strike(foe,bell.power*(bell.echo?bell.repeat:1),48);
+    if(bell.repeat&&!bell.echo)foe.slow=Math.max(foe.slow,.8);
   }
-  if(bell.resonant&&!bell.echo){bell.echo=true;bell.delay=.5}
+  if(bell.repeat&&!bell.echo){bell.echo=true;bell.delay=.5}
   else run.bell=null;
 }
 function weapons(step){
@@ -1749,14 +1756,15 @@ function radial(posX,posY,radius,color){
   light.addColorStop(0,color);light.addColorStop(1,color.slice(0,7)+'00');disk(posX,posY,radius,light);
 }
 const lights=new Map();
-function glow(posX,posY,radius,color){
+function glow(posX,posY,radius,color,snap=false){
   if(radius>120){radial(posX,posY,radius,color);return}
   let image=lights.get(color);
   if(!image){
     const size=radius>40?112:40;
     image=layer(size*2,size*2,()=>radial(size,size,size,color));lights.set(color,image);
   }
-  ctx.drawImage(image,posX-radius,posY-radius,radius*2,radius*2);
+  if(snap)crowdStamp(image,posX-radius,posY-radius,radius*2,radius*2,radius);
+  else ctx.drawImage(image,posX-radius,posY-radius,radius*2,radius*2);
 }
 function diamondPath(posX,posY,size){
   ctx.moveTo(posX,posY-size);ctx.lineTo(posX+size,posY);ctx.lineTo(posX,posY+size);ctx.lineTo(posX-size,posY);ctx.closePath();
@@ -2228,6 +2236,16 @@ function sprite(kind,frame){
   sprites.set(key,image);return image;
 }
 const mirrored=new Map(),crowdArt=new Map();
+function crowdStamp(source,left,top,wide,tall,key=source){
+  const ratioX=board.width/width,ratioY=board.height/height;
+  let stamp=crowdArt.get(key);
+  if(!stamp){
+    const pixelsX=Math.round(wide*ratioX),pixelsY=Math.round(tall*ratioY);
+    stamp=layer(pixelsX,pixelsY,()=>ctx.drawImage(source,0,0,pixelsX,pixelsY));
+    crowdArt.set(key,stamp);
+  }
+  ctx.drawImage(stamp,Math.round(left*ratioX)/ratioX,Math.round(top*ratioY)/ratioY,stamp.width/ratioX,stamp.height/ratioY);
+}
 function figure(kind,posX,posY,unit,frame=0,face=1){
   const image=sprite(kind,frame),wide=image.width*unit,tall=image.height*unit;
   if(face<0&&!mirrored.has(image))mirrored.set(image,layer(image.width,image.height,()=>{
@@ -2236,14 +2254,7 @@ function figure(kind,posX,posY,unit,frame=0,face=1){
   const left=Math.round(posX)+(face<0?Math.floor(wide/2)-wide:-Math.floor(wide/2));
   const source=face<0?mirrored.get(image):image,top=Math.round(posY)-Math.floor(tall/2);
   if(lean&&run.enemies.length>80&&unit>=2.5&&(kind<=5||kind===9)){
-    const ratioX=board.width/width,ratioY=board.height/height;
-    let stamp=crowdArt.get(source);
-    if(!stamp){
-      const pixelsX=Math.round(wide*ratioX),pixelsY=Math.round(tall*ratioY);
-      stamp=layer(pixelsX,pixelsY,()=>ctx.drawImage(source,0,0,pixelsX,pixelsY));
-      crowdArt.set(source,stamp);
-    }
-    ctx.drawImage(stamp,Math.round(left*ratioX)/ratioX,Math.round(top*ratioY)/ratioY,stamp.width/ratioX,stamp.height/ratioY);
+    crowdStamp(source,left,top,wide,tall);
   }else ctx.drawImage(source,left,top,wide,tall);
 }
 function knight(foe,frame){
@@ -2305,10 +2316,12 @@ function reserveLabel(posX,posY,wide,high){
 }
 let shadow;
 const frostRings=new Map();
-function frost(foe,aligned){
+function frost(foe,snap){
   const half=foe.r+3;
   if(!frostRings.has(half))frostRings.set(half,layer(half*2,half*2,()=>ring(half,half,half-2,'#71e8ffac',2),2));
-  ctx.drawImage(frostRings.get(half),(aligned?Math.round(foe.x):foe.x)-half,(aligned?Math.round(foe.y):foe.y)-half,half*2,half*2);
+  const image=frostRings.get(half);
+  if(snap)crowdStamp(image,foe.x-half,foe.y-half,half*2,half*2);
+  else ctx.drawImage(image,foe.x-half,foe.y-half,half*2,half*2);
 }
 function enemy(foe){
   const {kind,x,y,r,phase,boss}=foe;
@@ -2325,9 +2338,9 @@ function enemy(foe){
   else if(kind===8)timekeeper(foe,posY,frame);
   else figure(kind,x,posY,unit,frame,face);
   if(kind===2&&near&&!lean)glow(x,posY-4,17,'#ff4baf70');
-  if(foe.flash>0)glow(x,y,r*1.5,'#fffcdacc');
-  const aligned=crowd&&lean&&compactBuffer&&board.width===width&&board.height===height;
-  if(foe.slow>0)frost(foe,aligned);
+  const snap=crowd&&lean,aligned=snap&&compactBuffer&&board.width===width&&board.height===height;
+  if(foe.flash>0)glow(x,y,r*1.5,'#fffcdacc',snap);
+  if(foe.slow>0)frost(foe,snap);
   if(foe.curse!=null){
     const [name,tint]=curses[foe.curse];
     const active=foe.curse===0?foe.hp*2<=foe.max:foe.curse===1?foe.hp*2>foe.max:foe.flare<.7;
@@ -2841,7 +2854,18 @@ function vitals(left,mid,wide){
     for(let index=0;index<2;index++)diamond(bar-11-index*12,mid+30,5,player.feathers>index?'#ffcc77':'#72566a');
   }
 }
-let vitalArt,vitalKey;
+let vitalArt,vitalKey,hallArt,hallKey;
+function hallPlate(cx,centerY,heading,returning,message,tint,warning){
+  panel(cx,centerY,portrait?345:326,73,run.nightmare?'#431d36':'#312a40',run.nightmare?'#fb827f':'#c69d62',true);
+  for(const sign of [-1,1]){
+    const point=cx+sign*(portrait?172:162);
+    polygon([point,centerY-16,point+sign*33,centerY-16,point+sign*10,centerY,point+sign*20,centerY+5,point,centerY+17],'#b48956');
+    line([point,centerY-12,point+sign*20,centerY-12,point,centerY+4],'#37263b',4);diamond(point,centerY,7,'#ffe2a6');diamond(point,centerY,4,'#bf3b4c');
+  }
+  title(heading,cx,centerY-12,run.floor>=100?20:24,returning?'#ffe194':run.nightmare?'#ffb2a3':'#ffe2a7');
+  text(message,cx-57,centerY+16,portrait&&!warning?19:16,tint);
+  icon('time',cx+21,centerY+17,.63);
+}
 function hud(){
   const {cx}=room;
   if(homeModes.has(mode)){masthead();return}
@@ -2869,26 +2893,26 @@ function hud(){
   button('',edge-size*1.5-gap,mid,size,size,toggleAudio,false,'audio');
   button('',edge-size*.5,mid,size,size,pause,false,'pause');
   const centerY=portrait?138:41;
-  panel(cx,centerY,portrait?345:326,73,run.nightmare?'#431d36':'#312a40',run.nightmare?'#fb827f':'#c69d62',true);
-  for(const sign of [-1,1]){
-    const point=cx+sign*(portrait?172:162);
-    polygon([point,centerY-16,point+sign*33,centerY-16,point+sign*10,centerY,point+sign*20,centerY+5,point,centerY+17],'#b48956');
-    line([point,centerY-12,point+sign*20,centerY-12,point,centerY+4],'#37263b',4);diamond(point,centerY,7,'#ffe2a6');diamond(point,centerY,4,'#bf3b4c');
-  }
   const name=run.type==='altar'?(run.debt?'负契祭坛':'借时祭坛'):run.type==='rest'?'巡夜驿站':run.type==='chest'?'遗珍密室':halls[run.hall];
   const boss=run.enemies.find(foe=>foe.boss);
   const prefix=run.nightmare?'噩梦':run.week?'周常':run.day?'每日':run.endless?'无尽':'第';
   const returning=run.nightmare&&boss?.sweep%2===1;
-  const heading=returning?'反向回摆':boss?boss.name:name;
-  title(`${prefix} ${compact(run.floor)} 层 · ${heading}`,cx,centerY-12,run.floor>=100?20:24,returning?'#ffe194':run.nightmare?'#ffb2a3':'#ffe2a7');
+  const heading=`${prefix} ${compact(run.floor)} 层 · ${returning?'反向回摆':boss?boss.name:name}`;
   const cleared=run.week?weekProgress():run.nightmare?`梦印 ${run.seals} 枚`:guiding()?(portrait?'向上走或点前进':'Enter 进入下一层'):'本层已清理';
   const status=run.open?cleared:boss?(boss.stage===2?'Ⅱ · ':'Ⅰ · ')+(armored(boss)?'钟甲减伤':'破绽强攻'):run.type==='boss'?'清理随从':`第 ${Math.max(1,run.wave)} / 3 波`;
   const warning=wallWarning(boss)?boss:run.nightmare?run.pendulum:null;
   const seal=run.lastSeal?.until>run.time?curses[run.lastSeal.id]:null;
   const message=warning?gapGuide(warning):run.pendulum?'弹墙 · 穿绿隙':seal?`${seal[0]} · 印 +1`:status;
   const tint=warning||run.pendulum?'#8bffda':seal?seal[1]:boss?(armored(boss)?'#91dfff':'#ffb170'):'#d1cfe2';
-  text(message,cx-57,centerY+16,portrait&&!warning?19:16,tint);
-  icon('time',cx+21,centerY+17,.63);text(clock(run.time),cx+81,centerY+16,run.time>=600000?16:portrait?20:17,gold);
+  if(lean&&mode==='play'&&run.enemies.length>80&&!boss&&!warning&&!run.pendulum&&!seal){
+    const key=`${portrait}:${heading}:${message}`;
+    if(key!==hallKey){
+      hallArt=layer(420,88,()=>hallPlate(210,44,heading,false,message,tint,false),2);
+      hallKey=key;
+    }
+    ctx.drawImage(hallArt,cx-210,centerY-44,420,88);
+  }else hallPlate(cx,centerY,heading,returning,message,tint,warning);
+  text(clock(run.time),cx+81,centerY+16,run.time>=600000?16:portrait?20:17,gold);
   if(boss){
     const top=centerY+58;
     panel(cx,top,354,35,'#361c34','#da865e');meter(cx-164,top-10,328,20,boss.hp/boss.max,'#ff5d65','#a72045');
@@ -3604,7 +3628,9 @@ function draw(){
   ctx.save();
   if(mode==='play'&&run.shake>0){
     rect(0,0,width,height,'#101123');
-    ctx.translate(Math.sin(elapsed*137)*run.shake,Math.cos(elapsed*163)*run.shake*.7);
+    const shiftX=Math.sin(elapsed*137)*run.shake,shiftY=Math.cos(elapsed*163)*run.shake*.7;
+    if(lean)ctx.translate(Math.round(shiftX*board.width/width)*width/board.width,Math.round(shiftY*board.height/height)*height/board.height);
+    else ctx.translate(shiftX,shiftY);
   }
   if(!backdrop)backdrop=layer(width,height,dungeon);
   ctx.drawImage(backdrop,0,0,width,height);fires();
