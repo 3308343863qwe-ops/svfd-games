@@ -1750,6 +1750,99 @@
       .code-title { margin-bottom: 6px; }
       .challenge-codes #shareHint, .challenge-codes #joinHint { margin-top: 5px; font-size: 12px; }
     }
+    .mission:has(#cityHud:not([hidden])) p, #cityMini { display: none; }
+    #cityHud, #cityMini { padding: 0; border: 0; background: transparent; cursor: pointer; color: #ffab88; }
+    #cityHud { position: relative; display: grid; gap: 3px; width: 100%; font-size: 12px; }
+    #cityHud span { display: flex; align-items: center; justify-content: space-between; }
+    #cityHud b { font: 700 13px var(--mono); }
+    :is(#cityMini, #cityHud) span + span { color: #87e7cc; }
+    #cityHud:hover, #cityMini:hover { filter: brightness(1.22); }
+    .board .evac-line { border-left: 2px dashed #f1bd68ae; }
+    .board .active-rift { border-color: #ffa480; box-shadow: inset 0 0 17px #ff4f5d80; }
+    .board .active-rift[data-status="活跃"]::before, .cell[data-status="精英"]::before { background: #9d3840; color: #fff1c1; }
+    .board .sealed-rift { border-color: #76f2d0; background: #124645; box-shadow: inset 0 0 14px #28bca3a6; }
+    .board .sealed-rift::after { background: #80e5cc; }
+    .cell[data-status="活跃"] { --badge: '活'; }
+    .cell[data-status="已封"] { --badge: '封'; }
+    .cell[data-status="精英"] { --badge: '精'; }
+    #mapCity { grid-column: 1 / -1; padding: 11px 28px; line-height: 1.75; font-size: 12px; color: #b4cada; border-bottom: 1px solid #324555; background: #122234; }
+    #mapCity strong { color: #a0ebd8; font-size: 14px; }
+    #mapCity summary { cursor: pointer; color: #a0ebd8; }
+    #mapCity span { display: block; }
+    #cityReport {
+      width: calc(100% - 10px); display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+      margin-top: 18px; border: 1px solid #435568; border-radius: 10px; overflow: hidden; background: #091422;
+    }
+    .city-gauge {
+      --tone: 255, 144, 112; display: grid; grid-template-columns: 54px 1fr; gap: 16px; align-items: center;
+      padding: 14px 24px; text-align: left; background: linear-gradient(105deg, rgba(var(--tone),.12), transparent 80%);
+    }
+    .city-gauge.stability { --tone: 107, 226, 196; border-left: 1px solid #425267; }
+    .city-gauge svg { width: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; color: rgb(var(--tone)); filter: drop-shadow(0 0 9px rgba(var(--tone),.38)); }
+    .city-label { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: #f0edf0; }
+    .city-label b { margin-left: auto; font: 700 24px/1 var(--mono); color: rgb(var(--tone)); }
+    .city-label small { font-size: 14px; color: #a2b5c8; }
+    .city-label .before { font-size: 17px; color: #b3c4d4; }
+    .choice-shell:has(.settlement) .before { display: none; }
+    .city-label em { padding: 3px 7px; border-radius: 4px; font: 700 13px/1.1 var(--mono); color: rgb(var(--tone)); background: rgba(var(--tone),.12); }
+    .city-track {
+      height: 7px; margin: 9px 0 7px; background: linear-gradient(to right, rgb(var(--tone)) var(--value), #364255 var(--value));
+      mask: linear-gradient(to right, black calc(100% - 3px), transparent 0) 0 0 / calc(100% / var(--steps)) 100%;
+    }
+    .city-notes { font-size: 12px; line-height: 1.5; color: #c6d6e5; }
+    .city-thresholds { grid-column: 1/-1; display: flex; align-items: center; justify-content: center; gap: 16px; border-top: 1px solid #344254; padding: 8px; color: #acc1d2; font-size: 12px; }
+    .city-thresholds span { display: flex; align-items: center; gap: 7px; }
+    .city-thresholds span + span::before { content: ''; height: 1px; width: clamp(20px, 5vw, 74px); background: #475466; margin-right: 10px; }
+    .city-thresholds b { font: 800 13px var(--mono); padding: 2px 4px; border-radius: 4px; background: #233448; }
+    .city-thresholds i { font-style: normal; }
+    .city-thresholds .active { color: #ffba89; }
+    .city-thresholds .active b { color: #291c18; background: #ffac7d; }
+    .choice-shell:has(.settlement) #cityReport { width: 100%; }
+    .choice-shell:has(.settlement) .city-gauge { grid-template-columns: 34px 1fr; gap: 9px; padding: 12px; }
+    .choice-shell:has(.settlement) .city-label { gap: 6px; font-size: 13px; }
+    .choice-shell:has(.settlement) .city-label b { font-size: 20px; }
+    @media (max-width: 860px), (max-height: 719px) {
+      .brand:has(#cityMini:not([hidden])) p { display: none; }
+      #cityMini { position: relative; display: flex; gap: 8px; font: 700 11px/1.5 var(--mono); white-space: nowrap; }
+      #cityMini::before { content: ''; position: absolute; inset: -18px -4px -2px; }
+    }
+    @media (min-width: 701px) and (max-height: 760px) {
+      #cityReport:not([hidden]) + .reward-options .reward-scene svg { height: min(17svh, 128px); }
+      #cityReport:not([hidden]) + .reward-options .reward-progress { padding-block: 9px; }
+    }
+    @media (max-width: 900px), (max-height: 780px) {
+      #cityReport { margin-top: 8px; }
+      .city-gauge, .choice-shell:has(.settlement) .city-gauge { grid-template-columns: 30px 1fr; padding: 8px 12px; gap: 8px; }
+      .city-label, .choice-shell:has(.settlement) .city-label { font-size: 13px; gap: 6px; }
+      .city-label b, .choice-shell:has(.settlement) .city-label b { font-size: 18px; }
+      .city-track { height: 5px; margin: 5px 0; }
+      .city-thresholds { padding: 5px; }
+      #mapCity { padding: 7px 13px; line-height: 1.6; }
+    }
+    @media (max-width: 620px) {
+      #cityReport { width: calc(100% - 8px); }
+      .city-gauge, .choice-shell:has(.settlement) .city-gauge { grid-template-columns: 1fr; padding: 8px; }
+      .city-gauge svg, .city-thresholds span + span::before, .city-label .before, .city-thresholds i { display: none; }
+      .city-label, .choice-shell:has(.settlement) .city-label { font-size: 11px; gap: 4px; }
+      .city-label b, .choice-shell:has(.settlement) .city-label b { font-size: 15px; }
+      .city-label small, .city-notes, .city-thresholds, .city-thresholds b { font-size: 10px; }
+      .city-label em { font-size: 10px; padding: 2px 3px; }
+      .city-thresholds { justify-content: space-evenly; gap: 2px; padding: 5px 0; }
+      .city-thresholds span { gap: 3px; }
+      #mapCity strong { font-size: 12px; }
+    }
+    @media (max-width: 360px) {
+      .city-label small { display: none; }
+      #mapCity { padding: 6px 10px; }
+      #mapCity strong { font-size: 11px; }
+    }
+    @media (max-height: 540px) {
+      #cityReport { margin: 3px 0 0; }
+      .city-thresholds, .city-gauge svg { display: none; }
+      .city-gauge, .choice-shell:has(.settlement) .city-gauge { grid-template-columns: 1fr; padding: 4px 10px; }
+      .city-track { margin: 3px 0; }
+      .city-notes { font-size: 10px; }
+    }
   </style>
 </head>
 <body>
@@ -1761,6 +1854,7 @@
         <div>
           <h1>夜幕防线</h1>
           <p>NIGHTFALL FRONT</p>
+          <button id="cityMini" aria-haspopup="dialog" hidden></button>
         </div>
         <div id="nightTrack" class="night-track" aria-label="本夜进度"></div>
       </div>
@@ -1791,6 +1885,7 @@
             <svg viewBox="105 0 300 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#harborView"/></svg>
             <h2>守住灯塔</h2>
             <p>击退四波即胜。城墙归零或全队阵亡即失守。</p>
+            <button id="cityHud" aria-haspopup="dialog" hidden></button>
             <div class="meter">
               <div class="meter-row"><span>城墙耐久</span><b id="wallValue"></b></div>
               <div class="meter-track"><div class="meter-fill" id="wallFill"></div></div>
@@ -2072,6 +2167,7 @@
       <button class="port" id="forgeNode"><b><i>03</i>赤烬熔城</b><span id="forgeFlag"></span></button>
     </section>
     <div class="cargo"><b id="mapStatus"></b><span id="mapRoute"></span><span id="mapManifest"></span></div>
+    <details id="mapCity"><summary><strong id="mapReading"></strong></summary><div id="mapRules"></div></details>
     <section class="sailing" aria-live="polite">
       <svg viewBox="90 0 320 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use id="mapView" href="#harborView"/></svg>
       <div class="sailing-title"><small id="mapFront"></small><h3 id="mapTarget"></h3></div>
@@ -2151,6 +2247,7 @@
       <div class="choice-kicker" id="choiceKicker"></div>
       <h2 id="choiceTitle"></h2>
       <p class="choice-sub" id="choiceSub"></p>
+      <section id="cityReport" aria-label="本波城市结算" hidden></section>
       <div id="choiceBody"></div>
       <div class="result-links">
         <button id="resultArchive" class="archive-link" hidden><svg class="symbol" aria-hidden="true"><use href="#trophy"/></svg>成就与图鉴</button>
@@ -3208,6 +3305,16 @@
       let seed;
       let reshuffles = 0;
       const campaign = requested === 'campaign';
+      const cityLimit = 12;
+      const accelerationAt = 6;
+      const eliteAt = 10;
+      const collapseAt = 13;
+      const collapseLoss = 4;
+      const city = campaign ? { pressure: 0, stability: cityLimit } : undefined;
+      const cityTotals = () => ({ pressure: city?.pressure ?? 0, stability: city?.stability ?? cityLimit });
+      const beginCityWave = () => {
+        if (city) city.wave = { ...cityTotals(), sealed: false, hits: 0, damage: 0, collapses: 0 };
+      };
       const journey = campaign && readCampaign();
       const trail = journey?.trail || [Object.hasOwn(stages, requested) ? requested : 'harbor'];
       const stage = trail.at(-1);
@@ -3216,6 +3323,9 @@
       const saveKey = challenge ? challengeKey(challenge.code) : campaign ? campaignKey : 'nightfall-front.run.v1' + (stage === 'harbor' ? '' : `.${stage}`);
       const { name: stageName, rule: terrainRule } = stages[stage];
       const campaignMap = document.querySelector('#campaignMap');
+      const cityHud = document.querySelector('#cityHud');
+      const cityMini = document.querySelector('#cityMini');
+      const cityReport = document.querySelector('#cityReport');
       const otherStage = document.querySelector('#otherStage');
       const restartWarning = challenge ? `将清空本次挑战进度，保留${stageName}的难度与种子 ${challenge.seed}。`
         : campaign ? `将清空战役，从${stages[trail[0]].name}重开。单关存档不变。` : '将覆盖本关存档，清空物资、增援和强化。';
@@ -3289,7 +3399,8 @@
         blink: { name: '短距跃迁', cost: 1, resource: 'AP', sky: '#a599d4', ink: '#3b2e62',
           desc: '友军越障跃迁至 3 格内的空地。', prompt: '先选择一名友军，再选择落点' },
         pulse: { name: '脉冲照明', cost: 1, resource: 'AP', sky: '#d6a54c', ink: '#503823',
-          desc: '本回合周围 2 格破隐，敌军受伤 +2。', prompt: '选择照明中心，揭露周围 2 格' },
+          desc: campaign ? '周围 2 格破隐、受伤 +2 一回合。封锁活跃裂隙。' : '本回合周围 2 格破隐，敌军受伤 +2。',
+          prompt: campaign ? '照明周围 2 格 · 覆盖活跃裂隙可封锁至清场' : '选择照明中心，揭露周围 2 格' },
         snipe: { name: '穿云箭', cost: 1, resource: 'AP', sky: '#499e99', ink: '#153c46', power: 9,
           get desc() { return `单体 ${this.power} 点伤害，对飞行体额外 +4。`; }, prompt: '选择一名可见敌军' },
         frost: { name: '霜星法阵', cost: 1, resource: 'CP', sky: '#9379da', ink: '#3a275c', power: 4,
@@ -3470,6 +3581,8 @@
         boss: { name: '夜潮母巢', glyph: '王', hp: 80, speed: 1, melee: 4, color: [255, 61, 126], behavior: '集火', counter: 'mage' }
       };
       const enemyHealth = (type, level) => Math.round(enemyCatalog[type].hp * difficulties[level].health / 100);
+      const enemySpeed = type => enemyCatalog[type].speed + Number(city?.pressure >= accelerationAt);
+      const enemyName = enemy => enemy.elite ? '精英重装' : enemyCatalog[enemy.type].name;
       const enemyMelee = type => enemyCatalog[type].melee ?? 2;
       const species = Object.keys(enemyCatalog);
       const fieldNotes = {
@@ -3728,6 +3841,68 @@
       const getUnitAt = (col, row) => units.find((unit) => unit.col === col && unit.row === row && unit.alive);
       const getEnemyAt = (col, row) => enemies.find((enemy) => enemy.col === col && enemy.row === row && enemy.alive);
       const getCellIndex = (col, row) => row * 10 + col;
+      const rifts = cells.flatMap((cell, index) => cell.classList.contains('rift') ? [index] : []);
+      const activeRift = () => rifts[(night - firstNight + waveIndex) % rifts.length];
+      const evacuationCol = 8;
+      const breaches = () => enemies.filter(enemy => enemy.breached).length;
+      const riftChange = () => city.wave.sealed ? -1 : 2;
+      const triggersCollapse = change => city.pressure + change >= collapseAt;
+      const pressureAfter = change => triggersCollapse(change) ? accelerationAt : Math.max(0, city.pressure + change);
+      const applyCityChange = (pressure, damage) => {
+        const collapse = triggersCollapse(pressure);
+        city.pressure = pressureAfter(pressure);
+        if (collapse) city.wave.collapses += 1;
+        city.stability = Math.max(0, city.stability - damage - (collapse ? collapseLoss : 0));
+        if (collapse && damage) showToast(`夜幕崩溃 · 额外扣除 ${collapseLoss} 稳定度 · 压力回落至 ${accelerationAt}`);
+      };
+      const cityReading = ({ pressure, stability }) => `压力指数 ${pressure}/${collapseAt} · 城市稳定度 ${stability}/${cityLimit}`;
+      const pressureStage = pressure => pressure >= eliteAt ? '夜幕加速 · 精英增援' : pressure >= accelerationAt ? '夜幕加速 · 敌军移动 +1' : '夜幕平稳';
+      const renderCity = () => {
+        const { pressure, stability, wave } = city;
+        cityHud.hidden = cityMini.hidden = false;
+        cityHud.title = cityMini.title = `${cityReading(city)} · ${pressureStage(pressure)} · 点击查看战役规则`;
+        cityMini.innerHTML = `<span>压力 ${pressure}</span><span>稳定 ${stability}</span>`;
+        cityHud.innerHTML = `<span>压力指数<b>${pressure} / ${collapseAt}</b></span><span>城市稳定度<b>${stability} / ${cityLimit}</b></span>`;
+        const collapse = triggersCollapse(riftChange());
+        const seal = wave.sealed ? '封锁成功 · 清场压力 −1' : collapse ? `清场将崩溃 · 稳定 −${collapseLoss}，快用照明封锁裂隙！` : '清场压力 +2 · 照明可封锁活跃裂隙';
+        document.querySelector('#battleNote').textContent = `${pressureStage(pressure)}　|　${seal}`;
+        if (waveIndex < waves.length - 1 || endless) showNextWave(economy.income ? pressure : pressureAfter(riftChange()));
+      };
+      const renderCityReport = () => {
+        cityReport.hidden = !city || (!outcome && !offers.length);
+        if (cityReport.hidden) return;
+        const { pressure, stability, wave } = city;
+        const cleared = !enemies.some(enemy => enemy.alive) && !wave.legacy;
+        const leaks = breaches();
+        const pressureNotes = [];
+        const stabilityNotes = [];
+        if (cleared) pressureNotes.push(wave.sealed ? '裂隙封锁 −1' : '裂隙未封 +2');
+        if (wave.hits) pressureNotes.push(`城墙受击 +${wave.hits}`);
+        if (wave.damage) stabilityNotes.push(`墙损 −${wave.damage}`);
+        if (leaks) {
+          pressureNotes.push(`越线 +${leaks}`);
+          stabilityNotes.push(`越线 −${2 * leaks}`);
+        }
+        if (wave.collapses) {
+          pressureNotes.push(`崩溃回落至 ${accelerationAt}`);
+          stabilityNotes.push(`崩溃 −${wave.collapses * collapseLoss}`);
+        }
+        if (stability > wave.stability) stabilityNotes.push('无损守标 +1');
+        const gauge = (type, name, value, limit, notes, icon) => {
+          const delta = value - wave[type];
+          const change = delta > 0 ? `+${delta}` : delta < 0 ? `−${-delta}` : '持平';
+          return `<div class="city-gauge ${type}"><svg viewBox="0 0 64 64" aria-hidden="true">${icon}</svg>
+            <div><div class="city-label">${name}<b><small class="before">${wave[type]} → </small>${value}<small> / ${limit}</small></b><em>${change}</em></div>
+            <div class="city-track" style="--steps:${limit};--value:${100 * value / limit}%"></div>
+            <div class="city-notes">${notes.join(' · ') || (wave.legacy ? '旧档沿用 · 不追算' : type === 'pressure' ? '未清场 · 裂隙未结算' : '城市未受损')}</div></div></div>`;
+        };
+        cityReport.innerHTML = gauge('pressure', '压力指数', pressure, collapseAt, pressureNotes,
+          '<path d="M25 9 9 28l12 22M39 9l16 19-13 23M9 35l-5-7 8-10m40 0 8 10-5 7"/><path fill="currentColor" d="M39 3 20 34h11l-7 26 21-33H34z"/>') +
+          gauge('stability', '城市稳定度', stability, cityLimit, stabilityNotes,
+          '<path d="M32 4 8 14v19q2 16 24 27 22-11 24-27V14z"/><path fill="currentColor" d="M17 39V23h4v4h4v-4h4v9h6v-9h4v4h4v-4h4v16H35v-3a3 3 0 0 0-6 0v3z"/><path d="m28 18 4-5 4 5m-11 26 7 5 7-5"/>') +
+          `<div class="city-thresholds">${[[accelerationAt, '夜幕加速<i>移动 +1</i>'], [eliteAt, '精英增援<i>重装 +1</i>'], [collapseAt, `崩溃 · 稳定 −${collapseLoss}`]].map(([at, name]) =>
+            `<span class="${pressure >= at ? 'active' : ''}"><b>${pad(at)}</b>${name}</span>`).join('')}</div>`;
+      };
       const distance = (first, second) => Math.abs(first.col - second.col) + Math.abs(first.row - second.row);
       const cannon = { col: 9, row: 0 };
       const getCell = (col, row) => cells[getCellIndex(col, row)];
@@ -3797,8 +3972,10 @@
         repairLink.hidden = !beacon || (maxFacilityHp === baseWallHp && !relics.has('forge'));
         const danger = beacon?.due && !beacon.held && !enemyPhase;
         const loss = (danger ? beacon.impact : 0) + (firing ? wallDamage : 0);
+        const cityLoss = city && loss ? Math.min(facilityHp, loss) + (triggersCollapse(Number(!!danger) + Number(firing)) ? collapseLoss : 0) : 0;
         endTurn.classList.toggle('at-risk', loss > 0);
-        document.querySelector('#turnCaption').textContent = enemyPhase ? '敌军行动' : loss ? `结束 · 墙 −${loss}` : '结束回合';
+        if (city) endTurn.title = cityLoss ? `潮击与炮击预计扣除 ${cityLoss} 稳定度，不含敌军越线` : '';
+        document.querySelector('#turnCaption').textContent = enemyPhase ? '敌军行动' : cityLoss && cityLoss >= city.stability ? '结束 · 城市失守' : loss ? `结束 · 墙 −${loss}` : '结束回合';
         if (!beacon) return;
         beaconInfo.title = beaconRule(beacon);
         if (!repairLink.hidden) {
@@ -3824,7 +4001,7 @@
       };
       beaconInfo.addEventListener('click', () => showToast(beaconInfo.title));
       const runOutcome = (state) => {
-        if (!state.facilityHp || !state.units.some(unit => unit.alive)) return 'defeat';
+        if (!state.facilityHp || !state.units.some(unit => unit.alive) || (campaign && state.city?.stability === 0)) return 'defeat';
         if (!state.endless && state.waveIndex === waves.length - 1 && !state.enemies.some(enemy => enemy.alive)) return 'victory';
         return null;
       };
@@ -3843,9 +4020,16 @@
       const updateWallet = () => { document.querySelector('#stockTop').innerHTML = stockIcons(economy.wallet); };
       const settleWave = () => {
         if (economy.income) return;
+        const guarded = !!beaconState()?.held;
+        if (city) {
+          applyCityChange(riftChange(), 0);
+          if (!city.stability) return;
+          if (guarded && !economy.wallHit && !breaches() && !city.wave.collapses) city.stability = Math.min(cityLimit, city.stability + 1);
+          renderCity();
+        }
         const extra = moduleIncome(economy);
         economy.income = {
-          battery: baseIncome.battery + Number(!!beaconState()?.held) + extra.battery,
+          battery: baseIncome.battery + Number(guarded) + extra.battery,
           parts: baseIncome.parts + Number(enemies.some(enemy => enemy.type === 'siege')) + extra.parts,
           intel: baseIncome.intel + Number(!economy.wallHit) + extra.intel
         };
@@ -3868,6 +4052,7 @@
         return `${recycled ? '弃牌洗回 · ' : ''}抽牌 ${drawn} 张`;
       };
       const updateResources = () => {
+        if (city) renderCity();
         const maxAp = difficulties[difficulty].ap;
         apText.textContent = `${ap} AP`;
         apTopText.textContent = `${ap}/${maxAp}`;
@@ -4048,7 +4233,7 @@
           const amount = damageEnemy(enemy, strikePower(type, enemy), [255, 216, 136]);
           cue = type === 'cannon' ? 'blast' : 'arrow';
           broken = !enemy.alive;
-          result = `${enemyCatalog[enemy.type].name}受到 ${amount} 点伤害`;
+          result = `${enemyName(enemy)}受到 ${amount} 点伤害`;
         } else if (type === 'freeze') {
           const enemy = getEnemyAt(col, row);
           targets.push(enemy);
@@ -4056,7 +4241,7 @@
           cue = 'magic';
           broken = !enemy.alive;
           enemy.frozen = enemy.alive;
-          result = `${enemyCatalog[enemy.type].name}${enemy.alive ? '下次行动取消' : '被击破'}`;
+          result = `${enemyName(enemy)}${enemy.alive ? '下次行动取消' : '被击破'}`;
         } else if (type === 'rally') {
           const ally = getUnitAt(col, row);
           ally.inspired = true;
@@ -4090,6 +4275,10 @@
             if (inArea(type, index, target)) illuminated.add(target);
           });
           result = '照明生效 · 区域内敌军受到伤害 +2';
+          if (city && !city.wave.sealed && inArea(type, index, activeRift())) {
+            city.wave.sealed = true;
+            result = '裂隙已封锁 · 清场压力 −1';
+          }
         }
         playSound(cue, broken);
         if (card.resource === 'AP') ap -= card.cost;
@@ -4234,7 +4423,7 @@
         const center = rect.x + rect.width / 2;
         const bottom = rect.y + rect.height;
         const small = rect.width < 54;
-        const label = `${small ? catalog.glyph : catalog.name} ${actor.hp}`;
+        const label = `${small ? catalog.glyph : hostile ? enemyName(actor) : catalog.name} ${actor.hp}`;
         const width = Math.min(rect.width - 3, small ? 40 : 72);
         ctx.save();
         ctx.font = `700 ${small ? 10 : 11}px "Noto Sans CJK SC", sans-serif`;
@@ -4465,7 +4654,7 @@
         label.textContent = hp;
         label.dataset.glyph = info.glyph;
         label.classList.toggle('hostile', !!enemy);
-        label.setAttribute('aria-label', `${info.name} ${hp}/${maxHp}`);
+        label.setAttribute('aria-label', `${enemy ? enemyName(enemy) : info.name} ${hp}/${maxHp}`);
         label.setAttribute('style', `--health:${100 * hp / maxHp}%`);
       };
 
@@ -4485,6 +4674,11 @@
           const row = Math.floor(index / 10);
           const ally = getUnitAt(col, row);
           const enemy = getEnemyAt(col, row);
+          if (city) {
+            cell.classList.toggle('active-rift', index === activeRift());
+            cell.classList.toggle('sealed-rift', index === activeRift() && city.wave.sealed);
+            cell.classList.toggle('evac-line', col === evacuationCol);
+          }
           cell.classList.toggle('beacon', index === beacon?.index);
           cell.classList.toggle('guarded', index === beacon?.index && beacon.held);
           cell.classList.toggle('incoming', index === beacon?.index && beacon.due && !beacon.held);
@@ -4498,6 +4692,8 @@
           else if (siege && enemy === siege.enemy) cell.dataset.status = firing ? '炮击' : '受阻';
           else if (ally?.inspired) cell.dataset.status = '鼓舞';
           else if (enemy && isHidden(enemy)) cell.dataset.status = '潜行';
+          else if (enemy?.elite) cell.dataset.status = '精英';
+          else if (city && index === activeRift() && !occupied) cell.dataset.status = city.wave.sealed ? '已封' : '活跃';
           else delete cell.dataset.status;
           if (normalAction && selectedUnit && selectedUnit === ally) cell.classList.add('selected-unit-cell');
           if (blinkUnit && ally === blinkUnit) cell.classList.add('card-source');
@@ -4614,7 +4810,7 @@
         enemyIndex.innerHTML = enemies.map(enemy => {
           const info = enemyCatalog[enemy.type];
           const state = !enemy.alive ? 'down' : enemyPhase?.active === enemy.id ? 'acting' : '';
-          return `<button class="enemy-entry ${state}" data-species="${enemy.type}" title="查看${info.name}图鉴" style="color:${rgba(info.color)}">${pieceIcon(enemy.type)}<b>${info.name}</b><i style="--health:${100 * enemy.hp / enemy.maxHp}%"></i><strong>${enemy.hp}</strong><span>${enemy.alive ? unitCatalog[info.counter].name : '已击破'}</span></button>`;
+          return `<button class="enemy-entry ${state}" data-species="${enemy.type}" title="查看${info.name}图鉴" style="color:${rgba(info.color)}">${pieceIcon(enemy.type)}<b>${enemyName(enemy)}</b><i style="--health:${100 * enemy.hp / enemy.maxHp}%"></i><strong>${enemy.hp}</strong><span>${enemy.alive ? unitCatalog[info.counter].name : '已击破'}</span></button>`;
         }).join('');
         document.querySelector('#waveProgress').textContent = `已击破 ${enemies.length - aliveEnemies.length} / ${enemies.length}`;
         const prefix = endless ? '无尽 ' : compact.matches ? '' : 'WAVE ';
@@ -4626,8 +4822,9 @@
         const random = randomFor('wave', index, atNight);
         const occupied = new Set(units.filter(unit => unit.alive).map(unit => getCellIndex(unit.col, unit.row)));
         const line = [];
-        for (const slot of waves[index].line) {
-          const [type, preferred, start] = slot.options ? slot.options[Math.floor(random() * slot.options.length)] : slot;
+        const slots = waves[index].line;
+        for (const slot of city?.pressure >= eliteAt ? [...slots, ['brute', 1, 2, true]] : slots) {
+          const [type, preferred, start, elite] = slot.options ? slot.options[Math.floor(random() * slot.options.length)] : slot;
           for (const route of new Set([preferred, ...routes.keys()])) {
             const path = routes[route];
             const nearest = [...path.keys()].sort((first, second) => Math.abs(first - start) - Math.abs(second - start));
@@ -4638,7 +4835,7 @@
             });
             if (routeIndex === undefined) continue;
             occupied.add(getCellIndex(...path[routeIndex]));
-            line.push([type, route, routeIndex]);
+            line.push([type, route, routeIndex, elite]);
             break;
           }
         }
@@ -4646,17 +4843,23 @@
       };
       const spawnWave = () => {
         enemies.length = 0;
-        waveLine(waveIndex, night).forEach(([type, route, routeIndex], slot) => {
+        waveLine(waveIndex, night).forEach(([type, route, routeIndex, elite], slot) => {
           const [col, row] = routes[route][routeIndex];
           const { behavior } = enemyCatalog[type];
-          const hp = enemyHealth(type, difficulty);
-          enemies.push({ id: `${type}-${night}-${waveIndex}-${slot}`, type, route, routeIndex, col, row, hp, maxHp: hp, alive: true, aiState: behavior });
+          const hp = Math.round(enemyHealth(type, difficulty) * (elite ? 1.5 : 1));
+          enemies.push({ id: `${type}-${night}-${waveIndex}-${slot}`, type, route, routeIndex, col, row, hp, maxHp: hp, alive: true, aiState: behavior, elite });
         });
         recordArchive({ encounter: enemies });
       };
+      const waveSize = (wave, pressure) => pressure >= eliteAt ? `${wave.line.length + 1} 体 · 含精英` : `${wave.line.length} 体`;
+      const showNextWave = pressure => {
+        const next = waves[(waveIndex + 1) % waves.length];
+        document.querySelector('#nextWave').innerHTML = !endless && waveIndex === waves.length - 1
+          ? '<span class="tag">最终波 · 击退全部敌军即胜利</span>'
+          : `<span class="tag">${waveIndex === waves.length - 1 ? '下夜' : '下波'} · ${next.name}</span><span class="tag hot">${waveSize(next, pressure)}${waveIndex + 1 === surgeIndex() ? ' · 强潮' : ''}</span>`;
+      };
       const renderWave = () => {
         const wave = waves[waveIndex];
-        const next = waves[(waveIndex + 1) % waves.length];
         const mode = challenge ? (challenge.day ? '每日' : '分享') : difficulties[difficulty].name;
         document.querySelector('#stageName').textContent = `${mode} · ${stageName}`;
         document.querySelector('#stageBtn').dataset.difficulty = mode;
@@ -4671,9 +4874,7 @@
         const warning = surge ? '<strong>强潮</strong>' : '';
         document.querySelector('#waveHead').innerHTML = `<span class="wave-no">${pad(waveIndex + 1)}</span><b>${wave.name}</b>${warning}<span>${enemies.length} 体</span>`;
         document.querySelector('#waveHint').textContent = wave.interval && canMelt() ? `驻守信标可免潮击和熔蚀。${meltRule()}` : wave.hint;
-        document.querySelector('#nextWave').innerHTML = !endless && waveIndex === waves.length - 1
-          ? '<span class="tag">最终波 · 击退全部敌军即胜利</span>'
-          : `<span class="tag">${waveIndex === waves.length - 1 ? '下夜' : '下波'} · ${next.name}</span><span class="tag hot">${next.line.length} 体${waveIndex + 1 === surgeIndex() ? ' · 强潮' : ''}</span>`;
+        showNextWave(city?.pressure);
         enemyAiNote.textContent = '夜潮已抵达，结束回合后敌军行动。';
       };
 
@@ -4710,6 +4911,7 @@
         if (!finishing) dialog.focus({ preventScroll: true });
       };
       const openLayer = (kicker, title, sub, foot) => {
+        renderCityReport();
         document.querySelector('#choiceKicker').textContent = kicker;
         document.querySelector('#choiceTitle').textContent = title;
         document.querySelector('#choiceSub').textContent = sub;
@@ -4775,7 +4977,6 @@
       };
 
       const showRewards = () => {
-        settleWave();
         if (!offers.length) offers = rollRewards();
         choiceBody.className = 'reward-options';
         choiceBody.innerHTML = offers.map(({ school, kind, name, rule, desc }, index) => `
@@ -4789,7 +4990,7 @@
         confirmReward.disabled = true;
         confirmReward.textContent = '请先选择一项强化';
         phaseText.textContent = `夜 ${pad(night)} · 波次结算`;
-        openLayer(`第 ${pad(waveIndex + 1)} 波 · ${waves[waveIndex].name}已肃清`, '选择一项强化',
+        openLayer(`${city ? `战役 · ${stageName}　/　` : ''}第 ${pad(waveIndex + 1)} 波 · ${waves[waveIndex].name}已肃清`, '选择一项强化',
           `清场入账 · ${stockText(economy.income, '+')}`, '按 1 / 2 / 3 选择　 · 　Enter 确认强化后前往安全屋');
         if (picked >= 0) pickReward(picked);
         else saveGame();
@@ -4877,6 +5078,7 @@
         units.forEach((unit) => { unit.inspired = false; });
       };
       const startWave = (reward) => {
+        beginCityWave();
         reshuffles = 0;
         economy.wallHit = false;
         economy.income = null;
@@ -5013,7 +5215,7 @@
           const hint = next.interval && (strong || canMelt())
             ? `${strong ? '强潮来袭！' : ''}每 ${next.interval} 回合城墙 ${tideLoss(tideDamage(next, strong, wallAtTurnStart(next)))}，驻守信标可抵消。`
             : next.hint;
-          tradeStatus.innerHTML = `<b>下一波 · ${next.name}</b>${next.line.length} 体　${hint}`;
+          tradeStatus.innerHTML = `<b>下一波 · ${next.name}</b>${waveSize(next, city?.pressure)}　${hint}`;
         }
       };
       const renderShop = (receipt) => {
@@ -5048,7 +5250,7 @@
         const reward = acquired.at(-1);
         phaseText.textContent = `夜 ${pad(night)} · 安全屋`;
         document.querySelector('#shopLocation').textContent = `${stageName} · 夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波已清`;
-        document.querySelector('#shopReward').textContent = `已获得「${reward.name}」 · ${schools[reward.school].name} ${ranks[reward.school]} 阶`;
+        document.querySelector('#shopReward').textContent = `已获得「${reward.name}」 · ${schools[reward.school].name} ${ranks[reward.school]} 阶` + (city ? `　压力 ${city.pressure} · 稳定 ${city.stability}` : '');
         hireType.innerHTML = Object.entries(unitCatalog).map(([type, unit]) => `<option value="${type}">${unit.glyph} · ${unit.name}　射 ${unit.attack} / 移 ${unit.move}</option>`).join('');
         hireType.value = 'archer';
         removeType.value = '';
@@ -5105,7 +5307,7 @@
           return true;
         }
         if (!inAttackRange(selectedUnit, enemy)) {
-          readout.textContent = `${enemyCatalog[enemy.type].name} · 生命 ${enemy.hp}/${enemy.maxHp} · ${selectedUnit ? '超出射程' : '请先选择友军'}`;
+          readout.textContent = `${enemyName(enemy)} · 生命 ${enemy.hp}/${enemy.maxHp} · ${selectedUnit ? '超出射程' : '请先选择友军'}`;
           return true;
         }
         if (ap < 1) {
@@ -5119,7 +5321,7 @@
         playSound(cue || 'hit', !enemy.alive);
         const counter = multiplier > 1 ? ` · 职业克制 ×${multiplier}` : '';
         const action = enemy.alive ? '命中' : '击破';
-        readout.textContent = `${unitCatalog[selectedUnit.type].name}${action}${enemyCatalog[enemy.type].name} · ${damage} 伤害${counter}${onBridge(selectedUnit) ? ' · 桥上 +2' : ''}${onVent(enemy) ? ' · 熔脉 +3' : ''}`;
+        readout.textContent = `${unitCatalog[selectedUnit.type].name}${action}${enemyName(enemy)} · ${damage} 伤害${counter}${onBridge(selectedUnit) ? ' · 桥上 +2' : ''}${onVent(enemy) ? ' · 熔脉 +3' : ''}`;
         showToast(readout.textContent);
         updateResources();
         updateEnemyStatus();
@@ -5250,21 +5452,28 @@
         economy.wallHit = true;
         const loss = Math.min(facilityHp, amount);
         facilityHp -= loss;
+        if (city && loss) {
+          city.wave.hits += 1;
+          city.wave.damage += loss;
+          applyCityChange(1, loss);
+        }
         addImpact(cannon, loss, [255, 129, 109], facilityHp ? '' : '失守');
         splash.forEach(unit => addUnitDamage(unit, enemyCatalog.siege.blastDamage));
         playSound('blast', !facilityHp || splash.some(unit => !unit.alive));
         return loss;
       };
       const finishRun = () => {
-        outcome = runOutcome({ units, enemies, facilityHp, waveIndex, endless });
+        const state = { units, enemies, facilityHp, waveIndex, endless, city };
+        if (!enemies.some(enemy => enemy.alive) && runOutcome(state) !== 'defeat') settleWave();
+        outcome = runOutcome(state);
         if (!outcome) return false;
         const won = outcome === 'victory';
         const title = won ? (campaign && forge ? '战役胜利' : '防守胜利') : '防线失守';
-        const reason = won ? (forge ? '炉心重燃，赤烬熔城迎来黎明。' : fjord ? '双桥仍在，霜潮峡湾迎来黎明。' : '四波夜潮尽退，灯塔迎来黎明。') : !facilityHp ? '城墙炮台已被摧毁' : '防线小队全员阵亡';
+        const reason = won ? (forge ? '炉心重燃，赤烬熔城迎来黎明。' : fjord ? '双桥仍在，霜潮峡湾迎来黎明。' : '四波夜潮尽退，灯塔迎来黎明。')
+          : city?.stability === 0 ? '城市稳定度归零，远征终止。' : !facilityHp ? '城墙炮台已被摧毁' : '防线小队全员阵亡';
         const cleared = (night - firstNight + trail.length - 1) * waves.length + waveIndex + Number(won);
         enemyPhase = null;
         if (won) {
-          settleWave();
           recordArchive({ won });
         } else {
           economy.shop = null;
@@ -5314,18 +5523,24 @@
           playSound('hurt', !target.alive);
           return `${enemy.type === 'siege' ? '被拦截 · 反击' : '集火'}${unitCatalog[target.type].name} · ${covered ? '掩护 ' : ''}${onVent(target) ? '熔脉 ' : ''}生命 -${loss}`;
         }
-        const path = findEnemyPath(enemy, target).slice(0, catalog.speed);
+        const path = findEnemyPath(enemy, target).slice(0, enemySpeed(enemy.type));
         if (!path.length) return '受阻 · 等待通路';
         const destination = path.at(-1);
         const matches = ([col, row]) => col === destination.col && row === destination.row;
         const forward = routes[enemy.route][enemy.routeIndex + path.length];
         const detour = !forward || !matches(forward);
+        const breach = city && !enemy.breached && enemy.col < evacuationCol && path.some(step => step.col >= evacuationCol);
         enemy.col = destination.col;
         enemy.row = destination.row;
         const lane = routes[enemy.route].some(matches) ? enemy.route : routes.findIndex((route) => route.some(matches));
         if (lane >= 0) {
           enemy.route = lane;
           enemy.routeIndex = routes[lane].findIndex(matches);
+        }
+        if (breach) {
+          enemy.breached = true;
+          applyCityChange(1, 2);
+          return '突破撤离线 · 压力 +1 · 稳定 −2';
         }
         return `${detour ? '绕路' : '推进'} ${path.length} 格`;
       };
@@ -5342,7 +5557,7 @@
         enemyPhase.index += 1;
         enemyPhase.active = enemy.id;
         enemyPhase.remaining = Math.max(0, 540 + enemyPhase.remaining);
-        const action = `${enemyCatalog[enemy.type].name} · ${enemy.aiState}`;
+        const action = `${enemyName(enemy)} · ${enemy.aiState}`;
         readout.textContent = `敌军 ${enemyPhase.index}/${alive.length} · ${action}`;
         enemyAiNote.textContent = action;
         updateResources();
@@ -5489,7 +5704,7 @@
           night, waveIndex, endless, outcome, turn, ap, cp, facilityHp, units, enemies, reinforcementCount, selectedUnitId, selectedType,
           hand, drawPile, discardPile, illuminated: [...illuminated], enemyPhase, speed, guideIndex, supplyUsed,
           acquired: acquired.map((item) => item.type), offers: offers.map((item) => item.type), picked, economy,
-          trail: campaign ? trail : undefined
+          trail: campaign ? trail : undefined, city
         };
         try {
           localStorage.setItem(saveKey, JSON.stringify(state));
@@ -5538,6 +5753,12 @@
           if (!state) return null;
           if (challenge && (state.challengeCode !== challenge.code || state.seed !== challenge.seed || state.difficulty !== challenge.difficulty || state.endless)) throw new Error('Invalid challenge');
           const validInt = (value, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value >= 0 && value <= max;
+          if (campaign && state.city !== undefined) {
+            const { pressure, stability, wave } = state.city;
+            if (!validInt(pressure, collapseAt - 1) || !validInt(stability, cityLimit) || (state.entry && !stability) ||
+                (!state.entry && (!wave || !validInt(wave.pressure, collapseAt - 1) || !validInt(wave.stability, cityLimit) ||
+                  typeof wave.sealed !== 'boolean' || !validInt(wave.hits) || !validInt(wave.damage) || !validInt(wave.collapses)))) throw new Error('Invalid city');
+          }
           if (state.entry === true && campaign && trail.length === 1 && state.difficulty === undefined) return null;
           if (state.difficulty === undefined) {
             migratedSettings = true;
@@ -5571,7 +5792,8 @@
               !validInt(state.ap, difficulties[state.difficulty].ap + 1 + Number(state.turn === 1 && state.acquired.includes('compass'))) || !validInt(state.cp, 2) || !validInt(state.facilityHp) || !validInt(state.reinforcementCount) ||
               ![1, 2, 3].includes(state.speed) || typeof state.supplyUsed !== 'boolean' ||
               !Object.hasOwn(unitCatalog, state.selectedType) || !state.units.length || !state.units.every((unit) => validActor(unit, unitCatalog)) ||
-              !state.enemies.length || !state.enemies.every((enemy) => validActor(enemy, enemyCatalog) && validInt(enemy.route, routes.length - 1) && validInt(enemy.routeIndex, routes[enemy.route].length - 1)) ||
+              !state.enemies.length || !state.enemies.every((enemy) => validActor(enemy, enemyCatalog) && validInt(enemy.route, routes.length - 1) && validInt(enemy.routeIndex, routes[enemy.route].length - 1) &&
+                (enemy.breached === undefined || (campaign && enemy.breached === true)) && (enemy.elite === undefined || (campaign && enemy.elite === true && enemy.type === 'brute'))) ||
               !state.illuminated.every((index) => validInt(index, cells.length - 1)) ||
               !validEconomy(state) || !hasCompleteDeck(state) ||
               ![...state.acquired, ...state.offers].every((type) => rewards.includes(type)) ||
@@ -5587,6 +5809,14 @@
         }
       };
       const restoreGame = (state) => {
+        if (city) {
+          if (state.city) Object.assign(city, state.city);
+          else {
+            beginCityWave();
+            if (state.economy.income) city.wave.legacy = true;
+            migratedSettings = true;
+          }
+        }
         Object.assign(economy, state.economy);
         economy.modules = { ...moduleDefaults, ...state.economy.modules };
         updateWallet();
@@ -5711,7 +5941,7 @@
           : !available ? '点选其他岛屿查看航线。' : !sailing ? '新战役独立保存，不覆盖单关。'
           : id === 'forge' ? '熔城是终点，抵达后不能折返。' : '再守一关，积累物资后进军熔城。';
       };
-      const chooseStage = () => {
+      const chooseStage = event => {
         if (!choiceLayer.hidden && !outcome) return;
         if (commandDialog.open) closeCommand();
         silence();
@@ -5723,6 +5953,12 @@
         document.querySelector('#resumeLink').hidden = !resume;
         if (resume) resumeCampaign.textContent = `继续战役 · ${stages[savedRoute.trail.at(-1)].name} →`;
         const carrying = canAdvance() || onMission();
+        const departure = carrying ? cityTotals() : { pressure: 0, stability: cityLimit };
+        document.querySelector('#mapCity').open = !compact.matches || event?.currentTarget === cityMini;
+        document.querySelector('#mapReading').textContent = `${carrying && city ? '随行' : '新战役'}　${cityReading(departure)}　·　规则`;
+        document.querySelector('#mapRules').innerHTML = `<span>压力 ${accelerationAt} 敌军移动 +1，${eliteAt} 每波加一名精英重装，${collapseAt} 崩溃：稳定 −${collapseLoss}，压力回落至 ${accelerationAt}。</span>
+          <span>清场压力 +2，照明封锁活跃裂隙改为 −1。城墙每次受击或敌人首次越过金线，压力 +1。</span>
+          <span>稳定度按墙损扣减，每名越线敌军再扣 2。全波无墙损、无越线、无崩溃，守标清场恢复 1。归零即失守。</span>`;
         document.querySelector('#routeTerms').hidden = !carrying || !!resume;
         document.querySelector('#mapFunds').innerHTML = stockIcons(carrying ? economy.wallet : { battery: 0, parts: 0, intel: 0 });
         document.querySelector('#mapStatus').textContent = canAdvance() ? '选择下一站' : onMission() ? '当前航线' : '选择首站';
@@ -5738,7 +5974,7 @@
         runClock();
       };
       for (const id of Object.keys(stages)) document.querySelector(`#${id}Node`).addEventListener('click', () => inspectPort(id));
-      for (const button of [document.querySelector('#stageBtn'), document.querySelector('#changeStage'), otherStage]) button.addEventListener('click', chooseStage);
+      for (const button of [document.querySelector('#stageBtn'), document.querySelector('#changeStage'), otherStage, cityHud, cityMini]) button.addEventListener('click', chooseStage);
       document.querySelector('#closeMap').addEventListener('click', closeMap);
       campaignMap.addEventListener('cancel', event => { event.preventDefault(); closeMap(); });
       if (!campaign && !challenge) {
@@ -5760,7 +5996,7 @@
           entry.trail = [...trail, destination];
           Object.assign(entry, {
             seed, difficulty, guideIndex, acquired: acquired.map(item => item.type), hand: [], discardPile: [], drawPile: deckCards(), recruits: hires(), speed,
-            economy: { ...economy, income: null, wallHit: false, shop: null }
+            economy: { ...economy, income: null, wallHit: false, shop: null }, city: cityTotals()
           });
         }
         try {
@@ -6008,7 +6244,7 @@
             <div class="serial">NO. ${pad(species.indexOf(type) + 1)} <b>${role}</b></div>
             <h4>${info.name}</h4>
             <small>${defeated === undefined ? '尚未遭遇 · 遇敌点亮' : `已遭遇　·　击破 <b>${defeated}</b> 次`}</small>
-            <div class="attributes"><span>${difficulties[level].name}生命<b>${enemyHealth(type, level)}</b></span><span>近战<b>${enemyMelee(type)}</b></span><span>移动<b>${info.speed}</b></span></div>
+            <div class="attributes"><span>${difficulties[level].name}生命<b>${enemyHealth(type, level)}</b></span><span>近战<b>${enemyMelee(type)}</b></span><span>移动<b>${enemySpeed(type)}</b></span></div>
           </div>
           <div class="field-notes">
             <p><b>行动特性</b>${traits}</p><p><b>应对策略</b>${tactics}</p>
@@ -6145,7 +6381,7 @@
           if (!enemy) return;
           toast.classList.remove('show');
           const info = enemyCatalog[enemy.type];
-          const summary = `${info.name} ${enemy.hp}/${enemy.maxHp}`;
+          const summary = `${enemyName(enemy)} ${enemy.hp}/${enemy.maxHp}`;
           const inspectNote = touch ? (compact.matches ? ' · 长按不耗 AP' : ' · 长按查看不消耗 AP') : '';
           if (!cells[index].classList.contains('attack-range')) {
             const reason = isHidden(enemy) ? '潜行' : !ap ? 'AP 不足' : '射程外';
@@ -6172,11 +6408,12 @@
           if (type !== 'pulse') targets.forEach(target => {
             if (!previewHit(target, strikePower(type, target))) kills += 1;
           });
-          const effect = type === 'pulse' ? '受伤 +2' : `击破 ${kills}`;
+          const seal = city && !city.wave.sealed && type === 'pulse' && inArea(type, index, activeRift());
+          const effect = seal ? '封锁裂隙 · 清场压力 −1' : type === 'pulse' ? '受伤 +2' : `击破 ${kills}`;
           showForecast(`${card.name} · ${targets.length} 名敌军 · ${effect} · ${action}施放`);
         } else if (enemy) {
           const remaining = previewHit(enemy, strikePower(type, enemy));
-          showForecast(`${card.name} · ${enemyCatalog[enemy.type].name} ${enemy.hp} → ${remaining || '击破'} · ${card.cost} ${card.resource}`);
+          showForecast(`${card.name} · ${enemyName(enemy)} ${enemy.hp} → ${remaining || '击破'} · ${card.cost} ${card.resource}`);
         } else if (type === 'repair') {
           const after = wallAfterCard();
           const full = wallAfterCard(true);
@@ -6394,11 +6631,12 @@
         const beacon = beaconState();
         if (!beacon?.due || beacon.held) playSound('turn');
         if (beacon?.due) {
+          const collapsing = city && !beacon.held && triggersCollapse(1);
           if (!beacon.held) damageWall(beacon.impact);
           else recordArchive({ guarded: true });
           updateResources();
           if (finishRun()) return;
-          showToast(beacon.held ? '信标防守成功 · 已挡下潮击' : `信标失守 · 潮击使城墙耐久 ${tideLoss(beacon)}`);
+          if (!collapsing) showToast(beacon.held ? '信标防守成功 · 已挡下潮击' : `信标失守 · 潮击使城墙耐久 ${tideLoss(beacon)}`);
         }
         enemyPhase = { index: 0, remaining: 320, active: null };
         readout.textContent = '敌军正在行动…';
