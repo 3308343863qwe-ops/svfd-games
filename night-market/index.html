@@ -126,6 +126,9 @@ nav button+button:before{content:'';position:absolute;left:0;width:2px;height:42
 .twig small{font-size:12px}.twig .state{font-weight:900;font-size:13px;color:#29634e}.twig.barred .state{color:#835340}
 #inside .twig button{padding:4px 2px;font-size:14px;min-width:0}.twig button:disabled{background:#ffe7af!important}
 #inside .studyLink{background:#237064;color:#fff5cf;border-color:#174c47}
+.academySign{background:linear-gradient(135deg,#fff0bc,#f4cd82);border-color:#b25c36}.academyHero{background:linear-gradient(120deg,#403253,#155b58);color:#fff0c5;border-color:#c47a46}.academyHero h3,.academyHero small{color:#fff0c5}.academyBadge{padding:4px 7px;border:2px solid #ffcf62;border-radius:9px;color:#fff0a8;background:#7e3b39;white-space:nowrap}.academyGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}.academyCourse{background:#fff4cf;border-color:#d89b57;min-width:0}.academyCourse .spread{min-width:0;flex-wrap:wrap}.academyCourse h3{font-size:16px;color:#733222;min-width:0;overflow-wrap:anywhere}.academyCourse .certificate{color:#276c58}.academyCourse.busy{background:#ffe0a4;border-color:#b95732}.academyCourse button{width:100%;white-space:normal;overflow-wrap:anywhere;min-width:0;overflow:hidden}.academyGap{color:#a0382c!important;font-weight:900}.academyHistory{display:grid;gap:4px;font-size:13px}.academyHistory span{display:flex;justify-content:space-between;gap:8px}.academyMeter{height:10px;background:#ead1a5;border-radius:8px;overflow:hidden}.academyMeter i{display:block;height:100%;background:linear-gradient(90deg,#f07b43,#ffd05e)}
+@media(max-width:560px){.academyGrid{grid-template-columns:1fr 1fr}.academyGrid .academyCourse:first-child{grid-column:span 2}}
+@media(max-width:359px){.academyGrid{grid-template-columns:1fr}.academyGrid .academyCourse:first-child{grid-column:auto}.academyHero{padding:9px}.academyCourse{padding:9px}}
 .receipt{justify-items:center;gap:7px;text-align:center;background:radial-gradient(ellipse at 50% 70%,#fffdf1,#ffedbf);padding:16px}
 .receipt .cash{font-size:30px;color:#a74420}.receipt .cash .icon{font-size:35px;vertical-align:-6px}
 .receipt small{border-top:2px dashed #e8b574;padding-top:8px;width:100%}
@@ -989,14 +992,14 @@ const Market=(()=>{
     const passed=!!trial&&!waiting&&trial.orders>=6;
     const trust=matched+Number(passed),minimum=visit?.counter||trust<2?2:trust===2?1:0;
     const wages=offerRates.map(rate=>Math.round(ask*rate/100)),paid=trial?trialPay(ask):0;
-    const block=game.lane.staff[role].deadline?'先答复辞呈':waiting?'试工中':
+    const block=game.lane.staff[role].deadline?'先答复辞呈':game.lane.academy?.student===role?'外训中 · 结业后再换人':waiting?'试工中':
       game.lane.hiring.visits.some(item=>item.role===role&&item.trial&&!trial)?'请先处理本岗试工':
       id&&visit?.answers.length!==2?'先面试':'';
     return {matched,minimum,passed,waiting,wages,paid,block}
   }
   function propose(game,ticket,bid){
     const candidate=matchCandidate(game,ticket);
-    if(!candidate||!integer(bid,0,2))return false;
+    if(!candidate||!integer(bid,0,2)||game.lane.academy?.student===candidate.role)return false;
     const {role,id,visit,batch}=candidate;
     const {minimum,wages,paid,block,passed}=offerTerms(game,candidate);
     const wage=wages[bid],balance=wage-paid;
@@ -1025,8 +1028,10 @@ const Market=(()=>{
     return 'signed'
   }
   const shifts=['通班','前班','后班','休息'];
-  const roster=()=>workers.map(()=>({mode:0,strain:0,pause:false,practice:0,skill:0}));
+  const roster=()=>workers.map(()=>({mode:0,strain:0,pause:false,practice:0,skill:0,certificate:0}));
   const crewSteps=[21,16,10],ranks=['学徒','熟手','领班','师傅'];
+  const certificates=['未认证','基础证书','进阶证书','领班证书'];
+  const academyState=()=>({student:-1,course:-1,start:0,end:0,graduates:0,history:[]});
   const paths=[
     [['理灶','托管速度 +5%'],['快刀','速度加成升至 17%'],['守火','疲劳累积 −25%'],['连炉','速度加成升至 35%'],['长明灶','疲劳累积 −40%']],
     [['迎宾','到访频率 +4%'],['沿街喊','频率加成升至 14%'],['递热茶','新客耐心 +3 秒'],['灯下客','频率加成升至 28%'],['留客席','新客耐心 +6 秒']],
@@ -1042,13 +1047,51 @@ const Market=(()=>{
     const cost=Math.round(workers[index][2]*[0,.5,2,6][tier]*(guided?.85:1));
     const learned=skill===worker.skill||worker.skill>1&&skill===1||parents[worker.skill]===skill;
     const barred=worker.skill>=2&&skill>=2&&worker.skill%2!==skill%2;
-    const ready=worker.skill===parents[skill]&&game.crew[index]>=level&&worker.practice>=practice&&game.coins>=cost;
-    return {tier,level,practice,cost,learned,barred,ready,guided}
+    const busy=game.lane.academy?.student===index;
+    const ready=worker.skill===parents[skill]&&game.crew[index]>=level&&worker.practice>=practice&&game.coins>=cost&&!busy;
+    return {tier,level,practice,cost,learned,barred,ready,guided,busy}
   }
   function train(game,index,skill){
     const entry=lesson(game,index,skill);
     if(!entry?.ready)return false;
     pay(game,'training',entry.cost);game.roster[index].skill=skill;return true
+  }
+  function academyCourse(game,index,skill){
+    if(!integer(index,0,2)||!integer(skill,1,5)||!game.crew[index])return null;
+    const worker=game.roster[index],tier=rank(skill),level=levels[tier],academy=game.lane.academy;
+    const learned=skill===worker.skill||worker.skill>1&&skill===1||parents[worker.skill]===skill;
+    const barred=worker.skill>=2&&skill>=2&&worker.skill%2!==skill%2;
+    const required=Math.max(0,tier-1),credential=worker.certificate??0;
+    const fee=Math.round(workers[index][2]*[0,.7,1.25,2.2][tier]);
+    const duration=[0,72,126,180][tier];
+    const active=academy.student>=0;
+    const ready=!active&&!learned&&!barred&&worker.skill===parents[skill]&&game.crew[index]>=level&&credential>=required&&game.coins>=fee;
+    return {index,skill,tier,level,required,credential,fee,duration,ready,active,busy:academy.student===index,name:paths[index][skill-1][0],effect:paths[index][skill-1][1]}
+  }
+  function academyCourses(game,index){
+    return [1,2,3,4,5].map(skill=>academyCourse(game,index,skill)).filter(Boolean)
+  }
+  function academyInfo(game){
+    const academy=game.lane.academy,active=academy.student>=0;
+    const course=active?academyCourse(game,academy.student,academy.course):null;
+    return {active,student:academy.student,skill:academy.course,start:academy.start,end:academy.end,remaining:active?Math.max(0,academy.end-game.seconds):0,course,graduates:academy.graduates,history:academy.history}
+  }
+  function enrollAcademy(game,index,skill){
+    const course=academyCourse(game,index,skill);
+    if(!course?.ready)return false;
+    pay(game,'training',course.fee);
+    Object.assign(game.lane.academy,{student:index,course:skill,start:game.seconds,end:game.seconds+course.duration});
+    return true
+  }
+  function finishAcademy(game,at=game.seconds){
+    const academy=game.lane.academy;
+    if(academy.student<0||academy.course<1||at+1e-7<academy.end)return false;
+    const {student,course}=academy,worker=game.roster[student],tier=rank(course);
+    worker.skill=course;worker.practice=Math.max(worker.practice??0,thresholds[tier]);worker.certificate=Math.max(worker.certificate??0,tier);
+    academy.graduates++;academy.history.push({at:Math.floor(academy.end),worker:student,skill:course,certificate:worker.certificate});
+    if(academy.history.length>8)academy.history.shift();
+    Object.assign(academy,{student:-1,course:-1,start:0,end:0});
+    return true
   }
   function pairing(game,pair=game.lane.duo){
     if(!integer(pair,0,2))return null;
@@ -1092,13 +1135,13 @@ const Market=(()=>{
   }
   function onShift(game,index,time=game.seconds){
     const {mode,pause}=game.roster[index];
-    return !!game.crew[index]&&!pause&&(mode===0||mode===1+Math.floor(time/360)%2)
+    return !!game.crew[index]&&game.lane.academy?.student!==index&&!pause&&(mode===0||mode===1+Math.floor(time/360)%2)
   }
   function resign(game,index){
     keepHonors(game);
     forgetOverlap(game,index);
     const worker=game.roster[index],heart=game.lane.staff[index];
-    heart.alumni={level:game.crew[index],skill:worker.skill,practice:worker.practice};
+    heart.alumni={level:game.crew[index],skill:worker.skill,practice:worker.practice,certificate:worker.certificate??0};
     heart.deadline=0;heart.risk=0;game.crew[index]=0;game.roster[index]=roster()[index];
     links.forEach((members,pair)=>{
       if(!members.includes(index))return;
@@ -1117,12 +1160,13 @@ const Market=(()=>{
   function advanceRoster(game,elapsed,start=game.seconds){
     const end=start+elapsed,rates=[[1,.75,.6][specialty(game,0)],1,1];
     const visits=game.lane.hiring.visits,guest=visits.find(item=>item.trial);
+    const academy=game.lane.academy;
     let time=start;
     while(time<end){
       const duty=game.roster.map((worker,index)=>onShift(game,index,time));
       const limits=game.roster.map(({strain,pause},index)=>time+(duty[index]?(360-strain)/rates[index]:pause?(strain-216)/4:Infinity));
       const deadlines=game.lane.staff.map(heart=>heart.deadline||Infinity);
-      const next=Math.min(end,(Math.floor(time/360)+1)*360,...limits,...deadlines),span=next-time;
+      const next=Math.min(end,(Math.floor(time/360)+1)*360,...limits,...deadlines,academy.student>=0?academy.end:Infinity),span=next-time;
       if(guest){
         const shared=Math.max(0,Math.min(next,guest.trial.start+trialLength)-time);
         duty.forEach((working,index)=>{if(working&&guest.role!==index)guest.trial.overlap[index]+=shared})
@@ -1149,6 +1193,7 @@ const Market=(()=>{
         }
       });
       deadlines.forEach((deadline,index)=>{if(next===deadline)resign(game,index)});
+      if(academy.student>=0&&next>=academy.end-1e-7)finishAcademy(game,academy.end);
       time=next
     }
     if(visits.length)game.lane.hiring.visits=visits.filter(item=>end<expires(item))
@@ -1330,7 +1375,7 @@ const Market=(()=>{
   ];
   const guildState=()=>({trust:neighbors.map(()=>0),book:null,last:null});
   const tenancy=()=>({levels:[0,0],bid:null,lease:null,last:null});
-  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),contest:contestState(),civic:civicState(),brand:brandState(),activity:activityState(),hiring:hiringDesk(),storm:stormRecord(),guild:guildState(),office:tenancy(),walk:walkBook()});
+  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),contest:contestState(),civic:civicState(),brand:brandState(),activity:activityState(),hiring:hiringDesk(),academy:academyState(),storm:stormRecord(),guild:guildState(),office:tenancy(),walk:walkBook()});
   function remember(game,index,kind,stars){
     const guest=game.lane.book[index];
     if(kind!==patrons[index][1])return;
@@ -3229,11 +3274,11 @@ const Market=(()=>{
   }
   const hireCost=(game,index)=>Math.round(workers[index][2]*(game.lane.staff[index].alumni?.level*2||2.25**game.crew[index]));
   function hire(game,index){
-    const bill=hireCost(game,index);if(game.coins<bill||game.crew[index]>=6)return false;
+    const bill=hireCost(game,index);if(game.lane.academy?.student===index||game.coins<bill||game.crew[index]>=6)return false;
     const heart=game.lane.staff[index];
     if(heart.alumni){
-      const {level,skill,practice}=heart.alumni;
-      game.crew[index]=level;Object.assign(game.roster[index],{skill,practice});heart.alumni=null
+      const {level,skill,practice,certificate=0}=heart.alumni;
+      game.crew[index]=level;Object.assign(game.roster[index],{skill,practice,certificate});heart.alumni=null
     }else game.crew[index]++;
     pay(game,'staff',bill);if(index===0)game.auto=true;return true
   }
@@ -4203,11 +4248,13 @@ const Market=(()=>{
     const staff=game.lane.staff;
     if(!Array.isArray(staff)||staff.length!==3||!staff.every(({risk,deadline,kept,alumni},index)=>
       nonnegative(risk)&&risk<=100&&nonnegative(deadline)&&!!deadline===(risk===100)&&(!risk||game.crew[index])&&
-      integer(kept,0,Number.MAX_SAFE_INTEGER)&&(alumni===null||!game.crew[index]&&integer(alumni.level,1,6)&&integer(alumni.skill,0,5)&&
+      integer(kept,0,Number.MAX_SAFE_INTEGER)&&(alumni===null||!game.crew[index]&&integer(alumni.level,1,6)&&integer(alumni.skill,0,5)&&integer(alumni.certificate??0,0,3)&&
         alumni.level>=levels[rank(alumni.skill)]&&nonnegative(alumni.practice)&&alumni.practice<=210&&alumni.practice>=thresholds[rank(alumni.skill)])))return false;
-    if(!Array.isArray(game.roster)||game.roster.length!==3||!game.roster.every(({mode,strain,pause,practice=0,skill=0},index)=>
+    const academy=game.lane.academy;
+    if(!academy||!integer(academy.student,-1,2)||!integer(academy.course,-1,5)||!nonnegative(academy.start)||!nonnegative(academy.end)||academy.student<0&&academy.course!==-1||academy.student>=0&&(academy.end<=academy.start||academy.end>seconds+1e-7||game.crew[academy.student]===0)||!integer(academy.graduates,0,Number.MAX_SAFE_INTEGER)||!Array.isArray(academy.history)||academy.history.length>8||!academy.history.every(item=>item&&integer(item.at,0,Math.floor(seconds))&&integer(item.worker,0,2)&&integer(item.skill,1,5)&&integer(item.certificate,1,3)))return false;
+    if(!Array.isArray(game.roster)||game.roster.length!==3||!game.roster.every(({mode,strain,pause,practice=0,skill=0,certificate=0},index)=>
       integer(mode,0,shifts.length-1)&&typeof pause==='boolean'&&nonnegative(strain)&&strain<=360&&(pause?strain>216:strain<360)&&
-      integer(skill,0,5)&&game.crew[index]>=levels[rank(skill)]&&nonnegative(practice)&&practice<=thresholds[3]&&practice>=thresholds[rank(skill)]))return false;
+      integer(skill,0,5)&&integer(certificate,0,3)&&game.crew[index]>=levels[rank(skill)]&&nonnegative(practice)&&practice<=thresholds[3]&&practice>=thresholds[rank(skill)]))return false;
     const clean=game.lane.hygiene;
     if(!clean||!nonnegative(clean.score)||clean.score>100||!integer(clean.checks,0,Number.MAX_SAFE_INTEGER)||!integer(clean.violations,0,clean.checks)||!nonnegative(clean.last)||!nonnegative(clean.next)||!integer(clean.fine,0,Number.MAX_SAFE_INTEGER)||!integer(clean.remediated,0,Number.MAX_SAFE_INTEGER)||typeof clean.notice!=='string'||!nonnegative(clean.penaltyUntil))return false;
     if(!Array.isArray(game.shops)||game.shops.length!==5||!integer(game.active,0,4)||!game.shops[game.active]?.level)return false;
@@ -4334,7 +4381,8 @@ const Market=(()=>{
         street.lane.book??=guestBook();
         street.lane.book=street.lane.book.map((guest,index)=>({...guestBook()[index],...guest}))
         const lane=street.lane;
-        street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy(),walk:data.streetVersion>=22?lane.walk:walkBook()};
+        lane.academy??=academyState();
+        street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),academy:lane.academy,storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy(),walk:data.streetVersion>=22?lane.walk:walkBook()};
         for(const key of Object.keys(lane))if(key==='radio'||key==='tide')street.lane[key]=lane[key];
         if(street===game.streetStates[game.district])game.lane=street.lane
       }
@@ -4350,7 +4398,7 @@ const Market=(()=>{
       if((data.streetVersion??0)<25)for(const page of game.journal.pages){
         if(completedPage(game,page))rankNight(game.board,page)
       }
-      for(const street of game.streetStates)for(const worker of street.roster){worker.practice??=0;worker.skill??=0}
+      for(const street of game.streetStates)for(const worker of street.roster){worker.practice??=0;worker.skill??=0;worker.certificate??=0}
       for(const street of game.streetStates)street.shops.forEach((shop,index)=>{
         for(const [key,value] of Object.entries(supplies(shop.level)))shop[key]??=value;
         shop.lost??=0;shop.turned??=0;shop.full??=0;
@@ -4627,7 +4675,7 @@ const Market=(()=>{
     pets,petHearts,petPurses,petInfo,petAct,
     fairs,fairLinks,fairRates,fairBase,fairInfo,fairYear,startFair,sendSoup,
     calendar,seasons,terms,seasonFlow,listDish,dress,sealGoal,termLength,patrons,prepare,links,pairing,partner,affinity,stayCost,retain,milestones,crewSteps,ranks,paths,rank,lesson,train,ability,warmup,statement,relay,relayGoal,relayReward,relayCargo,relayFlow,claimRelay,rivals,rival,competition,specials,festival,feature,specialQuote,festivalGoal,festivalFlow,suppliers,contract,bids,bargain,signDeal,lockedCost,spot,nightIndex,activityTypes,activityChannels,activityCost,activityCurrent,activityFlow,planActivity,
-    districts,move,transfer,fresh,shops,workers,shifts,schedule,onShift,efficiency,rating,wordOfMouth,reviewLimit,guests,mix,chance,climate,periods,period,skies,hour,ingredients,capacity,marketPeriod,reserved,available,wholesale,buy,emergency,fit,fitCost,appeal,openCount,purchase,price,adjust,cost,upgrade,duration,interval,forecast,automatic,timing,perfectTime,tap,tick,boost,credit,hire,hireCost,goals,claim,save,load,offline,branch,branchTarget,stories,eventCost,choose,has,menu,toggleBundle,nightLength,lossRates,spoilage,coldCost,refrigerate,hygiene,hygieneLabel,hygieneFlow,hygieneCost,inspect,remediate}
+    districts,move,transfer,fresh,shops,workers,shifts,schedule,onShift,efficiency,rating,wordOfMouth,reviewLimit,guests,mix,chance,climate,periods,period,skies,hour,ingredients,capacity,marketPeriod,reserved,available,wholesale,buy,emergency,fit,fitCost,appeal,openCount,purchase,price,adjust,cost,upgrade,duration,interval,forecast,automatic,timing,perfectTime,tap,tick,boost,credit,hire,hireCost,goals,claim,save,load,offline,branch,branchTarget,stories,eventCost,choose,has,menu,toggleBundle,nightLength,lossRates,spoilage,coldCost,refrigerate,hygiene,hygieneLabel,hygieneFlow,hygieneCost,inspect,remediate,certificates,academyCourses,academyCourse,academyInfo,enrollAcademy,finishAcademy}
 })();
 </script>
 <script>
@@ -8216,22 +8264,30 @@ function pricePage(){
 }
 const crewSteps=Market.crewSteps;
 titles.study=['灯下学堂','team'];
+titles.academy=['外部培训学院','team'];
 function studyPage(){
   const index=focusIndex,[job]=Market.workers[index],name=crewName(index),worker=game.roster[index];
   const badge=Market.ranks[Market.rank(worker.skill)];
-  return `<section class="entry studyHead"><div class="spread"><canvas class="portrait" data-face="${index}" aria-hidden="true" width="144" height="144"></canvas><div><h3>${name} · ${job}</h3><small>${Market.districts[game.district]} · Lv.${game.crew[index]}</small></div><b class="chop">${badge}</b></div>
+  const courses=Market.academyCourses(game,index).filter(course=>!course.learned&&!course.barred);
+  return `<section class="entry studyHead" data-key="${studyKey(index)}"><div class="spread"><canvas class="portrait" data-face="${index}" aria-hidden="true" width="144" height="144"></canvas><div><h3>${name} · ${job}</h3><small>${Market.districts[game.district]} · Lv.${game.crew[index]}</small></div><b class="chop">${badge}</b></div>
     <small id="studyTime"></small><div class="strain"><i></i></div></section>
     ${worker.skill<2?'<div class="note">领班两支只能选一支，本店不可改选。</div>':''}<div class="tree">${Market.paths[index].map(([name,effect],position)=>{
       const skill=position+1,entry=Market.lesson(game,index,skill);
       return `<section class="entry twig ${entry.learned?'known':entry.barred?'barred':''}"><b>${Market.ranks[entry.tier]} · ${name}</b><span>${effect}</span><small>Lv.${entry.level} · 历练 ${entry.practice} 秒</small>
         ${entry.learned||entry.barred?`<span class="state">${entry.learned?'已修习':'另一流派'}</span>`:button(`${skill===1?'培训':'晋升'} ${pretty(entry.cost)} 金`,'train',skill,!entry.ready)}</section>`
-    }).join('')}</div>`+note('先培训，再选一支晋升。同类加成取最高值，不重复相加。只在本街上岗时生效，换街后仍能历练，离线不涨历练。')+button('返回排班与升级','crew',index,false,'soft')
+    }).join('')}</div><section class="entry academyCourse"><div class="spread"><h3>外部培训 · ${Market.certificates[worker.certificate??0]}</h3><button class="soft" data-open="academy">进学院 ›</button></div><p>外训不消耗历练，结业带回新技能与证书；但学员暂离岗位，形成真实人手缺口。</p>${courses.length?`<div class="academyGrid">${courses.map(course=>academyCourseCard(index,course)).join('')}</div>`:note('当前没有可报名课程，先提升岗位等级或选另一支技能。')}</section>`+note('先培训，再选一支晋升。同类加成取最高值，不重复相加。只在本街上岗时生效，换街后仍能历练，离线不涨历练。')+button('返回排班与升级','crew',index,false,'soft')
+}
+function studyKey(index){
+  const academy=Market.academyInfo(game),worker=game.roster[index];
+  return [index,worker.skill,worker.certificate??0,academy.student,academy.skill,academy.end].join(':')
 }
 function updateStudy(){
   if(!game.crew[focusIndex])return show('crew');
+  if(find('.studyHead')?.dataset.key!==studyKey(focusIndex))return show('study',focusIndex);
   const worker=game.roster[focusIndex];
   const guided=Market.lesson(game,focusIndex,1).guided;
-  find('#studyTime').textContent=`${Market.identity(game,focusIndex)===1?'好学 ×1.5 · ':''}${guided?'师徒 ×1.5 · 学费八五折':Market.onShift(game,focusIndex)?'在岗历练':'休班暂停'} · ${Math.floor(worker.practice)} / 210 秒`;
+  const academy=Market.academyInfo(game),training=academy.student===focusIndex;
+  find('#studyTime').textContent=`${Market.identity(game,focusIndex)===1?'好学 ×1.5 · ':''}${training?'外训中 · '+countdown(academy.remaining):guided?'师徒 ×1.5 · 学费八五折':Market.onShift(game,focusIndex)?'在岗历练':'休班暂停'} · ${Math.floor(worker.practice)} / 210 秒`;
   find('.studyHead .strain i').style.width=worker.practice/2.1+'%';
   for(const button of document.querySelectorAll('[data-do="train"]')){
     const skill=+button.dataset.index,entry=Market.lesson(game,focusIndex,skill);
@@ -8239,6 +8295,35 @@ function updateStudy(){
   }
 }
 const crewName=index=>Market.staffName(game,index);
+function academyKey(){
+  const academy=Market.academyInfo(game);
+  return [academy.student,academy.skill,academy.start,academy.end,academy.graduates,...game.roster.map(worker=>worker.skill+','+(worker.certificate??0))].join(':')
+}
+function academyLink(){
+  const academy=Market.academyInfo(game),label=academy.active?`${crewName(academy.student)} · 外训缺岗`:'外部培训课程';
+  return `<button class="talentSign academySign" data-open="academy"><span>${icon('team')}<strong>${label}</strong><small>${academy.active?`结业还有 ${countdown(academy.remaining)} · 证书与技能同步入档`:'外训占岗，结业带回一项技能证书'}</small></span><b>进学院 ›</b></button>`
+}
+function academyCourseCard(role,course){
+  const status=course.learned?'技能树已有':course.barred?'另一流派':course.busy?'正在外训':course.active?'学院已有一位学员':course.credential<course.required?`需${Market.certificates[course.required]}`:course.ready?'可报名':'余额不足';
+  return `<section class="entry academyCourse ${course.busy?'busy':''}"><div class="spread"><h3>${Market.ranks[course.tier]} · ${course.name}</h3><b class="academyBadge">${Market.certificates[course.tier]}</b></div><p>${course.effect}</p><small>${course.duration} 秒 · 学费 ${pretty(course.fee)} 金 · ${status}</small>${course.ready?button('报名','academyEnroll',role*10+course.skill,false,'primary'):note(status)}</section>`
+}
+function academyPage(){
+  const academy=Market.academyInfo(game),active=academy.active,student=active?game.roster[academy.student]:null;
+  const current=active?`${crewName(academy.student)} 正在修习「${academy.course?.name??Market.paths[academy.student][academy.skill-1][0]}」`:'今晚可派一人去外部课程，结业时自动回岗';
+  const activeBody=active?`<div class="academyMeter"><i style="width:${Math.min(100,(1-academy.remaining/Math.max(1,academy.end-academy.start))*100)}%"></i></div><small id="academyClock">还需 ${countdown(academy.remaining)} · 这段时间不计入在岗效率和历练</small>`:'<small>每街同时只收一名学员；课程费一次付清，培训期间该岗显示为缺口。</small>';
+  const workers=Market.workers.map(([job],role)=>{
+    const worker=game.roster[role],level=game.crew[role],courses=Market.academyCourses(game,role).filter(course=>!course.learned&&!course.barred);
+    return `<section class="entry"><div class="spread"><div><h3>${level?crewName(role)+' · ':''}${job}</h3><small>${level?'Lv.'+level+' · '+Market.certificates[worker.certificate??0]:'未招募 · 先去招募市场'}</small></div>${level?button('看技能树','study',role,false,'soft'):''}</div>${level?(courses.length?`<div class="academyGrid">${courses.map(course=>academyCourseCard(role,course)).join('')}</div>`:note('当前技能树没有可接的外训课程。')):note('空岗无法报名外训。')}</section>`
+  }).join('');
+  const history=academy.history.length?`<div class="academyHistory">${academy.history.slice().reverse().map(item=>`<span><b>${Market.workers[item.worker][0]} · ${Market.paths[item.worker][item.skill-1][0]}</b><small>${Market.certificates[item.certificate]} · 第 ${Math.floor(item.at/Market.nightLength)+1} 夜</small></span>`).join('')}</div>`:'<small>尚无结业记录。</small>';
+  return `<div hidden id="academyKey" data-key="${academyKey()}"></div><section class="entry academyHero"><div class="spread"><div><h3>外部培训学院</h3><small>${current}</small></div><b class="academyBadge">${active?'进行中':'开放'}</b></div>${activeBody}${active?`<small>${student?.certificate?Market.certificates[student.certificate]:'尚无证书'} · 结业将解锁技能树目标，不会自动改排班</small>`:''}</section>${workers}<section class="entry"><div class="spread"><h3>结业簿</h3><b>${academy.graduates} 人次</b></div>${history}</section>${note('外训课程由夜校师傅授课：证书等级从基础到领班。学员仍保留原排班，结业后按原班次回岗；外训期间如果缺口影响客流，可从「招募市场」查看候选人，但必须等结业后才能换人。')}${button('返回伙计排班','crew',0,false,'soft')}`
+}
+function updateAcademy(){
+  const desk=find('#academyKey');if(!desk)return;
+  if(desk.dataset.key!==academyKey())return show('academy');
+  const academy=Market.academyInfo(game),clock=find('#academyClock');
+  if(clock)clock.textContent=`还需 ${countdown(academy.remaining)} · 这段时间不计入在岗效率和历练`;
+}
 titles.market=['招募市场','team'];
 titles.meeting=['灯下面谈','team'];
 let interviewTicket=null,selectedBid=2;
@@ -8342,6 +8427,7 @@ function thoughts(index){
   const heart=game.lane.staff[index],pair=Market.pairing(game),worker=game.roster[index];
   if(heart.deadline)return ['灶火烫，我想辞工了。','腿跑不动了，想回家。','账能清，心里累，想走了。'][index];
   if(heart.risk>=70)return '连着顶班，能排个半班吗？';
+  if(Market.academyInfo(game).student===index)return '去外部学院进修，结业就带证书回来。';
   if(worker.pause)return '让我喘口气，待会儿就来。';
   if(!Market.onShift(game,index))return ['去河边吹会儿风。','坐着喝杯桂花水。','收了算盘，听戏去。'][index];
   if(pair?.active&&pair.members.includes(index)){
@@ -8376,12 +8462,13 @@ const visitingRole=()=>{
   return role>=0&&Market.identity(game,role)!==4?role:-1
 };
 const heldVisit=()=>game.lane.hiring.visits.find(item=>item.trial);
-const crewKey=()=>[currentBatch(),heldVisit()?.id,game.lane.staff.map(heart=>heart.deadline?'ask':heart.alumni?'gone':'here')].join();
+const crewKey=()=>[currentBatch(),heldVisit()?.id,game.lane.academy?.student??-1,game.lane.academy?.end??0,game.lane.staff.map(heart=>heart.deadline?'ask':heart.alumni?'gone':'here')].join();
 function hiringLink(){
   const guest=heldVisit(),rare=visitingRole(),vacant=game.crew.findIndex(level=>!level);
   const role=guest?.role??(rare>=0?rare:Math.max(0,vacant));
-  const lead=guest?Market.recruits[guest.id][1][role]+' · 查看试工':rare>=0?`戏班荐书 · 稀有${Market.workers[role][0]}`:'招募市场';
-  return `<button class="talentSign ${rare>=0?'rare':''}" data-do="market" data-index="${role}">${icon('team')}<span><strong>${lead}</strong><small>${guest?'回到谈薪桌':'看履历 · 面试 · 试工谈薪'}</small></span><b>去招人 ›</b></button>`
+  const training=Market.academyInfo(game),gap=training.active&&training.student===role;
+  const lead=guest?Market.recruits[guest.id][1][role]+' · 查看试工':rare>=0?`戏班荐书 · 稀有${Market.workers[role][0]}`:gap?'外训缺岗 · 招募市场':'招募市场';
+  return `<button class="talentSign ${rare>=0?'rare':''}" data-do="market" data-index="${role}">${icon('team')}<span><strong>${lead}</strong><small>${gap?'候选人可先看，结业后才能换人':guest?'回到谈薪桌':'看履历 · 面试 · 试工谈薪'}</small></span><b>去招人 ›</b></button>`
 }
 function letters(){
   return game.lane.staff.map(({deadline},index)=>deadline?`<section class="note letter"><div class="spread"><h3>${crewName(index)}的辞呈</h3><strong data-leave="${index}"></strong></div>
@@ -8390,12 +8477,12 @@ function letters(){
 }
 function crewPage(){
   const hours=game.crew.some(Boolean)?note('前班 18:00–22:00 · 后班 22:00–02:00<br>每夜重复。疲劳超过 60% 开始减效，满格小休 36 秒。'):'';
-  return `<div hidden id="crewKey" data-key="${crewKey()}"></div>`+letters()+hiringLink()+bondBoard()+mailEcho(Market.letterState(game,1))+hours+Market.workers.map(([job],index)=>{
+  return `<div hidden id="crewKey" data-key="${crewKey()}"></div>`+letters()+hiringLink()+academyLink()+bondBoard()+mailEcho(Market.letterState(game,1))+hours+Market.workers.map(([job],index)=>{
     const name=crewName(index),contract=game.lane.hiring.posts[index];
     const alumni=game.lane.staff[index].alumni;
     const level=game.crew[index],benefit=['托管速度','到访频率','每笔收入'][index],step=crewSteps[index];
     const controls=Market.shifts.map((label,mode)=>`<button class="soft" data-do="shift${mode}" data-index="${index}" aria-pressed="${game.roster[index].mode===mode}">${label}</button>`).join('');
-    return `<section class="entry" data-worker="${index}"><div class="spread"><canvas class="portrait" aria-hidden="true" width="144" height="144"></canvas><div><h3>${level||alumni?name+' · ':''}${job} <small>${level?'Lv.'+level:alumni?'已离职':'未招募'}</small></h3><p>${benefit} <b class="bonus">每级 +${step}%</b></p></div></div>
+    return `<section class="entry" data-worker="${index}"><div class="spread"><canvas class="portrait" aria-hidden="true" width="144" height="144"></canvas><div><h3>${level||alumni?name+' · ':''}${job} <small>${level?'Lv.'+level+' · '+Market.certificates[game.roster[index].certificate??0]:alumni?'已离职':'未招募'}</small></h3><p>${benefit} <b class="bonus">每级 +${step}%</b></p></div></div>
       ${level?`<p class="asideLine"></p><div class="spread"><small class="duty"></small><small class="fatigue"></small></div><div class="strain"><i></i></div><div class="shifts" role="group" aria-label="${name}排班">${controls}</div>`:''}
       ${contract?`<small>${Market.recruits[contract.id][0]} · 签约 ${contract.wage} 金${contract.bid===2?'':` · 小休离心另 +${Market.wageRisk[contract.bid]}`}<br>${Market.recruits[contract.id][4]}</small>`:''}
       <div class="spread"><small class="potential">${alumni?`已离职 · 返聘恢复 Lv.${alumni.level} 和培训`:level?'每级 +'+step+'%':'街坊价 '+Market.hireCost(game,index)+' 金'}</small>${level||alumni?button(level===6?'满级':(alumni?'返聘 ':'升级 ')+cash(Market.hireCost(game,index)),'hire',index,level===6):button('挑选'+job,'market',index)}</div>
@@ -8412,11 +8499,14 @@ function updateCrew(){
     card.querySelector('.asideLine').innerHTML=`<b>好感 ${Market.affinity(game,index)} · 离心 ${Math.floor(game.lane.staff[index].risk)}</b> 「${thoughts(index)}」`;
     const fatigue=Math.floor(worker.strain/3.6),remaining=Math.ceil((worker.strain-216)/4);
     card.classList.toggle('onDuty',working);card.classList.toggle('tired',worker.strain>216);
-    card.querySelector('.duty').textContent=worker.pause?`小休 · 还需 ${remaining} 秒`:working?'在岗':worker.mode===3?'休息中':worker.mode===1?'18 点上岗':'22 点上岗';
+    const academy=Market.academyInfo(game),training=academy.student===index;
+    card.querySelector('.duty').textContent=training?`外训缺岗 · 还需 ${countdown(academy.remaining)}`:worker.pause?`小休 · 还需 ${remaining} 秒`:working?'在岗':worker.mode===3?'休息中':worker.mode===1?'18 点上岗':'22 点上岗';
+    card.querySelector('.duty').classList.toggle('academyGap',training);
     card.querySelector('.bonus').textContent=`当前 +${Math.round(Market.ability(game,index)*Market.efficiency(game,index))}%`;
     card.querySelector('.potential').textContent=(level===6?'满勤':'下级满勤')+' +'+(Market.ability(game,index)+(level===6?0:crewSteps[index]))+'%';
     const canTrain=[1,2,3,4,5].some(skill=>Market.lesson(game,index,skill).ready);
     card.querySelector('.studyLink').textContent=`${Market.ranks[Market.rank(worker.skill)]} · ${canTrain?'可培训晋升':worker.skill>=4?'查看专长':'培训晋升'}`;
+    card.querySelector('h3 small').textContent=`Lv.${level} · ${Market.certificates[worker.certificate??0]}`;
     card.querySelector('.fatigue').textContent=`疲劳 ${fatigue}%`;
     card.querySelector('.strain i').style.width=fatigue+'%'
   })
@@ -9787,6 +9877,7 @@ function livePanel(){
   if(panel==='market'||panel==='meeting')updateHiring();
   if(panel==='crew')updateCrew();
   if(panel==='study')updateStudy();
+  if(panel==='academy')updateAcademy();
   if(panel==='shops')document.querySelectorAll('[data-rating]').forEach(item=>item.textContent=reputation(game.shops[+item.dataset.rating]));
   if(panel==='shops')document.querySelectorAll('[data-look]').forEach(item=>item.textContent=lookNote(game.shops[+item.dataset.look]));
   if(panel==='recipes')updateRecipes();
@@ -10047,7 +10138,7 @@ function show(name,index=active){
   if(!name){returnFocus?.focus({preventScroll:true});returnFocus=null;return}
   const [title,art]=titles[name];find('#heading').textContent=title;find('#emblem').innerHTML=icon(art);
   if(name==='finance'&&financeTab===3)find('#heading').textContent='数据洞察';
-  const pages={civic:civicPage,calendar:calendarPage,activity:activityPage,study:studyPage,supply:supplyPage,outing:outingPage,fair:fairPage,recipes:recipePage,fit:fitPage,traffic:trafficPage,hygiene:hygienePage,stock:stockPage,shops:shopPage,price:pricePage,crew:crewPage,goals:goalsPage,ledger:ledgerPage,settings:settingsPage,offline:offlinePage,branch:branchPage,event:eventPage,gift:giftPage};
+  const pages={civic:civicPage,calendar:calendarPage,activity:activityPage,study:studyPage,academy:academyPage,supply:supplyPage,outing:outingPage,fair:fairPage,recipes:recipePage,fit:fitPage,traffic:trafficPage,hygiene:hygienePage,stock:stockPage,shops:shopPage,price:pricePage,crew:crewPage,goals:goalsPage,ledger:ledgerPage,settings:settingsPage,offline:offlinePage,branch:branchPage,event:eventPage,gift:giftPage};
   pages.warehouse=warehousePage;
   pages.course=coursePage;
   pages.guild=guildPage;
@@ -10138,6 +10229,7 @@ function show(name,index=active){
   if(name==='crew'){teamPortraits();updateCrew()}
   if(name==='market'||name==='meeting'){teamPortraits();updateHiring()}
   if(name==='study'){teamPortraits();updateStudy()}
+  if(name==='academy'){teamPortraits();updateAcademy()}
   if(name==='price'||name==='traffic')find('#guests').dataset.state=forecastKey();
   if(name==='price'){
     find('[data-do="minus"]').setAttribute('aria-label','调低售价');
@@ -10467,6 +10559,11 @@ function act(action,index){
   if(action==='partner'&&Market.partner(game,index))toast(game.lane.duo<0?'已解除搭档':'搭档已定 · 同岗生效');
   if(action.startsWith('shift'))Market.schedule(game,index,Number(action.slice(5)));
   if(action==='study'&&game.crew[index])return show('study',index);
+  if(action==='academyEnroll'){
+    const role=Math.floor(index/10),skill=index%10;
+    if(!Market.enrollAcademy(game,role,skill))return toast('课程已变化，请核对岗位、证书或余额');
+    sound('open');toast(`${crewName(role)} 已去外训 · ${Market.certificates[Market.rank(skill)]}`);refresh();return show(panel,focusIndex)
+  }
   if(action==='crew'){
     show('crew',index);find(`[data-worker="${index}"]`).scrollIntoView({block:'nearest'});return
   }
