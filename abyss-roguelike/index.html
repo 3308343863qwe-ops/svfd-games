@@ -30,7 +30,7 @@ function compact(value){
 const keys=new Set(),held=new Set(),stick={x:0,y:0,id:null};
 let width,height,scale,pixelRatio,portrait,viewport,room,player,run,mode='ready',elapsed=0,buttons=[];
 const saveKey='nightwatch.clock.v1',starters=[0,2,4,1],costs=[0,30,80,150];
-const weaponIds=[0,1,2,3,4,5,18];
+const weaponIds=[0,1,2,3,4,5,18,21];
 const qualityNames={auto:'自动',full:'精细',lite:'精简'};
 const gifts={health:4,heal:3,ward:1,power:2,crit:1,boss:6,radius:10,coins:6};
 const paths=[
@@ -41,8 +41,10 @@ const paths=[
 const pathCosts=[8,30,70];
 const wardens=[
   {name:'夜巡者',sprite:7,hp:110,speed:205,color:'#83eaff',gift:'厚甲护身 · 初始生命更高'},
-  {name:'烬羽使',sprite:11,hp:92,speed:215,color:'#ffab77',gift:'每 15 杀凝一羽 · 受击耗一羽减伤 5，最多两羽'}
+  {name:'烬羽使',sprite:11,hp:92,speed:215,color:'#ffab77',gift:'每 15 杀凝一羽 · 受击耗一羽减伤 5，最多两羽'},
+  {name:'逐月客',sprite:12,hp:98,speed:210,color:'#dfb2ff',gift:'移动蓄满月刃 · 下一击威力 +28，减速 1.2 秒'}
 ];
+const moonStride=840;
 const medals=[
   ['hundred','百影斩','单局击败 100 敌人','kill'],['knight','断钟之刻','击败断钟骑士',1],
   ['bond','同频','点亮任一共鸣',2],['debt','契约已偿','负契清空祭坛',11],
@@ -202,7 +204,7 @@ function restoreBook(data,owned){
       return Number.isSafeInteger(value)&&value>0&&value<=limit?value:0;
     });
   }
-  const gear=list('gear',21,5);
+  const gear=list('gear',22,5);
   for(const id of owned)gear[id]=Math.max(1,gear[id]);
   return {gear,prey:list('prey',10,999999),links:list('links',weaponIds.length,1),marks:list('marks',3,999999)};
 }
@@ -233,7 +235,7 @@ function readSave(){
         fresh.unread=data.unread.filter(key=>known.delete(key));
       }
       if(fresh.owned.includes(data.starter))fresh.starter=data.starter;
-      if(data.warden===1)fresh.warden=1;
+      if(Number.isInteger(data.warden)&&wardens[data.warden])fresh.warden=data.warden;
       fresh.muted=data.muted===true;
       for(const field of ['fx','music','mix'])if([0,1,2].includes(data[field]))fresh[field]=data[field];
       fresh.taught=typeof data.taught==='boolean'?data.taught:!!(fresh.best||fresh.deepest||fresh.kills||fresh.time);
@@ -426,7 +428,7 @@ function resize(){
   room={left:portrait?39:61,top:portrait?225:152,right:width-(portrait?39:61),bottom:height-(portrait?224:99)};
   room.cx=width/2;room.cy=(room.top+room.bottom)/2;
   gridColumns=Math.ceil(width/cellSize);cells=Array.from({length:gridColumns*Math.ceil(height/cellSize)},()=>[]);
-  if(old&&run)for(const item of [player,run.shuttle,...run.enemies,...run.shots,...run.loot,...run.enemies.map(foe=>foe.mark||foe.drop)].filter(Boolean)){
+  if(old&&run)for(const item of [player,run.shuttle,run.bell,...run.enemies,...run.shots,...run.loot,...run.enemies.map(foe=>foe.mark||foe.drop)].filter(Boolean)){
     item.x=room.cx+(item.x-old.cx)*(room.right-room.left)/(old.right-old.left);
     item.y=room.cy+(item.y-old.cy)*(room.bottom-room.top)/(old.bottom-old.top);
     if(item===player||item.kind!=null)contain(item);
@@ -463,7 +465,7 @@ function start(day=0,endless=false,nightmare=false,week=0){
   run.sigil=normal?meta.sigil:null;
   if(run.paths[2]>=2)run.coins=gifts.coins;
   if(run.sigil===2)run.rerolls++;
-  player={x:room.cx,y:room.cy,r:13,hp,max:hp,inv:0,speed,face:1,walk:0,level:1,xp:0,feathers:0,spent:0};
+  player={x:room.cx,y:room.cy,r:13,hp,max:hp,inv:0,speed,face:1,walk:0,level:1,xp:0,feathers:0,spent:0,moon:0};
   if(run.paths[0])player.hp=player.max=hp+gifts.health;
   player.build=Array(upgrades.length).fill(0);player.build[starter]=1;player.timers=Array(upgrades.length).fill(0);
   if(contract?.gift!=null){
@@ -485,7 +487,7 @@ const halls=['','暮钟回廊','冷月墓园','黑羽甬道','裂石祭坛','铁
 function enter(floor){
   backdrop=null;
   run.lastSeal=null;
-  player.orbit=null;run.contact=null;run.shuttle=null;
+  player.orbit=null;run.contact=null;run.shuttle=null;run.bell=null;
   const hall=(floor-1)%10+1,depth=Math.max(0,floor-10);
   run.realm=run.endless?realms[Math.floor((floor-1)/10)%realms.length]:null;
   if(hall===1)rollRooms();
@@ -536,7 +538,7 @@ function unlockDoor(){
   if(run.endless&&run.floor===10){
     run.brokeDawn=true;award('dawn');if(!run.revived)award('steady');
   }
-  run.open=true;run.shots.length=0;run.shuttle=null;run.clearedAt=run.age;run.pendulum=null;
+  run.open=true;run.shots.length=0;run.shuttle=null;run.bell=null;run.clearedAt=run.age;run.pendulum=null;
   silence('music');if(run.wave)sound('gate');
 }
 function leaveMarket(){unlockDoor();setMode('play')}
@@ -820,8 +822,8 @@ function think(foe,step){
   if(squareDist(foe,player)<(foe.r+player.r)**2)hurt(foe.power);
 }
 const rank=id=>player.build[id];
-const partners={0:15,1:14,2:13,3:12,4:8,5:10,18:19};
-const bonds={0:'飞刀再加一把',1:'追加内圈双齿轮',2:'电弧减速 1 秒',3:'火焰暴击率 +25%',4:'对冰缓目标增伤 40%',5:'命中回复 1 生命',18:'往返命中同敌再击一次'};
+const partners={0:15,1:14,2:13,3:12,4:8,5:10,18:19,21:7};
+const bonds={0:'飞刀再加一把',1:'追加内圈双齿轮',2:'电弧减速 1 秒',3:'火焰暴击率 +25%',4:'对冰缓目标增伤 40%',5:'命中回复 1 生命',18:'往返命中同敌再击一次',21:'原地回响，再击 60% 威力'};
 const pairedWeapon=id=>weaponIds.find(weapon=>partners[weapon]===id)??-1;
 const weaponFor=id=>weaponIds.includes(id)?id:pairedWeapon(id);
 const linked=id=>rank(id)>=3&&rank(partners[id])>0;
@@ -1065,7 +1067,7 @@ function sound(type,weapon=0){
     chimes[type].forEach((midi,index)=>bell('fx',now+index*(slow?.18:short?.052:.096),midi,slow?1.72:short?.29:.76,slow?.08:.048,cue));
     return;
   }
-  const [from,to,length,shape]=action?strikes[weapon]:tones[type];
+  const [from,to,length,shape]=action?strikes[weapon===21?5:weapon]:tones[type];
   const volume=action?(weapon===2?.014:.035):type==='gem'?.019:.05;
   note('fx',now,from,to,length,volume,shape,.006,cue);
   if(type==='crit'||type==='hit')note('fx',now,113,46,.12,.052,'sine',.002,cue);
@@ -1114,6 +1116,10 @@ function nearest(origin,except=null){
 const armored=foe=>foe.boss&&foe.wind<=0&&foe.dash<=0&&!foe.pulses;
 function strike(foe,power,force=80,bonusCrit=0){
   if(foe.hp<=0||foe.wait>0)return;
+  if(player.moon===moonStride){
+    player.moon=0;power+=28;foe.slow=Math.max(foe.slow,1.2);
+    effect('moon',foe.x,foe.y,.32,{radius:foe.r+18});
+  }
   const crit=rand()<(7+rank(8)*9+(run.paths[1]>=2?gifts.crit:0))/100+bonusCrit;
   const finishBonus=foe.hp*2<=foe.max?1+.08*rank(19):1;
   const dawn=(run.paths[1]?1+gifts.power/100:1)*(run.sigil===1&&foe.boss?1+gifts.boss/100:1);
@@ -1221,7 +1227,30 @@ function castShuttle(step){
   if(dart.back){if(remaining<=travel)run.shuttle=null}
   else if((dart.reach-=travel)<=0||wall)dart.back=true;
 }
+function castBell(step){
+  const level=rank(21);
+  if(!level||run.open)return;
+  player.timers[21]-=step;
+  if(!run.bell){
+    if(player.timers[21]>0)return;
+    const target=nearest(player);
+    if(!target)return;
+    run.bell={x:target.x,y:target.y,delay:.5,radius:(88+level*8)*(1+.15*rank(14)),power:26+level*10,resonant:linked(21),echo:false};
+    player.timers[21]=2.25/(1+rank(13)*.15+level*.064);
+    return;
+  }
+  const bell=run.bell;
+  if((bell.delay-=step)>1e-9)return;
+  sound('attack',21);
+  effect('chime',bell.x,bell.y,.38,{radius:bell.radius,echo:bell.echo});
+  for(const foe of run.enemies){
+    if(squareDist(bell,foe)<=(bell.radius+foe.r)**2)strike(foe,bell.power*(bell.echo?.6:1),48);
+  }
+  if(bell.resonant&&!bell.echo){bell.echo=true;bell.delay=.5}
+  else run.bell=null;
+}
 function weapons(step){
+  castBell(step);
   castShuttle(step);
   trackOrbit(step);
   gears((posX,posY)=>{
@@ -1305,7 +1334,8 @@ const upgrades=[
   ['不屈誓言','生命上限 +25','立即恢复 25 点生命','#ff98bc'],
   ['返时梭','贯穿近敌后折返','移动引导回程再击','#66f6d9'],
   ['残刻砂','对残血敌人增伤 +8%','敌方生命 ≤ 50% 时生效','#f9c078'],
-  ['雾行纱','受击无敌延长 0.09 秒','不延长进门与复活保护','#bcaaff']
+  ['雾行纱','受击无敌延长 0.09 秒','不延长进门与复活保护','#bcaaff'],
+  ['坠星钟','锁定近敌脚下落钟','半秒后砸击 · 引敌入圈','#87f8c8']
 ];
 const need=()=>12+(player.level-1)*6;
 const enemyNotes=[
@@ -1643,10 +1673,14 @@ function move(step){
   const dy=stick.y+input('KeyS','ArrowDown')-input('KeyW','ArrowUp');
   const length=Math.hypot(dx,dy),speed=player.speed*step/Math.max(1,length);
   if(length&&!run.movedAt)run.movedAt=run.time;
+  const fromX=player.x,fromY=player.y;
   player.x+=dx*speed;player.y+=dy*speed;
   if(dx)player.face=Math.sign(dx);
   player.walk=length?player.walk+step*12:0;
   contain(player);
+  if(run.warden===2&&!run.open&&player.moon<moonStride){
+    player.moon=Math.min(moonStride,player.moon+Math.hypot(player.x-fromX,player.y-fromY));
+  }
 }
 function lessonEnded(){return run.time+1e-9>=60}
 function guiding(){
@@ -2157,6 +2191,16 @@ patterns[11]=[
   'krkfrnkmmnkggknsmk......', 'kkkrnkkggkkffkkggk......', '..knkknsmk.kk.knmk......',
   '...kkkmmmk....kmmmk.....', '.....kkkkk....kkkkk.....'
 ];
+patterns[12]=[
+  '...........kkk..........','.........kkhykk...k.....','.......kkhqyk....kwk....',
+  '......kiihyhkkkk..k.....','.....kiwwihuwiilk....kk.','....kiwlhuvuhqwilkk.kik.',
+  '....kwlhvnnnvulwilk.kyk.','...kiliknnknnknlilkkwyk.','...klilkntwknwtklikwwk..',
+  '..klihlkntekketknikwyk..','..klhukkknnnhnkkkikykk..','.klhukkhuuyyyuhvkkgk....',
+  '.khukkvuhhgyguuvmkyk....','klhkkmikkvvhvvkilkyk....','khuvkllknygwygnkkgk.....',
+  'kuvkkggknnkhknnkmyk.....','kvikuuuvnkhqhkvmkk......','kkvuhuvnkiihilkuk.......',
+  '.khhkvnkilkuvlkhuk......','khukknklykknkyikvk......','kk..kmmmk...kmmmk.......',
+  '...kllmmk...kmmllk......','...kkkkkk...kkkkkk......'
+];
 const sprites=new Map();
 function sprite(kind,frame){
   const key=kind*2+frame;
@@ -2167,7 +2211,8 @@ function sprite(kind,frame){
       if(!pigments[tone])return;
       let dx=0,dy=0;
       if(frame){
-        if(kind===11&&column<5&&rowIndex>=11)dy=-2;
+        if(kind===12&&column<6&&rowIndex>=10)dy=-1;
+        else if(kind===11&&column<5&&rowIndex>=11)dy=-2;
         else if(kind===10)dy=rowIndex>17?Math.round(Math.sin(column*.6)*2):0;
         else if(kind===8)dy=rowIndex<14?-1:0;
         else if(kind===9)dy=(column<5||column>15)?(rowIndex<6?2:-2):0;
@@ -2302,6 +2347,12 @@ function enemy(foe){
     rect(left,top,34,5,'#090918');rect(left+1,top+1,32*foe.hp/foe.max,3,'#fa586a');
   }
 }
+function moonBlade(posX,posY,radius,turn){
+  ctx.save();ctx.translate(posX,posY);ctx.rotate(turn);ctx.scale(radius/20,radius/20);
+  polygon([-4,-20,7,-19,17,-11,21,0,17,11,7,19,-4,20,6,13,10,5,10,-5,6,-13],'#b57aff');
+  polygon([-4,-20,8,-17,15,-8,16,2,11,13,-4,20,6,13,10,5,10,-5,6,-13],'#fff4ff');
+  diamond(1,0,4,'#ffe19b');ctx.restore();
+}
 function hero(){
   const {x,y,walk,face}=player;
   const home=homeModes.has(mode),warden=wardens[run.warden];
@@ -2317,6 +2368,7 @@ function hero(){
   ctx.save();if(player.inv>0&&mode==='play'&&Math.sin(elapsed*33)>0)ctx.globalAlpha=.64;
   figure(warden.sprite,x,y-(home?21:10)+Math.round(Math.sin(walk||elapsed*3)*1.6),home?4.5:3,Math.sin(walk||elapsed*4)>0?1:0,face);ctx.restore();
   if(home)return;
+  if(player.moon===moonStride)moonBlade(x,y-10,39,elapsed*2);
   for(let index=0;index<player.feathers;index++){
     const sign=index?1:-1,base=y-38+Math.sin(elapsed*4+index)*3;
     ctx.save();ctx.translate(x+sign*32,base);ctx.scale(sign,1);
@@ -2381,6 +2433,22 @@ function webWarning(mark,wind){
   if(!frame)ring(mark.x,mark.y,55*wind/1.05,'#ffe198',2);
 }
 function warnings(){
+  if(run.bell){
+    const {x,y,radius,delay,echo}=run.bell,tint=echo?'#ceacff':upgrades[21][3];
+    ctx.save();ctx.beginPath();ctx.rect(room.left,room.top,room.right-room.left,room.bottom-room.top);ctx.clip();
+    disk(x,y,radius,tint+'12');ring(x,y,radius,tint+'ac',2);
+    const phase=delay*2;
+    ring(x,y,radius*(.15+.85*phase),tint+'74',2);
+    for(let index=0;index<8;index++){
+      const direction=index*TAU/8+phase*.5;
+      diamond(x+Math.cos(direction)*radius,y+Math.sin(direction)*radius,index%2?3:5,tint);
+    }
+    const drop=Math.max(room.top+20,y-35-phase*phase*64);
+    line([x,drop+12,x,y],tint+'99',2);diamond(x,y,6,tint);
+    if(!lean)glow(x,drop,36,tint+'75');
+    if(echo)ring(x,drop,21,tint,2);
+    icon(21,x,drop,echo?.86:1.08);ctx.restore();
+  }
   if(run.pendulum)sweep(run.pendulum,true);
   for(const foe of run.enemies){
     if(foe.drop){
@@ -2533,6 +2601,16 @@ function magic(){
       const wide=Math.ceil(value.length*size*.65)+8,posX=clamp(x,room.left+wide/2,room.right-wide/2);
       const top=reserveLabel(posX,y-progress*43,wide,size);
       if(top!==null)damageLabel(value,posX,top,size,item.crit,wide);
+    }else if(type==='moon'){
+      moonBlade(x,y,item.radius*(.65+progress),progress*3-2);
+    }else if(type==='chime'){
+      const tint=item.echo?'#ceacff':upgrades[21][3],radius=item.radius*(1-(1-progress)**3);
+      ring(x,y,radius,tint,4);ring(x,y,radius*.76,'#f7ffdb',1.5);
+      diamond(x,y,(1-progress)*14,tint);
+      if(!lean)for(let index=0;index<12;index++){
+        const turn=index*TAU/12;
+        diamond(x+Math.cos(turn)*radius,y+Math.sin(turn)*radius,5*(1-progress),index%2?tint:gold);
+      }
     }else if(type==='arc'){
       const points=[x,y];
       for(let index=1;index<10;index++)points.push(x+(item.tx-x)*index*.1+9*Math.sin(index*31.6+y),y+(item.ty-y)*index*.1+9*Math.sin(index*133+x));
@@ -2625,6 +2703,12 @@ function icon(id,posX,posY,size=1){
     polygon([-14,12,-8,-10,0,-16,8,-10,15,10,5,6,1,16,-5,8],color);
     polygon([-6,-6,0,-12,6,-6,4,0,-4,0],'#322551');diamond(0,-5,2,'#a8edff');
     line([-13,5,-6,1,0,5,8,1,14,4],'#ede6ff',2);diamond(13,-11,3,pale);
+  }else if(id===21){
+    ring(0,-12,4,'#ffe19a',3);diamond(0,11,5,'#ffc555');
+    polygon([-14,9,-10,2,-9,-6,-4,-11,4,-11,9,-6,10,2,14,9],'#23746d');
+    polygon([-13,7,-9,1,-8,-6,-4,-10,3,-10,7,-6,7,1,10,7],color);
+    polygon([-8,3,-6,-6,-3,-8,-4,3],'#ecffed');diamond(1,-1,5,'#175875');diamond(1,-1,3,'#fff7c3');
+    rect(-15,7,30,4,'#eaa342');rect(-14,7,27,2,'#fff1b0');
   }else if(id==='medal'){
     polygon([-11,5,0,7,-4,20,-8,15,-14,16],'#c84c4f');polygon([11,5,0,7,4,20,8,15,14,16],'#ed785a');
     disk(0,-3,13,'#a96739');ring(0,-3,11,'#ffdd8e',3);disk(0,-3,8,'#583649');
@@ -2763,13 +2847,18 @@ function hud(){
   if(homeModes.has(mode)){masthead();return}
   const left=portrait?9:21,mid=portrait?51:48,wide=portrait?282:320;
   if(lean&&mode==='play'){
-    const key=[wide,run.warden,player.level,player.hp,player.max,player.xp,need(),player.feathers,run.warden?run.kills%15:0].join(':');
+    const key=[wide,run.warden,player.level,player.hp,player.max,player.xp,need(),player.feathers,run.warden===1?run.kills%15:0].join(':');
     if(key!==vitalKey){
       vitalArt=layer(wide+16,94,()=>vitals(8,47,wide),2);
       vitalKey=key;
     }
     ctx.drawImage(vitalArt,left-8,mid-47,wide+16,94);
   }else vitals(left,mid,wide);
+  if(run.warden===2){
+    const bar=left+102,len=wide-119,ready=player.moon===moonStride;
+    rect(bar,mid+28,len,4,'#191226');rect(bar,mid+28,len*player.moon/moonStride,4,ready?'#fff0b7':'#d595ff');
+    diamond(bar-12,mid+30,6,ready?'#fff0b7':'#9552cc');
+  }
   const edge=width-left;
   const size=portrait?66:clamp(Math.ceil(38/scale),52,80);
   const gap=clamp(Math.ceil(44/scale)-size,9,portrait?15:18);
@@ -2811,11 +2900,11 @@ let rackArt,rackKey;
 function rack(center,mid){
   let key=Number(portrait);
   for(const id of weaponIds)key=key*12+rank(id)+(linked(id)?6:0);
-  const wide=portrait?282:474,tall=portrait?174:70;
+  const wide=portrait?282:540,tall=portrait?174:70;
   if(!rackArt||key!==rackKey){
     rackArt=layer(wide,tall,()=>{
       for(const [slot,id] of weaponIds.entries()){
-        const offset=portrait?(slot<4?slot-1.5:slot-5)*69:(slot-3)*67;
+        const offset=portrait?(slot%4-1.5)*69:(slot-3.5)*67;
         const posX=wide/2+offset,posY=tall/2+(portrait?(slot<4?-44:44):0),active=rank(id)>0;
         panel(posX,posY,portrait?62:59,portrait?78:59,active?'#2b4059':'#1b1d33',active?upgrades[id][3]:'#55546a');
         if(active){icon(id,posX,posY-(portrait?10:6),1.06);text('Lv.'+rank(id),posX,posY+(portrait?20:17),portrait?17:14,gold)}
@@ -2992,7 +3081,7 @@ function paintReport(){
     text(value,posX,posY+13,value.length>7?18:24,index===5?'#d8adff':pale);
   });
   for(const [slot,id] of weaponIds.entries()){
-    const posX=center+(slot-3)*60;
+    const posX=center+(slot-3.5)*58;
     disk(posX,588,24,'#111327');ring(posX,588,24,linked(id)?gold:rank(id)?upgrades[id][3]:'#474966',2);
     if(rank(id)){
       icon(id,posX,588,1.05);disk(posX+17,603,11,'#301e39');text(rank(id),posX+17,603,15,gold);
@@ -3174,17 +3263,17 @@ function endlessPanel(){
   button('进入无尽',center+111,top+high-58,226,66,joinEndless,true,'play',23);
 }
 function wardenPanel(){
-  const center=room.cx,high=portrait?680:590;
-  const top=modal('巡夜人选','点击角色出战   ·   每日挑战固定为夜巡者',540,high);
-  const stride=portrait?211:170;
+  const center=room.cx,high=portrait?812:686;
+  const top=modal('巡夜人选','点击或按 1–3 出战   ·   每日与周常固定人选',540,high);
+  const stride=(high-238)/wardens.length;
   wardens.forEach(({name,sprite,hp,speed,color,gift},index)=>{
-    const posY=top+143+stride*(index+.5),active=index===meta.warden;
+    const posY=top+137+stride*(index+.5),active=index===meta.warden;
     panel(center,posY,494,stride-14,active?'#35475b':'#28263d',active?color:'#86718a',active);
-    glow(center-169,posY-19,68,color+'44');figure(sprite,center-169,posY-19,3.8);
-    title(name,center-49,posY-42,28,color);
-    text(active?'出战中':'选择',center+188,posY-42,19,active?gold:dim,'right');
-    text(`生命 ${hp}   ·   移速 ${speed}`,center-91,posY-1,21,pale,'left');
-    text(gift,center,posY+48,19,active?pale:dim);
+    glow(center-163,posY-16,60,color+'44');figure(sprite,center-163,posY-16,portrait?4:3.3);
+    title(`${index+1}  ${name}`,center-40,posY-36,27,color);
+    text(active?'出战中':'选择',center+200,posY-36,19,active?gold:dim,'right');
+    text(`生命 ${hp}   ·   移速 ${speed}`,center-98,posY+1,21,pale,'left');
+    text(gift,center,posY+(portrait?57:43),19,active?pale:dim);
     zone(center-247,posY-stride/2+7,494,stride-14,()=>selectWarden(index));
   });
   button('返回主页',center,top+high-57,234,64,()=>setMode('ready'));
@@ -3405,7 +3494,10 @@ function menu(){
       icon(id,posX-91,posY,spacing<36?.72:.86);text(upgrades[id][0],posX-64,posY,20,pale,'left');text('Lv.'+rank(id),posX+96,posY,18,upgrades[id][3],'right');
     });
     if(ids.length<13||run.nightmare){
-      if(run.warden===1&&ids.length<13){
+      if(run.warden===2&&ids.length<13){
+        const status=player.moon===moonStride?'就绪':`蓄力 ${Math.floor(player.moon*100/moonStride)}%`;
+        text(`月刃${status} · 移动蓄力，下一击 +28 并减速 1.2 秒`,center,bottom-253,18,wardens[2].color);
+      }else if(run.warden===1&&ids.length<13){
         const next=player.feathers===2?'已蓄满':`再击败 ${15-run.kills%15} 名敌人凝羽`;
         text(`烬羽 ${player.feathers} / 2   ·   ${next}   ·   已消耗 ${player.spent} 羽`,center,bottom-253,19,'#ffbc80');
       }
