@@ -407,6 +407,19 @@ nav [data-open="crew"]{position:relative}
 .guildTrouble{background:#ffe6ca;border:2px solid #b24432}.guildTrouble h3,.guildTrouble strong{color:#a13729}.guildTrouble button{justify-content:space-between;flex-wrap:wrap}.guildTrouble button small{color:#753321}
 .guildBill{background:#fff4d7}.guildBill .spread>b{color:#942e33}.guildBill .spread>strong{font-size:18px;font-variant-numeric:tabular-nums}
 @media(max-width:370px){.guildSky{padding:8px}.guildSky .spread,.guildSky small,.guildLink span,.guildPaper small{font-size:12px}.guildRow button{font-size:13px}.guildRow svg{max-height:66px}.guildPass div,.guildPass>b{padding:6px}.guildPaper .spread,.guildPass,.guildTerms{font-size:13px}#inside .guildTrouble button{padding:5px 6px;gap:3px}}
+#inside .officeLink{background:linear-gradient(110deg,#17404c,#21665e);color:#ffedc6;border-color:#363240;box-shadow:inset 0 2px #478981,0 2px #502d30;justify-content:space-between;gap:4px}
+.officeLink span:last-child{color:#acf0d5;font-size:13px}
+.siteBoard{background:linear-gradient(140deg,#21334c,#154846);border:2px solid #382737;box-shadow:inset 0 2px #597377;border-radius:15px;padding:10px;color:#ffeabc;display:grid;gap:8px;font-size:14px}
+.siteBoard .spread,.permit .spread{flex-wrap:wrap;gap:4px}.siteBoard strong{color:#9bf6d3}.siteBoard .spread span{font-size:13px}
+.siteMap,.siteShops,.siteBids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.siteMap button{background:#101d2b77;color:#fff2cc;border:2px solid #68878a;border-radius:11px;display:grid;gap:2px;line-height:1.35;padding:0 0 5px;overflow:hidden;font-size:15px}
+.siteMap button[aria-pressed=true]{border-color:#ffce6a;background:#634239}.siteMap svg{display:block;width:100%}.siteMap small{font-size:13px;color:#aff2d2}
+.siteShops{grid-template-columns:repeat(auto-fit,minmax(69px,1fr));gap:5px}.siteShops button{font-size:13px;line-height:1.35;padding:4px;color:#fcefc8;background:#15343c;border:1px solid #68a39b;border-radius:9px}.siteShops button[aria-pressed=true]{color:#422638;background:#ffcf78;border-color:#ffe4a5}
+.siteBoard button{min-height:44px;min-width:0}.siteBids{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#inside .siteBids button{display:grid;min-width:0;padding:5px 1px;gap:1px;line-height:1.3}.siteBids button small{font-size:12px;color:#723529}
+.permit{background:linear-gradient(110deg,#fff9e6,#fff1ce);border:2px solid #d69e5d;gap:7px;line-height:1.4;font-size:14px}.permit strong,.permit h3{color:#165b55}.permit p{line-height:1.5;color:#724433}.permit small{color:#884629;line-height:1.5}.permit hr{border:0;border-top:2px dashed #e4bb86;width:100%;margin:1px 0}
+.permit .seal{border:2px solid;color:#aa382e;font-size:14px;letter-spacing:1px;transform:rotate(-4deg);border-radius:6px;padding:2px 6px}.permit.citation{border-color:#b04b35;background:#ffe4c3}.citation h3,.citation strong{color:#a1322a}
+.siteStamp{display:flex;align-items:center;gap:10px}.siteStamp svg{width:32%;border:1px solid #efc67d;border-radius:9px;flex:none}.siteStamp div{display:grid;gap:2px}.siteStamp b{font-size:16px}.siteStamp small{color:#fadaae;font-size:13px}
+@media(max-width:370px){.siteBoard{padding:7px;gap:6px;font-size:13px}.siteBoard .spread span,.siteMap small,.officeLink span:last-child,.siteStamp small,.permit small{font-size:12px}.siteMap button{font-size:14px}.siteStamp b{font-size:14px}.permit{font-size:13px;padding:9px}.siteBids{gap:4px}#inside .siteBids button{font-size:13px}}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
@@ -845,7 +858,8 @@ const Market=(()=>{
     {name:'花影戏院',host:'郁班主',mark:'戏',pass:'看台票',line:'散场人多，凭票来吃宵夜，别让客人等跑了！',kinds:[2,5],theme:0,task:'接待到店客人',goal:9,fee:60,bonus:112}
   ];
   const guildState=()=>({trust:neighbors.map(()=>0),book:null,last:null});
-  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),contest:contestState(),civic:civicState(),brand:brandState(),activity:activityState(),hiring:hiringDesk(),storm:stormRecord(),guild:guildState()});
+  const tenancy=()=>({levels:[0,0],bid:null,lease:null,last:null});
+  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),contest:contestState(),civic:civicState(),brand:brandState(),activity:activityState(),hiring:hiringDesk(),storm:stormRecord(),guild:guildState(),office:tenancy()});
   function remember(game,index,kind,stars){
     const guest=game.lane.book[index];
     if(kind!==patrons[index][1])return;
@@ -906,7 +920,7 @@ const Market=(()=>{
   const available=shop=>shop.stock-reserved(shop);
   const nightLength=720,lossRates=[25,15,5,0];
   const financeLimit=14;
-  const financeFields=['sales','away','deposit','subsidy','demo','stock','delivery','offlineStock','supplier','interest','lab','staff','training','bonus','lights','cleaning','fines','theme','tour','promo','event','joining','cuts','coaching','loss','pledged','released','borrowed','repaid','stalls','equipment','decor','building','rewards'];
+  const financeFields=['sales','away','deposit','subsidy','demo','stock','delivery','offlineStock','supplier','interest','lab','staff','training','bonus','lights','cleaning','fines','theme','tour','promo','event','joining','cuts','coaching','loss','pledged','released','borrowed','repaid','stalls','equipment','decor','building','rewards','grounds','redress','siteWork'];
   function balances(game){
     const streets=game.streetStates,brands=streets.map(brandAccount);
     const goods=streets.reduce((total,street)=>total+foodSpent(street),game.fees);
@@ -955,10 +969,10 @@ const Market=(()=>{
     const start=page.opening;
     const gross=page.sales+page.away+page.deposit+page.subsidy+page.demo;
     const goods=page.stock+page.delivery+page.offlineStock+page.supplier+page.interest+page.lab;
-    const labor=page.staff+page.training+page.bonus,maintenance=page.lights+page.cleaning+page.fines;
+    const labor=page.staff+page.training+page.bonus,maintenance=page.lights+page.cleaning+page.fines+page.grounds-page.redress;
     const activities=page.theme+page.tour+page.promo+page.event;
     const franchise=page.joining+page.cuts-page.coaching-page.loss;
-    const capital=page.stalls+page.equipment+page.decor+page.building;
+    const capital=page.stalls+page.equipment+page.decor+page.building+page.siteWork;
     const income=gross+page.joining+page.cuts,expenses=goods+labor+maintenance+activities+page.coaching+page.loss;
     const profit=income-expenses,payable=page.borrowed-page.repaid,pledge=page.pledged-page.released-page.loss;
     const change=profit+page.rewards-capital+payable-pledge;
@@ -1007,7 +1021,7 @@ const Market=(()=>{
     return pages.every((page,index)=>{
       const last=index===pages.length-1;
       if(!integer(page.night,0,night)||page.night!==night+index+1-pages.length||typeof page.partial!=='boolean'||page.partial&&index)return false;
-      if(!financeFields.every(key=>amount(page[key]))||!validEnd(page.opening)||(last?page.closing!==null:!validEnd(page.closing)))return false;
+      if(!financeFields.every(key=>amount(page[key]))||page.redress>page.fines||!validEnd(page.opening)||(last?page.closing!==null:!validEnd(page.closing)))return false;
       if(index&&!['cash','gross','goods','due','held','brand','buffer','renewal'].every(key=>page.opening[key]===pages[index-1].closing[key]))return false;
       return profitSheet(page,last?balances(game):page.closing).balanced
     })
@@ -1036,6 +1050,89 @@ const Market=(()=>{
   const marketPeriod=45;
   const suppliers=[{name:'青禾菜社',rate:92,nights:3,fee:120,freight:15},{name:'潮生货栈',rate:84,nights:7,fee:680,freight:5}];
   const nightIndex=game=>Math.floor(game.seconds/nightLength);
+  const pitches=[
+    {name:'街口金位',fee:36,renew:84,fine:90,works:['挑檐灯箱','迎客牌楼'],prices:[144,420]},
+    {name:'巷尾小院',fee:18,renew:24,fine:48,works:['引路风铃','庭院长凳'],prices:[88,260]}
+  ];
+  const bidders=['石桥馄饨','南风糖画','满记煎饼'],visitDelay=120,siteCutoff=visitDelay+60;
+  const siteFee=(site,rank)=>pitches[site].fee-4*rank;
+  const suspended=lease=>!!lease?.check?.failed&&!lease.check.proof;
+  const rebate=(charge,score)=>score>=90?charge:score>=75?Math.floor(charge/2):0;
+  function siteBoost(game,site){
+    const base=site===0?16+(lit(game)?4:0):game.seconds%nightLength>=nightLength/2?14:5;
+    return base+game.lane.office.levels[site]*4
+  }
+  function siteFlow(game,index){
+    const {lease}=game.lane.office;
+    return !game.offHours&&lease?.index===index&&!suspended(lease)?1+siteBoost(game,lease.site)/100:1
+  }
+  function tender(night,district){
+    const heat=(night+district)%3;
+    return {name:bidders[heat],floor:60+heat*24,bids:[84,108,144].map(price=>price+heat*24)}
+  }
+  function sealedRent(night,district,branch){
+    const wave=[2,1,4,5,0,6,3][(night+district*3+branch*5)%7];
+    return tender(night,district).floor+12*wave
+  }
+  function officeOffer(game){
+    const {bid,lease}=game.lane.office,night=nightIndex(game),clean=game.lane.hygiene;
+    const rank=brandRank(game,game.seconds).level,left=(night+1)*nightLength-game.seconds;
+    const clear=clean.score>=75&&clean.penaltyUntil<=game.seconds;
+    const renew=lease?pitches[lease.site].renew+siteFee(lease.site,rank):0;
+    const open=!lease&&openCount(game)>=2&&left>siteCutoff;
+    return {...tender(night,game.district),night,left,rank,open,canBid:open&&bid?.night!==night,clear,renew,
+      refund:suspended(lease)&&clear?rebate(lease.check.charge,clean.score):0}
+  }
+  function permit(night,start,index,site,rent,rank,extended){
+    return {night,start,index,site,rent,rank,extended,check:null,next:null,visits:0,joined:0}
+  }
+  function officeAct(game,action,index,value,night,district){
+    if(district!==game.district||night!==nightIndex(game)||!integer(index,0,4)||!game.shops[index].level)return false;
+    const office=game.lane.office,{lease,levels}=office,offer=officeOffer(game);
+    if(!lease){
+      const site=action==='tail'?1:0;
+      if(!offer.open||(!site&&(action!=='bid'||!offer.canBid||!integer(value,0,2))))return false;
+      const rent=site?32:offer.bids[value],fee=siteFee(site,offer.rank);
+      if(game.coins<rent+fee)return false;
+      if(!site){
+        const rival=sealedRent(night,district,game.branch);
+        office.bid={night,index,rent,rival};
+        if(rent<=rival)return true
+      }
+      pay(game,'grounds',rent+fee);office.lease=permit(night,game.seconds,index,site,rent,offer.rank,false);return true
+    }
+    const {site,check}=lease;
+    if(index!==lease.index)return false;
+    if(action==='appeal'){
+      if(!suspended(lease)||!offer.clear)return false;
+      check.proof=Math.floor(game.lane.hygiene.score);receiveCash(game,'redress',offer.refund);return true
+    }
+    if(suspended(lease))return false;
+    if(action==='work'){
+      const price=pitches[site].prices[levels[site]];
+      if(value!==levels[site]||!price||game.coins<price)return false;
+      pay(game,'siteWork',price);levels[site]++;return true
+    }
+    if(action!=='renew'||!check||lease.next!==null||!offer.clear||game.coins<offer.renew)return false;
+    pay(game,'grounds',offer.renew);lease.next=offer.rank;return true
+  }
+  function advanceOffice(game){
+    const office=game.lane.office,night=nightIndex(game);
+    if(office.bid&&office.bid.night<night)office.bid=null;
+    while(office.lease&&office.lease.night<night){
+      const {next,index,site,night:old}=office.lease;
+      office.last=office.lease;
+      office.lease=next===null?null:permit(old+1,(old+1)*nightLength,index,site,pitches[site].renew,next,true)
+    }
+  }
+  function visitSite(game){
+    const {lease}=game.lane.office;
+    if(!lease||lease.check||game.seconds<lease.start+visitDelay)return;
+    const {score,penaltyUntil}=game.lane.hygiene,notice=penaltyUntil>game.seconds,failed=score<75||notice;
+    const charge=failed?Math.min(game.coins,pitches[lease.site].fine):0;
+    if(charge)pay(game,'fines',charge);
+    lease.check={score:Math.floor(score),notice,failed,charge,proof:0}
+  }
   const collections=[
     ['销量','份',[50,3000,30000],['初燃炉火','长街掌勺','万家灯火'],'累计售出，含套餐配菜与离线份数。'],
     ['常客','位',[1,5,10],['见面熟','知味人','街坊挚友'],'同一摊的老客两次给出四星以上，结识一次。'],
@@ -1986,7 +2083,7 @@ const Market=(()=>{
     const event=has(game,'雨巷')?1.7:has(game,'打卡潮')?.46:has(game,'借伞')?.75:has(game,'放学潮')?1/1.4:has(game,'花灯客')?.8:1;
     const lanterns=fairOpen(game)?festivalFlow:1;
     const hygieneState=game.lane.hygiene,penalty=hygieneState.penaltyUntil>game.seconds&&hygieneState.score<55?.96:1;
-    return shops[index][4]*event/(reach*appeal(game,index)*climate(game,index).rate*seasonFlow(game,index)*wordOfMouth(game.shops[index],game.lane.book[index])*hygieneFlow(hygieneState)*penalty*lanterns*retained*relayFlow(game)*landmarkFlow(game)*brandFlow(game)*activityFlow(game))
+    return shops[index][4]*event/(reach*appeal(game,index)*climate(game,index).rate*seasonFlow(game,index)*wordOfMouth(game.shops[index],game.lane.book[index])*hygieneFlow(hygieneState)*penalty*lanterns*retained*relayFlow(game)*landmarkFlow(game)*brandFlow(game)*activityFlow(game)*siteFlow(game,index))
   }
   const hireCost=(game,index)=>Math.round(workers[index][2]*(game.lane.staff[index].alumni?.level*2||2.25**game.crew[index]));
   function hire(game,index){
@@ -2130,6 +2227,7 @@ const Market=(()=>{
     if(nightIndex(game)!==game.finance.pages.at(-1).night)rollFinance(game);
     if(game.lane.activity.plan)settleActivity(game);
     const closing=nightIndex(game)>night;
+    if(closing){advanceOffice(game);if(game.branch)across(game,()=>advanceOffice(game))}
     if(closing)for(let back=Math.min(pageLimit-1,nightIndex(game)-night);back>=0;back--)nightPage(game,nightIndex(game)-back);
     collect(game);
     for(const shop of game.shops)if(shop.level)expire(shop,game.seconds);
@@ -2171,6 +2269,8 @@ const Market=(()=>{
   }
   function serveStreet(game,elapsed,random,onSale,onLeave,managed){
     if(game.lane.guild.book)closeGuild(game);
+    visitSite(game);
+    const {lease}=game.lane.office;
     const state=storm(game);
     if(state.closed){if(game.tour.run)welcomeTour(game);return}
     if(state.cover===2&&game.seconds>=state.end)elapsed-=Math.max(0,Math.min(30,state.end-game.seconds+elapsed));
@@ -2192,6 +2292,7 @@ const Market=(()=>{
       shop.wait+=elapsed;
       const profile=audience(game,index),gap=interval(game,index,undefined,undefined,profile);
       if(shop.wait>=gap){
+        if(lease?.index===index)lease.visits++;
         shop.wait%=gap;
         if(shop.restock&&available(shop)<=3){
           const amount=Math.min(batch,Math.floor(game.coins/wholesale(game,index,true)));
@@ -2209,7 +2310,10 @@ const Market=(()=>{
             else if(profile.fan>=0&&random()<(profile.fan===kind?0.65:0.45))enqueue(game,index,1,kind,null,false,calendar(game));
             else if(offer.ready&&random()<.32)enqueue(game,index,1,kind,offer);
             else enqueue(game,index,random()<guests[kind].pair?2:1,kind);
-            if(shop.queue.length>before){shop.audience.joined[kind]++;issueStub(game,shop.tickets.at(-1))}
+            if(shop.queue.length>before){
+              if(lease?.index===index)lease.joined++;
+              shop.audience.joined[kind]++;issueStub(game,shop.tickets.at(-1))
+            }
           }
         }
       }
@@ -2222,7 +2326,7 @@ const Market=(()=>{
   }
   const storageKey='alley-lights:1';
   function save(game,storage,now=Date.now()){
-    storage.setItem(storageKey,JSON.stringify({stamp:now,streetVersion:19,game}))
+    storage.setItem(storageKey,JSON.stringify({stamp:now,streetVersion:20,game}))
   }
   function offline(game,absence){
     const time=clamp(Math.floor(absence),0,14400);
@@ -2427,6 +2531,52 @@ const Market=(()=>{
         (index===role?time===0:time<=Math.min(trialLength,seconds-trial.start)+1e-6))
     })
   }
+  function validOffice(game,street,district){
+    const {levels,bid,lease,last}=street.lane.office,night=nightIndex(game);
+    if(!Array.isArray(levels)||levels.length!==2||!levels.every(level=>integer(level,0,2)))return false;
+    if(!game.branch&&district||openCount(street)<2)return !levels.some(Boolean)&&bid===null&&lease===null&&last===null;
+    const opened=index=>integer(index,0,4)&&!!street.shops[index].level;
+    const rival=at=>sealedRent(at,district,game.branch);
+    if(bid!==null&&(!opened(bid.index)||bid.night!==night||!tender(night,district).bids.includes(bid.rent)||bid.rival!==rival(night)))return false;
+    function validPermit(item,current){
+      if(item===null)return true;
+      const {index,site,night:at,start,rank,rent,extended,next,visits,joined,check}=item;
+      if(!opened(index)||!integer(site,0,1)||!integer(rank,0,3)||!integer(at,current?night:0,current?night:night-1))return false;
+      if(!nonnegative(start)||start>game.seconds||start<at*nightLength||start+siteCutoff>=(at+1)*nightLength||typeof extended!=='boolean')return false;
+      if(extended){if(!at||start!==at*nightLength||rent!==pitches[site].renew)return false}
+      else if(site?rent!==32:!tender(at,district).bids.includes(rent)||rent<=rival(at))return false;
+      if(!integer(visits,0,Number.MAX_SAFE_INTEGER)||!integer(joined,0,visits))return false;
+      if(next!==null&&(!integer(next,0,3)||!check||suspended(item)))return false;
+      if(check===null)return !current||game.seconds<start+visitDelay;
+      const {score,failed,notice,charge,proof}=check;
+      return game.seconds>=start+visitDelay&&integer(score,0,100)&&typeof notice==='boolean'&&failed===(score<75||notice)&&
+        integer(charge,0,failed?pitches[site].fine:0)&&(proof===0||failed&&integer(proof,75,100))
+    }
+    if(!validPermit(last,false)||!validPermit(lease,true))return false;
+    if(lease?.extended){
+      return bid===null&&last?.night===night-1&&last.next===lease.rank&&last.index===lease.index&&last.site===lease.site
+    }
+    if(last?.night===night-1&&last.next!==null)return false;
+    if(lease?.site===0)return bid?.index===lease.index&&bid.rent===lease.rent;
+    return bid===null||bid.rent<=bid.rival
+  }
+  function validOfficeBooks(game){
+    let grounds=0,fines=0,redress=0;
+    for(const {lane} of game.streetStates){
+      const {lease}=lane.office;
+      if(!lease)continue;
+      const {site,rank,rent,extended,next,check}=lease;
+      if(!extended)grounds+=rent+siteFee(site,rank);
+      if(next!==null)grounds+=pitches[site].renew+siteFee(site,next);
+      if(check){fines+=check.charge;redress+=rebate(check.charge,check.proof)}
+    }
+    const {pages}=game.finance,page=pages.at(-1);
+    const improvements=game.streetStates.reduce((cost,street)=>cost+street.lane.office.levels.reduce((sum,level,site)=>
+      sum+pitches[site].prices.slice(0,level).reduce((paid,price)=>paid+price,0),0),0);
+    const expensed=pages.reduce((sum,item)=>sum+item.siteWork,0);
+    if(expensed>improvements||pages[0].night===0&&expensed!==improvements)return false;
+    return grounds===page.grounds&&fines<=page.fines&&redress===page.redress
+  }
   function validGame(game){
     if(![game.coins,game.earned,game.seconds,game.nextEvent,game.until,game.double,game.sold,game.perfect,game.manual,game.autoFloor].every(nonnegative))return false;
     if(!integer(game.active,0,4)||!integer(game.goal,0,goals.length)||!integer(game.branch,0,1000))return false;
@@ -2447,7 +2597,7 @@ const Market=(()=>{
     if(game.pending&&(!integer(game.pending,1,stories.length)||!nonnegative(game.deadline)))return false;
     if(game.outcome&&(!integer(game.outcome.story,1,stories.length)||![0,1].includes(game.outcome.option)||!Number.isSafeInteger(game.outcome.delta)))return false;
     if(!integer(game.stampNight,0,nightIndex(game))||!integer(game.specialSold,0,Number.MAX_SAFE_INTEGER)||!integer(game.stamps,0,nightIndex(game)+1))return false;
-    return validStreet(game)&&validStreet(game.streetStates[1-game.district],game.seconds)&&validTour(game)&&validRelay(game)&&validTrade(game)&&game.streetStates.every((street,index)=>validHiring(street,index,game.seconds)&&validBrand(game,street,index))&&
+    return validStreet(game)&&validStreet(game.streetStates[1-game.district],game.seconds)&&validTour(game)&&validRelay(game)&&validTrade(game)&&game.streetStates.every((street,index)=>validOffice(game,street,index)&&validHiring(street,index,game.seconds)&&validBrand(game,street,index))&&
       game.streetStates.every((street,index)=>validContest(street,roundIndex(game),index)&&validCivic(street,index,game.seconds)&&street.shops.every((shop,item)=>validStore(shop,item,game.branch||index===game.district?game.seconds:0))&&street.lane.calendar.listed<=termNumber(game)&&street.lane.staff.every(({deadline})=>!deadline||deadline>game.seconds&&deadline<=game.seconds+210.001))
   }
   function validLook(shop,game,street){
@@ -2619,7 +2769,7 @@ const Market=(()=>{
           const now=game.branch||district===game.district?game.seconds:0;
           if(shop.stock)shop.lots.push({qty:shop.stock,until:now+life({...shop,cold:shop.cold??0},index)})
         }
-      }else if(!integer(data.streetVersion,7,19)||data.game.trade===undefined||data.game.invoice===undefined)return empty;
+      }else if(!integer(data.streetVersion,7,20)||data.game.trade===undefined||data.game.invoice===undefined)return empty;
       if((data.streetVersion??0)<14){
         game.tour=tourState();
         for(const street of game.streetStates)for(const shop of street.shops)shop.samples=shop.roadLoss=shop.fares=0
@@ -2648,7 +2798,7 @@ const Market=(()=>{
         street.lane.book??=guestBook();
         street.lane.book=street.lane.book.map((guest,index)=>({...guestBook()[index],...guest}))
         const lane=street.lane;
-        street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState()};
+        street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy()};
         if(street===game.streetStates[game.district])game.lane=street.lane
       }
       if(data.game.accounts===undefined)game.accounts=accounts(game);
@@ -2670,7 +2820,12 @@ const Market=(()=>{
         })
       });
       if((data.streetVersion??0)<15)game.finance=newFinance(game,true);
-      else if(!data.game.finance||!validFinance(game))return empty;
+      else if(data.streetVersion<20){
+        if(!data.game.finance)return empty;
+        for(const page of game.finance.pages)Object.assign(page,{grounds:0,redress:0,siteWork:0});
+        if(!validFinance(game))return empty
+      }
+      else if(!data.game.finance||!validFinance(game)||!validOfficeBooks(game))return empty;
       const result=offline(game,(now-data.stamp)/1000);save(game,storage,now);
       return {game,...result}
     }catch{return empty}
@@ -2686,6 +2841,7 @@ const Market=(()=>{
   }
   return {recruits,hiringPeriod,batchAt,referral,identity,staffName,vacancies,caseCard,interview,tryShift,trialLength,trialPay,expires,releaseVisit,offerTerms,offerRates,wageRisk,propose,
     neighbors,guildSpan,printFee,peaceFee,passLimit,guildDispute,guildTask,guildOffer,guildAct,guildShare,guildReach,
+    pitches,visitDelay,siteCutoff,suspended,rebate,siteFee,siteBoost,siteFlow,officeOffer,officeAct,
     storm,stormWindow,prepareStorm,stormLoss,stormRate,returnRate,stormBatch,
     position,focusTime,opposite,termFans,timetable,audienceSource,audience,patience,affinityFor,
     newFinance,financeLimit,financeReport,cashOutlook,validFinance,tourStops,tourGap,tourOffer,tourResult,dispatchTour,styles,slots,setPerks,ensemble,fitting,furnish,seatTime,photoStatus,photoGap,exposure,reachTime,
@@ -4713,6 +4869,94 @@ function updateStorm(){
     return shop.level?`<span>${Market.shops[index][0]}</span><span>${Market.reserved(shop)}</span><strong>${Market.available(shop)}</strong><b>${lost}</b>`:''
   }).join('')
 }
+titles.office=['夜市管理处','shop'];
+function sitePrint(site,level){
+  const lamps=Array.from({length:site?4:6},(_,index)=>{
+    const left=site?8+index*20:12+index*32,top=site?12+index*3:8+Math.sin(index*.64)*9;
+    return `<g transform="translate(${left} ${top})"><path stroke="#ffd579" stroke-width="2" d="M0 0v18"/><rect x="-5" y="3" width="10" height="11" rx="4" fill="${site?'#ffcd64':'#fb5b35'}" stroke="#52293b"/><path stroke="#fff0a3" stroke-width="2" d="M-1 5v6"/></g>`
+  }).join('');
+  return `<svg aria-hidden="true" viewBox="0 0 184 86" fill="none"><path fill="${site?'#1b4056':'#523248'}" d="M0 0h184v86H0Z"/>
+    <circle fill="#f9e2a2" cx="${site?86:144}" cy="18" r="12"/><path d="M0 42V24h20V13h20v21h28V21h13v18h48V25h20v11h35v50H0Z" fill="#292a42"/>
+    <path fill="${site?'#408989':'#ae6250'}" d="M0 59l99-15 85 18v24H0Z"/><path fill="${site?'#f5b870':'#ffb767'}" d="M80 48h22l47 38H32Z"/><path d="M58 73h36m10 6h27M77 58h19m9 6h9" stroke="#d88453" stroke-width="3"/>
+    ${site?'<path d="M160 66q-9-27 1-57m-3 16-22-14" stroke="#613740" stroke-width="7"/><path fill="#2c806c" d="M184 0H110q-8 17 16 13-16 16 4 21 9-18 22-11 6 13 32 9Z"/><path d="M126 6q-2 18-14 24m30-21q-12 9-8 28m40-25q-12 17-5 32" stroke="#85bf83" stroke-width="4"/><path d="M4 76h28m-20 5h13m125-8h26m-14 8h19" stroke="#96e3ce" stroke-width="2"/>':'<path d="M19 60V19h145v43M23 32h138" stroke="#692839" stroke-width="11"/><path d="M19 60V19h145v43M23 32h138" stroke="#df5342" stroke-width="6"/><path fill="#343144" stroke="#f7b75c" stroke-width="3" d="M8 9q84 13 168 0l-9 12H18Z"/>'}
+    <path d="${site?'M0 11L84 23':'M0 6Q92 29 184 6'}" stroke="#e49b67" stroke-width="1.5"/>${lamps}
+    <g stroke="#492239" stroke-width="2.5" stroke-linejoin="round"><path fill="#984538" d="M18 37h54v30H18Z"/><path fill="#ffd58a" d="M23 40h44v14H23Z"/><path fill="${site?'#4bb89c':'#ee653b'}" d="M12 43l10-14h45l11 14Z"/><path stroke="#ffe19a" stroke-width="6" d="M31 31l-5 11m18-11v11m14-11 4 11"/><path d="M14 56h61v6H14Z" fill="#e9954b"/><path fill="#fee2a2" d="M29 51h11l-2 5h-6Z"/></g>
+    <g fill="#382438">${(site?[88,108]:[90,106,125,148,165]).map((left,index)=>`<g transform="translate(${left} ${index%2?54:48})"><circle r="5"/><path d="M-6 8Q0 0 6 8l1 11H-7Z"/><path stroke="${index%2?'#e99750':'#58aa99'}" stroke-width="4" d="M-5 9h10"/></g>`).join('')}</g>
+    ${level?'<path d="M16 26h58" stroke="#ffcf63" stroke-width="4" stroke-dasharray="4 2"/>':''}${level===2?'<path fill="#ffa246" stroke="#592538" stroke-width="2" d="M45 9l4 7 9 1-7 6 2 7-8-4-8 4 2-7-7-6 9-1Z"/>':''}</svg>`
+}
+let siteChoice=0,tenant=0;
+function officeLabel(){
+  const {lease,bid}=game.lane.office;
+  if(Market.suspended(lease))return '待申诉';
+  if(lease)return Market.pitches[lease.site].name+(lease.next!==null?' · 已续':lease.check?' · 续租':' · 巡检');
+  if(Market.nightLength-game.seconds%Market.nightLength<=Market.siteCutoff)return '下夜招租';
+  return bid?'巷尾可租':Market.openCount(game)<2?'两摊开标':'摊位竞标'
+}
+const officeLink=()=>button(`<span>夜市管理处</span><span>${officeLabel()}　›</span>`,'office',0,false,'soft officeLink');
+function officeKey(offer){
+  const {lease,bid,levels}=game.lane.office;
+  return [game.district,offer.night,offer.open,offer.rank,offer.clear,offer.refund,Market.lit(game),Market.openCount(game),
+    !!bid,!!lease,!!lease?.check,lease?.next,lease?.check?.proof,levels.join(''),Math.floor(game.lane.hygiene.score),game.lane.hygiene.penaltyUntil>game.seconds,offer.left<=Market.nightLength/2].join(':')
+}
+function officeButton(label,action,amount,value=0,blocked=false,kind='primary'){
+  return `<button class="${kind}" data-do="site${action}" data-index="${value}" data-cost="${amount}" ${blocked?'data-blocked':''} ${blocked||game.coins<amount?'disabled':''}>${label}</button>`
+}
+function siteAuction(offer){
+  const {levels,bid}=game.lane.office,locked=Market.openCount(game)<2;
+  const fee=Market.siteFee(siteChoice,offer.rank),cost=32+fee;
+  const map=Market.pitches.map(({name},site)=>`<button data-do="sitePick" data-index="${site}" aria-pressed="${siteChoice===site}">${sitePrint(site,levels[site])}<b>${name} · ${site?'直租':'暗标'}</b><small>客流 +${Market.siteBoost(game,site)}% · ${levels[site]} 级</small></button>`).join('');
+  const shops=game.shops.map((shop,index)=>shop.level?`<button data-do="siteShop" data-index="${index}" aria-pressed="${index===tenant}">${Market.shops[index][0]}</button>`:'').join('');
+  const bids=offer.bids.map((rent,index)=>officeButton(`<b>${['试价','跟价','稳拿'][index]} ${rent}</b><small>合计 ${rent+fee} 金</small>`,'bid',rent+fee,index,!offer.canBid,index===1?'primary':'soft')).join('');
+  const result=bid?`<div class="spread"><b>我方 ${bid.rent} · ${offer.name} ${bid.rival}</b><b class="seal">落标</b></div><p>没扣钱。今晚还能直租巷尾，或下夜再投。</p><hr>`:'';
+  return `<div class="siteMap">${map}</div><div class="spread"><b>选一摊入驻</b><span>每街一位 · 不租照常营业</span></div><div class="siteShops">${shops}</div></section>
+    <section class="entry permit">${result}<div class="spread"><h3>${Market.shops[tenant][0]} · ${Market.pitches[siteChoice].name}</h3><strong>管理费 ${fee} 金</strong></div>
+    ${locked?'<b>先开第二摊，再来选址。</b>':!offer.open?`<b>本夜截标 · 收摊前 ${Market.siteCutoff} 秒不签新约</b>`:''}
+    ${siteChoice?`<p>租金 32 金，不用竞价。前半夜客流 +5%，22:00 起升至 +14%，另计改建。</p>${officeButton('直租至收摊 · '+cost+' 金','tail',cost,0,!offer.open)}`:
+    `<p>${offer.name}暗标 ${offer.floor}–${offer.floor+72} 金。同价对方优先，出价即开标，中标照价付。</p><div class="siteBids">${bids}</div><small>每街每夜只投一次，落标不扣款。街口客流 +16%，地标亮灯再加 4 点。</small>`}
+    ${offer.open?`<strong id="siteShort" ${game.coins>=(siteChoice?cost:offer.bids[0]+fee)?'hidden':''}>余额不足，租金与管理费需一起付。</strong>`:''}</section>`
+}
+function permitCard(offer,lease){
+  const {site,index,check,next,rank,rent,extended}=lease,{levels,bid}=game.lane.office,level=levels[site],pitch=Market.pitches[site];
+  const price=pitch.prices[level],blocked=Market.suspended(lease),clean=game.lane.hygiene;
+  const result=extended?'上夜预付，本夜免投':site?'直租签收':`我方 ${rent} · ${offer.name} ${bid.rival}`;
+  const stamp=blocked?'停引流':next!==null?'已续租':extended?'续约生效':site?'已直租':'已中标';
+  const inspection=!check?`<p>章姨将在 <strong id="siteInspection">${Math.ceil(lease.start+Market.visitDelay-game.seconds)}</strong> 秒后查验。过检后可续租。</p>`:
+    !check.failed?`<strong>巡检通过 · 卫生 ${check.score} 分</strong>`:
+    `<div class="spread"><h3>${check.notice?'整改令未解除':'卫生低于 75'} · ${check.score} 分</h3><b>实罚 ${check.charge} 金</b></div>
+    ${blocked?`<p>暂停位置加成，不停摊。整改令解除且卫生 ≥75 可申诉一次，退半款；≥90 全退。</p>
+      ${officeButton(offer.clear?'提交申诉 · 退 '+offer.refund+' 金':'整改达标后申诉','appeal',0,0,!offer.clear)}${button('去卫生巡查 · 整改 +28 分','hygiene',0,false,'soft')}`:
+      `<strong>申诉通过 · ${check.proof} 分 · 退回 ${Market.rebate(check.charge,check.proof)} 金</strong>`}`;
+  const renewal=next!==null?`<strong>下夜已预付 ${pitch.renew+Market.siteFee(site,next)} 金 · 同摊同位</strong>`:
+    `${officeButton('续一夜 · 预付 '+offer.renew+' 金','renew',offer.renew,0,!check||blocked||!offer.clear)}<small>优先租金 ${pitch.renew} + 管理费 ${Market.siteFee(site,offer.rank)}。${!offer.clear?'先解除整改令且卫生达 75。':''}不续则收摊退位，不自动扣款。</small>`;
+  return `<div class="siteStamp">${sitePrint(site,level)}<div><b>${Market.shops[index][0]} · ${pitch.name}</b><strong>客流 +${blocked?0:Market.siteBoost(game,site)}% · ${level} 级</strong><small id="siteCount">到访 ${lease.visits} · 入队 ${lease.joined} 组</small></div></div></section>
+    <section class="entry permit${blocked?' citation':''}"><div class="spread"><b>${result}</b><b class="seal">${stamp}</b></div>
+    <small>租金 ${rent} + 管理费 ${Market.siteFee(site,rank)} 金 · 签约品牌 ${rank} 级</small><hr>${inspection}${renewal}</section>
+    <section class="entry permit"><div class="spread"><h3>${level?pitch.works[level-1]:'摊位改建'}</h3><strong>${level} / 2 级</strong></div>
+    <p>${site?'前半夜 +5%，后半夜 +14%。':'街口 +16%，地标亮灯再加 4 点。'}每级另加 4 点，换摊保留，退租后再租仍有效。</p>
+    ${price?officeButton('升级 · '+pitch.works[level]+'　'+price+' 金','work',price,level,blocked,'soft'):'<strong>改建完成 · 额外 +8 点</strong>'}</section>`
+}
+function officePage(){
+  const offer=Market.officeOffer(game),{lease,last}=game.lane.office,clean=game.lane.hygiene;
+  const record=last?`<section class="entry permit"><div class="spread"><h3>第 ${last.night+1} 夜 · ${Market.pitches[last.site].name}</h3><b>${Market.shops[last.index][0]}</b></div><p>到访 ${last.visits} 组，入队 ${last.joined} 组。租管 ${last.rent+Market.siteFee(last.site,last.rank)} 金${last.check?.failed?'，罚 '+last.check.charge+'、退 '+Market.rebate(last.check.charge,last.check.proof)+' 金':''}。</p></section>`:'';
+  return `<section class="siteBoard" id="siteDesk" data-key="${officeKey(offer)}" data-street="${game.district}" data-night="${offer.night}">
+    <div class="spread"><b>${Market.districts[game.district]} · 第 ${offer.night+1} 夜</b><span>收摊还剩 <b id="siteClock">${Math.ceil(offer.left)}</b> 秒</span></div>
+    ${lease?permitCard(offer,lease):siteAuction(offer)}
+    <section class="entry permit"><div class="spread"><h3>章姨的巡检簿</h3><strong>卫生 ${Math.floor(clean.score)} · ${clean.penaltyUntil>game.seconds?'整改中':'无整改令'}</strong></div>
+    <p>收摊前 ${Market.siteCutoff} 秒截标。起租 ${Market.visitDelay} 秒查一次。卫生不足 75 或仍在整改，停位置加成，街口罚 90、巷尾罚 48 金，最多扣到零。收摊前可申诉，只退本项罚金。</p>
+    <small>${Market.landmarks[game.district].name}${Market.lit(game)?'已亮':'未亮'} · 品牌 ${offer.rank} 级，管理费已减 ${offer.rank*4} 金。每街只租一个位置，只影响所选摊。到访含满队、缺料和嫌贵，不代表新增成交。</small>
+    ${button('卫生巡查','hygiene',0,false,'soft')}${button('街区地标','civic',0,false,'soft')}${button('品牌评级','brand',0,false,'soft')}${button('查看财报','finance',0,false,'soft')}</section>${record}${button('回街区','outing',0,false,'soft')}`
+}
+function updateOffice(){
+  const offer=Market.officeOffer(game),{lease}=game.lane.office;
+  if(find('#siteDesk').dataset.key!==officeKey(offer))return show('office');
+  find('#siteClock').textContent=Math.ceil(offer.left);
+  if(find('#siteShort'))find('#siteShort').hidden=game.coins>=(siteChoice?32:offer.bids[0])+Market.siteFee(siteChoice,offer.rank);
+  if(lease){
+    find('#siteCount').textContent=`到访 ${lease.visits} · 入队 ${lease.joined} 组`;
+    if(!lease.check)find('#siteInspection').textContent=Math.ceil(lease.start+Market.visitDelay-game.seconds)
+  }
+  for(const control of document.querySelectorAll('#inside [data-cost]:not([data-blocked])'))control.disabled=game.coins<+control.dataset.cost
+}
 titles.guild=['街区商户联盟','shop'];
 let guildChoice=0;
 function guildFacade(id){
@@ -5514,7 +5758,7 @@ function incomeView(sheet){
     financeRow('营业收入',gross,[['出餐',page.sales],['离线',page.away],['定金',page.deposit],['托管补贴',page.subsidy],['翻倍演示',page.demo]])+
     financeRow('进货',-goods,[['自采含赊购',-page.stock],['配送',-page.delivery],['离线补货',-page.offlineStock],['签约',-page.supplier],['账费与滞纳',-page.interest],['试菜',-page.lab]])+
     financeRow('人工',-labor,[['试工签约与升级',-page.staff],['进修',-page.training],['挽留',-page.bonus]])+
-    financeRow('维护',-maintenance,[['续灯',-page.lights],['整改与防灾',-page.cleaning],['罚款',-page.fines]])+
+    financeRow('维护',-maintenance,[['续灯',-page.lights],['整改与防灾',-page.cleaning],['摊租与管理费',-page.grounds],['罚款',-page.fines],['摊位申诉退回',page.redress]])+
     financeRow('活动',-activities,[['主题夜',-page.theme],['巡演',-page.tour],['争客与联盟',-page.promo],['街头事件',-page.event]])+
     financeRow('加盟净损益',franchise,[['加盟费',page.joining],['分成',page.cuts],['督导',-page.coaching],['失押',-page.loss]])+
     financeRow('经营损益',profit,[['收入',income],['成本',-expenses]],true)+
@@ -5534,7 +5778,7 @@ function cashView(sheet){
   const {page,start,end,profit,capital,payable,pledge,change,franchise}=sheet;
   return (page.closing?'':forecastView(sheet))+`<section class="finPaper"><div class="finHeadline"><h3>钱包核对</h3><span>期初 ${pretty(start.cash)}</span></div>`+
     financeRow('经营损益',profit)+financeRow('奖励、理赔与分红',page.rewards)+
-    financeRow('开摊与建设',-capital,[['开摊升级',-page.stalls],['冷藏扩仓',-page.equipment],['装修',-page.decor],['地标',-page.building]])+
+    financeRow('开摊与建设',-capital,[['开摊升级',-page.stalls],['冷藏扩仓',-page.equipment],['摊位改建',-page.siteWork],['装修',-page.decor],['地标',-page.building]])+
     financeRow('赊款调整',payable,[['新增未付',page.borrowed],['已还',-page.repaid]])+
     financeRow('押金调整',-pledge,[['冻结',-page.pledged],['退回',page.released],['失押冲回',page.loss]])+
     financeRow('钱包净变动',change,[],true)+
@@ -5614,6 +5858,9 @@ function ledgerPage(){
     game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button('开分店 · 下家永久收益 +'+((game.branch+1)*30)+'%','branch',0,false,'soft')
 }
 function livePanel(){
+  if(panel==='office')return updateOffice();
+  const desk=find('.officeLink span:last-child');
+  if(desk)desk.textContent=officeLabel()+'　›';
   if(panel==='guild')return updateGuild();
   const hint=find('.guildLink span:last-child');
   if(hint)hint.textContent=guildLabel()+'　›';
@@ -5765,6 +6012,10 @@ function offlinePage(){
   return `<section class="entry receipt"><h3>留灯 ${Math.floor(away.time/60)} 分 ${away.time%60} 秒</h3><b class="cash">+ ${cash(away.coins)}</b>${split}<p>售出 ${short(away.portions)} 份 · 已扣配送 ${short(away.expense)} 金</p><small>金币已入账 · 本街${game.auto?'托管 62%':'未托管 18%'}${game.branch?' · 对岸 62%':''}</small></section>`+note('按晴天开市的普通单估算，最多 4 小时。先用余料，自动补货按常价配送。沿用离开时的在岗加成和口碑，不计临时效果。排队、排班和夜市时钟暂停，无隔夜损耗。翻倍仅为本地演示，关闭即取消。')+button('继续营业','close')+button(label,'watch',0,adRemaining>0,'soft')
 }
 function show(name,index=active){
+  if(name==='office'&&panel!==name){
+    tenant=game.lane.office.lease?.index??game.active;
+    siteChoice=game.lane.office.bid?1:0
+  }
   if(name==='guild'&&panel!==name){
     const {book,last,trust}=game.lane.guild;
     guildChoice=book?.id??last?.id??Math.max(0,trust.findIndex(Boolean))
@@ -5792,6 +6043,7 @@ function show(name,index=active){
   const pages={civic:civicPage,calendar:calendarPage,activity:activityPage,study:studyPage,supply:supplyPage,outing:outingPage,fair:fairPage,recipes:recipePage,fit:fitPage,traffic:trafficPage,hygiene:hygienePage,stock:stockPage,shops:shopPage,price:pricePage,crew:crewPage,goals:goalsPage,ledger:ledgerPage,settings:settingsPage,offline:offlinePage,branch:branchPage,event:eventPage,gift:giftPage};
   pages.warehouse=warehousePage;
   pages.guild=guildPage;
+  pages.office=officePage;
   pages.audience=audiencePage;
   pages.storm=stormPage;
   pages.tour=tourPage;
@@ -5804,7 +6056,8 @@ function show(name,index=active){
   pages.duel=duelPage;
   find('#inside').innerHTML=pages[name]?.()||'';
   if(name==='guild')updateGuild();
-  if(name==='outing')find('#inside').insertAdjacentHTML('afterbegin',guildLink());
+  if(name==='outing')find('#inside').insertAdjacentHTML('afterbegin',officeLink()+guildLink());
+  if(['hygiene','civic','brand','traffic','shops'].includes(name))find('#inside').insertAdjacentHTML('beforeend',officeLink());
   if(['brand','activity','audience'].includes(name))find('#inside').insertAdjacentHTML('beforeend',guildLink());
   if(name==='traffic')find('.guestLink').insertAdjacentHTML('afterend',guildLink());
   if(name==='ledger'||name==='goals'||name==='branch')find('#inside').insertAdjacentHTML('afterbegin',journalLink());
@@ -5851,6 +6104,16 @@ function show(name,index=active){
   (replacement||find('#panel')).focus({preventScroll:true})
 }
 function act(action,index){
+  if(action==='office')return show('office');
+  if(panel==='office'&&action.startsWith('site')){
+    if(action==='sitePick'){siteChoice=index;return show('office')}
+    if(action==='siteShop'){tenant=index;return show('office')}
+    const key=action.slice(4),{night,street}=find('#siteDesk').dataset;
+    if(!Market.officeAct(game,key,tenant,index,+night,+street)){toast('条件已变，请核对租单');return show('office')}
+    if(key==='bid'&&!game.lane.office.lease)siteChoice=1;
+    refresh();show('office');find('#inside').scrollTop=0;
+    toast(({bid:game.lane.office.lease?'街口中标 · 已扣租管费':'落标免付 · 可改租巷尾',tail:'巷尾已签收',work:'改建完成 · 客流再加 4 点',renew:'已预付 · 下夜原位经营',appeal:'申诉通过 · 恢复引流'})[key]);return
+  }
   if(action==='guild')return show('guild');
   if(panel==='guild'&&action.startsWith('guild')){
     if(action==='guildPick'){guildChoice=index;show('guild');find('#inside').scrollTop=0;return}
@@ -6309,11 +6572,17 @@ function update(now){
       if(find('#outing').dataset.dispute!==String(dispute)&&panel!=='guild')toast(`${Market.districts[dispute]}盟友争位 · 去街区调解`)
     }
     find('#outing').dataset.dispute=dispute;
-    find('#outing').classList.toggle('dot',dispute>=0||!!notify||civic.stage===3&&civic.party<0||!!civic.stage&&!Market.lit(game));
+    const citation=Market.suspended(game.lane.office.lease)?game.district:game.streetStates.findIndex(street=>Market.suspended(street.lane.office.lease));
+    if(citation===game.district&&dispute!==game.district)find('#outing span').textContent='申诉';
+    if(citation>=0&&find('#outing').dataset.citation!==String(citation)&&panel!=='office')toast(`${Market.districts[citation]}摊位违规 · 去街区申诉`);
+    find('#outing').dataset.citation=citation;
+    find('#outing').classList.toggle('dot',citation>=0||dispute>=0||!!notify||civic.stage===3&&civic.party<0||!!civic.stage&&!Market.lit(game));
     if(game.until>game.seconds)effects.push(game.buff+' '+Math.ceil(game.until-game.seconds)+'s');
     if(game.double>game.seconds)effects.push('收益翻倍 '+Math.ceil(game.double-game.seconds)+'s');
     if(game.lane.civic.until>game.seconds&&!effects.length)effects.push((Market.lit(game)?'庆典 ':'庆典停用 ')+Math.ceil(game.lane.civic.until-game.seconds)+'s');
     const guide=effects.length?null:onboardingHint();
+    const {lease}=game.lane.office;
+    if(lease?.index===active&&!guide&&!effects.length)effects.push(Market.pitches[lease.site].name+(Market.suspended(lease)?' · 待申诉':` +${Market.siteBoost(game,lease.site)}%`));
     if(!guide&&!effects.length&&game.journal.title>=0)effects.push('掌柜 · '+Market.titleName(game.journal.title));
     find('#effects').classList.toggle('guide',!!guide);find('#effects').hidden=!effects.length&&!guide;
     find('#effects').textContent=effects.join(' · ')||guide?.text||'';
