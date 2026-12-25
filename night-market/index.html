@@ -836,6 +836,10 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
 #inside .fmDesk button{white-space:normal;line-height:1.35;min-height:46px;padding:6px;font-size:15px}.large #inside .fmDesk :is(button,p,small,b,span,strong,.fmBars){font-size:16px}
 @media(min-width:780px){#veil #panel:has(.fmDesk){width:min(100%,794px);max-height:min(94dvh,810px)}.fmGrid{grid-template-columns:1.04fr 1fr;gap:13px}.fmDesk .entry{padding:14px}.fmSky{min-height:155px}.fmArt{width:115%;margin-left:-16%}}
 @media(max-width:359px){.fmSky{min-height:107px;padding-left:9px}.fmSky small{letter-spacing:0;font-size:12px}.fmSky strong{font-size:13px}.fmDesk .entry{padding:9px}.fmBars{font-size:12px}.fmLink span:before{display:none}}
+#inside .watchLink{justify-content:space-between;gap:6px;background:linear-gradient(110deg,#3a2d52,#235e65);color:#fff0c8;border-color:#2c2743;box-shadow:inset 0 2px #8bc3a6,0 2px #512d3d;min-height:50px}
+.watchLink span:first-child{font-size:16px}.watchLink span:last-child{font-size:13px;color:#aaf0d4}.watchDesk,.watchCard{display:grid;gap:10px;min-width:0}.watchSky{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:12px 14px;border:2px solid #302741;border-radius:16px;color:#fff0c8;background:radial-gradient(circle at 86% 16%,#ffcf6a 0 4%,transparent 5%),linear-gradient(135deg,#25294b,#1c6a6b);box-shadow:inset 0 2px #7fc2a833,0 3px #62313c}.watchSky h3{color:#ffdc83;font-size:21px}.watchSky strong{color:#9bf0d0}.watchBadge{font-size:32px;color:#ffd06b;text-align:right}.watchStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:#1c424d;border-radius:12px;padding:9px 5px;color:#ffedc6;text-align:center}.watchStats b{display:block;color:#8fe9d0;font-size:17px}.watchRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.watchRow{display:grid;gap:7px;padding:10px;border:2px solid #d39457;border-radius:14px;background:#fff5d6;box-shadow:inset 0 2px #fffce9}.watchRow.live{border-color:#28796e;background:#e4f4d7}.watchRow.alert{border-color:#b64b37;background:#ffe3b8}.watchRow h3{font-size:16px;color:#71342e}.watchRow p{font-size:14px;line-height:1.45;color:#6c4233}.watchRow small{color:#8a5038;line-height:1.4}.watchRow .duo{gap:5px}.watchRow .duo button{min-width:0;padding:6px 4px;font-size:13px;line-height:1.3;white-space:normal}.watchCase{padding:7px 8px;border-radius:10px;background:#fff0bd;border-left:4px solid #e18747;color:#7d3c2f;font-size:13px;line-height:1.45}.watchCase b{display:block;color:#a5332c}.watchRule{color:#80503a;line-height:1.5}
+@media(max-width:560px){.watchRows{grid-template-columns:1fr}.watchSky{padding:10px}.watchStats{font-size:13px}.watchStats b{font-size:15px}}
+@media(max-width:359px){.watchSky h3{font-size:18px}.watchBadge{font-size:26px}.watchRow{padding:8px}.watchRow p{font-size:13px}.watchRow .duo{grid-template-columns:1fr}.watchRow .duo button{font-size:14px}}
 #inside .tideLink{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;min-height:50px;color:#fff3cb;background:linear-gradient(115deg,#25284c,#543866 58%,#944054);border-color:#312640;box-shadow:inset 0 2px #c2838b,0 2px #673344}.tideLink strong{color:#ffda84;font-size:14px}
 .tideDesk,.tideStack,.tideDesk .entry{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;min-width:0}.tideDesk .entry{gap:8px;padding:12px;margin:0}.tideDesk .entry h3{margin:0;color:#6e3546;font-size:17px}.tideDesk :is(p,small){margin:0;line-height:1.5;color:#683c39}.tideDesk p{font-size:15px}.tideDesk small{font-size:13px}
 .tideSky{display:grid;grid-template-columns:1fr 51%;align-items:center;overflow:hidden;background:linear-gradient(155deg,#222344 30%,#524271 63%,#ec7860);border:2px solid #302443;border-radius:15px;box-shadow:0 2px #663545;min-height:102px;padding-left:12px}.tideSky svg{width:100%;align-self:end}.tideSky small{color:#ffd59d;font-size:13px;font-weight:800}.tideSky h3{font-size:22px;color:#fff1c3;margin:3px 0;line-height:1.25}.tideSky b{font-size:14px;color:#a6f6e1}
@@ -1031,6 +1035,7 @@ const Market=(()=>{
   const roster=()=>workers.map(()=>({mode:0,strain:0,pause:false,practice:0,skill:0,certificate:0}));
   const crewSteps=[21,16,10],ranks=['学徒','熟手','领班','师傅'];
   const certificates=['未认证','基础证书','进阶证书','领班证书'];
+  const academyHours=[0,72,126,180];
   const academyState=()=>({student:-1,course:-1,start:0,end:0,graduates:0,history:[]});
   const paths=[
     [['理灶','托管速度 +5%'],['快刀','速度加成升至 17%'],['守火','疲劳累积 −25%'],['连炉','速度加成升至 35%'],['长明灶','疲劳累积 −40%']],
@@ -1063,10 +1068,10 @@ const Market=(()=>{
     const barred=worker.skill>=2&&skill>=2&&worker.skill%2!==skill%2;
     const required=Math.max(0,tier-1),credential=worker.certificate??0;
     const fee=Math.round(workers[index][2]*[0,.7,1.25,2.2][tier]);
-    const duration=[0,72,126,180][tier];
+    const duration=academyHours[tier];
     const active=academy.student>=0;
-    const ready=!active&&!learned&&!barred&&worker.skill===parents[skill]&&game.crew[index]>=level&&credential>=required&&game.coins>=fee;
-    return {index,skill,tier,level,required,credential,fee,duration,ready,active,busy:academy.student===index,name:paths[index][skill-1][0],effect:paths[index][skill-1][1]}
+    const ready=!active&&!game.lane.staff[index].deadline&&!learned&&!barred&&worker.skill===parents[skill]&&game.crew[index]>=level&&credential>=required&&game.coins>=fee;
+    return {index,skill,tier,level,required,credential,fee,duration,ready,active,learned,barred,busy:academy.student===index,name:paths[index][skill-1][0],effect:paths[index][skill-1][1]}
   }
   function academyCourses(game,index){
     return [1,2,3,4,5].map(skill=>academyCourse(game,index,skill)).filter(Boolean)
@@ -2170,7 +2175,11 @@ const Market=(()=>{
     return finishFair(game,run)
   }
   const hygieneLabel=score=>score>=90?'A':score>=75?'B':score>=55?'C':'D';
-  const hygieneFlow=state=>state.score>=90?1:state.score>=75?1:state.score>=55?.92:.78;
+  const hygieneFlow=(state,game)=>{
+    const base=state.score>=90?1:state.score>=75?1:state.score>=55?.92:.78;
+    const order=game?.lane?.watch&&game.lane.watch.night===nightIndex(game)?watchInfo(game).rate:0;
+    return base*(1+clamp(order,-3,5)/500)
+  };
   const hygieneCost=game=>90+openCount(game)*18;
   const inspectionRoll=game=>{const raw=Math.sin(Math.floor(game.seconds)*12.9898+(game.district+1)*78.233+(game.lane.hygiene.checks+1)*37.719)*43758.5453;return raw-Math.floor(raw)};
   function inspect(game,random=Math.random){
@@ -2277,7 +2286,8 @@ const Market=(()=>{
   function brandFlow(game){
     if(!game.lane.brand)return 1;
     const local=scandal(game,game.seconds),across=game.branch&&scandal(game.streetStates[1-game.district],game.seconds);
-    return 1-(local?.12:0)-(across?.04:0)
+    const order=game.lane.watch&&game.lane.watch.night===nightIndex(game)?watchInfo(game).rate:0;
+    return (1-(local?.12:0)-(across?.04:0))*(1+Math.max(-3,order)/500)
   }
   function brandRank(street,now){
     const rank=prestige(street),state=street.lane.brand,crisis=scandal(street,now);
@@ -2287,6 +2297,84 @@ const Market=(()=>{
       level++
     }
     return {level,rank,state,crisis}
+  }
+  const watchStarts=[30,210,390,570],watchLimit=2,watchWalk=24,watchClose=102,watchEnd=138,watchCost=18,watchFee=36,watchReward=22;
+  const watchCases=[[
+    ['两张取餐牌','前摊喊了两次十七号。蓝牌客说先点，红牌客说等得久。','出餐簿：蓝 17 是 18 号的补单；红 17 已出锅。',['先交红牌，再核蓝牌补单','两碗都给蓝牌','让红牌重新排队'],'按颜色和补单记录分餐，别只看尾号。'],
+    ['雨棚下的队尾','客人躲雨分成两列，都说自己先到。','檐下贴着旧队号，巷口有人留了原先的顺序。',['沿用队号，两列合流','只认檐下这一列','先让新来的取餐'],'认原队号，躲雨不丢位。'],
+    ['推车堵了坡道','货车卸冰，摊主想借坡道堆箱。推童车的客人过不去。','沿墙有空卸货位，坡道是唯一无阶入口。',['推车靠墙，清空坡道','用箱子分隔坡道','让童车改走台阶'],'先留通道，再把货移至空位。'],
+    ['桥边两把椅','茶客说椅子已留座，面摊却说是公用长桌。','桌脚有公用印记；一席放着未吃完的面，另一席空着。',['留用餐席，空席拼桌','两席都留给茶客','收走面碗腾出两席'],'保护正在用餐的客人，也不让空座被独占。']
+  ],[
+    ['蓝布零钱袋','收摊箱旁拾到零钱袋。失主请先描述内衬和暗袋。','内衬缝着一轮弯月，暗袋里是木纽扣。',['阿素 · 弯月和木扣','小齐 · 弯月和车票','罗叔 · 水纹和木扣'],'弯月、木扣两项都符合，登记后交还阿素。'],
+    ['一柄旧竹伞','伞架上落下一柄青伞。有人认出了颜色，还要核对伞骨和手柄。','第三根骨缠红线，柄底刻着一枚小梨。',['阿梨 · 红线和梨印','邱伯 · 红线和叶印','海生 · 蓝线和梨印'],'两处记号一致，阿梨领回旧伞。'],
+    ['空座上的画本','捡到一本牛皮纸画本。请失主报出扉页图案和最后一幅画。','扉页有纸船，最后一张是冒着热气的蒸笼。',['小禾 · 纸船和蒸笼','阿冉 · 纸船和竹桥','阿海 · 月亮和蒸笼'],'首尾图案都对上，小禾签收画本。'],
+    ['串灯下的钥匙','小凳旁有一串钥匙。问清钥匙数量和吊坠背面的字。','一长两短共三把，吊坠背面刻了个「北」。',['柏婶 · 三把，北字','老乔 · 两把，北字','阿榆 · 三把，南字'],'背字和数量都吻合，柏婶领回钥匙。']
+  ]];
+  function watchCase(night,district,slot){
+    const kind=(night+district+slot)%2,group=watchCases[kind];
+    const [title,story,clue,options,reason]=group[(night+district*2+Math.floor(slot/2))%group.length];
+    const answer=(night*2+district+slot*2+1)%3;
+    return {kind,title,story,clue,reason,answer,choices:options.map((_,index)=>options[(index-answer+3)%3])}
+  }
+  function watchPhase(elapsed,record,answer){
+    if(elapsed<0)return 'open';
+    if(!record)return 'skip';
+    if(elapsed<watchWalk)return 'walk';
+    if(record.review!==null)return 'fixed';
+    if(record.choice===answer)return 'solved';
+    if(record.choice<0&&elapsed<watchClose)return 'case';
+    return elapsed<watchEnd?'appeal':'closed'
+  }
+  const watchPoints={open:0,skip:0,walk:0,case:5,solved:10,appeal:-10,closed:-10,fixed:5};
+  const watchGrade=score=>score>=80?['守望',5]:score>=70?['安宁',3]:score>=65?['有序',1]:score>=60?['平稳',0]:['拥乱',-3];
+  function watchContext(game){
+    const clean=game.lane.hygiene.score>=90?2:game.lane.hygiene.score>=75?0:game.lane.hygiene.score>=55?-3:-6;
+    const brand=scandal(game,game.seconds)?-4:0;
+    const radio=game.lane.radio&&['issue','repair'].includes(radioInfo(game).phase)?-4:0;
+    return {clean,brand,radio,delta:clean+brand+radio}
+  }
+  function watchInfo(game){
+    const night=nightIndex(game),now=game.seconds%nightLength,desk=game.lane.watch;
+    const slots=desk?.night===night?desk.slots:watchStarts.map(()=>null);
+    const context=watchContext(game);
+    let score=60+context.delta;
+    const rows=watchStarts.map((start,slot)=>{
+      const entry=watchCase(night,game.district,slot),record=slots[slot];
+      const phase=watchPhase(now-start,record,entry.answer),points=watchPoints[phase];
+      const until=phase==='open'?0:phase==='walk'?watchWalk:phase==='case'?watchClose:watchEnd;
+      score+=points;
+      return {slot,start,record,entry,phase,points,left:Math.max(0,Math.ceil(start+until-now))}
+    });
+    const [grade,rate]=watchGrade(score),used=slots.filter(Boolean).length;
+    const current=rows.find(row=>['walk','case','appeal'].includes(row.phase));
+    const token=[game.branch,game.district,night,...rows.map(row=>row.phase+(row.record?.choice??''))].join(':');
+    return {night,now,slots,rows,score,grade,rate,used,current,token,context,cost:watchCost,fee:watchFee,reward:watchReward}
+  }
+  function watchAct(game,slot,action,token){
+    if(game.offHours||!integer(slot,0,watchStarts.length-1))return false;
+    const state=watchInfo(game),{record,phase}=state.rows[slot];
+    if(token!==state.token)return false;
+    if(action==='book'||action==='cancel'){
+      if(phase!=='open'||(action==='book'?record||state.used>=watchLimit:!record))return false;
+      if(action==='book'&&game.coins<watchCost)return false;
+      if(action==='book')pay(game,'promo',watchCost);
+      state.slots[slot]=record?null:{booked:game.seconds,choice:-1,at:null,review:null};
+      game.lane.watch={night:state.night,slots:state.slots}
+    }else if(phase==='case'&&integer(action,0,2)){
+      record.choice=action;record.at=game.seconds
+      const hygiene=game.lane.hygiene,correct=action===state.rows[slot].entry.answer;
+      hygiene.score=clamp(hygiene.score+(correct?(state.rows[slot].entry.kind?2:1):-2),20,100);
+      hygiene.notice=correct?(state.rows[slot].entry.kind?'失物核对完成 · 物归原主':'纠纷调解完成 · 队序已恢复'):'秩序判断失误 · 需要复核';
+      if(correct&&state.rows[slot].entry.kind)receiveCash(game,'rewards',watchReward)
+    }else if(phase==='appeal'&&action==='review'&&game.coins>=watchFee){
+      pay(game,'promo',watchFee);record.review=game.seconds;
+      const hygiene=game.lane.hygiene;hygiene.score=clamp(hygiene.score+2,20,100);hygiene.notice='街坊复核完成 · 秩序评级回稳'
+    }else return false;
+    return true
+  }
+  function watchFlow(game){
+    if(game.offHours||!game.lane.watch||game.lane.watch.night!==nightIndex(game))return 1;
+    return 1+watchInfo(game).rate/100
   }
   const airTime=90,echoTime=60,visitTime=30,replyFee=48;
   const radioPoints=run=>run.rank+run.good+run.photo*3+run.friend;
@@ -2299,7 +2387,9 @@ const Market=(()=>{
   }
   function radioFlow(game,index){
     const run=game.lane.radio;
-    return !run||game.offHours||game.seconds>=radioEnd(run)?1:1+radioRate(run,index)/100
+    const order=game.lane.watch&&game.lane.watch.night===nightIndex(game)?watchInfo(game).rate:0;
+    const bridge=1+clamp(order,-3,5)/500;
+    return (!run||game.offHours||game.seconds>=radioEnd(run)?1:1+radioRate(run,index)/100)*bridge
   }
   function radioInfo(game){
     const now=game.seconds,night=nightIndex(game),run=game.lane.radio;
@@ -3270,7 +3360,7 @@ const Market=(()=>{
     const event=has(game,'雨巷')?1.7:has(game,'打卡潮')?.46:has(game,'借伞')?.75:has(game,'放学潮')?1/1.4:has(game,'花灯客')?.8:1;
     const lanterns=fairOpen(game)?festivalFlow:1;
     const hygieneState=game.lane.hygiene,penalty=hygieneState.penaltyUntil>game.seconds&&hygieneState.score<55?.96:1;
-    return shops[index][4]*event/(reach*appeal(game,index)*climate(game,index).rate*seasonFlow(game,index)*wordOfMouth(game.shops[index],game.lane.book[index])*hygieneFlow(hygieneState)*penalty*lanterns*retained*relayFlow(game)*landmarkFlow(game)*brandFlow(game)*siteFlow(game,index)*radioFlow(game,index))
+    return shops[index][4]*event/(reach*appeal(game,index)*climate(game,index).rate*seasonFlow(game,index)*wordOfMouth(game.shops[index],game.lane.book[index])*hygieneFlow(hygieneState,game)*penalty*lanterns*retained*relayFlow(game)*landmarkFlow(game)*brandFlow(game)*siteFlow(game,index)*radioFlow(game,index)*watchFlow(game))
   }
   const hireCost=(game,index)=>Math.round(workers[index][2]*(game.lane.staff[index].alumni?.level*2||2.25**game.crew[index]));
   function hire(game,index){
@@ -4198,6 +4288,22 @@ const Market=(()=>{
     return integer(night,0,Math.floor(seconds/nightLength))&&integer(links,0,7)&&fairs[night%4].host===index&&
       street.lane.calendar.fairs?.[night%4]?.night===night&&seconds<(night+1)*nightLength+order.limit
   }
+  function validWatch(street,seconds,district){
+    const desk=street.lane.watch;
+    if(desk===undefined)return true;
+    if(!desk||!integer(desk.night,0,Math.floor(seconds/nightLength))||!Array.isArray(desk.slots)||
+      desk.slots.length!==watchStarts.length||desk.slots.filter(Boolean).length>watchLimit)return false;
+    const base=desk.night*nightLength;
+    return desk.slots.every((record,slot)=>{
+      if(record===null)return true;
+      const start=base+watchStarts[slot];
+      if(!record||!nonnegative(record.booked)||record.booked<base||record.booked>=start||record.booked>seconds||!integer(record.choice,-1,2))return false;
+      const {choice,at,review}=record;
+      if(choice<0?at!==null:!nonnegative(at)||at<start+watchWalk||at>=start+watchClose||at>seconds)return false;
+      return review===null||nonnegative(review)&&review<=seconds&&review<start+watchEnd&&
+        review>=(at??start+watchClose)&&choice!==watchCase(desk.night,district,slot).answer
+    })
+  }
   function validTide(street,seconds){
     const desk=street.lane.tide;
     if(desk===undefined)return true;
@@ -4251,14 +4357,21 @@ const Market=(()=>{
       integer(kept,0,Number.MAX_SAFE_INTEGER)&&(alumni===null||!game.crew[index]&&integer(alumni.level,1,6)&&integer(alumni.skill,0,5)&&integer(alumni.certificate??0,0,3)&&
         alumni.level>=levels[rank(alumni.skill)]&&nonnegative(alumni.practice)&&alumni.practice<=210&&alumni.practice>=thresholds[rank(alumni.skill)])))return false;
     const academy=game.lane.academy;
-    if(!academy||!integer(academy.student,-1,2)||!integer(academy.course,-1,5)||!nonnegative(academy.start)||!nonnegative(academy.end)||academy.student<0&&academy.course!==-1||academy.student>=0&&(academy.end<=academy.start||academy.end>seconds+1e-7||game.crew[academy.student]===0)||!integer(academy.graduates,0,Number.MAX_SAFE_INTEGER)||!Array.isArray(academy.history)||academy.history.length>8||!academy.history.every(item=>item&&integer(item.at,0,Math.floor(seconds))&&integer(item.worker,0,2)&&integer(item.skill,1,5)&&integer(item.certificate,1,3)))return false;
+    if(!academy||!integer(academy.student,-1,2)||!integer(academy.course,-1,5)||!nonnegative(academy.start)||!nonnegative(academy.end)||!integer(academy.graduates,0,Number.MAX_SAFE_INTEGER)||!Array.isArray(academy.history)||academy.history.length>8||!academy.history.every(item=>item&&integer(item.at,0,Math.floor(seconds))&&integer(item.worker,0,2)&&integer(item.skill,1,5)&&integer(item.certificate,1,3)))return false;
+    if(academy.student<0){
+      if(academy.course!==-1||academy.start||academy.end)return false
+    }else{
+      const {student,course,start,end}=academy,tier=rank(course),worker=game.roster[student];
+      if(course<1||start>seconds||end<=seconds||end!==start+academyHours[tier]||game.crew[student]<levels[tier]||
+        worker.skill!==parents[course]||(worker.certificate??0)<tier-1)return false
+    }
     if(!Array.isArray(game.roster)||game.roster.length!==3||!game.roster.every(({mode,strain,pause,practice=0,skill=0,certificate=0},index)=>
       integer(mode,0,shifts.length-1)&&typeof pause==='boolean'&&nonnegative(strain)&&strain<=360&&(pause?strain>216:strain<360)&&
       integer(skill,0,5)&&integer(certificate,0,3)&&game.crew[index]>=levels[rank(skill)]&&nonnegative(practice)&&practice<=thresholds[3]&&practice>=thresholds[rank(skill)]))return false;
     const clean=game.lane.hygiene;
     if(!clean||!nonnegative(clean.score)||clean.score>100||!integer(clean.checks,0,Number.MAX_SAFE_INTEGER)||!integer(clean.violations,0,clean.checks)||!nonnegative(clean.last)||!nonnegative(clean.next)||!integer(clean.fine,0,Number.MAX_SAFE_INTEGER)||!integer(clean.remediated,0,Number.MAX_SAFE_INTEGER)||typeof clean.notice!=='string'||!nonnegative(clean.penaltyUntil))return false;
     if(!Array.isArray(game.shops)||game.shops.length!==5||!integer(game.active,0,4)||!game.shops[game.active]?.level)return false;
-    if(!validActivity(game,seconds)||!validStorm(game,seconds)||!validGuild(game,seconds)||!validRadio(game,seconds)||!validTide(game,seconds))return false;
+    if(!validActivity(game,seconds)||!validStorm(game,seconds)||!validGuild(game,seconds)||!validRadio(game,seconds)||!validWatch(game,seconds,game.district)||!validTide(game,seconds))return false;
     if(!integer(game.featured,-1,4)||game.featured>=0&&!game.shops[game.featured].level)return false;
     const {owned,theme,listed,served}=game.lane.calendar;
     if(!validFairs(game,seconds))return false;
@@ -4383,7 +4496,7 @@ const Market=(()=>{
         const lane=street.lane;
         lane.academy??=academyState();
         street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),academy:lane.academy,storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy(),walk:data.streetVersion>=22?lane.walk:walkBook()};
-        for(const key of Object.keys(lane))if(key==='radio'||key==='tide')street.lane[key]=lane[key];
+        for(const key of Object.keys(lane))if(key==='radio'||key==='tide'||key==='watch')street.lane[key]=lane[key];
         if(street===game.streetStates[game.district])game.lane=street.lane
       }
       if(data.game.accounts===undefined)game.accounts=accounts(game);
@@ -4671,6 +4784,7 @@ const Market=(()=>{
     moves,vendorName,rivalStyle,rivalDishes,challenge,respond,roundTime,landmarks,plans,partyTimes,prestige,project,build,upkeep,renew,lit,celebrate,landmarkFlow,
     sizes,storeNames,storeSizes,storeCost,room,life,expandStore,creditNames,ceilings,termsDue,rates,grade,quote,settle,debt,
     airTime,echoTime,visitTime,replyFee,radioInfo,radioAct,radioFlow,
+    watchStarts,watchLimit,watchWalk,watchClose,watchEnd,watchCost,watchFee,watchReward,watchInfo,watchAct,watchFlow,
     tides,tidePrep,tideSpan,tideLimit,tideGoal,tideInfo,tideAt,tideBook,tidePreview,
     pets,petHearts,petPurses,petInfo,petAct,
     fairs,fairLinks,fairRates,fairBase,fairInfo,fairYear,startFair,sendSoup,
@@ -6520,6 +6634,43 @@ function radioLink(){
   const state=Market.radioInfo(game),label=state.live?radioHead[state.phase]:state.open?'选摊开播':radioHead[state.phase];
   return `<button class="soft fmLink" data-do="radio" data-index="${state.live?state.run.index:active}" data-key="${state.token}"><span>街头广播站</span><strong>${label} ›</strong></button>`
 }
+function orderLabel(){
+  const state=Market.watchInfo(game),row=state.current;
+  if(row)return `${row.entry.kind?'失物招领':'纠纷调解'} · ${row.left}s`;
+  return state.used?`${state.grade} · 客流 ${state.rate>=0?'+':''}${state.rate}%`:'今夜未排班'
+}
+function orderLink(){
+  const state=Market.watchInfo(game);
+  return `<button class="soft watchLink" data-do="order" data-index="${active}" data-key="${state.token}"><span>巡逻与秩序</span><span>${orderLabel()}　›</span></button>`
+}
+function watchRow(row,state){
+  const {slot,phase,record,entry,left}=row,kind=entry.kind?'失物招领':'纠纷调解';
+  const clock=stormTime(row.start),leftText=`<span data-watch-left="${slot}">${left}</span>s`;
+  if(phase==='open')return `<section class="watchRow" data-watch-row="${slot}"><div class="spread"><h3>${clock} · ${kind}</h3><b>可排</b></div><p>派一队巡逻，先巡巷口再回到摊前。排班费 ${state.cost} 金，最多排 ${Market.watchLimit} 个时段。</p>${button(`排巡逻 · ${state.cost} 金`,'watchBook',slot,game.coins<state.cost)}</section>`;
+  if(phase==='skip')return `<section class="watchRow" data-watch-row="${slot}"><div class="spread"><h3>${clock} · ${kind}</h3><b>未排</b></div><p>这一时段没有巡逻队，事件不计入秩序评级。</p><small>已过排班窗口</small></section>`;
+  if(phase==='walk')return `<section class="watchRow live" data-watch-row="${slot}"><div class="spread"><h3>${clock} · ${kind}</h3><b>巡逻中</b></div><p>队伍正在穿过摊位，${kind==='失物招领'?'先核对失主口述':'先听双方陈述'}。</p><small>处理窗口还剩 ${leftText}</small></section>`;
+  if(phase==='case')return `<section class="watchRow live" data-watch-row="${slot}"><div class="spread"><h3>${clock} · ${kind}</h3><b>待处理</b></div><div class="watchCase"><b>${entry.title}</b>${entry.story}<br><small>${entry.clue}</small></div><div class="duo">${entry.choices.map((choice,answer)=>button(choice,'watchCase',slot*10+answer,false,answer===0?'primary':'soft')).join('')}</div><small>请在 ${leftText} 内给出判断；答错可付费请街坊复核。</small></section>`;
+  if(phase==='solved')return `<section class="watchRow" data-watch-row="${slot}"><div class="spread"><h3>${clock} · ${kind}</h3><b>已解决</b></div><p>${entry.reason}</p><small>秩序评级 +${row.points} · ${kind==='失物招领'?`归还奖励 +${state.reward} 金`:'卫生评级也得到安抚'}</small></section>`;
+  if(phase==='appeal')return `<section class="watchRow alert" data-watch-row="${slot}"><div class="spread"><h3>${clock} · ${kind}</h3><b>待复核</b></div><p>第一次判断没有平息现场。付 ${state.fee} 金请街坊复核，能把评级从失误拉回。</p>${button(`请街坊复核 · ${state.fee} 金`,'watchReview',slot,game.coins<state.fee)}<small>复核窗口还剩 ${leftText}</small></section>`;
+  if(phase==='fixed')return `<section class="watchRow" data-watch-row="${slot}"><div class="spread"><h3>${clock} · ${kind}</h3><b>复核完成</b></div><p>争执已收口，失主也完成签收。付费复核不额外发奖，但会稳住本夜评级。</p><small>秩序评级 +${row.points}</small></section>`;
+  return `<section class="watchRow alert" data-watch-row="${slot}"><div class="spread"><h3>${clock} · ${kind}</h3><b>错过</b></div><p>事件没有在窗口内处理，巷口留下拥乱记录。</p><small>秩序评级 ${row.points} · 下一时段仍可排班</small></section>`
+}
+function orderPage(){
+  const state=Market.watchInfo(game),context=state.context;
+  return `<section class="watchDesk" data-token="${state.token}" data-key="${state.token}">
+    <div class="watchSky"><div><small>${Market.districts[game.district]} · 第 ${state.night+1} 夜</small><h3>巷口治安与秩序</h3><strong>巡逻排班、现场调解、失物招领</strong></div><div class="watchBadge">${state.grade}</div></div>
+    <div class="watchStats"><span>评级<b>${state.score}</b></span><span>客流<b>${state.rate>=0?'+':''}${state.rate}%</b></span><span>已排<b>${state.used}/${Market.watchLimit}</b></span><span>排班费<b>${state.used*state.cost}</b></span></div>
+    <section class="entry watchRule"><p>巡逻不是免费加成：每段先付 ${state.cost} 金；答对现场事件会稳住卫生，失物归还另得 ${state.reward} 金。答错可在窗口内付 ${state.fee} 金复核。</p><small>联动：卫生 ${context.clean>=0?'+':''}${context.clean} · 品牌风波 ${context.brand} · 广播质疑 ${context.radio}。秩序评级直接影响客流，并轻微托住卫生、品牌和广播的传播。</small></section>
+    <div class="watchRows">${state.rows.map(row=>watchRow(row,state)).join('')}</div>
+    ${button('返回街区','outing',0,false,'soft')}
+  </section>`
+}
+function updateOrder(){
+  const desk=find('.watchDesk');if(!desk)return;
+  const state=Market.watchInfo(game);
+  if(desk.dataset.key!==state.token)return show('order');
+  state.rows.forEach(row=>{const left=find(`[data-watch-left="${row.slot}"]`);if(left)left.textContent=row.left});
+}
 titles.pets=['夜市伙伴','hand'];
 function petArt(id,full=false){
   const fur=id?'#fff1cd':'#ffa53f',collar=id?'#36c1af':'#f05b46',ink='#482836';
@@ -7435,7 +7586,7 @@ function updateStock(){
     field('[data-do="emergency"]').hidden=shop.stock>0||game.coins>=price
   }
 }
-titles.traffic=['客流预报','moon'];titles.hygiene=['卫生巡查','basket'];titles.storm=['夜市气象台','moon'];
+titles.traffic=['客流预报','moon'];titles.hygiene=['卫生巡查','basket'];titles.storm=['夜市气象台','moon'];titles.order=['治安与秩序','list'];
 function stormArt(kind){
   const clouds=['#768bb0','#679ab0','#a5bdcd'][kind];
   const streaks=Array.from({length:kind===1?4:16},(_,item)=>{
@@ -8304,7 +8455,7 @@ function academyLink(){
   return `<button class="talentSign academySign" data-open="academy"><span>${icon('team')}<strong>${label}</strong><small>${academy.active?`结业还有 ${countdown(academy.remaining)} · 证书与技能同步入档`:'外训占岗，结业带回一项技能证书'}</small></span><b>进学院 ›</b></button>`
 }
 function academyCourseCard(role,course){
-  const status=course.learned?'技能树已有':course.barred?'另一流派':course.busy?'正在外训':course.active?'学院已有一位学员':course.credential<course.required?`需${Market.certificates[course.required]}`:course.ready?'可报名':'余额不足';
+  const status=course.busy?'正在外训':course.active?'学院已有一位学员':game.lane.staff[role].deadline?'先答复辞呈':game.crew[role]<course.level?`需 Lv.${course.level}`:course.credential<course.required?`需${Market.certificates[course.required]}`:course.ready?'可报名':'余额不足';
   return `<section class="entry academyCourse ${course.busy?'busy':''}"><div class="spread"><h3>${Market.ranks[course.tier]} · ${course.name}</h3><b class="academyBadge">${Market.certificates[course.tier]}</b></div><p>${course.effect}</p><small>${course.duration} 秒 · 学费 ${pretty(course.fee)} 金 · ${status}</small>${course.ready?button('报名','academyEnroll',role*10+course.skill,false,'primary'):note(status)}</section>`
 }
 function academyPage(){
@@ -9750,6 +9901,9 @@ function livePanel(){
   if(panel==='radio')return updateRadio();
   const fmLink=find('.fmLink');
   if(fmLink&&fmLink.dataset.key!==Market.radioInfo(game).token)fmLink.outerHTML=radioLink();
+  if(panel==='order')return updateOrder();
+  const orderEntry=find('.watchLink');
+  if(orderEntry&&orderEntry.dataset.key!==Market.watchInfo(game).token)orderEntry.outerHTML=orderLink();
   if(panel==='pets')return updatePets();
   if(panel==='outing'||panel==='journal'){
     const link=find('.petLink');
@@ -10165,6 +10319,7 @@ function show(name,index=active){
   pages.finance=financePage;
   pages.market=marketPage;
   pages.meeting=meetingPage;
+  pages.order=orderPage;
   pages.duel=duelPage;
   find('#inside').innerHTML=pages[name]?.()||'';
   if(name==='fairs')updateFairs();
@@ -10175,8 +10330,10 @@ function show(name,index=active){
   if(['stock','price','hygiene','lab','supply','warehouse'].includes(name))find('#inside').insertAdjacentHTML(name==='stock'?'afterbegin':'beforeend',originLink(index));
   if(name==='guild')updateGuild();
   if(name==='outing')find('#inside').insertAdjacentHTML('afterbegin',tideLink()+radioLink()+petLink()+fairLink()+walkLink()+officeLink()+guildLink());
+  if(name==='outing')find('#inside').insertAdjacentHTML('afterbegin',orderLink());
   if(['traffic','tour','guild','audience'].includes(name))find('#inside').insertAdjacentHTML('beforeend',tideLink());
   if(['fit','brand','traffic'].includes(name))find('#inside').insertAdjacentHTML('beforeend',radioLink());
+  if(['hygiene','civic','brand','traffic'].includes(name))find('#inside').insertAdjacentHTML('beforeend',orderLink());
   if(['civic','fit','audience','journal','traffic'].includes(name))find('#inside').insertAdjacentHTML('beforeend',walkLink());
   if(['hygiene','civic','brand','traffic','shops'].includes(name))find('#inside').insertAdjacentHTML('beforeend',officeLink());
   if(['brand','activity','audience'].includes(name))find('#inside').insertAdjacentHTML('beforeend',guildLink());
@@ -10241,6 +10398,15 @@ function show(name,index=active){
   (replacement||find('#panel')).focus({preventScroll:true})
 }
 function act(action,index){
+  if(action==='order')return show('order',game.active);
+  if(panel==='order'&&['watchBook','watchCancel','watchCase','watchReview'].includes(action)){
+    const desk=find('.watchDesk'),token=desk?.dataset.token;
+    let slot=index,key=action==='watchBook'?'book':action==='watchCancel'?'cancel':action==='watchReview'?'review':Math.floor(index%10);
+    if(action==='watchCase')slot=Math.floor(index/10);
+    if(!Market.watchAct(game,slot,key,token)){toast('巡逻记录已变化，请重新查看');return show('order')}
+    refresh();show('order');find('#inside').scrollTop=0;
+    toast(action==='watchBook'?'已排巡逻 · 先付排班费':action==='watchCase'?'现场记录已收 · 看秩序评级':action==='watchReview'?'街坊复核完成 · 评级回稳':'已撤下巡逻排班');return
+  }
   if(action==='tide'){
     const state=Market.tideInfo(game);
     tideSlot=state.current?.slot??state.next?.slot??Market.tides.length-1;
