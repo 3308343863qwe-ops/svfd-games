@@ -977,6 +977,127 @@
       .card-desc { font-size: 10px; }
       .head-actions { grid-area: 4 / 2; }
     }
+    .battery { --tint: #86e5be; }
+    .parts { --tint: #ffd18a; }
+    .intel { --tint: #c8afff; }
+    #stockTop, .stock, .stock-line, .price, .shop-foot, .service b, .shop h3 { display: flex; align-items: center; }
+    .stock { color: var(--tint); gap: 5px; white-space: nowrap; }
+    .stock strong { font: 700 16px var(--mono); }
+    #stockTop { padding-inline: 14px; gap: 17px; border: 1px solid var(--line); background: #091420bd; border-radius: 9px; font-size: 11px; }
+    .stock-line { grid-column: 1 / -1; flex-wrap: wrap; justify-content: center; gap: 5px 20px; padding: 12px; border: 1px solid #354960; border-radius: 8px; background: #081320; font-size: 13px; }
+    .stock-line small { width: 100%; line-height: 1.7; color: #bacbda; }
+    @media (min-width: 1461px) {
+      .topbar { gap: 12px; padding-inline: 14px; }
+      .night-track { gap: 6px; margin-right: 4px; white-space: nowrap; }
+      .night-track span { gap: 5px; }
+      .night-track span + span::before { width: clamp(8px, 12vw - 164px, 24px); margin-right: 0; }
+      #stockTop { gap: 10px; padding-inline: 8px; }
+    }
+    @media (max-width: 1250px) { #stockTop { gap: 10px; padding-inline: 8px; } #stockTop .stock-label { display: none; } }
+    @media (max-width: 980px), (max-height: 540px) { #stockTop { display: none; } }
+    .shop {
+      --gutter: 30px; --gap: 16px;
+      display: flex; flex-direction: column; margin: auto; width: min(1030px, 100%); max-height: 100%; overflow: hidden;
+      background: linear-gradient(155deg, #152738, #0a1322 75%); border: 1px solid #ad905b; border-radius: 16px;
+      color: #f5eddc; outline: none; box-shadow: 0 26px 100px #000b, 0 0 0 4px #111c28;
+    }
+    .shop-head { flex: none; position: relative; isolation: isolate; padding: 21px var(--gutter); background: #102136; }
+    .shop-head svg { position: absolute; z-index: -2; right: 0; top: 0; height: 100%; width: 100%; }
+    .shop-head::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#0e1b2c 24%,#0e1b2ccc 40%,transparent 65%); }
+    #shopLocation { font-size: 12px; color: #ffdb94; letter-spacing: .14em; font-weight: 700; }
+    #shopLocation::before, .shop h3::before { content: '✦'; margin-right: 9px; color: #e8bb74; }
+    .shop h2 { font: 900 34px/1.45 'Noto Serif CJK SC', 'Songti SC', serif; letter-spacing: .14em; margin: 4px 0; color: #ffedc8; }
+    #shopReward { color: #d5e5f0; font-size: 13px; }
+    #shopFunds, .shop-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--gap); }
+    #shopFunds { flex: none; background: #081420; padding: 14px var(--gutter); border-block: 1px solid #a78a554d; }
+    #shopFunds .stock { gap: 10px; font-size: 14px; padding: 0 14px; }
+    #shopFunds .symbol { width: 26px; height: 26px; filter: drop-shadow(0 0 7px currentColor); }
+    #shopFunds strong { font-size: 24px; }
+    #shopFunds small { margin-left: auto; color: #b0c4d5; font-size: 12px; }
+    #shopFunds .stock + .stock { border-left: 1px solid #304254; padding-left: 25px; }
+    .shop-body { padding: 0 var(--gutter) 22px; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #57728b #102030; }
+    .shop h3 { font-size: 16px; letter-spacing: .08em; margin: 18px 0 11px; }
+    .shop h3::after { content: ''; height: 1px; background: linear-gradient(90deg,#50637980,transparent); flex: 1; margin-left: 14px; }
+    .shop h3 small { font-size: 12px; font-weight: 400; margin-left: 14px; color: #abc1d4; letter-spacing: .02em; }
+    .merch, .service { border: 1px solid #3d5368; border-radius: 10px; background: linear-gradient(125deg, #1b2e43, #101e30); }
+    .merch { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 0 14px 14px; align-items: stretch; color: inherit; overflow: hidden; border-color: rgba(var(--hue),.44); }
+    .merch .reward-scene, .merch .card-art { margin-inline: -14px; width: calc(100% + 28px); height: 120px; }
+    .merch .reward-scene svg { height: 100%; }
+    .merch .cost { left: 12px; top: 11px; }
+    .merch b { font: 900 20px/1.35 'Noto Serif CJK SC', 'Songti SC', serif; letter-spacing: .1em; color: var(--accent); }
+    .merch .description { color: #cbdae6; font-size: 13px; line-height: 1.55; margin-bottom: 6px; }
+    .price, .service button, #cancelTrade { font: 700 14px var(--sans); border: 1px solid #506b83; border-radius: 6px; background: #20364a; color: #f0f6fa; }
+    .price { margin-top: auto; justify-content: center; min-height: 40px; gap: 10px; }
+    .price .stock { gap: 4px; font-size: 12px; }
+    .price .symbol { width: 16px; height: 16px; }
+    .shop button:enabled, .shop select:enabled { cursor: pointer; }
+    .shop :is(button,select):focus-visible, .merch:enabled:hover, .service button:enabled:hover, .shop [aria-pressed=true] { border-color: #ffd78b; outline: 1px solid #ffd78b; outline-offset: 1px; }
+    .merch:enabled:hover .price, .service button:enabled:hover, .shop [aria-pressed=true] .price, .service [aria-pressed=true] { background: #31495b; }
+    .shop :disabled .price, .shop select:disabled { color: #acbac8; background: #101e2e; border-color: #314253; }
+    .merch:disabled :is(.reward-scene,.card-art) { opacity: .56; }
+    .service { padding: 14px; display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
+    .service b { gap: 8px; font-size: 15px; }
+    .service b svg { color: #eec587; width: 21px; height: 21px; }
+    .service b small { margin-left: auto; font: 12px var(--sans); color: #abbed0; }
+    .service select, #wallPreview { width: 100%; min-height: 36px; background: #0c1929; border: 1px solid #354b62; color: #d6e5f0; border-radius: 6px; padding: 5px 8px; font: 13px var(--sans); color-scheme: dark; }
+    #wallPreview { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    #wallPreview span { flex: 1; height: 6px; border-radius: 5px; background: linear-gradient(90deg,#7de1b1 var(--now),#417e79 var(--now) var(--after),#2b3947 var(--after)); }
+    .service button { padding: 0; border: none; }
+    .shop-foot { gap: 12px; padding: 16px var(--gutter); background: #0d1929; border-top: 1px solid #3c4f61; flex: none; }
+    #tradeStatus { flex: 1; color: #ccdce9; font-size: 14px; line-height: 1.6; }
+    #tradeStatus b { color: #ffdc9f; margin-right: 10px; }
+    #cancelTrade { padding: 10px 20px; min-height: 44px; }
+    .shop-foot .confirm-reward { min-width: 180px; min-height: 44px; }
+    @media (max-height: 850px), (max-width: 900px) {
+      .shop { --gutter: 18px; --gap: 12px; }
+      .shop-head { padding-block: 12px; }
+      .shop h2 { font-size: 26px; margin: 1px 0; }
+      #shopFunds, .shop-foot { padding-block: 10px; }
+      #shopFunds .stock { padding-inline: 5px; gap: 6px; }
+      #shopFunds .stock + .stock { padding-left: 12px; }
+      .shop h3 { margin: 10px 0 7px; }
+      .merch .reward-scene, .merch .card-art { height: 88px; }
+      .merch { gap: 3px; padding-bottom: 10px; }
+      .service { padding: 10px; gap: 6px; }
+      .shop-body { padding-bottom: 14px; }
+    }
+    @media (max-width: 700px) {
+      .shop { --gutter: 12px; --gap: 9px; border-radius: 12px; }
+      .shop-head { padding-block: 10px; }
+      .shop-head svg { width: auto; }
+      .shop-head::before { background: linear-gradient(90deg,#0e1b2c 15%,#0e1b2cb3 52%,transparent); }
+      #shopLocation, #shopReward { font-size: 11px; letter-spacing: .02em; text-shadow: 0 1px 3px #07111d; }
+      .shop h2 { font-size: 22px; }
+      #shopFunds { padding: 7px 4px; gap: 0; }
+      #shopFunds .stock, #shopFunds .stock + .stock { flex-wrap: wrap; justify-content: center; padding: 0; gap: 2px 4px; font-size: 12px; }
+      #shopFunds .stock small { width: 100%; margin: 0; text-align: center; font-size: 10px; }
+      #shopFunds .stock strong { font-size: 17px; }
+      #shopFunds .symbol { width: 17px; height: 17px; }
+      .shop h3 { font-size: 14px; letter-spacing: 0; }
+      .shop h3 small { font-size: 10px; margin-left: 8px; }
+      .shop h3::after { margin-left: 4px; }
+      .shop-grid { grid-template-columns: 1fr; }
+      .merch { display: grid; grid-template-columns: 30% 1fr; grid-template-rows: auto 1fr auto; text-align: left; gap: 3px 10px; padding: 0 8px 0 0; }
+      .merch .reward-scene, .merch .card-art { grid-row: 1 / 4; width: 100%; height: 100%; margin: 0; position: relative; }
+      .merch .reward-scene svg { position: absolute; width: 150%; left: -25%; top: 7px; }
+      .merch .cost { top: 4px; left: 5px; font-size: 10px; line-height: 17px; }
+      .merch b { margin-top: 7px; font-size: 16px; }
+      .merch .description { margin: 0; font-size: 12px; }
+      .merch .price { min-height: 31px; margin-bottom: 7px; }
+      .service select, .service .price, #wallPreview { min-height: 44px; }
+      .shop-foot { flex-wrap: wrap; gap: 6px; padding-block: 8px; }
+      #tradeStatus { flex-basis: 100%; font-size: 12px; text-align: center; }
+      .shop-foot .confirm-reward { flex: 1; min-width: 0; }
+    }
+    @media (max-height: 540px) {
+      .shop-head { padding-block: 5px; display: flex; gap: 16px; align-items: center; }
+      .shop-head h2 { font-size: 17px; order: -1; }
+      #shopLocation, #shopReward { display: none; }
+      #shopFunds { padding-block: 3px; }
+      #shopFunds .stock strong, #shopFunds .stock { font-size: 13px; }
+      #shopFunds .stock small { width: auto; }
+      .shop-foot { padding-block: 5px; }
+    }
   </style>
 </head>
 <body>
@@ -995,6 +1116,7 @@
       <div class="resource-strip" aria-label="资源">
         <div class="resource ap-resource"><span class="resource-icon">AP</span><div><small>行动点</small><b id="apTopText">3 / 3</b></div></div>
         <div class="resource cp-resource"><span class="resource-icon">CP</span><div><small>指挥点</small><b id="cpTopText"></b></div></div>
+        <div id="stockTop" title="每波清场获得物资，在安全屋消费。点构筑查看收支规则。"></div>
       </div>
       <div class="commands">
         <button id="guideBtn" aria-label="新手引导" aria-controls="guide" title="新手引导"><svg class="symbol" aria-hidden="true"><use href="#help"/></svg></button>
@@ -1255,7 +1377,7 @@
     <div id="rosterSlot" hidden></div>
   </dialog>
   <div class="choice-layer" id="choiceLayer" hidden>
-    <section class="choice-shell" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" aria-describedby="choiceSub" tabindex="-1">
+    <section class="choice-shell" id="choiceDialog" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" aria-describedby="choiceSub" tabindex="-1">
       <div class="choice-kicker" id="choiceKicker"></div>
       <h2 id="choiceTitle"></h2>
       <p class="choice-sub" id="choiceSub"></p>
@@ -1266,6 +1388,47 @@
       </div>
       <p class="choice-foot" id="choiceFoot"></p>
       <a id="otherStage" hidden></a>
+    </section>
+    <section class="shop" id="shop" role="dialog" aria-modal="true" aria-labelledby="shopTitle" tabindex="-1" hidden>
+      <header class="shop-head">
+        <svg viewBox="0 0 500 100" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><use id="shopView" href="#harborView"/><use href="#lodge"/></svg>
+        <div id="shopLocation"></div>
+        <h2 id="shopTitle">安全屋商店</h2>
+        <div id="shopReward"></div>
+      </header>
+      <div id="shopFunds" aria-label="当前余额与本波收入"></div>
+      <div class="shop-body" id="shopBody">
+        <h3>战术牌架<small>买入后洗入牌组，不升流派阶数</small></h3>
+        <div class="shop-grid">
+          <button class="merch" id="buyCard0"></button>
+          <button class="merch" id="buyCard1"></button>
+          <button class="merch" id="buyCard2"></button>
+        </div>
+        <h3>防线整备<small>每项限购一次，余款带入下波</small></h3>
+        <div class="shop-grid">
+          <div class="service">
+            <b><svg class="symbol" aria-hidden="true"><use href="#castle"/></svg>修理城墙<small id="shopWall"></small></b>
+            <div id="wallPreview"></div>
+            <button id="mendWall"></button>
+          </div>
+          <div class="service">
+            <b><svg class="symbol" aria-hidden="true"><use href="#recruit"/></svg>招募队员<small id="shopSquad"></small></b>
+            <select id="recruitType" aria-label="招募兵种"></select>
+            <button id="hireUnit"></button>
+          </div>
+          <div class="service">
+            <b><svg class="symbol" aria-hidden="true"><use href="#trimDeck"/></svg>精简牌组<small id="shopDeck"></small></b>
+            <select id="removeType" aria-label="移除一张同名牌"></select>
+            <button id="removeCard"></button>
+          </div>
+        </div>
+      </div>
+      <footer class="shop-foot">
+        <div id="tradeStatus" role="status"></div>
+        <button id="cancelTrade" hidden>取消</button>
+        <button class="confirm-reward" id="confirmTrade" hidden>确认交易</button>
+        <button class="confirm-reward" id="leaveShop"></button>
+      </footer>
     </section>
   </div>
 
@@ -1324,6 +1487,10 @@
       <symbol id="video" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path fill="currentColor" stroke="none" d="M10 8.2v7.6l6-3.8z"/></symbol>
       <symbol id="castle" viewBox="0 0 24 24"><path d="M4 20V10L2 8V3h4v4h4V3h4v4h4V3h4v5l-2 2v10h-6v-4a2 2 0 0 0-4 0v4Z"/></symbol>
       <symbol id="recruit" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 20v-2a7 6 0 0 1 14 0v2zm17-8V5m-3.5 3.5h7"/></symbol>
+      <symbol id="trimDeck" viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="16" rx="2"/><path d="M3 7v13q0 2 2 2h12m-7-11h8"/></symbol>
+      <symbol id="battery" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 1.5h6"/><path fill="currentColor" stroke="none" d="M14 6 8 14h4l-2 6 7-9h-5z"/></symbol>
+      <symbol id="parts" viewBox="0 0 24 24"><path d="m10 2-.7 2.6-2 1.2L4.6 5 2 9.5l2 2v1L2 14.6 4.6 19l2.7-.8 2 1.2L10 22h4l.7-2.6 2-1.2 2.7.8 2.6-4.4-2-2v-1.2l2-2L19.4 5l-2.7.8-2-1.2L14 2Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+      <symbol id="intel" viewBox="0 0 24 24"><path d="M1.5 12Q12-3 22.5 12 12 27 1.5 12ZM12 1v2m0 18v2"/><circle cx="12" cy="12" r="3.5"/></symbol>
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
       <radialGradient id="blueDawn" cx="55%" cy="82%" r="59%"><stop stop-color="#63acb9"/><stop offset=".45" stop-color="#2e5d78"/><stop offset="1" stop-color="#0b172b"/></radialGradient>
       <linearGradient id="beam"><stop stop-color="#fce4a1" stop-opacity="0"/><stop offset="1" stop-color="#ffecad" stop-opacity=".94"/></linearGradient>
@@ -1340,6 +1507,20 @@
         <path fill="#0c1a30" d="M0 53h100l86 13 29 34H0zm285 47 22-12 13-37h9V32h14v19h91l66-10v59zM175 64h157v5H175z"/>
         <path fill="none" stroke="#0c1a30" stroke-width="2" d="M169 43q77 39 166-3M174 41v27m17-16v14m17-9v9m86-11v11m19-16v16"/>
         <path fill="#ffd687" d="M327 35h17v5h-17zM180 60h4v3h-4zm25 0h4v3h-4zm88 0h4v3h-4zm22 0h4v3h-4zm38-9h6v4h-6z"/>
+      </g>
+      <g id="lodge">
+        <path fill="#091628" d="M308 100l43-20 42-4 67-12 40 2v34z"/>
+        <g fill="#0a1726"><use href="#pine" transform="translate(360 37) scale(1.3)"/><use href="#pine" transform="translate(485 9) scale(2.3)"/><use href="#pine" transform="translate(467 23) scale(1.6)"/></g>
+        <path fill="#0d1926" d="M425 19h13v32h-13zM422 16h19v5h-19zM367 55l32-33 58 6 23 24-7 2v34H369z"/>
+        <path fill="#473137" d="M371 56l28-27 29 26v29h-57z"/><path fill="#201e2b" d="M429 53h40v31h-40z"/>
+        <path fill="#435566" d="M399 22l52 4 29 26-52-2z"/><path fill="#9ab1b2" d="M361 55l38-34 54 4 27 27-30-23-47-4-39 34z"/>
+        <path fill="#152033" d="M359 57l40-33 38 31-6 1-32-26-33 29zM386 85V56h24v29z"/>
+        <path fill="#ffcd74" d="M390 60h16v23h-16zm-15-2h8v11h-8zm39 0h9v11h-9zm18 0h13v12h-13zm20 0h13v12h-13z"/>
+        <path stroke="#853e1c" stroke-width="1.6" d="M379 58v11m39-11v11m20-11v12m20-12v12m-27-6h35m-75 3h14m-7-7v7"/>
+        <path fill="#ffe597" d="M395 37h7v4h4v6h-4v4h-7v-4h-4v-6h4zM368 84h61v2h-61zm17 5h26v2h-26zm-5 5h29v1h-29z"/>
+        <circle cx="398" cy="69" r="28" fill="url(#lamp)" opacity=".45"/>
+        <path fill="none" stroke="#0b1623" stroke-width="1.3" d="M328 89V40m-7 4h15m-8 0q17 20 57 4m49 0q31 12 66-13"/>
+        <g fill="#ffe8a2"><circle cx="338" cy="52" r="1.7"/><circle cx="351" cy="55" r="1.7"/><circle cx="366" cy="54" r="1.7"/><circle cx="450" cy="52" r="1.7"/><circle cx="465" cy="51" r="1.7"/><circle cx="479" cy="47" r="1.7"/></g>
       </g>
       <g id="harborView">
         <path fill="url(#blueDawn)" d="M0 0h500v100H0z"/>
@@ -1549,9 +1730,17 @@
       const app = document.querySelector('.app');
       const viewBuild = document.querySelector('#viewBuild');
       const choiceLayer = document.querySelector('#choiceLayer');
+      const choiceDialog = document.querySelector('#choiceDialog');
       const choiceBody = document.querySelector('#choiceBody');
       const confirmReward = document.querySelector('#confirmReward');
       const continueEndless = document.querySelector('#continueEndless');
+      const shop = document.querySelector('#shop');
+      const hireType = document.querySelector('#recruitType');
+      const removeType = document.querySelector('#removeType');
+      const tradeStatus = document.querySelector('#tradeStatus');
+      const confirmTrade = document.querySelector('#confirmTrade');
+      const cancelTrade = document.querySelector('#cancelTrade');
+      const leaveShop = document.querySelector('#leaveShop');
       const guide = document.querySelector('#guide');
       const guideNext = document.querySelector('#guideNext');
       const speedBtn = document.querySelector('#speedBtn');
@@ -1677,6 +1866,25 @@
       drawPile.push(...opening.slice().reverse());
       const hand = [];
       const discardPile = [];
+      const deckCards = () => [...hand, ...drawPile, ...discardPile];
+      const deckCounts = () => {
+        const counts = new Map();
+        for (const type of deckCards()) counts.set(type, (counts.get(type) || 0) + 1);
+        return [...counts];
+      };
+      const minimumDeck = 6;
+      const stockNames = { battery: '电池', parts: '零件', intel: '情报' };
+      const baseIncome = { battery: 4, parts: 2, intel: 1 };
+      const bonusNames = { battery: '守标', parts: '拆解', intel: '无墙损' };
+      const shelves = [
+        ['snipe', 'frost', 'cannon'], ['pierce', 'thunder', 'medkit'],
+        ['snipe', 'thunder', 'cannon'], ['pierce', 'frost', 'medkit']
+      ];
+      const economy = {
+        wallet: { battery: 0, parts: 0, intel: 0 }, bought: [], removed: [],
+        wallHit: false, income: null, shop: null
+      };
+      let pendingTrade = null;
       const illuminated = new Set();
       let handPage = 0;
       let selectedCard = -1;
@@ -1786,6 +1994,12 @@
         return !cell || cell === facilityCell || blocksGround(cell) || cell.classList.contains('rift') || getEnemyAt(col, row);
       };
       const isOpenForDeploy = (col, row) => !isBlocked(col, row) && !getUnitAt(col, row);
+      const addReinforcement = (type, col, row) => {
+        reinforcementCount += 1;
+        const unit = { id: `${type}-reinforcement-${reinforcementCount}`, type, col, row, hp: 10, maxHp: 10, alive: true };
+        units.push(unit);
+        return unit;
+      };
       const isHidden = (enemy) => enemy.type === 'shade' && getCell(enemy.col, enemy.row).classList.contains('shadow') && !illuminated.has(getCellIndex(enemy.col, enemy.row));
       const beaconState = () => {
         const { beacon, interval, impact } = waves[waveIndex];
@@ -1832,6 +2046,24 @@
         return null;
       };
       const canAfford = (card) => (card.resource === 'AP' ? ap : cp) >= card.cost;
+      const stockText = (amounts, sign) => Object.entries(amounts).map(([type, amount]) => `${stockNames[type]} ${sign}${amount}`).join(' · ');
+      const stockIcons = (amounts, income) => Object.entries(amounts).map(([type, amount]) => {
+        const bonus = income?.[type] > baseIncome[type] ? ` · ${bonusNames[type]}` : '';
+        return `<span class="stock ${type}" title="${stockNames[type]} ${amount}"><svg class="symbol" aria-hidden="true"><use href="#${type}"/></svg>
+          <span class="stock-label">${stockNames[type]}</span><strong>${amount}</strong>
+          ${income ? `<small>本波 +${income[type]}${bonus}</small>` : ''}</span>`;
+      }).join('');
+      const updateWallet = () => { document.querySelector('#stockTop').innerHTML = stockIcons(economy.wallet); };
+      const settleWave = () => {
+        if (economy.income) return;
+        economy.income = {
+          battery: baseIncome.battery + Number(!!beaconState()?.held),
+          parts: baseIncome.parts + Number(enemies.some(enemy => enemy.type === 'siege')),
+          intel: baseIncome.intel + Number(!economy.wallHit)
+        };
+        for (const [type, amount] of Object.entries(economy.income)) economy.wallet[type] += amount;
+        updateWallet();
+      };
       const pageSize = () => Number(getComputedStyle(handView).getPropertyValue('--slots'));
       const drawCards = (count) => {
         let drawn = 0;
@@ -2561,21 +2793,27 @@
           document.querySelector('#lastReward').textContent = `最近获得 · ${latest.name}`;
         }
       };
-      const openLayer = (kicker, title, sub, foot) => {
+      const showDialog = (dialog) => {
         stopClock();
         cancelInput();
         toast.classList.remove('show');
+        app.inert = true;
+        choiceLayer.hidden = false;
+        choiceDialog.hidden = dialog !== choiceDialog;
+        shop.hidden = dialog !== shop;
+        dialog.focus({ preventScroll: true });
+      };
+      const openLayer = (kicker, title, sub, foot) => {
         document.querySelector('#choiceKicker').textContent = kicker;
         document.querySelector('#choiceTitle').textContent = title;
         document.querySelector('#choiceSub').textContent = sub;
         document.querySelector('#choiceFoot').textContent = foot;
-        app.inert = true;
-        choiceLayer.hidden = false;
         choiceBody.scrollTop = 0;
-        choiceLayer.querySelector('.choice-shell').focus({ preventScroll: true });
+        showDialog(choiceDialog);
       };
       const closeLayer = () => {
         choiceLayer.hidden = true;
+        shop.hidden = true;
         app.inert = false;
         viewBuild.focus({ preventScroll: true });
         runClock();
@@ -2583,7 +2821,8 @@
       const showCollection = () => {
         if (!choiceLayer.hidden) return;
         choiceBody.className = 'collection';
-        choiceBody.innerHTML = Object.entries(schools).map(([school, info]) => {
+        choiceBody.innerHTML = `<div class="stock-line">${stockIcons(economy.wallet)}
+          <small>清场获得 4 电池、2 零件、1 情报。清场时守标多得 1 电池，击破破城者多得 1 零件，整波无墙损多得 1 情报。<br>波间安全屋可买卡、修墙、招募和删卡。当前牌组：${deckCounts().map(([type, count]) => `${cardCatalog[type].name} ×${count}`).join('、')}</small></div>` + Object.entries(schools).map(([school, info]) => {
           const owned = acquired.filter((item) => item.school === school);
           return `<section class="collection-school" data-school="${school}">
             <h3>${info.name} · ${ranks[school]} 阶</h3>${buildMeter(school)}
@@ -2622,10 +2861,12 @@
         const available = Object.keys(relicCatalog).filter((key) => !relics.has(key));
         const relic = fjord && !endless && waveIndex === 0 ? 'compass' : shuffle(available.length ? available : ['quiver', 'prism', 'stone'])[0];
         const paths = shuffle(Object.keys(schools).filter((school) => school !== relicCatalog[relic].school));
-        return [schools[paths[0]].card, schools[paths[1]].upgrade, relic].map(rewardInfo);
+        const { upgrade, card } = schools[paths[1]];
+        return [schools[paths[0]].card, deckCards().includes(upgrade) ? upgrade : card, relic].map(rewardInfo);
       };
 
       const showRewards = () => {
+        settleWave();
         if (!offers.length) offers = rollRewards();
         choiceBody.className = 'reward-options';
         choiceBody.innerHTML = offers.map(({ school, kind, name, rule, desc }, index) => `
@@ -2640,7 +2881,7 @@
         confirmReward.textContent = '请先选择一项强化';
         phaseText.textContent = `夜 ${pad(night)} · 波次结算`;
         openLayer(`第 ${pad(waveIndex + 1)} 波 · ${waves[waveIndex].name}已肃清`, '选择一项强化',
-          waveIndex === waves.length - 1 ? `无尽守卫 · 领取强化后进入夜 ${pad(night + 1)}。` : '三选一，效果持续至本局结束。每次选择使对应流派提升 1 阶。', '按 1 / 2 / 3 选择　 · 　Enter 确认');
+          `清场入账 · ${stockText(economy.income, '+')}`, '按 1 / 2 / 3 选择　 · 　Enter 确认强化后前往安全屋');
         if (picked >= 0) pickReward(picked);
         else saveGame();
       };
@@ -2654,7 +2895,7 @@
         picked = index;
         [...choiceBody.children].forEach((button, position) => button.setAttribute('aria-pressed', String(position === picked)));
         confirmReward.disabled = false;
-        confirmReward.textContent = `确认强化 · ${waveIndex === waves.length - 1 ? `进入夜 ${pad(night + 1)}` : `迎战${waves[waveIndex + 1].name}`} →`;
+        confirmReward.textContent = '确认强化 · 前往安全屋 →';
         saveGame();
       };
       const applyReward = (reward) => {
@@ -2719,12 +2960,17 @@
         units.forEach((unit) => { unit.inspired = false; });
       };
       const startWave = (reward) => {
+        economy.wallHit = false;
+        economy.income = null;
+        economy.shop = null;
+        updateWallet();
         if (reward) {
           waveIndex = (waveIndex + 1) % waves.length;
           if (waveIndex === 0) night += 1;
           drawPile.push(...hand.splice(0), ...discardPile.splice(0));
           shuffle(drawPile);
-          if (reward.kind !== '遗物') drawPile.push(...drawPile.splice(drawPile.indexOf(reward.type), 1));
+          const priority = drawPile.indexOf(reward.type);
+          if (priority >= 0) drawPile.push(...drawPile.splice(priority, 1));
           readout.textContent = `获得「${reward.name}」 · ${schools[reward.school].name} ${ranks[reward.school]} 阶`;
         }
         turn = 1;
@@ -2738,18 +2984,142 @@
         startTurn(true);
       };
       const confirmChoice = () => {
-        if (choiceLayer.hidden) return;
+        if (choiceLayer.hidden || economy.shop) return;
         if (outcome) return restartGame();
         if (!offers.length) return closeLayer();
         const reward = offers[picked];
         if (!reward) return;
         offers = [];
         picked = -1;
-        closeLayer();
         applyReward(reward);
+        economy.shop = { sold: [] };
+        openShop();
+      };
+      const shopButtons = ['buyCard0', 'buyCard1', 'buyCard2', 'mendWall', 'hireUnit', 'removeCard'];
+      const recruitSite = () => {
+        const next = waves[(waveIndex + 1) % waves.length];
+        const spawns = next.line.map(([, route, start]) => getCellIndex(...routes[route][start]));
+        return cells.findIndex((cell, index) => index % 10 >= 6 && !spawns.includes(index) && isOpenForDeploy(index % 10, Math.floor(index / 10)));
+      };
+      const wallAfterRepair = () => Math.min(facilityHp + 2, maxFacilityHp);
+      const shopItem = (id) => {
+        if (id === 'mendWall') {
+          const after = wallAfterRepair();
+          return { label: '修墙', price: { parts: 2 }, blocked: after === facilityHp && '耐久已满',
+            summary: `城墙耐久 ${facilityHp} → ${after}`, apply: () => { facilityHp = after; } };
+        }
+        if (id === 'hireUnit') {
+          const type = hireType.value;
+          const site = recruitSite();
+          return { label: '招募', target: type, price: { battery: 2, parts: 2 }, blocked: site < 0 ? '后排无空位' : !Object.hasOwn(unitCatalog, type) && '请选择兵种',
+            summary: `招募${unitCatalog[type]?.name} · 10 生命 · 第 ${site % 10 + 1} 列第 ${Math.floor(site / 10) + 1} 行`,
+            apply: () => addReinforcement(type, site % 10, Math.floor(site / 10)) };
+        }
+        if (id === 'removeCard') {
+          const type = removeType.value;
+          const pile = [discardPile, hand, drawPile].find(cards => cards.includes(type));
+          return { label: '删卡', target: type, price: { intel: 2 }, blocked: deckCards().length <= minimumDeck ? `至少保留 ${minimumDeck} 张` : !pile && '请选择卡牌',
+            summary: `本局移除 1 张「${cardCatalog[type]?.name}」`, apply: () => {
+              pile.splice(pile.indexOf(type), 1);
+              economy.removed.push(type);
+            } };
+        }
+        const type = shelves[waveIndex][shopButtons.indexOf(id)];
+        const price = { battery: ['thunder', 'frost'].includes(type) ? 3 : 2 };
+        return { label: '买卡', price, type, summary: `买入 1 张「${cardCatalog[type].name}」`, apply: () => {
+          drawPile.push(type);
+          economy.bought.push(type);
+        } };
+      };
+      const quote = (id) => {
+        const item = shopItem(id);
+        const missing = Object.keys(item.price).find(type => economy.wallet[type] < item.price[type]);
+        const sold = economy.shop.sold.includes(id);
+        const reason = sold ? '✓ 已购' : item.blocked || (missing && `${stockNames[missing]}不足`);
+        return { ...item, id, reason, text: `${item.summary}　${stockText(item.price, '−')}` };
+      };
+      const shopCard = (type) => {
+        const card = cardCatalog[type];
+        const school = Object.keys(schools).find(key => schools[key].card === type);
+        const art = school ? `<span class="reward-scene"><svg viewBox="0 0 300 200" aria-hidden="true"><use href="#rewardSky"/><use href="#emblem-${school}"/></svg></span>`
+          : `<svg class="card-art" style="--sky:${card.sky};--ink:${card.ink}" viewBox="0 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#ridge"/><use href="#${type}"/></svg>`;
+        return `${art}<span class="cost ${card.resource.toLowerCase()}">${card.cost} ${card.resource}</span>
+          <b>${card.name}</b><span class="description">${card.desc}</span>`;
+      };
+      const showTrade = (item, receipt) => {
+        pendingTrade = item;
+        cancelTrade.hidden = confirmTrade.hidden = !item;
+        leaveShop.hidden = !!item;
+        for (const id of shopButtons) document.querySelector(`#${id}`).setAttribute('aria-pressed', String(id === item?.id));
+        const next = waves[(waveIndex + 1) % waves.length];
+        if (item || receipt) tradeStatus.textContent = item ? item.text : receipt;
+        else tradeStatus.innerHTML = `<b>下一波 · ${next.name}</b>${next.line.length} 体　${next.hint}`;
+      };
+      const renderShop = (receipt) => {
+        document.querySelector('#shopFunds').innerHTML = stockIcons(economy.wallet, economy.income);
+        document.querySelector('#shopWall').textContent = `耐久 ${facilityHp} / ${maxFacilityHp}`;
+        document.querySelector('#wallPreview').innerHTML = `<span style="--now:${100 * facilityHp / maxFacilityHp}%;--after:${100 * wallAfterRepair() / maxFacilityHp}%"></span>耐久 +${wallAfterRepair() - facilityHp}`;
+        document.querySelector('#shopSquad').textContent = `在阵 ${units.filter(unit => unit.alive).length} 人`;
+        document.querySelector('#shopDeck').textContent = `共 ${deckCards().length} 张`;
+        const counts = deckCounts();
+        const selected = removeType.value;
+        removeType.innerHTML = counts.map(([type, count]) => `<option value="${type}">${cardCatalog[type].name} ×${count}</option>`).join('');
+        removeType.value = counts.some(([type]) => type === selected) ? selected : counts[0][0];
+        for (const id of shopButtons) {
+          const button = document.querySelector(`#${id}`);
+          const { type, reason, label, price, text } = quote(id);
+          const cost = economy.shop.sold.includes(id) ? '' : stockIcons(price);
+          if (type) button.dataset.school = ['bow', 'spell', 'wall'][shopButtons.indexOf(id)];
+          button.innerHTML = (type ? shopCard(type) : '') + `<span class="price">${reason || label}${cost}</span>`;
+          button.disabled = !!reason;
+          button.title = reason || text;
+        }
+        hireType.disabled = document.querySelector('#hireUnit').disabled;
+        removeType.disabled = document.querySelector('#removeCard').disabled;
+        showTrade(null, receipt);
+        if (!saveGame()) tradeStatus.textContent = saveStatus.textContent;
+      };
+      const openShop = () => {
+        const reward = acquired.at(-1);
+        phaseText.textContent = `夜 ${pad(night)} · 安全屋`;
+        if (fjord) document.querySelector('#shopView').setAttribute('href', '#fjordView');
+        document.querySelector('#shopLocation').textContent = `${stageName} · 夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波已清`;
+        document.querySelector('#shopReward').textContent = `已获得「${reward.name}」 · ${schools[reward.school].name} ${ranks[reward.school]} 阶`;
+        hireType.innerHTML = Object.entries(unitCatalog).map(([type, unit]) => `<option value="${type}">${unit.glyph} · ${unit.name}　射 ${unit.attack} / 移 ${unit.move}</option>`).join('');
+        hireType.value = 'archer';
+        removeType.value = '';
+        leaveShop.textContent = `出发 · ${waveIndex === waves.length - 1 ? `夜 ${pad(night + 1)}` : `第 ${pad(waveIndex + 2)} 波`} →`;
+        document.querySelector('#shopBody').scrollTop = 0;
+        showDialog(shop);
+        renderShop();
+      };
+      for (const id of shopButtons) document.querySelector(`#${id}`).addEventListener('click', () => {
+        if (!economy.shop) return;
+        const item = quote(id);
+        if (!item.reason) showTrade(item);
+      });
+      for (const control of [hireType, removeType, cancelTrade]) {
+        control.addEventListener(control === cancelTrade ? 'click' : 'change', () => {
+          if (pendingTrade) showTrade(null);
+        });
+      }
+      confirmTrade.addEventListener('click', () => {
+        if (!economy.shop || !pendingTrade) return;
+        const item = quote(pendingTrade.id);
+        if (item.reason || item.target !== pendingTrade.target) return showTrade(null);
+        for (const [type, amount] of Object.entries(item.price)) economy.wallet[type] -= amount;
+        item.apply();
+        economy.shop.sold.push(item.id);
+        updateWallet();
+        renderShop(`✓ ${item.text}`);
+      });
+      leaveShop.addEventListener('click', () => {
+        if (!economy.shop || pendingTrade || outcome) return;
+        const reward = acquired.at(-1);
+        closeLayer();
         startWave(reward);
         showToast(waves[waveIndex].interval ? beaconRule() : `${reward.name} · ${waves[waveIndex].name}开始`);
-      };
+      });
       continueEndless.addEventListener('click', () => {
         if (outcome !== 'victory') return;
         outcome = null;
@@ -2814,9 +3184,7 @@
             showToast('行动点不足，部署需要 2 AP');
             return;
           }
-          reinforcementCount += 1;
-          const deployed = { id: `${selectedType}-reinforcement-${reinforcementCount}`, type: selectedType, col, row, hp: 10, maxHp: 10, alive: true };
-          units.push(deployed);
+          const deployed = addReinforcement(selectedType, col, row);
           selectedUnitId = deployed.id;
           ap -= 2;
           deployMode = false;
@@ -2906,6 +3274,7 @@
       };
 
       const damageWall = (amount = 1) => {
+        economy.wallHit = true;
         facilityHp = Math.max(0, facilityHp - amount);
         addDamageNumber({ col: 9, row: 0 }, amount, [255, 129, 109]);
       };
@@ -2917,7 +3286,9 @@
         const reason = won ? (fjord ? '双桥仍在，霜潮峡湾迎来黎明。' : '四波夜潮尽退，灯塔迎来黎明。') : !facilityHp ? '城墙炮台已被摧毁' : '防线小队全员阵亡';
         const cleared = (night - firstNight) * waves.length + waveIndex + Number(won);
         enemyPhase = null;
-        if (!won) {
+        if (won) settleWave();
+        else {
+          economy.shop = null;
           offers = [];
           picked = -1;
         }
@@ -2936,7 +3307,7 @@
         confirmReward.disabled = false;
         confirmReward.textContent = won ? '重新出击' : '重新出击 · 开始新局';
         openLayer(`${endless ? '无尽 · ' : ''}夜 ${pad(night)} · 第 ${waveIndex + 1} 波 · 回合 ${turn}`, title, reason,
-          won ? `选择末波强化后进入夜 ${pad(night + 1)}，保留小队和构筑。` : `本局已结束，重新出击将从${waves[0].name}开始。`);
+          won ? `${stockText(economy.income, '+')}。继续无尽可领取强化，整备后进入夜 ${pad(night + 1)}。` : `本局已结束，重新出击将从${waves[0].name}开始。`);
         if (!saveGame()) document.querySelector('#choiceFoot').textContent = saveStatus.textContent;
         return true;
       };
@@ -3028,7 +3399,7 @@
         const state = {
           night, waveIndex, endless, outcome, turn, ap, cp, facilityHp, units, enemies, reinforcementCount, selectedUnitId, selectedType,
           hand, drawPile, discardPile, illuminated: [...illuminated], enemyPhase, speed, guideIndex, supplyUsed,
-          acquired: acquired.map((item) => item.type), offers: offers.map((item) => item.type), picked
+          acquired: acquired.map((item) => item.type), offers: offers.map((item) => item.type), picked, economy
         };
         try {
           localStorage.setItem(saveKey, JSON.stringify(state));
@@ -3043,15 +3414,30 @@
       };
       const hasCompleteDeck = (state) => {
         const newCards = Object.values(schools).map((school) => school.card);
-        const expected = [...opening, ...reserve, ...state.acquired.filter((type) => newCards.includes(type))].sort();
-        const actual = [...state.hand, ...state.drawPile, ...state.discardPile].sort();
+        const expected = [...opening, ...reserve, ...state.acquired.filter((type) => newCards.includes(type)), ...state.economy.bought].sort();
+        const actual = [...state.hand, ...state.drawPile, ...state.discardPile];
+        if (actual.length < minimumDeck) return false;
+        actual.push(...state.economy.removed);
+        actual.sort();
         return actual.length === expected.length && actual.every((type, index) => type === expected[index]);
+      };
+      const validEconomy = (state) => {
+        const { wallet, bought, removed, wallHit, income, shop: visit } = state.economy;
+        const validStock = amounts => amounts && Object.keys(amounts).length === 3 && Object.keys(stockNames).every(type =>
+          Number.isSafeInteger(amounts[type]) && amounts[type] >= 0);
+        if (!validStock(wallet) || typeof wallHit !== 'boolean' || !Array.isArray(bought) || !Array.isArray(removed) ||
+            !bought.every(type => shelves.some(shelf => shelf.includes(type))) || !removed.every(type => Object.hasOwn(cardCatalog, type))) return false;
+        if (income !== null && (!validStock(income) || state.enemies.some(enemy => enemy.alive) ||
+            ![4, 5].includes(income.battery) || ![2, 3].includes(income.parts) || income.intel !== (wallHit ? 1 : 2))) return false;
+        return visit === null || (income && state.acquired.length > 0 && !state.offers.length && !state.enemyPhase &&
+          Array.isArray(visit.sold) && new Set(visit.sold).size === visit.sold.length && visit.sold.every(id => shopButtons.includes(id)));
       };
       const readSave = () => {
         try {
           const state = JSON.parse(localStorage.getItem(saveKey));
           if (!state) return null;
           if (state.endless === undefined) state.endless = state.night > firstNight;
+          if (state.economy === undefined) state.economy = economy;
           const validInt = (value, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value >= 0 && value <= max;
           const validActor = (actor, catalog) => Object.hasOwn(catalog, actor.type) && typeof actor.id === 'string' &&
             validInt(actor.col, 9) && validInt(actor.row, 6) && validInt(actor.maxHp) && actor.maxHp > 0 &&
@@ -3066,7 +3452,7 @@
               !Object.hasOwn(unitCatalog, state.selectedType) || !state.units.length || !state.units.every((unit) => validActor(unit, unitCatalog)) ||
               !state.enemies.length || !state.enemies.every((enemy) => validActor(enemy, enemyCatalog) && validInt(enemy.route, routes.length - 1) && validInt(enemy.routeIndex, routes[enemy.route].length - 1)) ||
               !state.illuminated.every((index) => validInt(index, cells.length - 1)) ||
-              !hasCompleteDeck(state) ||
+              !validEconomy(state) || !hasCompleteDeck(state) ||
               ![...state.acquired, ...state.offers].every((type) => rewards.includes(type)) ||
               ![0, 3].includes(state.offers.length) || (state.picked !== -1 && !validInt(state.picked, state.offers.length - 1)) ||
               (state.outcome != null && state.outcome !== runOutcome(state)) ||
@@ -3081,6 +3467,8 @@
       };
       const restoreGame = (state) => {
         ({ night, waveIndex, endless, turn, ap, cp, reinforcementCount, selectedType, selectedUnitId, speed, guideIndex, supplyUsed, enemyPhase, picked } = state);
+        Object.assign(economy, state.economy);
+        updateWallet();
         state.acquired.forEach((type) => applyReward(rewardInfo(type)));
         facilityHp = Math.min(maxFacilityHp, state.facilityHp);
         units.splice(0, units.length, ...state.units);
@@ -3097,6 +3485,7 @@
         if (finishRun()) return;
         if (!enemies.some(enemy => enemy.alive)) {
           enemyPhase = null;
+          if (economy.shop) return openShop();
           return showRewards();
         }
         if (enemyPhase) {
@@ -3475,6 +3864,10 @@
         }
         if (!choiceLayer.hidden) {
           if (outcome) return;
+          if (economy.shop) {
+            if (event.key === 'Escape' && pendingTrade) cancelTrade.click();
+            return;
+          }
           if (event.key === 'Escape' && !offers.length) closeLayer();
           if (offers.length && ['1', '2', '3'].includes(event.key)) {
             pickReward(Number(event.key) - 1);
