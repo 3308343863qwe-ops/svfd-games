@@ -1071,6 +1071,28 @@
     .shop h3::after { content: ''; height: 1px; background: linear-gradient(90deg,#50637980,transparent); flex: 1; margin-left: 14px; }
     .shop h3 small { font-size: 12px; font-weight: 400; margin-left: 14px; color: #abc1d4; letter-spacing: .02em; }
     .merch, .service { border: 1px solid #3d5368; border-radius: 10px; background: linear-gradient(125deg, #1b2e43, #101e30); }
+    .facility-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: var(--gap); }
+    .facility-upgrade { --module: #ffd17f; position: relative; display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; min-height: 148px; padding: 13px; text-align: left; color: #e7f2f4; border: 1px solid color-mix(in srgb, var(--module) 38%, #3d5368); border-radius: 10px; background: linear-gradient(145deg, color-mix(in srgb, var(--module) 11%, #1b2e43), #101e30 72%); overflow: hidden; }
+    .facility-upgrade::after { content: ''; position: absolute; inset: auto -24px -30px auto; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--module) 18%, transparent), transparent 68%); pointer-events: none; }
+    .facility-upgrade[data-module="furnace"] { --module: #ff9d5d; }
+    .facility-upgrade[data-module="medbay"] { --module: #7de1b1; }
+    .facility-upgrade[data-module="intel"] { --module: #c8afff; }
+    .facility-upgrade > .module-icon { width: 31px; height: 31px; padding: 6px; color: var(--module); border: 1px solid color-mix(in srgb, var(--module) 45%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--module) 12%, #091420); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--module) 45%, transparent)); }
+    .facility-upgrade .module-copy { display: grid; align-content: start; gap: 2px; min-width: 0; }
+    .facility-upgrade .module-copy b { color: #fff0c8; font: 900 18px/1.2 'Noto Serif CJK SC', 'Songti SC', serif; letter-spacing: .08em; }
+    .facility-upgrade .module-copy small { color: #c4d5df; font-size: 11px; line-height: 1.45; }
+    .facility-upgrade .module-effect { grid-column: 1 / -1; min-height: 34px; color: #dbe8ed; font-size: 12px; line-height: 1.45; }
+    .facility-upgrade .module-level { grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; }
+    .facility-upgrade .module-level i { flex: 1; height: 5px; border-radius: 2px; background: #ffffff1a; box-shadow: inset 0 0 0 1px #ffffff0c; }
+    .facility-upgrade .module-level i.on { background: var(--module); box-shadow: 0 0 8px color-mix(in srgb, var(--module) 45%, transparent); }
+    .facility-upgrade .module-level em { margin-left: 4px; color: var(--module); font: 700 11px var(--mono); font-style: normal; white-space: nowrap; }
+    .facility-upgrade .price { grid-column: 1 / -1; min-height: 34px; margin-top: auto; padding-inline: 7px; gap: 6px; font-size: 12px; background: #14283a; }
+    .facility-upgrade .price .stock { font-size: 11px; gap: 3px; }
+    .facility-upgrade .price .symbol { width: 14px; height: 14px; }
+    .facility-upgrade:enabled:hover { border-color: var(--module); box-shadow: 0 0 18px color-mix(in srgb, var(--module) 16%, transparent); transform: translateY(-1px); }
+    .facility-upgrade[aria-pressed="true"] { border-color: var(--module); outline-color: var(--module); box-shadow: inset 0 0 0 1px var(--module), 0 0 18px color-mix(in srgb, var(--module) 17%, transparent); }
+    .facility-upgrade:disabled { opacity: .7; }
+    .facility-upgrade:disabled .module-icon { filter: none; }
     .merch { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 0 14px 14px; align-items: stretch; color: inherit; overflow: hidden; border-color: rgba(var(--hue),.44); }
     .merch .reward-scene, .merch .card-art { margin-inline: -14px; width: calc(100% + 28px); height: 120px; }
     .merch .reward-scene svg { height: 100%; }
@@ -1110,6 +1132,8 @@
       .merch .reward-scene, .merch .card-art { height: 88px; }
       .merch { gap: 3px; padding-bottom: 10px; }
       .service { padding: 10px; gap: 6px; }
+      .facility-upgrade { min-height: 136px; padding: 10px; }
+      .facility-upgrade .module-copy b { font-size: 16px; }
       .shop-body { padding-bottom: 14px; }
     }
     @media (max-width: 700px) {
@@ -1127,6 +1151,8 @@
       .shop h3 { font-size: 14px; letter-spacing: 0; }
       .shop h3 small { font-size: 10px; margin-left: 8px; }
       .shop h3::after { margin-left: 4px; }
+      .facility-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .facility-upgrade { min-height: 132px; }
       .shop-grid { grid-template-columns: 1fr; }
       .merch { display: grid; grid-template-columns: 30% 1fr; grid-template-rows: auto 1fr auto; text-align: left; gap: 3px 10px; padding: 0 8px 0 0; }
       .merch .reward-scene, .merch .card-art { grid-row: 1 / 4; width: 100%; height: 100%; margin: 0; position: relative; }
@@ -2093,11 +2119,18 @@
       <header class="shop-head">
         <svg viewBox="0 0 500 100" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><use id="shopView" href="#harborView"/><use href="#lodge"/></svg>
         <div id="shopLocation"></div>
-        <h2 id="shopTitle">安全屋商店</h2>
+        <h2 id="shopTitle">安全屋 · 设施整备</h2>
         <div id="shopReward"></div>
       </header>
       <div id="shopFunds" aria-label="当前余额与本波收入"></div>
       <div class="shop-body" id="shopBody">
+        <h3>设施升级<small>每次进入可升级一次 · 最高 3 级</small></h3>
+        <div class="facility-grid">
+          <button class="facility-upgrade" id="upgradeTurret" data-module="turret"></button>
+          <button class="facility-upgrade" id="upgradeFurnace" data-module="furnace"></button>
+          <button class="facility-upgrade" id="upgradeMedbay" data-module="medbay"></button>
+          <button class="facility-upgrade" id="upgradeIntel" data-module="intel"></button>
+        </div>
         <h3>战术牌架<small>买入后洗入牌组，不升流派阶数</small></h3>
         <div class="shop-grid">
           <button class="merch" id="buyCard0"></button>
@@ -3210,7 +3243,50 @@
       ];
       const economy = {
         wallet: { battery: 0, parts: 0, intel: 0 }, bought: [], removed: [],
-        wallHit: false, income: null, shop: null
+        wallHit: false, income: null, shop: null,
+        modules: { turret: 0, furnace: 0, medbay: 0, intel: 0 }
+      };
+      const facilityModules = {
+        turret: {
+          name: '炮台', subtitle: 'FIRE CONTROL', icon: 'castle',
+          levels: [
+            { name: '加固炮座', effect: '城墙上限 +1', cost: { parts: 2 } },
+            { name: '穿甲供弹', effect: '壁垒重炮伤害 +2', cost: { battery: 3, parts: 2 } },
+            { name: '自动锁敌', effect: '破城者炮击伤害 −1', cost: { battery: 4, parts: 4, intel: 2 } }
+          ]
+        },
+        furnace: {
+          name: '熔炉', subtitle: 'EMBER CORE', icon: 'parts',
+          levels: [
+            { name: '余温回流', effect: '每回合开始修复城墙 +1', cost: { parts: 2, intel: 1 } },
+            { name: '耐潮炉芯', effect: '熔蚀上限 −1', cost: { parts: 3, intel: 2 } },
+            { name: '过载余热', effect: '清场额外获得零件 +1', cost: { battery: 4, parts: 4, intel: 3 } }
+          ]
+        },
+        medbay: {
+          name: '医务', subtitle: 'FIELD MEDBAY', icon: 'recruit',
+          levels: [
+            { name: '战地急救', effect: '每回合开始最低生命 +1', cost: { battery: 2, intel: 1 } },
+            { name: '再生舱', effect: '战地包扎效果 +2', cost: { battery: 3, parts: 2 } },
+            { name: '全员护理', effect: '每回合开始全队生命 +1', cost: { battery: 5, parts: 3, intel: 3 } }
+          ]
+        },
+        intel: {
+          name: '情报', subtitle: 'SIGNAL ROOM', icon: 'intel',
+          levels: [
+            { name: '监听台', effect: '清场额外获得情报 +1', cost: { intel: 2 } },
+            { name: '预测模型', effect: '安全屋情报价格 −1', cost: { battery: 3, intel: 3 } },
+            { name: '黑箱档案', effect: '清场额外获得电池 +1', cost: { battery: 4, parts: 4, intel: 4 } }
+          ]
+        }
+      };
+      const moduleDefaults = Object.fromEntries(Object.keys(facilityModules).map(type => [type, 0]));
+      const moduleLevel = type => economy.modules?.[type] || 0;
+      const modulePrice = (price) => {
+        const adjusted = { ...price };
+        if (moduleLevel('intel') >= 2 && adjusted.intel) adjusted.intel = Math.max(0, adjusted.intel - 1);
+        for (const type of Object.keys(adjusted)) if (!adjusted[type]) delete adjusted[type];
+        return adjusted;
       };
       let pendingTrade = null;
       const illuminated = new Set();
@@ -3548,7 +3624,7 @@
       const canMelt = () => forge && maxFacilityHp > baseWallHp;
       const meltRule = `未守时，超出 ${baseWallHp} 的耐久最多额外熔蚀 ${meltLimit} 点。`;
       const tideDamage = (wave, strong) => {
-        const melt = forge ? Math.min(meltLimit, Math.max(0, facilityHp - baseWallHp)) : 0;
+        const melt = forge ? Math.min(Math.max(0, meltLimit - Number(moduleLevel('furnace') >= 2)), Math.max(0, facilityHp - baseWallHp)) : 0;
         return { melt, impact: wave.impact + Number(strong) + melt };
       };
       const tideLoss = ({ impact, melt }) => `−${impact}${melt ? `（含熔蚀 ${melt}）` : ''}`;
@@ -3582,7 +3658,8 @@
         return { covered, damage: Math.max(1, power - (covered ? 2 : 0) + (onVent(target) ? 2 : 0)) };
       };
       const renderThreats = (beacon, siege) => {
-        const { wallDamage, blastRadius, blastDamage } = enemyCatalog.siege;
+        const { blastRadius, blastDamage } = enemyCatalog.siege;
+        const wallDamage = Math.max(1, enemyCatalog.siege.wallDamage - Number(moduleLevel('turret') >= 3));
         const firing = siege?.target === cannon;
         siegeAlert.hidden = !siege || selectedCard >= 0 || discarding;
         if (!siegeAlert.hidden) {
@@ -3638,9 +3715,9 @@
       const settleWave = () => {
         if (economy.income) return;
         economy.income = {
-          battery: baseIncome.battery + Number(!!beaconState()?.held),
-          parts: baseIncome.parts + Number(enemies.some(enemy => enemy.type === 'siege')),
-          intel: baseIncome.intel + Number(!economy.wallHit)
+          battery: baseIncome.battery + Number(!!beaconState()?.held) + Number(moduleLevel('intel') >= 3),
+          parts: baseIncome.parts + Number(enemies.some(enemy => enemy.type === 'siege')) + Number(moduleLevel('furnace') >= 3),
+          intel: baseIncome.intel + Number(!economy.wallHit) + Number(moduleLevel('intel') >= 1)
         };
         for (const [type, amount] of Object.entries(economy.income)) economy.wallet[type] += amount;
         updateWallet();
@@ -3809,10 +3886,10 @@
       };
 
       const strikePower = (type, enemy) => {
-        if (type === 'cannon') return 4 + facilityHp;
+        if (type === 'cannon') return 4 + facilityHp + (moduleLevel('turret') >= 2 ? 2 : 0);
         return cardCatalog[type].power + (['snipe', 'thunder'].includes(type) && enemy.type === 'flyer' ? 4 : 0);
       };
-      const healedHp = (ally, card) => Math.min(ally.maxHp, ally.hp + card.power);
+      const healedHp = (ally, card) => Math.min(ally.maxHp, ally.hp + card.power + (moduleLevel('medbay') >= 2 ? 2 : 0));
       const playCard = (index) => {
         const type = hand[selectedCard];
         const card = cardCatalog[type];
@@ -4646,7 +4723,14 @@
       const startTurn = (first) => {
         ap = difficulties[difficulty].ap + Number(first && relics.has('compass'));
         cp = maxCp;
-        if (relics.has('forge') && wallSupplied()) facilityHp = Math.min(maxFacilityHp, facilityHp + 1);
+        const furnaceRepair = Number(moduleLevel('furnace') >= 1) + Number(relics.has('forge') && wallSupplied());
+        if (furnaceRepair) facilityHp = Math.min(maxFacilityHp, facilityHp + furnaceRepair);
+        if (moduleLevel('medbay') >= 3) {
+          units.filter(unit => unit.alive).forEach(unit => { unit.hp = Math.min(unit.maxHp, unit.hp + 1); });
+        } else if (moduleLevel('medbay') >= 1) {
+          const patient = units.filter(unit => unit.alive).sort((first, second) => first.hp - second.hp)[0];
+          if (patient) patient.hp = Math.min(patient.maxHp, patient.hp + 1);
+        }
         if (ranks.wall >= 4) units.filter((unit) => unit.alive).forEach((unit) => { unit.hp = Math.min(unit.hp + 1, unit.maxHp); });
         const drawSummary = drawCards((first ? 5 : 2) + Number(relics.has('tome')));
         if (!first) readout.textContent = `回合 ${turn} · ${drawSummary} · ${ap} AP / ${cp} CP`;
@@ -4699,13 +4783,32 @@
         economy.shop = { sold: [] };
         openShop();
       };
-      const shopButtons = ['buyCard0', 'buyCard1', 'buyCard2', 'mendWall', 'hireUnit', 'removeCard'];
+      const cardShopButtons = ['buyCard0', 'buyCard1', 'buyCard2'];
+      const shopButtons = ['upgradeTurret', 'upgradeFurnace', 'upgradeMedbay', 'upgradeIntel', ...cardShopButtons, 'mendWall', 'hireUnit', 'removeCard'];
+      const moduleButtonTypes = { upgradeTurret: 'turret', upgradeFurnace: 'furnace', upgradeMedbay: 'medbay', upgradeIntel: 'intel' };
       const recruitSite = (next = (waveIndex + 1) % waves.length) => {
         const spawns = waveLine(next, night + Number(next < waveIndex)).map(([, route, start]) => getCellIndex(...routes[route][start]));
         return cells.findIndex((cell, index) => index % 10 >= 6 && !spawns.includes(index) && isOpenForDeploy(index % 10, Math.floor(index / 10)));
       };
       const wallAfterRepair = () => Math.min(facilityHp + 2, maxFacilityHp);
       const shopItem = (id) => {
+        if (moduleButtonTypes[id]) {
+          const type = moduleButtonTypes[id];
+          const info = facilityModules[type];
+          const level = moduleLevel(type);
+          const next = info.levels[level];
+          return {
+            label: '升级', target: type, price: next ? modulePrice(next.cost) : {}, blocked: next ? '' : '已达最高级',
+            summary: next ? `${info.name} Lv.${level + 1} · ${next.effect}` : `${info.name} 已满级`,
+            apply: () => {
+              economy.modules[type] = level + 1;
+              if (type === 'turret' && level === 0) {
+                maxFacilityHp += 1;
+                facilityHp += 1;
+              }
+            }
+          };
+        }
         if (id === 'mendWall') {
           const after = wallAfterRepair();
           return { label: '修墙', price: { parts: 2 }, blocked: after === facilityHp && '耐久已满',
@@ -4727,7 +4830,7 @@
               economy.removed.push(type);
             } };
         }
-        const type = shelves[waveIndex][shopButtons.indexOf(id)];
+        const type = shelves[waveIndex][cardShopButtons.indexOf(id)];
         const price = { battery: ['thunder', 'frost'].includes(type) ? 3 : 2 };
         return { label: '买卡', price, type, summary: `买入 1 张「${cardCatalog[type].name}」`, apply: () => {
           drawPile.push(type);
@@ -4778,8 +4881,21 @@
           const button = document.querySelector(`#${id}`);
           const { type, reason, label, price, text } = quote(id);
           const cost = economy.shop.sold.includes(id) ? '' : stockIcons(price);
-          if (type) button.dataset.school = ['bow', 'spell', 'wall'][shopButtons.indexOf(id)];
-          button.innerHTML = (type ? shopCard(type) : '') + `<span class="price">${reason || label}${cost}</span>`;
+          if (moduleButtonTypes[id]) {
+            const module = moduleButtonTypes[id];
+            const info = facilityModules[module];
+            const level = moduleLevel(module);
+            const current = level ? info.levels[level - 1].effect : '尚未安装 · 点击升级解锁效果';
+            const next = info.levels[level];
+            button.innerHTML = `<svg class="symbol module-icon" aria-hidden="true"><use href="#${info.icon}"/></svg>
+              <span class="module-copy"><b>${info.name}</b><small>${info.subtitle}</small></span>
+              <span class="module-effect">${current}${next ? ` · 下级：${next.effect}` : ' · 运行稳定'}</span>
+              <span class="module-level">${[1, 2, 3].map(index => `<i class="${index <= level ? 'on' : ''}"></i>`).join('')}<em>LV ${level}/3</em></span>
+              <span class="price">${reason || label}${cost}</span>`;
+          } else {
+            if (type) button.dataset.school = ['bow', 'spell', 'wall'][cardShopButtons.indexOf(id)];
+            button.innerHTML = (type ? shopCard(type) : '') + `<span class="price">${reason || label}${cost}</span>`;
+          }
           button.disabled = !!reason;
           button.title = reason || text;
         }
@@ -5050,7 +5166,10 @@
         if (inEnemyRange(enemy, target)) {
           if (target === cannon) {
             const hit = units.filter(inBlast);
-            const loss = damageWall(catalog.wallDamage, hit);
+            const wallDamage = enemy.type === 'siege'
+              ? Math.max(1, enemyCatalog.siege.wallDamage - Number(moduleLevel('turret') >= 3))
+              : catalog.wallDamage;
+            const loss = damageWall(wallDamage, hit);
             return `炮击 · 墙 −${loss} · 波及 ${hit.length} 人`;
           }
           const { covered, damage } = meleeDamage(enemy, target);
@@ -5260,10 +5379,13 @@
         const { wallet, bought, removed, wallHit, income, shop: visit } = state.economy;
         const validStock = amounts => amounts && Object.keys(amounts).length === 3 && Object.keys(stockNames).every(type =>
           Number.isSafeInteger(amounts[type]) && amounts[type] >= 0);
+        const modules = state.economy.modules ?? moduleDefaults;
+        const validModules = Object.keys(moduleDefaults).every(type => Number.isSafeInteger(modules[type]) && modules[type] >= 0 && modules[type] <= 3);
+        if (state.economy.modules === undefined) state.economy.modules = { ...moduleDefaults };
         if (!validStock(wallet) || typeof wallHit !== 'boolean' || !Array.isArray(bought) || !Array.isArray(removed) ||
-            !bought.every(type => shelves.some(shelf => shelf.includes(type))) || !removed.every(type => Object.hasOwn(cardCatalog, type))) return false;
+            !validModules || !bought.every(type => shelves.some(shelf => shelf.includes(type))) || !removed.every(type => Object.hasOwn(cardCatalog, type))) return false;
         if (income !== null && (!validStock(income) || state.enemies.some(enemy => enemy.alive) ||
-            ![4, 5].includes(income.battery) || ![2, 3].includes(income.parts) || income.intel !== (wallHit ? 1 : 2))) return false;
+            ![4, 5, 6].includes(income.battery) || ![2, 3, 4].includes(income.parts) || income.intel !== (wallHit ? 1 : 2) + Number(modules.intel >= 1))) return false;
         return visit === null || (income && state.acquired.length > 0 && !state.offers.length && !state.enemyPhase &&
           Array.isArray(visit.sold) && new Set(visit.sold).size === visit.sold.length && visit.sold.every(id => shopButtons.includes(id)));
       };
@@ -5324,8 +5446,13 @@
       };
       const restoreGame = (state) => {
         Object.assign(economy, state.economy);
+        economy.modules = { ...moduleDefaults, ...(state.economy.modules || {}) };
         updateWallet();
         state.acquired.forEach((type) => applyReward(rewardInfo(type)));
+        if (moduleLevel('turret') >= 1) {
+          maxFacilityHp += 1;
+          if (state.entry) facilityHp += 1;
+        }
         drawPile.splice(0, drawPile.length, ...state.drawPile);
         if (state.entry) {
           speed = state.speed;
