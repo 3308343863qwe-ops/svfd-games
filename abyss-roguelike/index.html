@@ -827,7 +827,7 @@ const bonds={0:'飞刀再加一把',1:'追加内圈双齿轮',2:'电弧减速 1 
 const pairedWeapon=id=>weaponIds.find(weapon=>partners[weapon]===id)??-1;
 const weaponFor=id=>weaponIds.includes(id)?id:pairedWeapon(id);
 const linked=id=>rank(id)>=3&&rank(partners[id])>0;
-const bellEcho=magnet=>50+10*magnet;
+const bellEcho=magnet=>60+20*(magnet-1);
 function bondEffect(id,offer){
   if(id===21)return `减速0.8秒·回响${bellEcho(rank(7)+Number(offer===7))}%`;
   return id===5&&run.recovery<100?`命中回复 ${run.recovery/100} 生命`:bonds[id];
