@@ -661,6 +661,34 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
   #effects,.large #effects{top:62px;left:auto;right:9px;max-width:25vw;transform:none;font-size:13px;padding:4px 6px;margin-top:64px}
   #orderRead{font-size:15px;padding:2px 8px}
 }
+.mailDesk{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);line-height:1.48}
+.mailIntro,.mailHead,.mailLink,.mailEcho{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mailIntro{padding:0 5px;color:#704034;font-size:14px}.mailIntro b{font:900 21px serif;letter-spacing:2px}
+#inside .mailLink{background:linear-gradient(110deg,#703345,#a44839);color:#fff6d7;border-color:#58283c;box-shadow:inset 0 0 0 2px #ffc76a55,0 2px #78353a}
+.mailLink span:first-child{display:flex;align-items:center;gap:6px}.mailLink svg{width:28px;height:27px}.mailLink span+span{color:#ffe399;font-size:14px}
+#inside .mailEcho{background:#ffe8bd;border:1px solid #cc8657;box-shadow:none;text-align:left;padding:8px 11px;color:#753333}
+.mailEcho small{display:block;font-size:13px;line-height:1.5;color:#684436;margin-top:2px}.mailEcho b{font-size:22px}
+.mail0{--sky:#773443;--glow:#b85036}.mail1{--sky:#17464f;--glow:#237469}.mail2{--sky:#373251;--glow:#74507b}
+.mailHead,.mailRow{color:#fff1c9;background:radial-gradient(ellipse at 95% 85%,var(--glow),transparent 80%),var(--sky);border:2px solid #482b38;border-radius:17px;box-shadow:inset 0 0 0 3px #ffd18b40,0 2px #ad643d;padding:9px 16px}
+.mailHead h3,.mailRow strong{display:block;font:900 24px/1.36 serif;color:#fff6de;letter-spacing:1px}.mailHead small,.mailRow small{display:block;font-size:13px;color:#ffe395}
+.mailHead span{font-size:14px}.mailHead svg{width:30%;max-width:104px;flex:none}
+.mailRow{display:grid;grid-template-columns:22% minmax(0,1fr) auto;text-align:left;gap:5px 9px;padding:8px 12px;align-items:center}
+.mailRow svg{width:100%;max-height:68px}.mailRow strong{font-size:20px}.mailRow b{font-size:13px;border-radius:7px;padding:4px 6px;background:#331f33a6}.mailRow .fresh{background:#ffdb82;color:#682737}
+.mailFoot{grid-column:1/-1;border-top:1px dashed #ffecbc7d;padding:5px 2px 1px;font-size:14px}
+.mailRail,.mailNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mailNav{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mailRail span{text-align:center;border-bottom:3px solid #d9ae81;font-size:14px;color:#754b36;padding-bottom:4px}.mailRail .now{border-color:#b4482f;color:#972d25}.mailRail .sent{border-color:#277468;color:#1d5d52}
+.mailPaper{background:linear-gradient(110deg,#fffcf0,#fff4d8);padding:14px;gap:8px}.mailPaper h3{font:900 21px serif}.mailPaper p,.mailPast p{font-size:16px;line-height:1.72;color:#59372f;font-weight:500}
+.mailPrompt{padding-top:8px;border-top:1px dashed #e0b87c;font-size:13px;color:#844529}
+#inside .mailPaper .soft{background:#ffdf98;color:#632730;padding:8px;box-shadow:0 2px #8f553b;border-color:#a9643f}
+#inside .mailPaper .soft+.soft{background:#ffedbe}.mailQuote,.inscribed,.mailPast{padding:9px 12px;background:#fae1b2;border-radius:12px;font-size:14px;color:#713628}
+.mailQuote{color:#20564b;background:#e2efd4}.mailQuote p,.inscribed p{font-size:14px;color:inherit;margin-top:3px}.mailPast{padding-block:0}.mailPast summary{cursor:pointer;line-height:46px}.mailPast section{display:grid;gap:6px;padding:10px 0;border-top:1px dashed #bd8455}
+.large #inside .mailDesk :is(small,b,span,summary){font-size:16px}.large #inside .mailNav button{padding-inline:2px;font-size:16px}
+@media(max-width:370px){.mailRow{grid-template-columns:21% minmax(0,1fr) auto;gap:5px;padding:8px}.mailRow strong{font-size:17px;letter-spacing:0}.mailRow small,.mailRow b{font-size:12px}.mailHead{padding:8px 11px}.mailHead h3{font-size:21px}.mailPaper{padding:10px}.mailLink span+span,.mailFoot{font-size:13px}.mailLink svg{width:23px}}
+@media(max-height:640px){
+  .mailDesk{gap:6px}.mailHead{padding:6px 10px}.mailHead svg{width:20%;max-height:48px}.mailHead small{display:none}.mailHead h3{font-size:19px}
+  .mailPaper{padding:8px;gap:5px}.mailPaper p{line-height:1.52}.mailPaper h3{font-size:19px}.mailPrompt{padding-top:4px}.mailRail span{padding-bottom:1px}
+  .large #inside .mailHead span{font-size:15px}.large #inside .mailPaper p{line-height:1.48}.large #inside .mailPrompt{font-size:15px}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
@@ -1579,6 +1607,37 @@ const Market=(()=>{
   ];
   const trialTitle=sealCount+lineageTitles.length+1,trialTitles=['檐下守灯人','放学铃掌柜'];
   const newJournal=()=>({carry:collections.map(()=>0),seals:Array(sealCount).fill(null),title:-1,seen:0,pages:[]});
+  const letterTypes=['常客','伙计','商户'];
+  const letterThanks=6;
+  const kitchenCast=street=>identity(street,0)*recruits.length+identity(street,1);
+  function letterState(game,id){
+    const record=game.journal.letters?.[id],entries=record?.entries??[],step=entries.length;
+    const start=entries[0],last=entries.at(-1),night=nightIndex(game);
+    const home=start?.[3]??game.district,street=game.streetStates[home],{book,guild,duo}=street.lane;
+    const cast=record?.cast??(id===0?0:id===1?kitchenCast(street):guild.book?.id??guild.last?.id??guild.trust.indexOf(Math.max(...guild.trust)));
+    const pair=id===1?pairing(street,0):null,same=!start||start[0]===game.branch;
+    const joined=guild.trust[cast]>0;
+    const gate=step?'':id===0?book[0].met===2?'':`烤串车认熟陶陶 · 好评 ${book[0].met}/2`:
+      id===1?pair.ready?'':`帮厨和跑堂同班 · 好感 ${Math.min(20,pair.bond)}/20`:joined?'':'与任一街区商户结盟';
+    const signed=entries.some(entry=>entry[5]);
+    const original=same&&(id!==1||cast===kitchenCast(street));
+    const ink=!signed&&original&&(id===0?book[0].prepared:id===1?duo===0&&pair.ready:
+      guild.book?.id===cast||guild.last?.id===cast);
+    const wait=step<3&&!!last&&last[0]===game.branch&&last[1]===night;
+    const ready=step<3&&!gate&&!wait;
+    const token=[game.branch,night,game.district,id,cast,step,Number(ink)].join(':');
+    return {id,cast,home,entries,step,gate,signed,ink,same,original,wait,ready,token}
+  }
+  function replyLetter(game,id,choice,token){
+    if(!integer(id,0,letterTypes.length-1))return false;
+    const state=letterState(game,id);
+    if(!state.ready||token!==state.token||!integer(choice,0,state.step===2?0:1))return false;
+    const letters=game.journal.letters??=letterTypes.map(()=>null);
+    const record=letters[id]??={cast:state.cast,entries:[]};
+    record.entries.push([game.branch,nightIndex(game),secondInNight(game),game.district,choice,state.ink]);
+    if(state.step===2&&(state.signed||state.ink))receiveCash(game,'rewards',letterThanks);
+    nightPage(game);return true
+  }
   function recordValue(game,line){
     const base=game.journal.carry[line];
     if(line===0)return base+game.sold;
@@ -3178,7 +3237,33 @@ const Market=(()=>{
     }
     return sales<=game.journal.carry[0]
   }
+  function validLetters(game){
+    const {letters}=game.journal;
+    if(letters===undefined)return true;
+    return Array.isArray(letters)&&letters.length===letterTypes.length&&letters.every((record,id)=>{
+      if(record===null)return true;
+      const {entries,cast}=record;
+      if(!integer(cast,0,[0,recruits.length**2-1,neighbors.length-1][id])||!Array.isArray(entries)||
+        !integer(entries.length,1,3)||Object.keys(record).length!==2)return false;
+      if(entries[0]?.[0]===game.branch){
+        const lane=game.streetStates[entries[0][3]]?.lane;
+        if(!lane||id===0&&lane.book[0].met!==2||id===2&&!lane.guild.trust[cast])return false
+      }
+      let signed=false;
+      return entries.every((entry,step)=>{
+        if(!Array.isArray(entry)||entry.length!==6)return false;
+        const [branch,night,at,district,choice,ink]=entry,prior=entries[step-1];
+        if(!integer(branch,0,game.branch)||!integer(district,0,branch?1:0)||!integer(choice,0,step===2?0:1)||
+          typeof ink!=='boolean'||ink&&(signed||branch!==entries[0][0]))return false;
+        signed||=ink;
+        const store=branch===game.branch?game:game.legacy.records.find(card=>card.branch===branch);
+        return !!store&&integer(night,0,nightIndex(store))&&integer(at,0,night===nightIndex(store)?secondInNight(store):nightLength-1)&&
+          (!prior||branch>prior[0]||branch===prior[0]&&night>prior[1])
+      })
+    })
+  }
   function validJournal(game){
+    if(!validLetters(game))return false;
     const {carry,seals,title,pages}=game.journal;
     const count=value=>integer(value,0,Number.MAX_SAFE_INTEGER);
     const dateOK=(branch,night)=>integer(branch,0,game.branch)&&count(night)&&(branch<game.branch||night<=nightIndex(game));
@@ -3723,7 +3808,7 @@ const Market=(()=>{
     position,focusTime,opposite,termFans,timetable,audienceSource,audience,patience,affinityFor,campaignFlow,branchBonus,branchLimit,
     newFinance,financeLimit,financeReport,cashOutlook,validFinance,tourStops,tourGap,tourOffer,tourResult,dispatchTour,styles,slots,setPerks,ensemble,fitting,furnish,seatTime,photoStatus,photoGap,exposure,reachTime,
     cookbooks,dishPaths,prereqs,signatureGoal,experiment,research,curate,tasting,dishRate,
-    collections,pageLimit,sealCount,recordValue,titleName,wear,nightPage,heirlooms,inherit,mastered,lineageTitles,canWear,
+    letterTypes,letterThanks,letterState,replyLetter,collections,pageLimit,sealCount,recordValue,titleName,wear,nightPage,heirlooms,inherit,mastered,lineageTitles,canWear,
     brandRanks,brandGates,partners,brandPeriod,cutPeriod,cutCount,crisisTime,brandRank,brandAccount,brandFlow,brandRisk,signName,royalty,applications,decide,coach,nextCut,
     moves,vendorName,rivalStyle,rivalDishes,challenge,respond,roundTime,landmarks,plans,partyTimes,prestige,project,build,upkeep,renew,lit,celebrate,landmarkFlow,
     sizes,storeNames,storeSizes,storeCost,room,life,expandStore,creditNames,ceilings,termsDue,rates,grade,quote,settle,debt,
@@ -6444,7 +6529,7 @@ function guildPage(){
   return guildStreet()+(Market.guildDispute(book)?guildConflict(book):'')+
     (preview?guildInvite(guildChoice):'')+
     (receipt?`<div id="guildBill">${guildReceipt(receipt,!book)}</div>`:'')+
-    (!book&&!preview?guildInvite(guildChoice):'')+
+    (!book&&!preview?guildInvite(guildChoice):'')+mailEcho(Market.letterState(game,2))+
     `<section class="entry guildPaper"><h3>互推怎样分账？</h3>
       <p>每街每夜开一场，${Market.guildSpan} 营业秒后自动分红。全街新单成交才计组，原队、赠单、巡演和离线不计。引进含本来就会来的目标客，不是净增量。过期不核票，排队保留优惠。</p>
       <small>引进每组 +4、回荐 +3、匹配主题夜入队的引进客另 +3，各算前 12 组。分成一半，开场每级品牌多 5 点，同席再多 10 点，向下取整。</small>
@@ -6573,7 +6658,7 @@ function guestSection(index){
   return `<section class="entry"><div class="spread"><h3>${Market.shops[index][0]} · 新客</h3><b>${Market.price(game,index)} 金/份</b></div><div id="guests">${guestTable(index)}</div><p>↑ 主打，↓ 排斥。占比按本摊实际招徕权重取整。耐心含跑堂、装修和定位，每多排一位再加 2 秒。购买率限 8%–100%，最低价必买。</p></section>`
 }
 function regularList(){
-  return `<section class="entry"><div class="spread"><h3>常客名单</h3><small>两次好评后认熟</small></div>${Market.patrons.map((patron,index)=>{
+  return `<section class="entry" id="regulars"><div class="spread"><h3>常客名单</h3><small>两次好评后认熟</small></div>${mailEcho(Market.letterState(game,0))}${Market.patrons.map((patron,index)=>{
     const book=game.lane.book[index],open=!!game.shops[index].level,known=book.met===2;
     const status=!open?'随摊位开放':known?`已认熟 · ${book.visits} 次来访`:`好评 ${book.met}/2 · ${book.visits} 次来访`;
     const spread=book.shares?` · 好评传播 ${book.shares} 次`:' · 尚未传播';
@@ -6943,7 +7028,7 @@ function letters(){
 }
 function crewPage(){
   const hours=game.crew.some(Boolean)?note('前班 18:00–22:00 · 后班 22:00–02:00<br>每夜重复。疲劳超过 60% 开始减效，满格小休 36 秒。'):'';
-  return `<div hidden id="crewKey" data-key="${crewKey()}"></div>`+letters()+hiringLink()+bondBoard()+hours+Market.workers.map(([job],index)=>{
+  return `<div hidden id="crewKey" data-key="${crewKey()}"></div>`+letters()+hiringLink()+bondBoard()+mailEcho(Market.letterState(game,1))+hours+Market.workers.map(([job],index)=>{
     const name=crewName(index),contract=game.lane.hiring.posts[index];
     const alumni=game.lane.staff[index].alumni;
     const level=game.crew[index],benefit=['托管速度','到访频率','每笔收入'][index],step=crewSteps[index];
@@ -7462,6 +7547,140 @@ function legacyAct(action,index){
     }
   }
 }
+function mailStamp(id){
+  const picture=[
+    `<g transform="rotate(-13 50 44)"><path fill="#ffcf80" d="M15 20H84V35Q72 42 84 49V64H15L21 55 15 49Q27 42 15 35Z"/><path stroke="#ac4738" stroke-dasharray="3 5" d="M65 22v40"/><path stroke="#a64935" d="M26 29h26m-26 6h12"/></g>
+    <path fill="#fff3cd" d="M12 52 43 59 54 36 66 54 89 45 74 68 34 74Z"/><path fill="#ff9970" d="M43 59 66 54 54 36Z"/><path fill="#eab065" d="M43 59 89 45 74 68 34 74Z"/>`,
+    `<path stroke="#ffca79" stroke-width="4" d="M42 42 84 11M48 47 91 19"/><path fill="#4fa9a2" d="M17 44h66Q78 64 58 69v5H42v-5Q22 64 17 44Z"/><ellipse cx="50" cy="44" rx="33" ry="9" fill="#fff2c0"/><path stroke="#fff2c0" d="M26 55q24 12 48 0"/><g transform="rotate(18 40 36)"><ellipse fill="#a7f1d7" cx="39" cy="35" rx="32" ry="10"/><ellipse fill="#fff6cb" cx="39" cy="34" rx="25" ry="6"/><path fill="#fbd590" d="M48 28l3 6 9-4"/></g>`,
+    `<path fill="#ffdc91" d="M10 28 36 17 62 26 89 13 85 64 59 75 34 65 11 76Z"/><path fill="#fff3be" d="M36 17 62 26 59 75 34 65Z"/><path fill="none" stroke="#258675" stroke-width="5" d="M12 39 29 44 40 39 55 50 85 42"/><path fill="none" stroke="#a13f35" stroke-dasharray="3 5" d="M23 59Q49 23 47 52T73 31"/><circle cx="23" cy="59" r="5" fill="#f66a42"/><path fill="#ec6842" d="M70 44Q47 15 70 12Q93 15 70 44Z"/><circle cx="70" cy="23" r="5" fill="#fff1ac"/>`
+  ];
+  return `<svg viewBox="0 0 100 86" aria-hidden="true"><circle cx="50" cy="44" r="40" fill="#fff1ac" opacity=".16"/><g fill="#ffda83"><path d="M16 6l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM88 60l2 6 5 2-5 2-2 6-2-6-5-2 5-2Z"/><circle cx="34" cy="10" r="2"/></g><g stroke="#4c2938" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">${picture[id]}</g></svg>`
+}
+function letterText({id,entries,cast}){
+  const first=entries[0]?.[4]??0,second=entries[1]?.[4]??0,path=first*2+second;
+  if(id===0)return {
+    title:'缺角的饭票',by:'陶陶',sign:'给陶陶设为专属',extra:'陶陶把半粒孜然摁进纸缝：「这下闭着眼也找得回来了。」',
+    scenes:[['两行小字','陶陶展开一张小学饭票，缺角处写着「欠半串」。她说，转学前跟同桌分了最后一串，约好长大了还。「可我连她的大名都不知道。」',[
+      ['在摊前贴寻人启事','陶陶把「欠」改作「请」，又画了两双筷子。'],['照旧折两只纸船','她折左边那只，右边的船头一直空着。']]],
+      first?['逆水回信','打烊时，一只右船从传菜口递进来。船底写着：「还是不吃辣吗？」送船的姑娘指指街尾，卖花的正要收摊。',[
+        ['追去送一串不辣的','纸船装不下烤串，你俩一路举着跑。'],['把两只船系在灯下','线头留得很长，两只小船碰了碰鼻尖。']]]:
+      ['三位同桌','放学铃一响，摊前站了三个人。一个带来半张饭票，另两个说，小时候也有人偷偷给她们添过菜。陶陶望向你：「先问谁？」',[
+        ['先拼那张饭票','两个缺口正好合拢，背面竟是一张课桌图。'],['给三个人都添把椅子','陶陶把纸上的筷子一双双补齐。']]]],
+    ending:[['同桌线','课桌图上有道歪线。她俩坐下，各把半串推过线去。陶陶笑了：「这笔账怎么越还越多？」','那条歪线描在了桌面上，两边总各放一双筷子。'],
+      ['长长一排','三个故事拼成了一张座次表。陶陶没问谁才是债主，倒学会了一口气端四个盘子。','长桌末端添了把小凳，靠背写着「也算同桌」。'],
+      ['花摊找零','卖花姑娘咬了一口，找回一枝小雏菊。「上回你给的那半串，可比这大多了。」陶陶伸手就去抢花。','陶陶来吃烤串，杯里就多一枝当晚剩下的花。'],
+      ['并排靠岸','灯下多了一艘折得歪歪的小船。卖花姑娘拉着女儿说：「船头得问陶陶姨，我只会折右边。」','纸船底下常有小孩的留言，先画船，再写名字。']][path]
+  };
+  if(id===1){
+    const cook=Market.recruits[Math.floor(cast/Market.recruits.length)][1][0],runner=Market.recruits[cast%Market.recruits.length][1][1];
+    return {
+      title:'隔着一扇窗',by:`${cook} × ${runner}`,sign:'让原来的两人结伴',extra:`${cook}和${runner}在信尾各画了半只手，合起来是个接盘的姿势。`,
+      scenes:[['两声脆响',`${runner}把一只豁口碟放到传菜窗上。「我以为敲两下是催我。」${cook}从里头探出头：「我是说，盘子烫！」两个人都想把碟钱记在自己账上。`,[
+        ['让他们换边站一会儿','围裙换了个方向，窗外的风直往领子里灌。'],['拿碟子试一套暗号','你敲了一下，两个人都伸出手来。']]],
+        first?['听岔了','暗号练得正熟，隔壁收桌也敲了两下。一盘菜被端回厨房三趟。纸条从窗口滑出来：「得换个耳朵听不见的。」',[
+          ['窗边挂条双色布','旧围裙剪成两条，一条染姜黄，一条泡茶汤。'],['用手背碰一下再接','两只手在窗沿上试了又试，连眼睛也不必抬。']]]:
+        ['盲角',`${cook}蹲下来比了比。窗台挡住视线，谁也看不见对方托盘上的空位。${runner}在墙上画了个圈：「差这么一点。」`,[
+          ['在窗角挂面小镜子','小镜子里先挤进了两个鼻尖。'],['把空位画到窗沿上','粉笔勾出大碗、小碗和一双手的位置。']]]],
+      ending:[['镜子里的班','镜里第一回出现空盘，另一头就递出了菜。收工时两个人挤着照镜子，互相指鼻尖上的面粉。','交班先擦小镜子，镜角还粘着两粒面粉。'],
+        ['有位请坐','碗落在粉笔圈里，一分不差。最边上多了个小圈，刚好放得下一杯给对方凉着的茶。','交班表旁添了两个圆，谁先得空谁给另一个续茶。'],
+        ['风向标','姜黄是烫，茶色是稳。偏有一回两条都飘起来，两个人一起喊：「先吃饭！」','窗边的小布旗一齐升起，就是催大家歇口气。'],
+        ['掌心一拍','碰一下才松手，终于没再摔碟子。那只豁口碟洗干净了，用来盛两个人下班拆掉的袖套。','收工碰一下手背，这回谁也不用接盘子。']][path]
+    }
+  }
+  const {name,host,pass}=Market.neighbors[cast];
+  return {
+    title:'背面朝上',by:`${name} · ${host}`,sign:`与${name}办一场互推`,extra:`${host}在信角盖了一枚骑缝章，另一半留在${name}。`,
+    scenes:[['没印字的那面',`${host}带来一沓旧${pass}。背面全画着从车站到夜市的路线，绕开了好几条近路。「有人每回都重画一张。你说，为什么？」`,[
+      ['沿最远的一条走走','拐到第三个弯，脚下的石板忽然变得很平。'],['把旧票按日子排开','几道线叠起来，像把一把小扇子慢慢打开。']]],
+      first?['会走的灯','每天多绕半条巷子，尽头都点着一个黄点。你们抬起头，修灯师傅推着梯车从门前经过，车把上夹着一张新票。',[
+        ['请师傅标出修好的灯','他拿了支黄铅笔，郑重地削了两次。'],['在票背留一块空白','你们只画了车站，递给经过的人一支笔。']]]:
+      ['一步也不颠','推婴儿车的客人从巷子里出来，孩子还睡着。「近路有七级台阶，我把平路画给后头的人。」她扶着车，没手拿热汤。',[
+        ['把平路印在票背','你们把七级台阶也画上，旁边添一个小弯箭头。'],['沿路找能歇脚的门面','各家挪出门口半步，刚好够停一辆小车。']]]],
+    ending:[['最平的弯路',`第一张新${pass}被一位拉货的老人拿走了。他绕了一大圈，回来时车上的豆腐一块也没碎。`,'领票的人常把背面翻过来，先摸一摸那七级台阶。'],
+      ['半步铺子',`${host}的门边钉了块小木板，翻下来就是桌子。那位客人头一回坐着喝完一整碗热汤。`,'每到散市，沿路的小木板一块接一块翻起来。'],
+      ['一条星河','最后一个黄点连上夜市，师傅摘下眼镜看了看：「原来我把天上的星星全修到地上来了。」','互推柜上压着一支短得握不住的黄铅笔。'],
+      ['各走各的','有人画猫窝，有人标出能闻到桂花的窗户。师傅特意绕去看了一眼，把一盏刺眼的灯转了个方向。','收回的旧票一张也不重样，柜上多了本空白地图。']][path]
+  }
+}
+titles.postbox=['巷口来信','book'];
+let mailId=-1;
+const mailRoutes=['traffic','crew','guild'],mailStops=['常客名单','伙计排班','商户联盟'];
+const mailStates=()=>Market.letterTypes.map((type,id)=>Market.letterState(game,id));
+const mailStatus=state=>state.gate?'待结识':state.wait?'下夜再读':['拆信','续读','收尾','已珍藏'][state.step];
+const mailDate=([store,night,at,district])=>`第 ${store+1} 店 · 第 ${night+1} 夜 · ${Market.districts[district]}`;
+const mailKey=states=>(mailId<0?states:[states[mailId]]).map(state=>state.step===3?'done':[state.token,state.gate,state.signed].join('/')).join('|');
+const mailLabel=states=>{
+  const ready=states.filter(state=>state.ready).length;
+  return (ready?ready+' 封可读':'珍藏 '+states.filter(state=>state.step===3).length+'/3')+'　›'
+};
+const mailLink=()=>button(`<span>${letterArt(true)} 巷口来信</span><span>${mailLabel(mailStates())}</span>`,'mailOpen',-1,false,'soft mailLink');
+function mailEcho(state){
+  const {id,step,gate}=state,{title,ending}=letterText(state);
+  const origin=step&&(!state.same||state.home!==game.district)?`第 ${state.entries[0][0]+1} 店${Market.districts[state.home]} · `:'';
+  return `<button class="soft mailEcho" data-do="mailOpen" data-index="${id}" data-status="${mailStatus(state)+gate}"><span>${Market.letterTypes[id]}来信 · ${step===3?ending[0]:title}<small>${origin}${step===3?ending[2]:gate||`已回 ${step}/3 · ${mailStatus(state)}`}</small></span><b>›</b></button>`
+}
+function mailList(states){
+  const count=states.filter(state=>state.step===3).length;
+  const items=states.map(state=>{
+    const {id,step,gate,ready}=state,{title,by,ending}=letterText(state);
+    const who=id===2&&gate?'街区盟友':id===1&&gate?'帮厨与跑堂':by;
+    return `<button class="mailRow mail${id}" data-do="mailOpen" data-index="${id}">${mailStamp(id)}<span><small>${Market.letterTypes[id]} · ${who}</small><strong>${title}</strong></span><b class="${ready?'fresh':''}">${mailStatus(state)}</b><span class="mailFoot">${gate||(step===3?`结局 · ${ending[0]}`:`${step}/3　${step?'初遇 · '+Market.districts[state.home]:'第一封已送到'}`)}</span></button>`
+  });
+  return `<div class="mailIntro"><b>三夜一笺</b><span>珍藏 ${count} / 3</span></div>`+items.join('')+
+    note('每条故事每夜可读一封，前两次回信决定结局。三线可并读，不限时，不代选。换街可续，交棒算新夜。')+button('经营年鉴','journal',0,false,'soft')
+}
+function mailHistory(state,text){
+  const previous=state.entries.slice(0,2);
+  if(!previous.length)return '';
+  return `<details class="mailPast"><summary>重读往来 · ${previous.length} 封</summary>${previous.map((entry,step)=>{
+    const [title,body,options]=text.scenes[step],[answer,result]=options[entry[4]];
+    return `<section><small>${mailDate(entry)}${entry[5]?' · 亲笔落款':''}</small><h3>${title}</h3><p>${body}</p><b>你说：${answer}</b><p>${result}</p></section>`
+  }).join('')}</details>`
+}
+function mailReader(state){
+  const {id,home,step,gate,entries,ink,signed,same,original,wait}=state,text=letterText(state);
+  const {title,by,scenes,ending,extra,sign}=text,done=step===3;
+  const back=button('全部来信','mailOpen',-1,false,'soft');
+  const visit=button('去'+mailStops[id],'mailVisit',id,false,'soft');
+  const part=done?3:wait?step:step+1;
+  const header=`<div class="mailHead mail${id}"><div><small>${Market.letterTypes[id]} · ${gate?'尚未投递':Market.districts[home]}</small><h3>${title}</h3><span>${gate?'等待相识':by}</span></div>${mailStamp(id)}</div>`;
+  const nav=`<div class="mailNav">${back}${visit}</div>`;
+  if(gate)return header+note(`开篇条件：${gate}。${id===2?'优先由本场或上场互推的盟友来信，否则按情谊选。':''}`)+nav;
+  const rail=`<div class="mailRail">${['初信','续信','终信'].map((name,index)=>`<span class="${index<step?'sent':index<part?'now':''}"${index===part-1?' aria-current="step"':''}>${index<step?'✓ ':index<part?'● ':''}${name}</span>`).join('')}</div>`;
+  const signature=done?(signed?`<div class="inscribed"><b>亲笔落款 · 谢礼已收 ${Market.letterThanks} 金</b><p>${extra}</p></div>`:''):
+    `<div class="inscribed"><b>${signed?'已留亲笔落款':ink?'回信即可留落款':'可选 · 亲笔落款'}</b><p>${signed?extra:!same?'旧店已交棒，仍可收齐正文与结局。':!original?'原搭档已经换人，故事仍能继续。':`${Market.districts[home]} · ${sign}${id===2?'（进行中或最近一场）':''}，在任一封答复时留印。`}${signed||original?` 有落款的终信附 ${Market.letterThanks} 金。`:''}</p></div>`;
+  let content;
+  if(done){
+    content=`<small>${mailDate(entries[2])} · 结局珍藏</small><h3>${ending[0]}</h3><p>${ending[1]}</p><div class="mailQuote"><b>后来 · ${mailStops[id]}</b><p>${ending[2]}</p></div>`
+  }else if(wait){
+    const [choice,result]=scenes[step-1][2][entries.at(-1)[4]];
+    content=`<small>已寄出 · ${mailDate(entries.at(-1))}</small><h3>${choice}</h3><p>${result}</p><div class="mailQuote">下夜再来 · 还有 <b id="mailLeft">${mailCountdown()}</b> 营业秒</div>`
+  }else{
+    const [subject,body,options]=scenes[step]??ending;
+    const answers=step===2?button(`珍藏结局${signed||ink?' · 收 '+Market.letterThanks+' 金':''}`,'mailReply',0):
+      options.map(([label],choice)=>button(label,'mailReply',choice,false,'soft')).join('');
+    content=(step?`<small>上回 · ${scenes[step-1][2][entries.at(-1)[4]][0]}</small>`:'')+
+      `<h3>${subject}</h3><p>${body}</p><b class="mailPrompt">${step===2?(!signed&&!ink&&original?'未落款 · 珍藏后不可补签':'终信 · 收下后留在年鉴'):(ink?'亲笔落款':'你的回信')+' · 落笔后不可改'}</b>${answers}`
+  }
+  return header+rail+`<article class="entry mailPaper" data-token="${state.token}">${content}</article>`+signature+mailHistory(state,text)+nav
+}
+const mailCountdown=()=>Math.ceil(Market.nightLength-game.seconds%Market.nightLength);
+function postboxPage(){
+  const states=mailStates();
+  return `<div class="mailDesk" data-key="${mailKey(states)}">${mailId<0?mailList(states):mailReader(states[mailId])}</div>`
+}
+function mailAct(action,index){
+  if(action==='mailOpen')mailId=index;
+  else if(panel!=='postbox')return;
+  else if(action==='mailVisit'){
+    show(mailRoutes[index]);
+    if(index===0)find('#regulars').scrollIntoView({block:'start'});
+    if(index===2){guildChoice=Market.letterState(game,2).cast;show('guild')}
+    return
+  }
+  else if(action==='mailReply'&&!Market.replyLetter(game,mailId,index,find('.mailPaper')?.dataset.token))toast('信笺已更新，请重新阅读');
+  show('postbox');find('#inside').scrollTop=0
+}
 let bookTab=0,leaf=null,archive=null,frameIndex=0,sealFocus=0,bookKey='';
 const sealTotal=()=>game.journal.seals.filter(Boolean).length;
 function sealArt(line,tier,lit=true){
@@ -7485,7 +7704,11 @@ function journalLink(){
 function bookNotice(){
   const count=sealTotal(),unread=count>game.journal.seen,ledger=find('[data-open="ledger"]');
   if(unread&&!panel&&!ledger.classList.contains('dot')&&find('#toast').hidden)toast('新称号入藏 · 账本查看经营年鉴');
-  ledger.classList.toggle('dot',unread);
+  const states=mailStates(),ready=states.some(state=>state.ready);
+  if(ready&&!panel&&!ledger.classList.contains('dot')&&find('#toast').hidden)toast('巷口来信 · 翻开账本读信');
+  ledger.classList.toggle('dot',unread||!!ready);
+  const mail=find('.mailLink');
+  if(mail&&mail.lastElementChild.textContent!==mailLabel(states))mail.lastElementChild.textContent=mailLabel(states);
   const link=find('.albumLink');
   if(link&&link.dataset.count!==String(count)){
     link.classList.toggle('dot',unread);link.dataset.count=count;
@@ -7523,12 +7746,20 @@ function sealBook(){
 }
 function nightScenes(page){
   const scenes=page.events.slice();
+  game.journal.letters?.forEach((record,id)=>record?.entries.forEach(([store,night,at,district],step)=>{
+    if(store===page.branch&&night===page.night)scenes.push([at,district,'mail',id,step])
+  }));
   if(page.best){const [at,street,shop,coins]=page.best;scenes.push([at,street,'best',shop,coins])}
   game.journal.seals.forEach((date,id)=>{
     if(date?.[0]===page.branch&&date[1]===page.night)scenes.push([date[2],-1,'seal',id])
   });
   return scenes.sort((first,second)=>first[0]-second[0]).map(([at,street,kind,item,coins])=>{
     const minute=Math.floor(at/1.5),clock=String((18+Math.floor(minute/60))%24).padStart(2,'0')+':'+String(minute%60).padStart(2,'0');
+    if(kind==='mail'){
+      const state=Market.letterState(game,item),text=letterText(state),step=coins;
+      const title=step===2?'结局 · '+text.ending[0]:text.scenes[step][2][state.entries[step][4]][0];
+      return {clock,kind,item,title,place:Market.districts[street],caption:text.title+' · '+['初信','续信','终信'][step]}
+    }
     const text={open:()=>Market.shops[item][0]+'开张了',friend:()=>Market.patrons[item][0]+'成了老熟人',
       build:()=>Market.landmarks[street].steps[item]+'落成',dish:()=>`新谱 · ${Market.cookbooks[Math.floor(item/5)][2][item%5]}`,
       sign:()=>Market.partners[item].kind+'签下新约',finish:()=>Market.partners[item].kind+'满约退押',loss:()=>Market.partners[item].kind+'食安失约',
@@ -7550,18 +7781,19 @@ function replayBook(){
   const pager=archive?button(`‹ 纪念馆 · 第 ${leaf.branch+1} 店 第 ${leaf.night+1} 夜交棒`,'museum',exhibit,false,'soft'):
     `<div class="leafPager">${button('前夜','flip',-1,!index,'soft')}<div>第 ${leaf.branch+1} 店 · 第 ${leaf.night+1} 夜<small>${live?'正在营业':'已收录'}　${index+1} / ${pages.length}</small></div>${button('后夜','flip',1,live,'soft')}</div>`;
   const summary=`<div class="nightTotals">${nightTotals(leaf)}</div>`;
-  const stage=scene?`<section class="replayStage" aria-live="polite"><div>${sealArt(scene.line,scene.kind==='seal'?scene.item%3:1)}<div><small>${scene.clock} · ${scene.place}　${scene.caption}</small><h3>${scene.title}</h3></div></div>
+  const stage=scene?`<section class="replayStage" aria-live="polite"><div>${scene.kind==='mail'?mailStamp(scene.item):sealArt(scene.line,scene.kind==='seal'?scene.item%3:1)}<div><small>${scene.clock} · ${scene.place}　${scene.caption}</small><h3>${scene.title}</h3></div></div>
+    ${scene.kind==='mail'?button('翻阅往来','mailOpen',scene.item,false,'soft'):''}
     <div class="spread">${button('上一幕','scene',frameIndex-1,!frameIndex,'soft')}<b>${frameIndex+1} / ${scenes.length}</b>${button('下一幕','scene',frameIndex+1,frameIndex===scenes.length-1,'soft')}</div></section>`:
     note('这页还留着空白。卖出一单、结识常客或研成新菜，都会留下高光。');
   const roll=scenes.map(({clock,place,title},position)=>`<button class="moment" data-do="scene" data-index="${position}" aria-pressed="${position===frameIndex}"><b>${clock}</b><small>${place}</small><span>${title}</span></button>`).join('');
   const walks=(leaf.walks||[]).map(card=>`<section class="entry walkSlip"><div class="spread"><h3>${Market.districts[card.district]} · ${Market.guides[card.guide].name}</h3><b>导览 ${card.marks.filter(Boolean).length} 章</b></div>
     <div class="walkMarks">${card.path.map((index,slot)=>`<div class="${card.marks[slot]?'ink':''}">${walkSeal(index)}${walkNames[index]} · ${card.marks[slot]?'已盖':'错过'}</div>`).join('')}</div><small>${extrasLabel(card)} · ${Market.landmarks[card.district].name}</small></section>`).join('');
-  return pager+summary+walks+stage+(roll?`<div class="moments">${roll}</div>`:'')+note(`含离线 ${short(leaf.away)} 份，不含补贴与加盟。每夜选记 10 件事，另记导览、最高在线单与新印。${archive?'这是纪念馆永久留存的交棒夜。':`年鉴保留最近 ${Market.pageLimit} 夜，交棒夜另存纪念馆。`}`)
+  return pager+summary+walks+stage+(roll?`<div class="moments">${roll}</div>`:'')+note(`含离线 ${short(leaf.away)} 份，不含补贴与加盟。每夜选记 10 件事，另记来信、导览、最高在线单与新印。${archive?'这是纪念馆永久留存的交棒夜。':`年鉴保留最近 ${Market.pageLimit} 夜，交棒夜另存纪念馆。`}`)
 }
 function journalPage(){
   game.journal.seen=sealTotal();bookNotice();
   const tabs=['里程碑','逐夜回放','藏印阁'].map((label,index)=>`<button data-do="bookTab" data-index="${index}" aria-pressed="${bookTab===index}">${label}</button>`).join('');
-  return albumCover()+`<div class="bookTabs" data-count="${sealTotal()}">${tabs}</div>`+[progressBook,replayBook,sealBook][bookTab]()+(!archive?legacyLink():'')+button('返回账本','ledger',0,false,'soft')
+  return albumCover()+`<div class="bookTabs" data-count="${sealTotal()}">${tabs}</div>`+(bookTab===0?mailLink():'')+[progressBook,replayBook,sealBook][bookTab]()+(!archive?legacyLink():'')+button('返回账本','ledger',0,false,'soft')
 }
 function bookAct(action,index){
   if(action==='pursue'){
@@ -7843,6 +8075,25 @@ function ledgerPage(){
     game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button(game.branch===Market.branchLimit?'分店已达上限':'开分店 · 下家总加成 +'+Market.branchBonus(game.branch+1)+'%','branch',0,false,'soft')
 }
 function livePanel(){
+  if(panel==='postbox'){
+    if(find('.mailDesk').dataset.key!==mailKey(mailStates())){
+      const expanded=find('.mailPast')?.open;
+      show('postbox');if(expanded&&find('.mailPast'))find('.mailPast').open=true;
+      return
+    }
+    const timer=find('#mailLeft');
+    if(timer&&+timer.textContent!==mailCountdown())timer.textContent=mailCountdown();
+    return
+  }
+  if(panel==='traffic'||panel==='crew'){
+    const echo=find('.mailEcho'),state=Market.letterState(game,+echo.dataset.index);
+    if(echo.dataset.status!==mailStatus(state)+state.gate){
+      if(panel==='traffic'&&!state.step)return show('traffic');
+      const focused=document.activeElement===echo;
+      echo.outerHTML=mailEcho(state);
+      if(focused)find('.mailEcho').focus({preventScroll:true})
+    }
+  }
   if(panel==='race')return liveRace();
   if(panel==='ledger'&&game.board.run)find('.raceLink b').textContent=`余 ${raceSecs(game.board.run)} 秒 ›`;
   if(panel==='branch'){
@@ -8191,6 +8442,7 @@ function show(name,index=active){
   pages.lab=labPage;
   pages.brand=brandPage;
   pages.journal=journalPage;
+  pages.postbox=postboxPage;
   pages.museum=museumPage;
   pages.race=racePage;
   pages.vault=vaultPage;
@@ -8210,6 +8462,7 @@ function show(name,index=active){
   if(['brand','activity','audience'].includes(name))find('#inside').insertAdjacentHTML('beforeend',guildLink());
   if(name==='traffic')find('.guestLink').insertAdjacentHTML('afterend',guildLink());
   if(name==='ledger'||name==='branch')find('#inside').insertAdjacentHTML('afterbegin',journalLink());
+  if(name==='ledger')find('.albumLink').insertAdjacentHTML('afterend',mailLink());
   if(name==='ledger'&&game.branch)find('.albumLink').insertAdjacentHTML('afterend',legacyLink());
   if(name==='branch')find('#inside').insertAdjacentHTML('afterbegin',courseLink());
   if(name==='settings')updateSoundDesk();
@@ -8266,6 +8519,7 @@ function show(name,index=active){
   (replacement||find('#panel')).focus({preventScroll:true})
 }
 function act(action,index){
+  if(action.startsWith('mail'))return mailAct(action,index);
   if(action.startsWith('vault'))return vaultAction(action,index);
   if(action.startsWith('race'))return raceAction(action,index);
   if(action.startsWith('course'))return courseAction(action,index);
@@ -8623,7 +8877,7 @@ addEventListener('keydown',event=>{
   if(panel){
     if(event.key==='Escape'){event.preventDefault();act('close')}
     if(event.key==='Tab'){
-      const controls=Array.from(find('#panel').querySelectorAll('button:enabled,input:enabled,textarea:enabled,select:enabled')).filter(control=>control.tabIndex>=0&&control.getClientRects().length);
+      const controls=Array.from(find('#panel').querySelectorAll('button:enabled,input:enabled,textarea:enabled,select:enabled,.mailPast summary')).filter(control=>control.tabIndex>=0&&control.getClientRects().length);
       const position=controls.indexOf(focused),next=position+(event.shiftKey?-1:1);
       if(position<0||next<0||next>=controls.length){
         event.preventDefault();(event.shiftKey?controls.at(-1):controls[0])?.focus()
