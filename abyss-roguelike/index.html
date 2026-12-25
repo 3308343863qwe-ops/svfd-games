@@ -31,9 +31,9 @@ const keys=new Set(),held=new Set(),stick={x:0,y:0,id:null};
 let width,height,scale,pixelRatio,portrait,viewport,room,player,run,mode='ready',elapsed=0,buttons=[];
 const saveKey='nightwatch.clock.v1',starters=[0,2,4,1],costs=[0,30,80,150];
 const qualityNames={auto:'自动',full:'精细',lite:'精简'};
-const gifts={health:4,heal:3,ward:1.25,power:2,crit:2,boss:6,radius:10,coins:6};
+const gifts={health:4,heal:3,ward:1,power:2,crit:1,boss:6,radius:10,coins:6};
 const paths=[
-  {name:'守灯',color:'#ff9c99',nodes:[['灯芯',17,`初始生命与上限 +${gifts.health}`],['温火',10,`踏入首领层时恢复 ${gifts.heal} 生命`],['余晖',9,`每局免死一次，留 1 血并保护 ${gifts.ward} 秒`]]},
+  {name:'守灯',color:'#ff9c99',nodes:[['灯芯',17,`初始生命与上限 +${gifts.health}`],['温火',10,`踏入首领层时恢复 ${gifts.heal} 生命`],['余晖',9,`每局免死一次，留 1 血并保护至少 ${gifts.ward} 秒`]]},
   {name:'破晓',color:'#ffcf80',nodes:[['磨锋',0,`全武器基础伤害 +${gifts.power}%`],['洞悉',8,`所有武器暴击率 +${gifts.crit}%`],['断摆',12,`对首领造成的伤害额外 +${gifts.boss}%`]]},
   {name:'引星',color:'#89eddf',nodes:[['拾光',7,`晶石拾取半径 +${gifts.radius}`],['路资','coin',`开局获得 ${gifts.coins} 枚金币`],['改命',13,'每局额外获得一次免费选卡刷新']]}
 ];
@@ -123,7 +123,7 @@ function readSave(){
   const fresh={best:0,deepest:0,kills:0,time:0,wins:0,shards:0,owned:[0],starter:0,warden:0,muted:false,daily:null,badges:[]};
   fresh.quality='auto';fresh.hitStop=true;fresh.taught=false;fresh.guide='auto';
   fresh.paths=[0,0,0];fresh.sigil=null;
-  fresh.fx=2;fresh.music=2;
+  fresh.fx=2;fresh.music=2;fresh.mix=0;
   fresh.tables={normal:[],daily:[],endless:[]};
   let raw;
   try{raw=localStorage.getItem(saveKey)}catch{persistent=false;return fresh}
@@ -136,7 +136,7 @@ function readSave(){
       if(fresh.owned.includes(data.starter))fresh.starter=data.starter;
       if(data.warden===1)fresh.warden=1;
       fresh.muted=data.muted===true;
-      for(const field of ['fx','music'])if([0,1,2].includes(data[field]))fresh[field]=data[field];
+      for(const field of ['fx','music','mix'])if([0,1,2].includes(data[field]))fresh[field]=data[field];
       fresh.taught=typeof data.taught==='boolean'?data.taught:!!(fresh.best||fresh.deepest||fresh.kills||fresh.time);
       if(['on','off'].includes(data.guide))fresh.guide=data.guide;
       if(Array.isArray(data.paths)){
@@ -182,13 +182,17 @@ function nextTalent(){
   const tier=Math.min(...meta.paths);
   return tier===3?6+(meta.sigil??0):tier*3+meta.paths.indexOf(tier);
 }
+function talentEntry(){
+  if(talentAction(nextTalent())==='buy')return '天赋可升';
+  return meta.sigil===null?'天赋':`天赋·${paths[meta.sigil].nodes[2][0]}`;
+}
 function openTalents(){
   talentOrigin=mode;
   talentIndex=nextTalent();
   setMode('talents');
 }
 function closeTalents(){
-  if(meta.sigil!==run.sigil||meta.paths.some((level,index)=>level!==run.paths[index]))start();
+  if(talentOrigin!=='summary'&&(meta.sigil!==run.sigil||meta.paths.some((level,index)=>level!==run.paths[index])))start();
   setMode(talentOrigin);
 }
 function talentAction(index){
@@ -197,6 +201,15 @@ function talentAction(index){
   if(tier===level)return meta.shards>=pathCosts[tier]?'buy':'short';
   if(tier<2)return 'active';
   return meta.sigil===branch?'worn':'equip';
+}
+function talentPrompt(branch,action,tier){
+  if(action==='locked'){
+    const required=meta.paths[branch];
+    return `先点亮「${paths[branch].nodes[required][0]}」 · ${pathCosts[required]} 夜晶`;
+  }
+  if(action==='buy')return tier===2?'点亮即佩戴 · 夜晶不退还':'永久生效 · 夜晶不退还';
+  if(action==='short')return '巡夜结算可获得夜晶';
+  return tier===2?'终阶仅佩戴一种 · 切换免费':'已点亮 · 普通十层常驻';
 }
 const talentLabels={locked:'前置未点亮',short:'夜晶不足',active:'已生效',worn:'已佩戴',equip:'佩戴'};
 function selectTalent(index){
@@ -339,6 +352,10 @@ function enter(floor){
   if(run.endless&&floor===21)award('descent');
   setMode('play');
   if(type==='boss'){
+    if(floor===10&&!run.day&&!run.endless&&!run.revived){
+      run.lantern=clamp(Math.ceil(player.max*.72)-Math.ceil(player.hp),0,12);
+      player.hp+=run.lantern;
+    }
     if(run.paths[0]>=2)player.hp=Math.min(player.hp+gifts.heal,player.max);
     run.wave=3;const boss=spawn(hall===5?7:8,room.cx,room.top+46);
     boss.cd=1.2;boss.turn=0;boss.wait=.85;boss.stage=1;boss.toll=3;sound('boss');
@@ -425,6 +442,7 @@ function edge(){
 }
 function wave(){
   const interval=run.floor<6?9.5:Math.max(5.6,8.4-(run.floor-6)*.35);
+  run.waveAt=run.age;
   run.wave++;run.next=run.age+interval;run.patrol=run.age+interval/2;
   if(run.floor===1&&run.wave===1){
     const positions=[[0,.11,.28],[1,.29,.24],[2,.7,.22],[0,.89,.34],[3,.19,.68],[0,.34,.79],[1,.76,.69],[3,.9,.84],[0,.6,.83],[2,.07,.88]];
@@ -468,7 +486,8 @@ function hurt(amount){
   amount=Math.max(1,amount-rank(9)*2);
   player.hp=Math.max(0,player.hp-amount);player.inv=.73+.09*rank(20);
   if(!player.hp&&run.sigil===0&&!run.savedByLight){
-    run.savedByLight=true;run.lightUntil=run.time+gifts.ward;player.hp=1;player.inv=gifts.ward;
+    player.hp=1;player.inv=Math.max(player.inv,gifts.ward);
+    run.savedByLight=true;run.lightUntil=run.time+player.inv;
     burst(player.x,player.y,'#ffdb91',22);sound('ward');
   }else sound('hurt');
   impact(2/60);run.shake=9;burst(player.x,player.y,'#ff596e',9);
@@ -664,11 +683,14 @@ function fadeVoice({tone,gain,at}){
   level.cancelScheduledValues(now);level.setValueAtTime(current,now);level.setTargetAtTime(0,now,.004);
   tone.stop(now+.025);
 }
+function releaseBeat(){
+  if(run?.queuedBeat?.at>audio?.currentTime)beatIndex=run.queuedBeat.index;
+  if(run)run.queuedBeat=null;
+  nextBeat=0;
+}
 function silence(bus){
   if(bus==='music'){
-    if(run?.queuedBeat?.at>audio?.currentTime)beatIndex=run.queuedBeat.index;
-    if(run)run.queuedBeat=null;
-    nextBeat=0;
+    releaseBeat();
     if(musicBus){
       const now=musicBus.context?.currentTime??audio?.currentTime??0;
       musicBus.gain.cancelScheduledValues(now);
@@ -730,23 +752,50 @@ function passageMix(index){
   return {ambient:blend('ambient'),pulse:blend('pulse'),foreground:blend('foreground')};
 }
 let beatIndex=0,nextBeat=0,scoreTheme='';
+function layerMix(index){
+  const {ambient,pulse,foreground}=passageMix(index);
+  const mix={bass:ambient,pad:ambient,tick:pulse,drum:pulse,arp:ambient,lead:foreground};
+  if(meta.mix===2)return mix;
+  if(meta.mix===1){
+    mix.bass*=.58;mix.tick*=.2;mix.drum*=.28;
+    mix.arp*=.42;mix.lead*=.65;
+    return mix;
+  }
+  if(scoreTheme==='hall'){
+    const rise=clamp((run.wave-2+clamp((run.age-run.waveAt)/2,0,1))/2,0,1);
+    mix.bass*=.66+.34*rise;
+    mix.tick*=.34+.66*rise;
+    mix.pad*=1-.33*rise;
+  }else{
+    const climax=scoreTheme==='climax';
+    mix.drum*=climax?1:.58;
+    mix.arp*=climax?.62:1;
+    mix.tick*=climax?.38:.7;
+    mix.pad*=climax?.5:.78;
+  }
+  const peril=clamp((.45-player.hp/player.max)/.25,0,1);
+  mix.lead*=1-.56*peril;
+  mix.arp*=1-.48*peril;
+  mix.bass*=1-.28*peril;
+  return mix;
+}
 function scoreBeat(index,at,beat){
   const bar=Math.floor(index/8)%melody.length,part=index%8,chord=harmony[bar];
-  const mix=passageMix(index);
+  const mix=layerMix(index);
   const boss=scoreTheme==='boss',climax=scoreTheme==='climax';
   if(part%4===0){
     const bass=pitch(chord[0]);
-    note('music',at,bass,bass,beat*5,.052*mix.ambient,'triangle',.038);
-    for(const midi of chord.slice(1))note('music',at,pitch(midi),pitch(midi)*1.002,beat*5,.025*mix.ambient,'sine',.16);
+    note('music',at,bass,bass,beat*5,.052*mix.bass,'triangle',.038);
+    for(const midi of chord.slice(1))note('music',at,pitch(midi),pitch(midi)*1.002,beat*5,.025*mix.pad,'sine',.16);
   }
-  if(part%2===0)note('music',at,part%4?790:1040,310,.045,.018*mix.pulse,'triangle',.002);
+  if(part%2===0)note('music',at,part%4?790:1040,310,.045,.018*mix.tick,'triangle',.002);
   if(boss||climax){
     const arp=pitch(chord[[0,1,2,1,0,2,1,2][part]]+12);
-    note('music',at,arp,arp*.994,beat*1.32,.024*mix.ambient,'triangle',.012);
-    if(part===0||part===4||climax&&(part===3||part===6))note('music',at,143,43,.22,.059*mix.pulse,'sine',.003);
+    note('music',at,arp,arp*.994,beat*1.32,.024*mix.arp,'triangle',.012);
+    if(part===0||part===4||climax&&(part===3||part===6))note('music',at,143,43,.22,.059*mix.drum,'sine',.003);
   }
   const lead=melody[bar][part];
-  if(lead)bell('music',at,lead-(boss||climax?12:0),beat*3.7,.026*mix.foreground);
+  if(lead)bell('music',at,lead-(boss||climax?12:0),beat*3.7,.026*mix.lead);
 }
 function score(){
   if(muted||!meta.music||audio?.state!=='running'||!audio.createOscillator||mode!=='play'||run.open)return;
@@ -765,18 +814,26 @@ function score(){
     beatIndex=(beatIndex+1)%mixCycle;nextBeat+=beat;
   }
 }
-let audible={};
+let audible={},resuming;
 function listen(){
   const Audio=window.AudioContext||window.webkitAudioContext;
   if(!Audio||muted)return;
   try{
     if(!audio||audio.state==='closed'){
+      releaseBeat();
+      musicBus=null;voices.music.clear();voices.fx.clear();audible={};timing.sound=null;resuming=null;
       audio=new Audio({latencyHint:'interactive'});
-      musicBus=null;voices.music.clear();voices.fx.clear();audible={};nextBeat=0;timing.sound=null;run.queuedBeat=null;
     }
   }catch{audio=null;musicBus=null;return}
   if(audio.state==='suspended'||audio.state==='interrupted'){
-    try{audio.resume()?.catch(()=>{})}catch{}
+    const now=performance.now();
+    if(resuming&&now-resuming.at<500)return;
+    const request=resuming={at:now};
+    const clear=()=>{if(resuming===request)resuming=null};
+    try{
+      const pending=audio.resume();
+      if(pending?.then)pending.then(clear,clear);else clear();
+    }catch{clear()}
   }
 }
 function audioTiming(){
@@ -832,6 +889,10 @@ function toggleAudio(){
   else{listen();sound('pick')}
 }
 const volumeNames=['关','轻','标准'];
+const mixNames=['动态','柔和','原版'];
+function cycleMix(){
+  meta.mix=(meta.mix+1)%mixNames.length;save();
+}
 function cycleVolume(bus){
   silence(bus);meta[bus]=(meta[bus]+1)%3;save();
   if(bus==='fx')sound('pick');
@@ -1132,7 +1193,7 @@ function recordTime(list,value){
 }
 function releaseStick(){stick.x=stick.y=0;stick.id=null;stick.origin=null;stick.fixed=stick.docked=false;timing.pending=null}
 function setMode(next){
-  if(next!=='play'&&mode==='play')silence('music');
+  if((mode==='play'&&next!=='play')||mode==='options')silence('music');
   if(next==='pause')silence('fx');
   timing.lastFrame=null;
   run.stop=0;lag=0;
@@ -1147,7 +1208,7 @@ addEventListener('keydown',event=>{
   if(controls.includes(code)||code==='Space')event.preventDefault();
   if(event.repeat)return;
   if(code==='KeyM'){toggleAudio();return}
-  if((mode==='ready'||mode==='records')&&code==='KeyY'){openTalents();return}
+  if(['ready','records','summary'].includes(mode)&&code==='KeyY'){openTalents();return}
   if(mode==='talents'){
     if(code==='Escape')closeTalents();
     else if(/^(Digit|Numpad)[1-9]$/.test(code))selectTalent(Number(code.slice(-1))-1);
@@ -1167,6 +1228,7 @@ addEventListener('keydown',event=>{
     if(code==='Escape'||code==='Space')setMode('pause');
     else if(code==='KeyG')cycleGuide();
     else if(code==='KeyB')cycleVolume('music');
+    else if(code==='KeyX')cycleMix();
     else if(code==='KeyF')cycleVolume('fx');
     return;
   }
@@ -2465,7 +2527,7 @@ function dock(){
     button('换人 · '+wardens[run.warden].name,cx,row,186,portrait?65:52,()=>setMode('wardens'),false,null,21);
     button('无尽模式',cx+185,row,154,portrait?65:52,()=>setMode('endless'),false,'time',20);
     const base=portrait?bottom-27:bottom-25;
-    const talentLabel=talentAction(nextTalent())==='buy'?'天赋可升':'天赋';
+    const talentLabel=talentEntry();
     bevel(cx,base,portrait?315:435,37,13,'#080c20dd');
     text(hint,cx,base-1,portrait?18:16,'#f2e4ce');
     for(const sign of [-1,1])diamond(cx+sign*(portrait?143:199),base,3,'#eecc89');
@@ -2786,11 +2848,11 @@ function talentsPanel(){
   const branch=talentIndex%3,tier=Math.floor(talentIndex/3),route=paths[branch];
   const [label,,hint]=route.nodes[tier],action=talentAction(talentIndex),enabled=action==='buy'||action==='equip';
   text(label+' · '+hint,center,foot-161,19,route.color);
-  const prompt=action==='locked'?'先点亮「'+route.nodes[tier-1][0]+'」':action==='buy'?(tier===2?'点亮即佩戴 · 夜晶不退还':'永久生效 · 夜晶不退还'):action==='short'?'巡夜结算可获得夜晶':tier===2?'终阶仅佩戴一种 · 切换免费':'已点亮 · 普通十层常驻';
-  text(prompt,center,foot-124,18,dim);
+  text(talentPrompt(branch,action,tier),center,foot-124,18,action==='locked'?gold:dim);
   const actionHeight=portrait?82:64,spread=portrait&&(height<1000||talentOrigin==='records');
   const offset=spread?170:148,actionWidth=spread?158:190;
-  button(talentOrigin==='records'?'返回档案':'返回主页',center-(portrait?offset:123),foot-58,actionWidth,actionHeight,closeTalents);
+  const back=talentOrigin==='records'?'返回档案':talentOrigin==='summary'?'返回结算':'返回主页';
+  button(back,center-(portrait?offset:123),foot-58,actionWidth,actionHeight,closeTalents);
   const caption=action==='buy'?`点亮 · ${pathCosts[tier]} 夜晶`:action==='short'?`还差 ${pathCosts[tier]-meta.shards} 夜晶`:talentLabels[action];
   button(caption,center+(portrait?offset:107),foot-58,portrait?actionWidth:236,actionHeight,enabled?invest:null,enabled,null,spread?18:21);
 }
@@ -2802,15 +2864,18 @@ function optionsPanel(){
     icon([0,7,'play'][index],center-196,top+249+index*47,.9);
     text(note,center-163,top+249+index*47,20,pale,'left');
   });
-  const mixHint=muted?'总静音中 · 下方保留各路音量':!meta.music&&!meta.fx?'两路均关闭 · 点音效或配乐开启':!meta.music?'仅音效 · 受伤与护命提示优先':!meta.fx?'仅配乐 · 三段混音循环':'三段混音循环 · 受伤时配乐暂时减弱';
+  const mixInfo=['随战况分层 · 低血量时收弱旋律','突出和声 · 减弱鼓点和滴答','原版三段混音 · 不随血量变化'];
+  const mixHint=muted?'总静音中 · 保留各路设置':!meta.music&&!meta.fx?'两路均关闭 · 点音效或配乐开启':!meta.music?'仅音效 · 开启配乐后应用混音':mixInfo[meta.mix];
   text(mixHint,center,top+375,17,muted||!meta.music&&!meta.fx?gold:'#95dfd5');
   button('音效 · '+volumeNames[meta.fx],center-114,top+427,214,64,()=>cycleVolume('fx'),false,null,21);
   button('配乐 · '+volumeNames[meta.music],center+114,top+427,214,64,()=>cycleVolume('music'),false,null,21);
-  button(muted?'总静音 · 点此开启声音':'总声音 · 开',center,top+498,330,58,toggleAudio,false,'audio',19);
+  button(muted?'总静音 · 开声':'总声音 · 开',center-114,top+502,214,64,toggleAudio,false,'audio',19);
+  button('混音 · '+mixNames[meta.mix],center+114,top+502,214,64,cycleMix,false,null,21);
   button('返回暂停',center,top+581,242,66,()=>setMode('pause'),true);
 }
 function menu(){
-  const center=room.cx,high=mode==='summary'?(portrait?800:666):mode==='pause'?(portrait?816:674):portrait?706:592;
+  const shortScreen=!portrait&&scale<.7;
+  const center=room.cx,high=mode==='summary'?(portrait?800:shortScreen?710:666):mode==='pause'?(portrait?816:674):portrait?706:592;
   const floorLabel=run.day?`每日 ${run.day} · ${run.floor} 层`:run.realm?`无尽 · ${run.realm.name} ${compact(run.floor)} 层`:`第 ${run.floor} 层`;
   const progress=run.recovery<100?`战斗回复 ${run.recovery}%`:`Lv.${compact(player.level)}`;
   const equipped=run.sigil===null?'':`  ·  ${paths[run.sigil].nodes[2][0]}${run.savedByLight?'已用':''}`;
@@ -2873,13 +2938,15 @@ function menu(){
       button('天赋',center,bottom-57,166,64,openTalents,true,null,21);
       button('本地榜',center+167,bottom-57,144,64,openScores,false,'record',21);
     }else{
-      const badgeY=bottom-(portrait?296:267);
+      const badgeY=bottom-(portrait||shortScreen?300:267);
       if(run.earned.length){
         const first=medals.find(([id])=>id===run.earned[0])[1];
         const label=run.earned.length>1?`${first} 等 ${run.earned.length} 枚`:first;
         button('新成就 · '+label,center,badgeY,410,portrait?58:48,()=>setMode('medals'),false,'medal',19);
       }else text(`${wardens[run.warden].name}  ·  ${upgrades[run.starter][0]}起手   ·   ${run.revived?'已复活':'未复活'}`,center,badgeY,20,gold);
-      button(run.doubled?'双倍已领取':run.reward?'模拟激励 · 双倍夜晶':'击败敌人可获得夜晶',center,bottom-(portrait?219:200),444,portrait?64:57,run.doubled||!run.reward?null:doubleReward,false,'shard',21);
+      const rewardY=bottom-(portrait||shortScreen?219:200),rewardHeight=portrait?80:shortScreen?82:57;
+      button(talentEntry(),center-143,rewardY,164,rewardHeight,openTalents,false,'shard',21);
+      button(run.doubled?'双倍已领取':run.reward?'模拟激励 · 双倍夜晶':'击败敌人获得夜晶',center+88,rewardY,266,rewardHeight,run.doubled||!run.reward?null:doubleReward,false,null,21);
       const boardName=leagues[league()]+'榜'+(run.place?` · 第 ${run.place} 名`:'');
       button(boardName,center-122,bottom-(portrait?139:131),206,portrait?66:57,openScores,false,null,19);
       button(run.reportError?'生成失败 · 重试':'分享战报',center+113,bottom-(portrait?139:131),231,portrait?66:57,openReport,false,'record',run.reportError?18:22);
@@ -2948,6 +3015,8 @@ function draw(){
   hud();dock();drawLesson();
   if(mode==='play'&&!run.open&&run.lightUntil>run.time){
     bevel(room.cx,room.bottom+4,364,36,12,'#30152af2');text('余晖护命 · 趁保护撤离',room.cx,room.bottom+4,20,gold);
+  }else if(mode==='play'&&!run.open&&run.lantern&&run.age<2.2&&!run.revived){
+    bevel(room.cx,room.bottom+4,364,36,12,'#10252cf2');text(`守夜灯 · 生命 +${run.lantern}`,room.cx,room.bottom+4,20,'#99f7d1');
   }else if(mode==='play'&&!run.open&&run.resonanceUntil>run.time){
     const posY=room.bottom+4,id=run.resonance;
     bevel(room.cx,posY,364,36,12,'#101329f2');text('共鸣 · '+bondEffect(id),room.cx,posY,20,upgrades[id][3]);
