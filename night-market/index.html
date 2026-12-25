@@ -935,6 +935,18 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
 @media(max-width:359px){.dispatchSky{padding:8px;min-height:90px}.dispatchSky strong{font-size:18px}.dispatchSky svg{width:50%}.dispatchDesk small{font-size:12px}.dispatchTicket{padding:9px;gap:5px}.dispatchLine strong{font-size:15px}}
 .large .dispatchDesk :is(small,.dispatchLine,.dispatchQuote,.dispatchRun){font-size:16px}.large .dispatchSky svg{width:46%}
 @media(max-height:650px) and (orientation:portrait){#veil #panel:has(.bazaarDesk){max-height:96dvh}.bazaarScene{min-height:90px;padding-block:6px}.bazaarScene div{gap:1px}.bazaarTimes{padding:4px}.bazaarDesk{gap:7px}.bazaarSlip.entry{gap:6px}.bazaarScene h3{line-height:1.1}}
+.merchDesk,.merchCard,.merchSummary,.merchLedger{display:grid;gap:10px;align-content:start;min-width:0;color:#61323a;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+.merchDesk h3,.merchDesk p{margin:0}.merchDesk h3{color:#73303d}.merchDesk small{font-size:13px;line-height:1.45;color:#77452e}
+.merchHero{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:14px 18px;border:2px solid #4a263d;border-radius:17px;color:#fff0bd;background:radial-gradient(ellipse at 79% 130%,#ef9c4d,transparent 45%),linear-gradient(132deg,#202b53,#6e315d 63%,#c15a42);box-shadow:0 3px #713b3a;overflow:hidden;position:relative}
+.merchHero:before{content:'✦　✧　✦';position:absolute;right:20%;top:2px;color:#ffd56d;font-size:18px;transform:rotate(-8deg)}.merchHero>div,.merchHero svg{position:relative}.merchHero small{color:#a9f4d7}.merchHero h3{margin:3px 0;font-size:clamp(21px,6vw,28px);color:#ffe18b;text-shadow:0 2px #321c39}.merchHero svg{width:min(32%,120px);flex:none;filter:drop-shadow(0 4px 1px #34233c77)}
+.merchSummary,.merchCard,.merchLedger{padding:12px;background:#fff7dc;border:2px solid #c88a54;border-radius:13px}.merchDraft,.merchStats,.merchPrices,.merchMint{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.merchDraft button{display:grid;justify-items:center;gap:2px;min-width:0;padding:6px 1px;font-size:15px}.merchDraft svg{width:min(100%,84px)}.merchDraft [aria-pressed=true],.merchPrices .chosen{background:#18635d;border-color:#193946;color:#fff4cd;box-shadow:0 2px #193946}
+.merchCard{background:linear-gradient(135deg,#fffbea,#ffedc7);box-shadow:0 2px #b96f45}.merchCard.locked{background:#f1e4c6}.merchName{display:grid;grid-template-columns:55px 1fr auto;align-items:center;gap:6px}.merchName svg{width:100%}.merchName h3{font-size:17px}.merchName small{display:block}.merchName .badge{white-space:nowrap}
+.merchStats span{padding:5px 2px;border-radius:8px;background:#f7dcae;font-size:13px}.merchStats b{display:block;font-size:18px;color:#126052}.merchMint{grid-template-columns:repeat(auto-fit,minmax(59px,1fr))}.merchPrices small,.merchMint small{grid-column:1/-1;text-align:left}.merchCard button{min-width:0;min-height:46px;padding:5px 1px;font-size:14px;line-height:1.25}.merchCard button:disabled{filter:grayscale(.45);opacity:.65}.merchCard .merchLock{padding:8px 10px;border-radius:9px;background:#ead4aa;color:#74373d}.merchLedger{border-style:dashed}.merchLedger .spread>b{color:#16705e}
+@media(min-width:780px){#panel:has(.merchDesk){width:min(100%,760px)}.merchDesk{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.merchHero,.merchSummary,.merchDesk>.soft{grid-column:1/-1}.merchHero{padding:8px 30px}.merchDesk:has(.merchDraft){grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}.merchDesk:has(.merchDraft) .merchHero,.merchDesk:has(.merchDraft) .merchSummary{grid-column:auto}.merchDesk:has(.merchDraft) .merchHero{flex-direction:column-reverse;justify-content:center;text-align:center;padding:18px}.merchDesk:has(.merchDraft) .merchHero svg{width:156px}}
+@media(max-width:359px){.merchHero{padding:10px}.merchHero p,.merchHero small{font-size:12px}.merchCard,.merchSummary{padding:9px;gap:7px}.merchName{grid-template-columns:43px 1fr auto}.merchName small{font-size:12px}.merchStats,.merchPrices,.merchMint{gap:4px}.merchStats b{font-size:16px}.merchMint{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.large .merchCard button,.large .merchDraft button,.large .merchStats span,.large .merchSummary small{font-size:15px}
+.large .merchDesk,.large .merchCard,.large .merchSummary,.large .merchLedger{font-size:16px}.large .merchCard small,.large .merchHero small{font-size:15px}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
@@ -1455,6 +1467,13 @@ const Market=(()=>{
     {name:'地标联动',note:'亮灯后再叠灯会声量',cost:180,flow:4,landmark:true}
   ];
   const activityState=()=>({plan:null,history:[]});
+  const merchItems=[
+    {name:'炭星贴纸',kind:'贴纸',tag:'把第一把炭火贴进日常',cost:2,prices:[5,8,12],cap:24,rate:.05},
+    {name:'巷口帆布袋',kind:'帆布袋',tag:'装下两条街的晚风',cost:10,prices:[24,32,42],cap:12,rate:.018},
+    {name:'竹格冰箱贴',kind:'冰箱贴',tag:'让深夜灯影留在门上',cost:7,prices:[16,22,30],cap:18,rate:.03}
+  ];
+  const merchAmounts=[6,12,18,24],merchLimit=60;
+  const merchState=()=>({designed:false,designAt:-1,style:0,night:-1,edition:0,items:merchItems.map(item=>({night:-1,stock:0,price:item.prices[1],sold:0,fans:0,pace:0})),fans:0,collection:0,spent:0,revenue:0,history:[],archive:merchItems.map(item=>item.prices.map(()=>0))});
   const vendor=owner=>({owner,capital:180,booths:1,tier:0,dish:0,age:0,move:0,profit:0});
   const contestState=()=>({vendors:shops.map(()=>vendor(0)),turn:-1,mode:0,elapsed:0,lost:0,saved:0,totalLost:0,totalSaved:0,history:[]});
   const brandState=()=>({reviewed:-1,declined:0,live:[],archive:[],books:partners.map(()=>({signed:0,lost:0,trained:0,cuts:[0,0,0]}))});
@@ -1466,7 +1485,7 @@ const Market=(()=>{
   const guildState=()=>({trust:neighbors.map(()=>0),book:null,last:null});
   const tenancy=()=>({levels:[0,0],bid:null,lease:null,last:null});
   const futureState=()=>({night:-1,orders:[],history:[],next:1});
-  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),contest:contestState(),civic:civicState(),brand:brandState(),activity:activityState(),hiring:hiringDesk(),academy:academyState(),storm:stormRecord(),guild:guildState(),office:tenancy(),walk:walkBook(),futures:futureState()});
+  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),contest:contestState(),civic:civicState(),brand:brandState(),activity:activityState(),hiring:hiringDesk(),academy:academyState(),storm:stormRecord(),guild:guildState(),office:tenancy(),walk:walkBook(),futures:futureState(),merch:merchState()});
   function remember(game,index,kind,stars){
     const guest=game.lane.book[index];
     if(kind!==patrons[index][1])return;
@@ -1604,10 +1623,10 @@ const Market=(()=>{
     })
   }
   const financeLimit=14;
-  const financeFields=['sales','away','deposit','subsidy','demo','stock','delivery','offlineStock','supplier','interest','lab','staff','training','bonus','lights','cleaning','fines','theme','tour','promo','event','joining','cuts','coaching','loss','pledged','released','borrowed','repaid','stalls','equipment','decor','building','rewards','grounds','redress','siteWork'];
+  const financeFields=['sales','away','deposit','subsidy','demo','merch','stock','delivery','offlineStock','supplier','interest','lab','merchCost','staff','training','bonus','lights','cleaning','fines','theme','tour','promo','event','joining','cuts','coaching','loss','pledged','released','borrowed','repaid','stalls','equipment','decor','building','rewards','grounds','redress','siteWork'];
   function balances(game){
     const streets=game.streetStates,brands=streets.map(brandAccount);
-    const goods=streets.reduce((total,street)=>total+foodSpent(street),game.fees);
+    const goods=streets.reduce((total,street)=>total+foodSpent(street),game.fees)+(game.merchSpent??0);
     const held=brands[0].held+brands[1].held,brand=brands[0].net+brands[1].net;
     let renewal=0,buffer=0;
     streets.forEach((street,district)=>{
@@ -1616,7 +1635,7 @@ const Market=(()=>{
       if(civic.stage&&civic.renew)renewal+=landmarks[district].fee[civic.stage-1];
       street.shops.forEach((shop,index)=>{if(shop.level&&shop.restock)buffer+=10*wholesale({...game,district},index,true)})
     });
-    return {cash:game.coins,gross:game.earned,goods,due:debt(game),held,brand,renewal,buffer}
+    return {cash:game.coins,gross:game.earned+(game.merchRevenue??0),goods,due:debt(game),held,brand,renewal,buffer}
   }
   function newInsight(from){
     return {from,visits:Array(8).fill(0),joined:Array(8).fill(0),
@@ -1662,8 +1681,8 @@ const Market=(()=>{
   function receiveCash(game,key,amount){post(game,key,amount);game.coins+=amount}
   function profitSheet(page,end=page.closing){
     const start=page.opening;
-    const gross=page.sales+page.away+page.deposit+page.subsidy+page.demo;
-    const goods=page.stock+page.delivery+page.offlineStock+page.supplier+page.interest+page.lab;
+    const gross=page.sales+page.away+page.deposit+page.subsidy+page.demo+page.merch;
+    const goods=page.stock+page.delivery+page.offlineStock+page.supplier+page.interest+page.lab+page.merchCost;
     const labor=page.staff+page.training+page.bonus,maintenance=page.lights+page.cleaning+page.fines+page.grounds-page.redress;
     const activities=page.theme+page.tour+page.promo+page.event+(page.courier??0);
     const franchise=page.joining+page.cuts-page.coaching-page.loss;
@@ -1728,9 +1747,9 @@ const Market=(()=>{
     }).sort((left,right)=>right.profit-left.profit||right.revenue-left.revenue);
     const groups=(sample?.groups??[]).map((row,kind)=>({...row,kind})).sort((left,right)=>right.gross-left.gross);
     const classified=sum(groups,'gross'),orders=sum(groups,'orders');
-    const other=page.deposit+page.subsidy+page.demo,unassigned=page.sales+page.away-sum(stalls,'revenue');
+    const other=page.deposit+page.subsidy+page.demo+page.merch,unassigned=page.sales+page.away-sum(stalls,'revenue');
     const uncosted=directCost(page)-sum(stalls,'cost'),prior=unassigned-uncosted;
-    const shared=other+franchise-page.supplier-labor-maintenance-(activities-page.tour);
+    const shared=other+franchise-page.supplier-page.merchCost-labor-maintenance-(activities-page.tour);
     const contribution=sum(stalls,'profit'),unclassified=page.sales-classified;
     const balanced=sheet.balanced&&classified===sum(stalls,'sales')&&classified+unclassified+page.away+other===gross&&
       contribution+prior+shared===profit;
@@ -2657,6 +2676,106 @@ const Market=(()=>{
     if(!integer(index,0,4)||!game.shops[index].level)return false;
     game.featured=game.featured===index?-1:index;return true
   }
+  function merchStreet(game,district=game.district){return game.streetStates?.[district]??game}
+  function merchUnlocked(game,index,district=game.district){
+    if(!integer(index,0,merchItems.length-1))return false;
+    const street=merchStreet(game,district),open=street.shops.filter(shop=>shop.level).length;
+    if(!street.lane.merch.designed)return false;
+    return index===0?open>=1:index===1?open>=3:index===2&&(game.journal?.postcards?.some(Boolean)||!!game.journal?.pages?.some(page=>page.exhibit))
+  }
+  function merchDesign(game,district=game.district,style=0){
+    if(district!==game.district||!integer(style,0,2))return false;
+    const state=game.lane.merch;if(state.designed||openCount(game)<1||game.coins<120)return false;
+    pay(game,'merchCost',120);game.merchSpent+=120;state.designed=true;state.style=style;state.designAt=nightIndex(game);state.spent+=120;return true
+  }
+  function merchBoosts(game,lane){
+    const photos=game.journal.postcards?.filter(Boolean).length??0,signed=lane.brand.books.some(book=>book.signed>0);
+    return {photos,signed,sticker:Math.min(18,photos*4),photo:photos?18:0,brand:signed?16:0,exhibit:exhibition(game)?12:0,sets:Math.min(12,lane.merch.collection*2)}
+  }
+  function merchLinkBonus(game,index,lane=game.lane,boosts=merchBoosts(game,lane)){
+    const link=[boosts.sticker,boosts.brand,boosts.photo+boosts.exhibit][index];
+    return (100+link+boosts.sets)/100
+  }
+  function merchRate(game,index,lane=game.lane,boosts=merchBoosts(game,lane)){
+    const item=merchItems[index],flow=[1.18,1,.76][item.prices.indexOf(lane.merch.items[index].price)];
+    return item.rate*flow*merchLinkBonus(game,index,lane,boosts)
+  }
+  function merchInfo(game,district=game.district){
+    const street=merchStreet(game,district),state=street.lane.merch,night=nightIndex(game);
+    const boosts=merchBoosts(game,street.lane);
+    return {night,designed:state.designed,style:state.style,edition:state.edition,fans:state.fans,collection:state.collection,spent:state.spent,revenue:state.revenue,photos:boosts.photos,signed:boosts.signed,boosts,
+      items:merchItems.map((item,index)=>{const record=state.items[index],unlocked=merchUnlocked(game,index,district);return {...item,index,unlocked,stock:record.stock,price:record.price,sold:record.sold,fans:record.fans,night:record.night,rate:merchRate(game,index,street.lane,boosts),locked:record.night===night||record.stock>0}})}
+  }
+  function merchAct(game,index,action,value,district=game.district){
+    if(district!==game.district||!integer(index,0,merchItems.length-1)||!game.lane.merch||!merchUnlocked(game,index,district))return false;
+    const state=game.lane.merch,item=merchItems[index],record=state.items[index],night=nightIndex(game);
+    if(action==='price'){
+      if(record.stock||record.night===night||!item.prices.includes(value))return false;
+      record.price=value;return true
+    }
+    if(action!=='mint'||!merchAmounts.includes(value)||value>item.cap||record.stock||record.night===night)return false;
+    const cost=item.cost*value;if(game.coins<cost)return false;
+    pay(game,'merchCost',cost);game.merchSpent+=cost;
+    Object.assign(record,{night,stock:value,sold:0,pace:0});
+    state.night=night;state.edition++;state.spent+=cost;state.history.push({night,index,edition:state.edition,amount:value,price:record.price,sold:0,revenue:0});
+    if(state.history.length>merchLimit){
+      const old=state.history.shift();
+      state.archive[old.index][merchItems[old.index].prices.indexOf(old.price)]+=old.sold
+    }
+    return true
+  }
+  function advanceMerch(game,elapsed){
+    const state=game.lane.merch;if(!state?.designed)return;
+    while(elapsed>0&&state.items.some(record=>record.stock)){
+      const boosts=merchBoosts(game,game.lane),rates=state.items.map((record,index)=>merchRate(game,index,game.lane,boosts));
+      const step=Math.min(elapsed,...state.items.map((record,index)=>record.stock?(1-record.pace)/rates[index]:Infinity));
+      elapsed-=step;
+      for(const [index,record] of state.items.entries()){
+        if(!record.stock)continue;
+        record.pace+=step*rates[index];if(record.pace<1-1e-10)continue;
+        record.pace=0;record.stock--;record.sold++;record.fans++;state.fans++;
+        state.revenue+=record.price;game.merchRevenue+=record.price;receiveCash(game,'merch',record.price);
+        const batch=state.history.findLast(item=>item.index===index);
+        batch.sold++;batch.revenue+=record.price
+      }
+      state.collection=Math.min(...state.items.map(item=>item.fans))
+    }
+  }
+  function validMerch(street,seconds){
+    const state=street.lane?.merch,night=Math.floor(seconds/nightLength),vector=list=>Array.isArray(list)&&list.length===merchItems.length;
+    if(!state||typeof state.designed!=='boolean'||!vector(state.items)||!vector(state.archive)||!Array.isArray(state.history))return false;
+    if(!state.designed)return JSON.stringify(state)===JSON.stringify(merchState());
+    if(!integer(state.style,0,2)||!integer(state.designAt,0,night)||!integer(state.edition,0,(night-state.designAt+1)*merchItems.length)||
+      state.history.length!==Math.min(merchLimit,state.edition)||state.night!==(state.history.at(-1)?.night??-1))return false;
+    const counts=merchItems.map(()=>0),last=merchItems.map(()=>null),archived=state.edition-state.history.length;
+    let revenue=0,spent=120,prior=state.designAt,minBatches=0,maxBatches=0;
+    for(const [index,prices] of state.archive.entries()){
+      const item=merchItems[index];
+      if(!Array.isArray(prices)||prices.length!==item.prices.length)return false;
+      for(const [tier,count] of prices.entries()){
+        if(!integer(count,0,archived*item.cap)||count%6)return false;
+        counts[index]+=count;spent+=count*item.cost;revenue+=count*item.prices[tier];
+        minBatches+=Math.ceil(count/item.cap);maxBatches+=count/6
+      }
+    }
+    if(archived<minBatches||archived>maxBatches)return false;
+    for(const [offset,batch] of state.history.entries()){
+      if(!batch||!integer(batch.index,0,merchItems.length-1)||!integer(batch.night,prior,night)||batch.edition!==archived+offset+1)return false;
+      const {index,price,amount,sold}=batch,item=merchItems[index],previous=last[index];
+      if(previous&&(previous.night===batch.night||previous.sold!==previous.amount)||!merchAmounts.includes(amount)||amount>item.cap||
+        !item.prices.includes(price)||!integer(sold,0,amount)||batch.revenue!==sold*price)return false;
+      counts[index]+=sold;spent+=amount*item.cost;revenue+=batch.revenue;prior=batch.night;last[index]=batch
+    }
+    if(state.spent!==spent||state.revenue!==revenue||state.fans!==counts.reduce((total,count)=>total+count,0)||state.collection!==Math.min(...counts))return false;
+    return state.items.every((record,index)=>{
+      const item=merchItems[index],batch=last[index];
+      if(!record||!item.prices.includes(record.price)||record.fans!==counts[index]||!nonnegative(record.pace)||record.pace>=1||!record.stock&&record.pace!==0)return false;
+      if(!batch)return record.stock===0&&(counts[index]===0?record.night===-1&&record.sold===0:
+        integer(record.night,state.designAt,state.history[0].night)&&merchAmounts.includes(record.sold)&&record.sold<=Math.min(item.cap,counts[index]));
+      return record.night===batch.night&&record.sold===batch.sold&&record.stock===batch.amount-batch.sold&&
+        (!record.stock&&record.night<night||record.price===batch.price)
+    })
+  }
   const specialQuote=(game,index)=>Math.round(price(game,index)*1.4);
   const contract=game=>game.deal?.end>game.seconds?game.deal:null;
   const bids=game=>game.bidNight===nightIndex(game)?game.bids:[0,0];
@@ -3451,7 +3570,7 @@ const Market=(()=>{
   }
   const defaultLevels=[72,52,48,54,80];
   function fresh(){
-    const game={coins:80,earned:0,sold:0,perfect:0,manual:0,autoFloor:0,seconds:0,...newStreet(),streetStates:null,branch:0,district:0,auto:false,goal:0,events:0,nextEvent:64,buff:'',until:0,double:0,adFree:false,muted:true,adjusted:false,switched:false,
+    const game={coins:80,earned:0,merchRevenue:0,merchSpent:0,sold:0,perfect:0,manual:0,autoFloor:0,seconds:0,...newStreet(),streetStates:null,branch:0,district:0,auto:false,goal:0,events:0,nextEvent:64,buff:'',until:0,double:0,adFree:false,muted:true,adjusted:false,switched:false,
       board:newBoard(),legacy:newLegacy(),soundLevels:defaultLevels.slice(),bids:[0,0],bidNight:0,deal:null,fees:0,savings:0,trade:suppliers.map(tradeState),invoice:null,stampNight:0,specialSold:0,stamps:0,relay:newRelay()};
     initStreetStates(game);game.accounts=accounts(game);game.openingLog=[];game.journal=newJournal();game.tour=tourState();game.finance=newFinance(game);game.course=newCourse(false);return game
   }
@@ -3891,6 +4010,11 @@ const Market=(()=>{
   const milestones=[60,180,300,600];
   function tick(game,elapsed,random=Math.random,onSale=()=>{},onLeave=()=>{},canPresent=true){
     const start=game.seconds,night=nightIndex(game);
+    const boundary=(night+1)*nightLength;
+    if(start+elapsed>boundary&&game.streetStates.some(street=>street.lane.merch?.items.some(item=>item.stock))){
+      tick(game,boundary-start,random,onSale,onLeave,canPresent);
+      return tick(game,start+elapsed-boundary,random,onSale,onLeave,canPresent)
+    }
     if(start+elapsed>=(night+1)*nightLength&&game.streetStates.some(street=>street.lane.dispatch?.orders.some(order=>!order.paid))){
       const last=Math.max(...game.streetStates.flatMap(street=>street.lane.dispatch?.orders.filter(order=>!order.paid).map(order=>order.arrive)??[]));
       tick(game,last-start,random,onSale,onLeave,canPresent);
@@ -3910,6 +4034,8 @@ const Market=(()=>{
       if(page?.branch===game.branch&&page.night===night)rankNight(game.board,page)
     }
     advanceRoster(game,elapsed);
+    advanceMerch(game,elapsed);
+    if(game.branch&&game.streetStates[1-game.district].lane.merch?.designed)across(game,()=>advanceMerch(game,elapsed));
     game.seconds+=elapsed;
     if(game.lane.radio)radioCheck(game);
     if(game.branch){
@@ -4607,12 +4733,19 @@ const Market=(()=>{
   }
   function validGame(game){
     if(![game.seconds,game.nextEvent,game.until,game.double].every(nonnegative)||game.seconds>1e10||
-      ![game.coins,game.earned,game.events,game.sold,game.perfect,game.manual,game.autoFloor].every(value=>integer(value,0,Number.MAX_SAFE_INTEGER))||
+      ![game.coins,game.earned,game.merchRevenue??0,game.merchSpent??0,game.events,game.sold,game.perfect,game.manual,game.autoFloor].every(value=>integer(value,0,Number.MAX_SAFE_INTEGER))||
       ![game.auto,game.adFree].every(flag=>typeof flag==='boolean'))return false;
     if(!integer(game.active,0,4)||!integer(game.goal,0,goals.length)||!integer(game.branch,0,branchLimit))return false;
     if(typeof game.switched!=='boolean'||typeof game.adjusted!=='boolean')return false;
     if(!integer(game.district,0,game.branch?1:0))return false;
     if(!Array.isArray(game.streetStates)||game.streetStates.length!==2)return false;
+    if(game.merchSpent!==game.streetStates.reduce((total,street)=>total+street.lane.merch.spent,0)||
+      game.merchRevenue!==game.streetStates.reduce((total,street)=>total+street.lane.merch.revenue,0))return false;
+    for(const [district,street] of game.streetStates.entries()){
+      const state=street.lane.merch;
+      if(state.designed&&(!game.branch&&district!==game.district||state.items.some((record,index)=>
+        (record.night>=0||record.price!==merchItems[index].prices[1])&&!merchUnlocked(game,index,district))))return false
+    }
     if(!Array.isArray(game.openingLog)||game.openingLog.length>4||!game.openingLog.every(({at,stalls,staff,manual,gross},index)=>
       milestones.includes(at)&&(!index||at>game.openingLog[index-1].at)&&integer(stalls,1,5)&&integer(staff,0,3)&&nonnegative(manual)&&nonnegative(gross)))return false;
     if(!Array.isArray(game.accounts)||game.accounts.length!==2||!game.accounts.every(({gross,managed,prior},index)=>
@@ -4627,7 +4760,7 @@ const Market=(()=>{
     if(game.pending&&(!integer(game.pending,1,stories.length)||!nonnegative(game.deadline)))return false;
     if(game.outcome&&(!integer(game.outcome.story,1,stories.length)||![0,1].includes(game.outcome.option)||!Number.isSafeInteger(game.outcome.delta)))return false;
     if(!integer(game.stampNight,0,nightIndex(game))||!integer(game.specialSold,0,Number.MAX_SAFE_INTEGER)||!integer(game.stamps,0,nightIndex(game)+1))return false;
-    return validStreet(game)&&validStreet(game.streetStates[1-game.district],game.seconds)&&validDispatch(game)&&validTour(game)&&validRelay(game)&&validTrade(game)&&game.streetStates.every((street,index)=>validFutures(street,game.seconds,index)&&validWalk(street,game.seconds,index,game)&&validOffice(game,street,index)&&validBazaar(game,street,index)&&validHiring(street,index,game.seconds)&&validBrand(game,street,index))&&
+    return validStreet(game)&&validStreet(game.streetStates[1-game.district],game.seconds)&&validDispatch(game)&&validTour(game)&&validRelay(game)&&validTrade(game)&&game.streetStates.every((street,index)=>validFutures(street,game.seconds,index)&&validWalk(street,game.seconds,index,game)&&validOffice(game,street,index)&&validBazaar(game,street,index)&&validHiring(street,index,game.seconds)&&validBrand(game,street,index)&&validMerch(street,game.seconds))&&
       game.streetStates.every((street,index)=>validOrigin(street,index,game.branch||index===game.district?game.seconds:0)&&validContest(street,roundIndex(game),index)&&validCivic(street,index,game.seconds)&&street.shops.every((shop,item)=>validStore(shop,item,game.branch||index===game.district?game.seconds:0))&&street.lane.calendar.listed<=termNumber(game)&&street.lane.staff.every(({deadline})=>!deadline||deadline>game.seconds&&deadline<=game.seconds+210.001))
   }
   function validLook(shop,game,street){
@@ -4909,6 +5042,10 @@ const Market=(()=>{
           Object.assign(keepHere?shop:game.shops[index],{queue:[],tickets:[],progress:0})
         }
       }
+      if(data.game.streetStates){
+        const mirror=game.streetStates[game.district]?.lane?.merch;
+        if(JSON.stringify(mirror)!==JSON.stringify(data.game.lane?.merch))return empty
+      }
       game.streetStates[game.district]=currentStreet(game);
       if((data.streetVersion??0)<7){
         game.trade=suppliers.map(tradeState);game.invoice=null;
@@ -4949,7 +5086,8 @@ const Market=(()=>{
         street.lane.book=street.lane.book.map((guest,index)=>({...guestBook()[index],...guest}))
         const lane=street.lane;
         lane.academy??=academyState();
-        street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),academy:lane.academy,storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy(),walk:data.streetVersion>=22?lane.walk:walkBook(),futures:lane.futures};
+        if(lane.merch===undefined)lane.merch=merchState();
+        street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),academy:lane.academy,storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy(),walk:data.streetVersion>=22?lane.walk:walkBook(),futures:lane.futures,merch:lane.merch};
         for(const key of Object.keys(lane))if(['radio','tide','watch','bazaar','dispatch'].includes(key))street.lane[key]=lane[key];
         if(street===game.streetStates[game.district])game.lane=street.lane
       }
@@ -4982,9 +5120,13 @@ const Market=(()=>{
       else if(data.streetVersion<20){
         if(!data.game.finance)return empty;
         for(const page of game.finance.pages)Object.assign(page,{grounds:0,redress:0,siteWork:0});
-        if(!validFinance(game))return empty
       }
-      else if(!data.game.finance||!validFinance(game)||!validOfficeBooks(game))return empty;
+      else if(!data.game.finance)return empty;
+      for(const page of game.finance.pages){
+        if(page.merch===undefined)page.merch=0;
+        if(page.merchCost===undefined)page.merchCost=0
+      }
+      if(!validFinance(game)||!validOfficeBooks(game))return empty;
       if(!validCourse(game))return empty;
       return {game,stamp:data.stamp}
     }catch{return empty}
@@ -5011,7 +5153,7 @@ const Market=(()=>{
       if(typeof raw!=='string'||raw.length>codeLimit)return null;
       const data=JSON.parse(raw);
       if(!safeFields(data)||data.streetVersion!==25)return null;
-      const {game}=data;
+    const {game}=data;
       const base=fresh(),optional=['chain','cooldown','lastCall','lastTap','lastStory','pending','outcome','deadline'];
       if(!Object.keys(game).every(key=>Object.hasOwn(base,key)||optional.includes(key))||
         game.perfect>game.manual||game.manual>game.sold||game.autoFloor>game.earned||
@@ -5021,7 +5163,15 @@ const Market=(()=>{
         ![game.lastCall??-1,game.lastTap??-1].every(value=>Number.isFinite(value)&&value>=-1&&value<=game.seconds)||
         game.buff!==''&&!stories.some(story=>story[4]===game.buff||story[5]===game.buff))return null;
       const saved=readSave(raw);
-      if(!saved||serialize(saved.game,saved.stamp)!==raw)return null;
+      if(!saved)return null;
+      const normalized=serialize(saved.game,saved.stamp);
+      if(normalized!==raw){
+        const legacy=JSON.parse(normalized).game;
+        delete legacy.merchRevenue;delete legacy.merchSpent;
+        for(const street of [legacy,...legacy.streetStates])delete street.lane.merch;
+        for(const page of legacy.finance.pages){delete page.merch;delete page.merchCost}
+        if(serialize(legacy,saved.stamp)!==raw)return null
+      }
       return saved
     }catch{return null}
   }
@@ -5221,7 +5371,7 @@ const Market=(()=>{
     const keep={branch:store+1,district:1,board:game.board,legacy:{...newLegacy(),records:[...legacy.records,card]},adFree:game.adFree,auto:game.auto,muted:game.muted,soundLevels:game.soundLevels,journal,course:newCourse(true)};
     Object.assign(game,fresh(),keep,{lastTap:-1,lastCall:-1,chain:0,cooldown:0,pending:0,lastStory:0,outcome:null});initStreetStates(game);game.finance=newFinance(game);return true
   }
-  return {finaleReady,finaleHonors,curtainCalls,finaleAct,canRetire,recruits,hiringPeriod,batchAt,referral,identity,staffName,vacancies,caseCard,interview,tryShift,trialLength,trialPay,expires,releaseVisit,offerTerms,offerRates,wageRisk,propose,
+    return {finaleReady,finaleHonors,curtainCalls,finaleAct,canRetire,recruits,hiringPeriod,batchAt,referral,identity,staffName,vacancies,caseCard,interview,tryShift,trialLength,trialPay,expires,releaseVisit,offerTerms,offerRates,wageRisk,propose,
     readSave,cabinet,exportCode,importCode,codeLimit,trials,trialPrices,trialPacks,trialPrizes,trialFloat,trialBook,trialResult,trialBest,trialTitle,trialTitles,startTrial,trialMove,fastStores,
     defaultLevels,chapters,currentChapter,courseProgress,courseAct,
     photoSpots,lenses,photoThemes,photoJury,cameraView,takePostcard,exhibition,submitPostcard,
@@ -5246,7 +5396,7 @@ const Market=(()=>{
     pets,petHearts,petPurses,petInfo,petAct,
     fairs,fairLinks,fairRates,fairBase,fairInfo,fairYear,startFair,sendSoup,
     calendar,seasons,terms,seasonFlow,listDish,dress,sealGoal,termLength,patrons,prepare,links,pairing,partner,affinity,stayCost,retain,milestones,crewSteps,ranks,paths,rank,lesson,train,ability,warmup,statement,relay,relayGoal,relayReward,relayCargo,relayFlow,claimRelay,rivals,rival,competition,specials,festival,feature,specialQuote,festivalGoal,festivalFlow,suppliers,contract,bids,bargain,signDeal,lockedCost,spot,nightIndex,activityTypes,activityChannels,activityCost,activityCurrent,activityFlow,planActivity,
-    districts,move,transfer,fresh,shops,workers,shifts,schedule,onShift,efficiency,rating,wordOfMouth,reviewLimit,guests,mix,chance,climate,periods,period,skies,hour,ingredients,capacity,marketPeriod,reserved,available,wholesale,buy,emergency,fit,fitCost,appeal,openCount,purchase,price,adjust,cost,upgrade,duration,interval,forecast,automatic,timing,perfectTime,tap,tick,boost,credit,hire,hireCost,goals,claim,save,load,offline,branch,branchTarget,stories,eventCost,choose,has,menu,toggleBundle,nightLength,lossRates,spoilage,coldCost,refrigerate,hygiene,hygieneLabel,hygieneFlow,hygieneCost,inspect,remediate,certificates,academyCourses,academyCourse,academyInfo,enrollAcademy,finishAcademy}
+    districts,move,transfer,fresh,shops,workers,shifts,schedule,onShift,efficiency,rating,wordOfMouth,reviewLimit,guests,mix,chance,climate,periods,period,skies,hour,ingredients,capacity,marketPeriod,reserved,available,wholesale,buy,emergency,fit,fitCost,appeal,openCount,purchase,price,adjust,cost,upgrade,duration,interval,forecast,automatic,timing,perfectTime,tap,tick,boost,credit,hire,hireCost,goals,claim,save,load,offline,branch,branchTarget,stories,eventCost,choose,has,menu,toggleBundle,nightLength,lossRates,spoilage,coldCost,refrigerate,hygiene,hygieneLabel,hygieneFlow,hygieneCost,inspect,remediate,certificates,academyCourses,academyCourse,academyInfo,enrollAcademy,finishAcademy,merchItems,merchAmounts,merchInfo,merchAct,merchDesign,merchRate,merchLinkBonus,validMerch}
 })();
 </script>
 <script>
@@ -6876,6 +7026,7 @@ function refresh(){
 }
 const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const titles={shops:['摊位管理','shop'],price:['调整售价','coin'],crew:['伙计排班','team'],ledger:['经营账本','book'],goals:['夜市目标','list'],gift:['灯下福利','gift'],settings:['夜市设置','gear']};
+titles.merch=['文创周边','gift'];
 const button=(label,action,index=0,disabled=false,kind='primary')=>`<button class="${kind}" data-do="${action}" data-index="${index}" ${disabled?'disabled':''}>${label}</button>`;
 const note=content=>`<div class="note">${content}</div>`;
 const cash=amount=>icon('coin')+short(amount);
@@ -7980,7 +8131,7 @@ function streetGroups(){
     ]],
     ['账房','账本与收藏','book',[
       ['ledger','收入 营业额 分账 成本'],['finance','利润 财务 损益 预警'],['insights','数据洞察 热图 贡献 分析'],
-      ['journal','年鉴 图鉴 成就 印章 收藏'],['postbox','信件 信箱 陶陶',()=>button('巷口来信','mailOpen',-1,false,'soft')],
+      ['journal','年鉴 图鉴 成就 印章 收藏'],['merch','文创 周边 贴纸 帆布袋 冰箱贴 粉丝 限量 价格',()=>merchLink()],['postbox','信件 信箱 陶陶',()=>button('巷口来信','mailOpen',-1,false,'soft')],
       ['museum','传承 信物 纪念馆 回忆'],['vault','保存 读档 导入 导出 备份 战报卡'],['settings','声音 音效 无障碍 大字 快捷键'],
       ['gift','福利 广告 演示 翻倍',()=>'<button class="soft" data-open="gift">灯下福利 · 演示</button>']
     ]],
@@ -10398,6 +10549,53 @@ function albumCover(){
 function journalLink(){
   return button(`<span>${icon('book')} 经营年鉴</span><span>${Market.titleName(game.journal.title)} · ${sealTotal()}/15 ›</span>`,'journal',0,false,'soft albumLink'+(game.journal.seen<sealTotal()?' dot':''))
 }
+const merchStyles=['柿火','海盐','桂月'];
+let merchDraft=0;
+function merchArt(style,kind=-1){
+  const [shell,light,trim]=[['#e55338','#ffbd51','#8c3044'],['#138887','#9ce7c4','#28577c'],['#a65b9b','#ffcb7d','#673969']][style];
+  const crest=['M52 27Q39 22 44 15Q52 16 54 22Q55 12 63 12Q65 22 52 27','M38 23Q42 14 50 22T68 21Q61 32 38 23','M60 13A10 10 0 1 0 70 26Q55 29 60 13'][style];
+  const print=kind===1?'<path d="M35 39V27a19 19 0 0 1 38 0v12" fill="none" stroke="#803f51" stroke-width="7"/><path d="M18 32H90L96 98H12Z" fill="#ffedb9"/><path d="M20 90H88M26 39H82" stroke="#c18b65" stroke-dasharray="3 3"/>':kind===2?'<rect x="9" y="9" width="90" height="90" rx="18" fill="#334469"/><rect x="15" y="15" width="78" height="78" rx="14" fill="#f4b75c"/>':'<circle cx="54" cy="54" r="48" fill="#fff4ce"/><circle cx="54" cy="54" r="43" fill="none" stroke="#f2b34f" stroke-dasharray="3 5"/>';
+  return `<svg viewBox="0 0 108 108" aria-hidden="true" fill="none" stroke="#432941" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${print}
+    <g transform="${kind===1?'translate(20 30) scale(.63)':kind===2?'translate(8 8) scale(.85)':'rotate(-7 54 54)'}">
+    <path d="M26 63Q10 52 18 48L28 52M79 65Q98 62 91 55L83 54" fill="${light}"/>
+    <path d="M49 77L46 94L54 90L61 94L58 77" fill="${shell}"/><rect x="37" y="72" width="34" height="10" rx="4" fill="${trim}"/>
+    <rect x="23" y="27" width="62" height="49" rx="21" fill="${shell}"/><rect x="35" y="28" width="38" height="47" rx="15" fill="${light}" stroke="${trim}" stroke-width="2"/>
+    <path d="M30 46Q31 39 35 37" stroke="#fff6d8" stroke-width="4"/><path d="${crest}" fill="${light}"/>
+    <rect x="37" y="23" width="34" height="9" rx="4" fill="${trim}"/><path d="M44 48V51M64 48V51M50 55Q54 61 58 55" stroke-width="4"/>
+    <path d="M37 56H41M67 56H71" stroke="#e76252" stroke-width="4"/><path d="M21 26V36M16 31H26M84 69V79M79 74H89" stroke="#ffde79" stroke-width="4"/></g></svg>`
+}
+function merchKey(info=Market.merchInfo(game)){
+  return JSON.stringify([info.night,info.designed,info.edition,info.fans,info.boosts,game.coins>=120,info.items.map(item=>[item.unlocked,item.price,...Market.merchAmounts.map(amount=>game.coins>=amount*item.cost)])])
+}
+function merchLink(){
+  const info=Market.merchInfo(game);
+  return button(`<span>${icon('gift')} 文创周边</span><span>${info.designed?`集齐 ${info.collection} 套`:'设计灯仔'} ›</span>`,'merch',active,false,'soft albumLink merchEntry')
+}
+function merchPage(){
+  const info=Market.merchInfo(game),style=info.designed?info.style:merchDraft,boosts=info.boosts;
+  const unlockText=['先完成自有 IP 设计','开满三摊后可发行','拍一张明信片解锁'];
+  const cards=info.items.map(item=>{
+    const priceButtons=item.prices.map(price=>button(`${price===item.price?'✓ ':''}${price} 金`,'merchPrice',item.index*100+price,false,price===item.price?'chosen':'soft')).join('');
+    const mintButtons=Market.merchAmounts.filter(amount=>amount<=item.cap).map(amount=>button(`${amount} 件<br>${item.cost*amount} 金`,'merchMint',item.index*100+amount,game.coins<item.cost*amount,'soft')).join('');
+    const status=!item.unlocked?'未解锁':item.stock?item.night===info.night?'在售':'续售':item.locked?'售罄':'可发售';
+    const source=[`摄影 +${boosts.sticker}%`,`品牌 +${boosts.brand}%`,`摄影 +${boosts.photo}% · 展映 +${boosts.exhibit}%`][item.index];
+    return `<article class="merchCard ${item.unlocked?'':'locked'}"><div class="merchName">${merchArt(style,item.index)}<div><h3>${item.name}</h3><small>${item.tag}</small></div><b class="badge">${status}</b></div>
+      ${item.unlocked?`<div class="merchStats"><span>库存<b>${item.stock}</b></span><span>本批售出<b>${item.sold}</b></span><span>累计收藏<b>${item.fans}</b></span></div>
+      <small>${source} · 约每 ${Math.round(1/item.rate)} 秒售 1 件</small>
+      ${item.locked?`<p class="merchLock">第 ${item.night+1} 夜 · ${item.stock+item.sold} 件限量 · 锁价 ${item.price} 金<br>${item.stock?'余货跨夜续售，售清且换夜后可再发。':'本夜不再补发，下夜可重新定价。'}</p>`:
+      `<div class="merchPrices"><small>定价 · 每件成本 ${item.cost} 金，毛利 ${item.price-item.cost} 金</small>${priceButtons}</div><div class="merchMint"><small>限量发售 · 选择数量即扣款</small>${mintButtons}</div>`}`:
+      `<p class="merchLock">${unlockText[item.index]}</p>${item.index===2?button('去拍明信片','camera',active,false,'soft'):''}`}</article>`
+  }).join('');
+  const drafts=merchStyles.map((name,index)=>`<button class="soft" data-do="merchStyle" data-index="${index}" aria-pressed="${index===style}">${merchArt(index)}${index===style?'✓ ':''}${name}</button>`).join('');
+  return `<div class="merchDesk" data-key="${merchKey(info)}"><section class="merchHero"><div><small>巷口夜市　/　${merchStyles[style]}灯仔</small><h3>${info.designed?`粉丝集齐 ${info.collection} 套`:'把今晚带回家'}</h3><p>${info.designed?`限量 ${info.edition} 批 · 收藏 ${info.fans} 件`:'贴纸 · 帆布袋 · 冰箱贴'}</p></div>${merchArt(style)}</section>
+    <section class="entry merchSummary">${info.designed?`<div class="spread"><h3>第 ${info.night+1} 夜 · 限量发售</h3><b class="badge">成套 +${boosts.sets}%</b></div><p>每款每夜一批，低价走量，高价慢售。三款各售一件集一套，每套让全款需求加 2%，最多 12%。</p>`:
+      `<h3>选一款灯仔 · 本街原创 IP</h3><div class="merchDraft">${drafts}</div><p>定稿后本街不能改款。先做贴纸，开三摊做帆布袋，拍明信片做冰箱贴。</p>${button(`定稿${merchStyles[style]}灯仔 · 120 金`,'merchDesign',style,game.coins<120)}<small>${game.coins<120?'余额不足 120 金。':''}设计费另计，建议五摊开齐后再投入。交棒后重新设计。</small>`}</section>
+    ${info.designed?`${cards}<section class="entry merchLedger"><div class="spread"><h3>本街周边小账</h3><b>${pretty(info.revenue-info.spent)} 金</b></div><p>设计与制作 ${pretty(info.spent)} 金 · 售出 ${pretty(info.revenue)} 金</p><small>只在在线时销售。收入单列进财报，不计入分店营业额。</small>${button('查看损益表','finance',0,false,'soft')}</section>`:''}
+    ${button('返回账本','ledger',0,false,'soft')}</div>`
+}
+function updateMerch(){
+  const desk=find('.merchDesk');if(desk&&desk.dataset.key!==merchKey())show('merch',focusIndex)
+}
 function bookNotice(){
   const count=sealTotal(),unread=count>game.journal.seen,ledger=find('[data-open="ledger"]');
   if(unread&&!panel&&!ledger.classList.contains('dot')&&find('#toast').hidden)toast('新称号入藏 · 账本查看经营年鉴');
@@ -10406,7 +10604,7 @@ function bookNotice(){
   ledger.classList.toggle('dot',unread||!!ready);
   const mail=find('.mailLink');
   if(mail&&mail.lastElementChild.textContent!==mailLabel(states))mail.lastElementChild.textContent=mailLabel(states);
-  const link=find('.albumLink');
+  const link=find('.albumLink[data-do=journal]');
   if(link&&link.dataset.count!==String(count)){
     link.classList.toggle('dot',unread);link.dataset.count=count;
     link.lastElementChild.textContent=`${Market.titleName(game.journal.title)} · ${count}/15 ›`
@@ -10681,8 +10879,8 @@ function incomeView(sheet){
   const last=Market.financeReport(game,page.night-1);
   const comparison=last&&!last.page.partial&&!page.partial?`较前夜${page.closing?'':'整夜'} ${signedCash(profit-last.profit)}`:'按发生夜记账';
   return `<section class="finPaper"><div class="finHeadline"><h3>本夜收支</h3><span>${comparison}</span></div>`+
-    financeRow('营业收入',gross,[['出餐',page.sales],['离线',page.away],['定金',page.deposit],['托管补贴',page.subsidy],['翻倍演示',page.demo]])+
-    financeRow('进货',-goods,[['自采含赊购',-page.stock],['配送',-page.delivery],['离线补货',-page.offlineStock],['签约',-page.supplier],['账费与滞纳',-page.interest],['试菜',-page.lab]])+
+    financeRow('营业收入',gross,[['出餐',page.sales],['离线',page.away],['文创周边',page.merch],['定金',page.deposit],['托管补贴',page.subsidy],['翻倍演示',page.demo]])+
+    financeRow('进货',-goods,[['自采含赊购',-page.stock],['配送',-page.delivery],['文创铸造',-page.merchCost],['离线补货',-page.offlineStock],['签约',-page.supplier],['账费与滞纳',-page.interest],['试菜',-page.lab]])+
     financeRow('人工',-labor,[['试工签约与升级',-page.staff],['进修',-page.training],['挽留',-page.bonus]])+
     financeRow('维护',-maintenance,[['续灯',-page.lights],['整改、防灾与召回',-page.cleaning],['摊租与管理费',-page.grounds],['罚款',-page.fines],['摊位申诉退回',page.redress]])+
     financeRow('活动',-activities,[['主题夜',-page.theme],['巡演',-page.tour],['争客、联盟与广播',-page.promo],['街头事件',-page.event],['外卖抽成与骑手',-(page.courier??0)]])+
@@ -10999,6 +11197,7 @@ function livePanel(){
   if(panel==='recipes')updateRecipes();
   if(panel==='fit')updateFit();
   if(panel==='camera')updateCamera();
+  if(panel==='merch')updateMerch();
   if(panel==='stock')updateStock();
   if(panel==='supply')updateSupply();
   if(panel==='event')find('[data-do="choose"]').disabled=game.coins<Market.eventCost(game);
@@ -11295,6 +11494,7 @@ function show(name,index=active){
   pages.vault=vaultPage;
   pages.inherit=inheritPage;
   pages.finance=financePage;
+  pages.merch=merchPage;
   pages.market=marketPage;
   pages.meeting=meetingPage;
   pages.order=orderPage;
@@ -11325,6 +11525,7 @@ function show(name,index=active){
   if(name==='traffic')find('.guestLink').insertAdjacentHTML('afterend',guildLink());
   if(name==='ledger'||name==='branch')find('#inside').insertAdjacentHTML('afterbegin',journalLink());
   if(name==='ledger')find('.albumLink').insertAdjacentHTML('afterend',mailLink());
+  if(name==='ledger')find('.albumLink').insertAdjacentHTML('afterend',merchLink());
   if(name==='ledger'&&game.branch)find('.albumLink').insertAdjacentHTML('afterend',legacyLink());
   if(name==='branch')find('#inside').insertAdjacentHTML('afterbegin',courseLink());
   if(name==='settings')updateSoundDesk();
@@ -11385,6 +11586,19 @@ function show(name,index=active){
 function act(action,index){
   if(action==='camera'||action==='cameraAlbum')return show(action,index);
   if(panel==='camera'&&action.startsWith('cam'))return cameraAction(action,index);
+  if(action==='merch'){merchDraft=0;return show('merch',active)}
+  if(panel==='merch'&&action==='merchStyle'&&merchStyles[index]&&!game.lane.merch.designed){merchDraft=index;return show('merch',focusIndex)}
+  if(panel==='merch'&&action==='merchDesign'){
+    if(!Market.merchDesign(game,game.district,index))toast('余额或开摊条件不足');
+    else{refresh();persist();toast('原创 IP 已画好 · 贴纸首批可发行')}
+    return show('merch',focusIndex)
+  }
+  if(panel==='merch'&&(action==='merchPrice'||action==='merchMint')){
+    const item=Math.floor(index/100),value=index%100,ok=Market.merchAct(game,item,action==='merchPrice'?'price':'mint',value,game.district);
+    if(!ok)toast(action==='merchPrice'?'批次已锁定 · 请等下夜':'余额、解锁或限量批次不符');
+    else{refresh();persist();toast(action==='merchPrice'?`已定价 ${value} 金`:`${Market.merchItems[item].name} · 限量 ${value} 件已发售`)}
+    return show('merch',item)
+  }
   if(action==='dispatch')return show('dispatch');
   if(panel==='dispatch'&&action.startsWith('dp')){
     if(action==='dpRider')dispatchRider=index;
