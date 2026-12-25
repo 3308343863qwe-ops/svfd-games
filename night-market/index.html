@@ -520,6 +520,24 @@ nav [data-open="crew"]{position:relative}
 @media(max-width:379px){.raceHead{padding:8px;gap:7px}.raceHead svg{width:65px}.raceHead h3{font-size:19px}.raceLink{padding:6px;font-size:14px}.raceLink svg{width:35px}.raceLink b,.raceHead small,.raceHead b,.raceLine small,.raceHistory,.raceGoals>div{font-size:12px}.raceSheet{padding:8px;gap:6px}.racePlay{gap:6px}.raceLine{padding:8px 6px;gap:6px;font-size:13px}.racePlay .spread,.racePlay .racePreview{font-size:13px}.racePick button{font-size:14px}.racePlay .primary{font-size:15px;padding:3px}.raceStats>div{padding:4px 0}}
 @media(max-height:680px) and (orientation:portrait){#effects.raceTicker{top:auto;bottom:160px;left:12px;right:auto;max-width:90vw;font-size:12px;transform:none}}
 @media(max-width:359px){.raceGoals>div{padding:5px 0}.raceGoals{gap:3px}.raceGoals b{font-size:15px}}
+.vaultLink,.vaultBanner{display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,#234341,#237067 68%,#397e6b);border:2px solid #48313a;color:#fff3ce;padding:7px 12px;border-radius:15px;box-shadow:0 2px #81473e,inset 0 2px #ffffff37;text-align:left}
+.vaultLink svg,.vaultBanner svg{width:54px;flex:none;filter:drop-shadow(0 3px #17343866)}.vaultBanner svg{width:76px}.vaultLink span,.vaultBanner div{flex:1;min-width:0}.vaultLink b,.vaultBanner small{color:#ffdb86;font-size:14px}.vaultBanner h3{font:900 21px/1.35 serif;color:#fff3ce;letter-spacing:1px}
+.vaultRow{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;text-align:left;border:2px solid #d9a067;border-radius:14px;background:linear-gradient(115deg,#fffced,#ffe9bd);box-shadow:0 2px #ac694b3d;min-height:74px;color:#623233}
+.vaultRow.live{border-color:#317265;background:linear-gradient(120deg,#fffbe3,#ddf2d7)}.vaultRow.blank{border-style:dashed;background:#fff7deaa;box-shadow:none}.vaultRow.bad{border-color:#bf5341;background:#ffe1bd}
+.vaultRow>i{position:relative;font:900 24px/43px Georgia,serif;text-align:center;background:#ab3d32;color:#fff3bb;border-radius:5px 5px 12px 12px;box-shadow:inset 0 0 0 2px #722f30, inset 0 0 0 4px #f6bd6f}.vaultRow>i:before{content:'';position:absolute;top:5px;left:40%;height:3px;width:20%;border-radius:3px;background:#ffe493}
+.vaultRow.live>i{background:#21695f;box-shadow:inset 0 0 0 2px #284b44,inset 0 0 0 4px #f6d494}.vaultRow.blank>i{color:#93503a;background:#f3cd93;box-shadow:inset 0 0 0 2px #ce9558}
+.vaultRow span{overflow-wrap:anywhere}.vaultRow strong{font-size:16px}.vaultRow small,.vaultInfo{display:block;font-size:13px;color:#794536;line-height:1.55}.vaultRow>b{font-size:14px;color:#903b28}.vaultRow.live>b{color:#176257}
+.vaultPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.vaultPair .primary{font-size:15px;border-radius:13px;min-height:45px;padding:4px 7px}.vaultTabs{grid-template-columns:repeat(2,1fr)}.vaultNote{color:#205f54;font-size:14px;line-height:1.5}.vaultNote:empty{display:none}.vaultNote.alert,.vaultWarn{color:#a13429}
+#vaultCode{user-select:text;-webkit-user-select:text;touch-action:auto;width:100%;min-width:0;height:118px;resize:vertical;display:block;border:2px solid #bd875d;border-radius:11px;background:#fffdf3;color:#523043;padding:10px;font:16px/1.4 monospace;word-break:break-all;overflow-wrap:anywhere;white-space:pre-wrap}
+#vaultCode:focus{outline:2px solid #288172}#vaultImage{display:block;width:min(100%,305px,39dvh);height:auto;aspect-ratio:4/5;justify-self:center;border-radius:12px;box-shadow:0 3px 8px #69332649;user-select:auto;-webkit-touch-callout:default}
+@media(max-width:379px){.vaultLink,.vaultBanner{gap:7px;padding:6px 8px}.vaultLink{font-size:14px}.vaultLink svg{width:38px}.vaultBanner svg{width:54px}.vaultBanner h3{font-size:18px}.vaultLink b,.vaultBanner small,.vaultRow small,.vaultRow>b{font-size:12px}.vaultRow{grid-template-columns:32px minmax(0,1fr) auto;gap:6px;padding:8px;min-height:66px}.vaultRow strong{font-size:14px}.vaultPair .primary{font-size:14px}.vaultRow>i{font-size:21px;line-height:38px}}
+@media(max-height:640px){
+  #inside:has(.vaultTabs){gap:6px;padding-block:7px}
+  .vaultTabs~.entry,.vaultTabs~.note{padding:7px;gap:4px;font-size:13px}
+  .vaultTabs~.entry p,.vaultTabs~.entry small{font-size:13px;line-height:1.4}
+  .vaultTabs~.vaultBanner{display:none}.vaultTabs~.vaultRow{padding-block:5px}
+  #vaultCode{height:89px}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
@@ -2761,8 +2779,9 @@ const Market=(()=>{
     if(game.tour.run)welcomeTour(game)
   }
   const storageKey='alley-lights:1';
+  const serialize=(game,stamp)=>JSON.stringify({stamp,streetVersion:25,game});
   function save(game,storage,now=Date.now()){
-    storage.setItem(storageKey,JSON.stringify({stamp:now,streetVersion:25,game}))
+    storage.setItem(storageKey,serialize(game,now))
   }
   function offline(game,absence){
     const time=clamp(Math.floor(absence),0,14400);
@@ -3316,10 +3335,10 @@ const Market=(()=>{
       [shop.spent,shop.bought,shop.shortage,shop.sets,shop.waste,shop.lastWaste,shop.transfersIn,shop.transfersOut].every(value=>value===undefined||integer(value,0,Number.MAX_SAFE_INTEGER)))
   }
   const validTicket=order=>order&&Number.isFinite(order.left)&&order.left>0&&order.left<=order.limit&&integer(order.limit,12,62)&&integer(order.quote,1,2000);
-  function load(storage,now=Date.now()){
-    const empty={game:fresh(),time:0,coins:0};
+  function readSave(raw){
+    const empty=null;
     try{
-      const data=JSON.parse(storage.getItem(storageKey));if(!data)return empty;
+      const data=JSON.parse(raw);if(!data)return empty;
       const game={...fresh(),...data.game};
       game.muted=game.muted!==false;
       game.soundLevels=defaultLevels.map((fallback,index)=>{
@@ -3423,9 +3442,133 @@ const Market=(()=>{
       }
       else if(!data.game.finance||!validFinance(game)||!validOfficeBooks(game))return empty;
       if(!validCourse(game))return empty;
-      const result=offline(game,(now-data.stamp)/1000);save(game,storage,now);
+      return {game,stamp:data.stamp}
+    }catch{return empty}
+  }
+  function load(storage,now=Date.now()){
+    const empty={game:fresh(),time:0,coins:0};
+    try{
+      const saved=readSave(storage.getItem(storageKey));if(!saved)return empty;
+      const {game,stamp}=saved,result=offline(game,(now-stamp)/1000);save(game,storage,now);
       return {game,...result}
     }catch{return empty}
+  }
+  const codeLimit=2000000;
+  function safeFields(value,depth=0){
+    if(depth>32)return false;
+    if(typeof value==='number')return Math.abs(value)<=Number.MAX_SAFE_INTEGER;
+    if(typeof value==='string')return value.length<=128&&!/[<>"'`&\x00-\x1f]/.test(value);
+    if(!value||typeof value!=='object')return true;
+    if(Array.isArray(value))return value.length<=2000&&value.every(item=>safeFields(item,depth+1));
+    return Object.keys(value).every(key=>/^[a-zA-Z0-9_]{1,48}$/.test(key)&&!['__proto__','constructor','prototype'].includes(key)&&safeFields(value[key],depth+1))
+  }
+  function checkedSnapshot(raw){
+    try{
+      if(typeof raw!=='string'||raw.length>codeLimit)return null;
+      const data=JSON.parse(raw);
+      if(!safeFields(data)||data.streetVersion!==25||!integer(data.stamp,0,8640000000000000))return null;
+      const {game}=data;
+      const base=fresh(),optional=['chain','cooldown','lastCall','lastTap','lastStory','pending','outcome','deadline'];
+      if(!Object.keys(game).every(key=>Object.hasOwn(base,key)||optional.includes(key))||
+        ![game.auto,game.muted,game.adFree].every(flag=>typeof flag==='boolean')||
+        ![game.coins,game.earned,game.events,game.sold,game.manual,game.perfect,game.autoFloor].every(Number.isSafeInteger)||
+        game.events<0||game.seconds>1e10||game.perfect>game.manual||game.manual>game.sold||game.autoFloor>game.earned||
+        !integer(game.chain??0,0,6)||!integer(game.lastStory??0,0,stories.length)||
+        !integer(game.pending??0,0,stories.length)||!nonnegative(game.cooldown??0)||
+        game.cooldown>game.seconds+.451||!nonnegative(game.deadline??0)||game.pending&&game.deadline>game.seconds+22.001||
+        ![game.lastCall??-1,game.lastTap??-1].every(value=>Number.isFinite(value)&&value>=-1&&value<=game.seconds)||
+        game.buff!==''&&!stories.some(story=>story[4]===game.buff||story[5]===game.buff))return null;
+      const saved=readSave(raw);
+      if(!saved||serialize(saved.game,saved.stamp)!==raw||
+        !game.streetStates.every(street=>street.shops.every(shop=>Number.isSafeInteger(shop.sales)&&typeof shop.restock==='boolean')))return null;
+      return saved
+    }catch{return null}
+  }
+  function checkDigits(payload){
+    let sum=1,total=0;
+    for(let pos=0;pos<payload.length;pos++){
+      sum=(sum+payload.charCodeAt(pos))%65521;total=(total+sum)%65521
+    }
+    return (total*65536+sum).toString(16).padStart(8,'0')
+  }
+  function exportCode(game,stamp=Date.now()){
+    const snapshot=checkedSnapshot(serialize(game,stamp));
+    if(!snapshot)throw Error('进度未通过回读校验');
+    snapshot.game.streetStates[game.district]=null;
+    const bytes=new TextEncoder().encode(serialize(snapshot.game,stamp));
+    let binary='';
+    for(let offset=0;offset<bytes.length;offset+=16384)binary+=String.fromCharCode(...bytes.subarray(offset,offset+16384));
+    const payload=btoa(binary),code='XY33.'+checkDigits(payload)+'.'+payload;
+    if(code.length>codeLimit)throw Error('存档码过长');
+    return code
+  }
+  function importCode(input){
+    if(typeof input!=='string'||input.length>codeLimit)return null;
+    try{
+      const code=input.replace(/\s/g,''),payload=code.slice(14);
+      if(!payload||!code.startsWith('XY33.')||code[13]!=='.'||checkDigits(payload)!==code.slice(5,13))return null;
+      const binary=atob(payload);
+      if(btoa(binary)!==payload)return null;
+      const raw=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(binary,letter=>letter.charCodeAt(0)));
+      const data=JSON.parse(raw),{game}=data;
+      if(!safeFields(data)||!integer(game.district,0,1)||game.streetStates[game.district]!==null||serialize(game,data.stamp)!==raw)return null;
+      game.streetStates[game.district]=currentStreet(game);
+      return checkedSnapshot(serialize(game,data.stamp))
+    }catch{return null}
+  }
+  const slotKeys=[storageKey,'alley-lights:2','alley-lights:3'],slotPointer='alley-lights:active';
+  function cabinet(storage,now=Date.now()){
+    const selected=()=>{
+      const value=storage.getItem(slotPointer);
+      return value==='2'?1:value==='3'?2:0
+    };
+    function inspect(index){
+      if(!integer(index,0,slotKeys.length-1))throw Error('槽位不存在');
+      const raw=storage.getItem(slotKeys[index]);
+      return {raw,saved:raw===null?null:readSave(raw)}
+    }
+    let current=0,last=null,damaged=false,available=false,leaving=false;
+    let start={game:fresh(),time:0,coins:0};
+    try{
+      current=selected();
+      const {raw,saved}=inspect(current);
+      last=raw;damaged=raw!==null&&!saved;available=true;
+      if(saved)start={game:saved.game,...offline(saved.game,(now-saved.stamp)/1000)}
+    }catch{available=false}
+    function guard(){
+      if(!available||leaving||selected()!==current||storage.getItem(slotKeys[current])!==last)throw Error('本机存档不可用或已在另一页变动')
+    }
+    function write(game,stamp=Date.now()){
+      guard();if(damaged)throw Error('原档损坏，已锁定');
+      const raw=serialize(game,stamp);
+      storage.setItem(slotKeys[current],raw);last=raw
+    }
+    function target(index,expected){
+      guard();
+      if(index===current)throw Error('不可改写经营中的槽位');
+      const row=inspect(index);
+      if(row.raw!==expected)throw Error('目标档已变动');
+      return row
+    }
+    function replace(index,expected,imported,stamp=Date.now()){
+      target(index,expected);
+      if(imported===null)storage.removeItem(slotKeys[index]);
+      else{
+        const raw=serialize(imported,stamp);
+        if(!checkedSnapshot(raw))throw Error('无效存档');
+        storage.setItem(slotKeys[index],raw)
+      }
+    }
+    function activate(index,expected,game,stamp=Date.now()){
+      const {raw,saved}=target(index,expected);
+      if(raw!==null&&!saved)throw Error('目标档损坏');
+      if(!damaged)write(game,stamp);
+      if(raw===null)storage.setItem(slotKeys[index],serialize(fresh(),stamp));
+      try{storage.setItem(slotPointer,String(index+1))}
+      catch(error){if(raw===null)storage.removeItem(slotKeys[index]);throw error}
+      leaving=true
+    }
+    return {current,start,damaged,available,inspect,write,replace,activate}
   }
   const branchTarget=game=>Math.round(400000*1.34**game.branch);
   function branch(game){
@@ -3440,7 +3583,7 @@ const Market=(()=>{
     Object.assign(game,fresh(),keep,{lastTap:-1,lastCall:-1,chain:0,cooldown:0,pending:0,lastStory:0,outcome:null});initStreetStates(game);game.finance=newFinance(game);return true
   }
   return {recruits,hiringPeriod,batchAt,referral,identity,staffName,vacancies,caseCard,interview,tryShift,trialLength,trialPay,expires,releaseVisit,offerTerms,offerRates,wageRisk,propose,
-    trials,trialPrices,trialPacks,trialPrizes,trialFloat,trialBook,trialResult,trialBest,trialTitle,trialTitles,startTrial,trialMove,fastStores,
+    readSave,cabinet,exportCode,importCode,codeLimit,trials,trialPrices,trialPacks,trialPrizes,trialFloat,trialBook,trialResult,trialBest,trialTitle,trialTitles,startTrial,trialMove,fastStores,
     defaultLevels,chapters,currentChapter,courseProgress,courseAct,
     guides,stopTime,lingerTime,stampGoals,stopEnd,stamped,walkPrize,walkBlock,startWalk,linger,walkBoost,
     neighbors,guildSpan,printFee,peaceFee,passLimit,guildDispute,guildTask,guildOffer,guildAct,guildShare,guildReach,
@@ -3463,8 +3606,18 @@ const Market=(()=>{
 const find = selector=>document.querySelector(selector);
 let storage;
 try{storage=localStorage}catch{}
-let away=Market.load(storage),game=away.game;
-function persist(){try{Market.save(game,storage);return true}catch{return false}}
+const saves=Market.cabinet(storage);
+let away=saves.start,game=away.game,saveOk=false,switching=false,savedAt=0;
+function persist(){
+  if(switching)return false;
+  try{const stamp=Date.now();saves.write(game,stamp);savedAt=stamp;saveOk=true}
+  catch{
+    if(saveOk)toast('自动保存失败 · 请到存档页导出进度');
+    saveOk=false
+  }
+  if(vault?.view==='home'&&find('.vaultRow.live'))find('.vaultRow.live').outerHTML=slotRow(saves.current,{},'','经营中');
+  return saveOk
+}
 let AudioEngine=window.AudioContext||window.webkitAudioContext;
 const soundLayers=['总音量','街坊人声','锅铲炉火','远处戏台','摊位音效'];
 const stallSounds=[['烤串','炭火噼啪'],['糖水','冰落瓷碗'],['炒面','翻锅刮铲'],['豆腐','热油冒泡'],['海鲜','贝壳碰盘']];
@@ -6599,6 +6752,209 @@ function oldShopArt(dock){
     <path fill="#6b3940" d="M28 77h80v7H28zm20-49h40v15H48Z"/><path d="M54 35h8m4 0h8m3 0h6" stroke="#ffdc84"/><path d="M47 68h29q-2 11-14 10-13 0-15-10" fill="#e45a39"/><path d="M58 65q-5-4 0-8m8 8q-5-4 0-8" stroke="#fff3c7" fill="none"/>
     ${[29,106].map(column=>`<path d="M${column} 55v24" stroke="#ffac56"/><ellipse cx="${column}" cy="64" rx="7" ry="10" fill="#ff5538"/><path d="M${column} 60v8" stroke="#ffd37a"/>`).join('')}</g></svg>`
 }
+titles.vault=['存档与分享','book'];
+const chestArt=`<svg viewBox="0 0 100 78" fill="none" stroke="#492536" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+  <path d="M13 15 74 6l15 14-5 43-69 4Z" fill="#9f4437"/><path d="m24 28-3-18 43-6 3 22" fill="#ffd078"/><path d="m33 30 4-22 42 7-5 21" fill="#fff2ba"/><path d="m43 15 23 4m-24 2 17 3" stroke="#cc7a48" stroke-width="2"/>
+  <path d="M11 24h76l-3 43H16Z" fill="#be4b32"/><path d="M11 25h76l-1 13H13Z" fill="#f58742"/><path d="M15 53h70M25 25v41m48-41v41" stroke="#7c3532"/>
+  <path d="M9 23h80v7H9Zm5 38h71v7H14Z" fill="#ffbd53"/><rect x="37" y="33" width="24" height="22" rx="7" fill="#ffdb71"/><path d="M43 39h12m-6 6v5" stroke-linecap="round"/><circle cx="49" cy="45" r="2" fill="#582134"/>
+  <path d="m89 5 2 8 7 2-7 2-2 8-2-8-7-2 7-2ZM9 42l2 6 5 2-5 2-2 6-2-6-6-2 6-2Z" fill="#fff7af" stroke="none"/></svg>`;
+const vaultLink=()=>button(`${chestArt}<span>存档与分享 · 战报卡</span><b>${saves.current+1} 号档 ›</b>`,'vault',0,false,'vaultLink');
+let vault=null;
+function slotTime(stamp){
+  const date=new Date(stamp),pad=value=>String(value).padStart(2,'0');
+  return `${date.getFullYear()}.${pad(date.getMonth()+1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+function slotRow(index,row,action='',label=''){
+  const live=index===saves.current,record=row.saved,town=live?game:record?.game;
+  const kind=live?'live':town?'':row.raw===null?'blank':'bad';
+  const headline=town?`第 ${town.branch+1} 店 · ${Market.districts[town.district]}`:kind==='bad'?'无法读取':'空档位';
+  const detail=town?`第 ${Market.nightIndex(town)+1} 夜 · 营业额 ${short(town.earned)} 金`:
+    kind==='bad'?'损坏或版本不兼容':'从 80 金和烤串车起步';
+  const stamp=live?saveOk?'已保存 · '+slotTime(savedAt):'临时经营 · 未写入':record?slotTime(record.stamp):'';
+  const body=`<i>${index+1}</i><span><strong>${headline}</strong><small>${detail}</small>${stamp?`<small>${stamp}</small>`:''}</span><b>${label}</b>`;
+  return action?button(body,action,index,false,'vaultRow '+kind):`<div class="vaultRow ${kind}">${body}</div>`
+}
+function vaultRows(){
+  return [0,1,2].map(index=>{
+    if(index===saves.current)return null;
+    try{return saves.inspect(index)}catch{return null}
+  })
+}
+function vaultDesk(){
+  const blocked=saves.damaged?'原档损坏或不兼容，已锁定。当前为临时进度，切槽前请先导出。':!saveOk?'自动保存失败。请先导出备份，检查空间、权限或其他打开的页面。':'';
+  return `<div class="vaultBanner">${chestArt}<div><h3>掌柜的存档匣</h3><small>三份独立生意 · 只存本机</small></div></div>`+
+    (blocked?note(`<span class="vaultWarn">${blocked}</span>`):'')+
+    vault.rows.map((row,index)=>{
+      if(index===saves.current)return slotRow(index,{},'','经营中');
+      if(!row)return note(`${index+1} 号档 · 存储不可用`);
+      return slotRow(index,row,'vaultPick',row.saved?'切换 ›':row.raw===null?'新开 ›':'管理 ›')
+    }).join('')+`<div class="vaultPair">${button('导出存档码','vaultOut')}${button('导入存档码','vaultIn',0,!saves.available,'soft')}</div>`+
+    `<div class="vaultPair">${button('立即保存','vaultSave',0,saves.damaged,'soft')}${button('另存副本','vaultClone',0,!saves.available,'soft')}</div>`+
+    `<small class="vaultInfo">每 5 秒自动保存。切槽会重载页面；闲置槽按原离线规则结算。换设备或清理数据前请导出存档码。</small>`
+}
+function transferPreview(){
+  const {game:town,stamp}=vault.incoming;
+  return `<section class="entry"><h3>${vault.copy?'本店副本':'校验通过'} · 第 ${town.branch+1} 店</h3><p>${Market.districts[town.district]} · 第 ${Market.nightIndex(town)+1} 夜 · 本街 ${Market.openCount(town)} 摊<br>营业额 ${pretty(town.earned)} 金 · 余额 ${pretty(town.coins)} 金</p><small class="vaultInfo">快照 ${slotTime(stamp)} · 不补算此前离线收益</small></section>`
+}
+function vaultTransfer(){
+  const {view,index,rows}=vault,row=rows[index],back=button('返回存档匣','vaultHome',0,false,'soft');
+  if(view==='out'||view==='in'){
+    const exporting=view==='out';
+    return `<section class="entry"><h3>${exporting?`${saves.current+1} 号档 · 已生成快照`:'从存档码恢复'}</h3>
+      <label for="vaultCode" class="vaultInfo">${exporting?`${slotTime(vault.at)} · ${pretty(vault.code.length)} 字符`:'粘贴完整的 XY33 码，或读取本机文本文件'}</label>
+      <textarea id="vaultCode" spellcheck="false" autocapitalize="off" autocomplete="off" ${exporting?'readonly':'placeholder="XY33.…"'}></textarea>
+      <div class="vaultPair">${exporting?button('复制存档码','vaultCopy')+button('保存 TXT','vaultText',0,false,'soft'):
+        button('校验并预览','vaultCheck')+button('读取 TXT','vaultFile',0,false,'soft')}</div></section>`+
+      (exporting?'':'<input id="vaultFile" type="file" accept=".txt,text/plain" hidden>')+
+      note(exporting?'存档码含完整进度、榜单和设置，妥善保管。只想晒成绩，请分享战报卡。':'只接受本游戏导出的存档码。校验和预览不写入，确认后才存到其他槽位。')+back
+  }
+  if(view==='targets')return transferPreview()+`<h3>选择写入位置 · ${saves.current+1} 号档不变</h3>`+
+    rows.map((item,slot)=>item?slotRow(slot,item,'vaultTarget',item.raw===null?'存入 ›':'替换 ›'):'').join('')+back;
+  const target=slotRow(index,row),empty=row.raw===null;
+  if(view==='pick')return target+note(row.saved?'继续时先保存当前档，再切换并重载。离线满 30 秒起算，最多 4 小时。':empty?'从第一家店重新起步。当前档留在原槽，可随时切回。':'这个槽位无法载入。请先检查是否用了较新版本。')+
+    (row.saved||empty?button(empty?'开一份新档':`切换到 ${index+1} 号档`,'vaultSwitch',index):'')+
+    (!empty?button('清空此槽…','vaultErase',index,false,'soft'):'')+back;
+  const erase=view==='erase',verb=erase?'清空':empty?'写入':'覆盖';
+  return (erase?'':transferPreview())+`<h3>确认${verb} ${index+1} 号档？</h3>`+target+
+    note(empty?'写入后仍在原档经营，点目标档即可切换。':`<b class="vaultWarn">原进度将被清除，无法撤销。</b>不会影响正在经营的 ${saves.current+1} 号档。`)+
+    `<div class="vaultPair">${button('取消',erase?'vaultHome':'vaultBack',0,false,'soft')}${button('确认'+verb,'vaultCommit',index)}</div>`
+}
+function vaultPage(){
+  const view=vault.view;
+  const tabs=`<div class="bookTabs vaultTabs"><button data-do="vaultHome" aria-pressed="${view!=='card'}">本机存档</button><button data-do="vaultCard" aria-pressed="${view==='card'}">经营战报卡</button></div>`;
+  const content=view==='home'?vaultDesk():view==='card'?reportPage():vaultTransfer();
+  return tabs+'<div class="vaultNote" id="vaultStatus" role="status"></div>'+content
+}
+function reportPage(){
+  return `<img id="vaultImage" alt="经营战报预览"><div class="vaultPair">${button('保存 PNG','vaultPng')}${button('刷新战报','vaultCard',0,false,'soft')}</div>`+
+    `<small class="vaultInfo">本机生成 · 1080 × 1350。图片只含成绩和摊景，不含存档码。营业额按账本累计；本夜利润为财报暂计。可长按或右键存图。</small>`
+}
+function drawReport(){
+  const target=find('#vaultImage'),sheet=document.createElement('canvas'),context=brush,wasPortrait=portrait;
+  sheet.width=1080;sheet.height=1350;
+  const title=Market.titleName(game.journal.title),place=Market.districts[game.district],store=game.branch+1;
+  const profit=Market.financeReport(game).profit,stars=Market.trials.reduce((sum,trial,id)=>sum+Market.trialBest(game.board,id),0);
+  const nightNo=Market.nightIndex(game)+1,stall=game.shops[active];
+  const stats=[['本店销量',pretty(game.sold)+' 份'],['本夜利润',pretty(profit)+' 金'],['擂台星数',stars+' / 6']];
+  const fit=(value,center,top,size,span,color)=>{
+    brush.font=`900 ${size}px sans-serif`;
+    text(value,center,top,size*Math.min(1,span/brush.measureText(value).width),color)
+  };
+  try{
+    portrait=false;brush=sheet.getContext('2d');brush.scale(2,2);brush.lineJoin=brush.lineCap='round';
+    rect(0,0,540,675,gradient(0,675,'#172544','#49355b','#bd5a4a','#47233d'));
+    const random=randomStream(3301);
+    for(let dot=0;dot<50;dot++)star(random()*540,random()*350,random()*4+1,'#ffdc9888');
+    glow(441,168,115,'#ffbf55ad');oval(441,168,40,40,'#ffdf8c');oval(451,159,32,32,'#fff0a4');
+    for(let side=0;side<2;side++)for(let house=0;house<5;house++){
+      const left=side?540-house*45:house*45-45,top=205+random()*76;
+      rect(left,top,47,370-top,side?'#49304d':'#392d4d');
+      path([left-6,top,left+22,top-17,left+53,top],'#292343');
+      for(let pane=0;pane<3;pane++)rect(left+6+pane*12,top+9,7,16,pane===1?'#f99651':'#fbb95e',2)
+    }
+    festoon(-30,40,570,40,88,36,.8);lantern(52,72,1.1,'巷',.09);lantern(488,72,1.1,'灯',-.09);
+    text('巷 口 夜 市',270,51,46,'#ffe3a5','#7f3d38','900','serif');
+    rect(161,86,218,35,'#9f3933',18,'#facc75',2);text('掌 柜 经 营 战 报',270,104,19,'#fff2bb');
+    glow(270,256,225,'#ffb240ac');move(13,55,.63);cartBack();chef();cartFace();foodCounter();
+    if(stall.decor)flowerBoxes(stall.decor);
+    teaTable(stall.look.parts[2]);cat();back();
+    rect(26,387,488,245,'#502437',20);rect(26,381,488,245,gradient(380,625,'#fff5ce','#ffdfa0'),20,'#7d3930',3);
+    rect(35,390,470,227,null,14,'#d69955',1.5);
+    rect(124,363,292,41,'#21534e',21,'#ffd879',3);fit(`${place}  ·  第 ${store} 店  ·  第 ${nightNo} 夜`,270,384,20,266,'#fff4cb');
+    text('本 店 营 业 额  /  金',270,430,19,'#92442d');fit(pretty(game.earned),270,474,54,390,'#982f23');
+    brush.setLineDash([6,5]);line([48,509,492,509],'#ce8d52',2);brush.setLineDash([]);
+    for(const [position,[label,value]] of stats.entries()){
+      const center=120+position*150;
+      text(label,center,532,18,'#845039');fit(value,center,562,24,143,'#4e2a37')
+    }
+    fit(`${title}  ·  ${Market.shops[active][0]} Lv.${stall.level}`,270,597,19,425,'#1f6055');
+    text('灯火不散  ·  '+slotTime(vault.at),270,652,17,'#ffe7bf');
+    target.alt=`第 ${store} 店第 ${nightNo} 夜，营业额 ${pretty(game.earned)} 金，`+stats.map(row=>row.join(' ')).join('，');
+    target.src=sheet.toDataURL('image/png')
+  }finally{brush=context;portrait=wasPortrait}
+}
+function vaultMessage(message,alert=false){
+  const status=find('#vaultStatus');if(panel!=='vault'||!status)return;
+  status.textContent=message;status.classList.toggle('alert',alert);find('#inside').scrollTop=0
+}
+function vaultView(view,values={}){
+  if(view==='home')vault={rows:vaultRows()};
+  Object.assign(vault,values,{view});show('vault');find('#inside').scrollTop=0
+}
+function mountVault(){
+  if(vault.view==='card')return drawReport();
+  if(vault.view==='out')find('#vaultCode').value=vault.code;
+  if(vault.view!=='in')return;
+  const field=find('#vaultCode');
+  find('#vaultFile').onchange=async event=>{
+    const file=event.target.files[0];if(!file)return;
+    event.target.value='';
+    if(file.size>Market.codeLimit)return vaultMessage('文件过大，请选原始存档 TXT。',true);
+    try{
+      const contents=await file.text();if(!field.isConnected)return;
+      field.value=contents;vaultMessage('已读取文本，请点「校验并预览」。')
+    }catch{if(field.isConnected)vaultMessage('无法读取文件，可直接粘贴存档码。',true)}
+  }
+}
+async function copyVault(){
+  const field=find('#vaultCode');field.focus();field.select();
+  try{await navigator.clipboard.writeText(field.value);if(field.isConnected)vaultMessage('存档码已复制，请妥善保管。')}
+  catch{if(field.isConnected){field.select();vaultMessage('浏览器未授权复制，已全选。请手动复制或保存 TXT。',true)}}
+}
+function downloadLocal(source,filename){
+  const link=document.createElement('a');link.download=filename;link.href=source;
+  document.body.append(link);link.click();link.remove()
+}
+function vaultAction(action,index){
+  if(action==='vault')return show('vault');
+  if(panel!=='vault'||switching)return;
+  const {view,rows}=vault;
+  try{
+    if(action==='vaultHome'||action==='vaultSave'){
+      persist();vaultView('home');
+      if(action==='vaultSave'&&saveOk)vaultMessage(`${saves.current+1} 号档已保存。`);
+      return
+    }
+    if(action==='vaultCard')return vaultView('card',{at:Date.now()});
+    if(action==='vaultPng'&&view==='card'){
+      downloadLocal(find('#vaultImage').src,`巷口夜市-第${game.branch+1}店-${vault.at}.png`);
+      return vaultMessage('已请求保存 PNG。未下载时可长按或右键图片。')
+    }
+    if(action==='vaultIn')return vaultView('in');
+    if(action==='vaultOut'||action==='vaultClone'){
+      const at=Date.now(),code=Market.exportCode(game,at);
+      if(action==='vaultOut')return vaultView('out',{code,at});
+      return vaultView('targets',{copy:true,incoming:Market.importCode(code),rows:vaultRows()})
+    }
+    if(action==='vaultCopy'&&view==='out')return copyVault();
+    if(action==='vaultText'&&view==='out'){
+      const url=URL.createObjectURL(new Blob([vault.code],{type:'text/plain'}));
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+      return downloadLocal(url,`巷口夜市-${saves.current+1}号档-${vault.at}.txt`)
+    }
+    if(action==='vaultFile'&&view==='in')return find('#vaultFile').click();
+    if(action==='vaultCheck'&&view==='in'){
+      const incoming=Market.importCode(find('#vaultCode').value);
+      if(!incoming)return vaultMessage('校验失败：请检查版本、长度或缺字。没有改动任何槽位。',true);
+      return vaultView('targets',{copy:false,incoming,rows:vaultRows()})
+    }
+    if(action==='vaultBack'&&view==='confirm')return vaultView('targets');
+    if(!rows[index]||index===saves.current)return;
+    if(action==='vaultPick'&&view==='home')return vaultView('pick',{index});
+    if(action==='vaultTarget'&&view==='targets')return vaultView('confirm',{index});
+    if(index!==vault.index)return;
+    if(action==='vaultErase'&&view==='pick')return vaultView('erase');
+    if(action==='vaultCommit'&&['confirm','erase'].includes(view)){
+      saves.replace(index,rows[index].raw,view==='erase'?null:vault.incoming.game);
+      vaultView('home');return vaultMessage(`${index+1} 号档已${view==='erase'?'清空':'写入'} · 仍在 ${saves.current+1} 号档经营。`)
+    }
+    if(action==='vaultSwitch'&&view==='pick'){
+      saves.activate(index,rows[index].raw,game);switching=true;location.reload()
+    }
+  }catch{
+    vaultMessage(action==='vaultOut'||action==='vaultClone'?'无法生成可回读的快照，请稍后重试。':'操作未完成。请检查存储空间、权限或其他页面，返回存档匣重试。',true)
+  }
+}
 titles.race=['巷口擂台','list'];
 function raceArt(id){
   const drawing=[
@@ -7455,6 +7811,10 @@ function offlinePage(){
   return `<section class="entry receipt"><h3>留灯 ${Math.floor(away.time/60)} 分 ${away.time%60} 秒</h3><b class="cash">+ ${cash(away.coins)}</b>${split}<p>售出 ${short(away.portions)} 份 · 已扣配送 ${short(away.expense)} 金</p><small>金币已入账 · 本街${game.auto?'托管 62%':'未托管 18%'}${game.branch?' · 对岸 62%':''}</small></section>`+note('按晴天开市的普通单估算，最多 4 小时。先用余料，自动补货按常价配送。沿用离开时的在岗加成和口碑，不计临时效果。排队、排班和夜市时钟暂停，无隔夜损耗。翻倍仅为本地演示，关闭即取消。')+button('继续营业','close')+button(label,'watch',0,adRemaining>0,'soft')
 }
 function show(name,index=active){
+  if(name!=='vault'){
+    if(vault)find('#inside').replaceChildren();
+    vault=null
+  }else if(!vault){persist();vault={view:'home',rows:vaultRows()}}
   if(name==='race'&&panel!==name){
     raceTab=0;raceView=game.board.run?'play':'home';if(game.board.run)raceReset()
   }
@@ -7512,6 +7872,7 @@ function show(name,index=active){
   pages.journal=journalPage;
   pages.museum=museumPage;
   pages.race=racePage;
+  pages.vault=vaultPage;
   pages.inherit=inheritPage;
   pages.finance=financePage;
   pages.market=marketPage;
@@ -7535,7 +7896,9 @@ function show(name,index=active){
     const {goal}=Market.heirlooms[2];
     find('.receipt').insertAdjacentHTML('beforeend',`<small>守夜算盘 · 卖食毛收入已加 18% · ${game.legacy.progress===goal?'传习达标':`传习 ${game.legacy.progress}/${goal} 份`}</small>`)
   }
-  if(name==='ledger')find('#inside').insertAdjacentHTML('afterbegin',raceLink()+financeLink());
+  if(name==='ledger')find('#inside').insertAdjacentHTML('afterbegin',raceLink()+vaultLink()+financeLink());
+  if(name==='settings')find('#inside').insertAdjacentHTML('afterbegin',vaultLink());
+  if(name==='vault')mountVault();
   if(name==='finance')updateFinance(true);
   if(name==='brand')updateBrand();
   if(['ledger','civic','hygiene'].includes(name))find('#inside').insertAdjacentHTML('beforeend',brandLink());
@@ -7578,6 +7941,7 @@ function show(name,index=active){
   (replacement||find('#panel')).focus({preventScroll:true})
 }
 function act(action,index){
+  if(action.startsWith('vault'))return vaultAction(action,index);
   if(action.startsWith('race'))return raceAction(action,index);
   if(action.startsWith('course'))return courseAction(action,index);
   if(action==='walk')return show('walk');
@@ -7919,12 +8283,12 @@ document.addEventListener('click',event=>{
   if(control&&control.id!=='serve'&&!['mute','audition'].includes(control.dataset.do))sound('click');
   if(event.target===find('#veil'))return act('close');
   if(control?.dataset.open)show(control.dataset.open);
-  if(control?.dataset.do){act(control.dataset.do,+control.dataset.index);persist()}
+  if(control?.dataset.do){act(control.dataset.do,+control.dataset.index);if(!control.dataset.do.startsWith('vault'))persist()}
 });
 addEventListener('keydown',event=>{
   if(event.key==='Escape'&&panel)act('close');
   if(event.key==='Tab'&&panel){
-    const buttons=Array.from(document.querySelectorAll('#panel button:enabled:not([hidden])'));
+    const buttons=Array.from(document.querySelectorAll('#panel button:enabled:not([hidden]),#panel textarea'));
     if(event.shiftKey&&(document.activeElement===buttons[0]||document.activeElement===find('#panel'))){event.preventDefault();buttons.at(-1)?.focus()}
     else if(!event.shiftKey&&document.activeElement===buttons.at(-1)){event.preventDefault();buttons[0]?.focus()}
   }
@@ -8159,6 +8523,7 @@ document.addEventListener('visibilitychange',()=>{
   }
 });
 addEventListener('resize',resize);selectShop(game.active);resize();requestAnimationFrame(update);
-if(away.coins)show('offline');else if(!persist())toast('存储不可用，本次仅临时经营');
+if(!persist())toast(saves.damaged?'原档异常已保护 · 请到存档页切槽':'存储不可用，本次仅临时经营');
+if(away.coins)show('offline');
 </script>
 </html>
