@@ -1,0 +1,3179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121f20">
+  <title>三国·江山图</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Songti SC", STSong, SimSun, "Noto Serif CJK SC", serif;
+      color: #f4dfb3;
+      background: #111d1d;
+      --metal: linear-gradient(90deg, #795132, #d5aa64 16%, #a5763d 29%, #eed397 50%, #ab814a 72%, #d4ab69 87%, #755333);
+      --edge: clamp(22px, 3.7vw, 76px);
+    }
+    * { box-sizing: border-box }
+    body { margin: 0 }
+    h1, dl, dd { margin: 0 }
+    canvas { display: block }
+    .game {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 380px;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      isolation: isolate;
+    }
+    .lacquer {
+      position: relative;
+      background: var(--grain, none), linear-gradient(90deg, #060d0eb3, transparent 38% 60%, #060d0e96),
+                  linear-gradient(#192928, #132020 56%, #0c1718);
+      text-shadow: 0 2px 3px #000;
+    }
+    .lacquer::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-radial-gradient(ellipse at 50% 100%, #b39a642b 0 1px, transparent 1.5px 5px, #142020 5.5px 6px) 0 0 / 52px 27px,
+        repeating-radial-gradient(ellipse at 50% 100%, #b39a642b 0 1px, transparent 1.5px 5px) 26px 14px / 52px 27px;
+      mask-image: linear-gradient(90deg, #0008, transparent 24% 76%, #0008);
+    }
+    .lacquer::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      height: 4px;
+      background: var(--metal);
+      border-block: 1px solid #211609;
+      box-shadow: inset 0 1px #fff0c161, inset 0 -1px #4b2d15, 0 1px 5px #100d07ad;
+      z-index: 1;
+    }
+    header::after { bottom: 0 }
+    footer::after { top: 0; transform: scaleY(-1) }
+    .hud, .orders {
+      position: relative;
+      display: flex;
+      width: min(100%, 1760px);
+      margin: auto;
+      align-items: center;
+      padding-inline: max(var(--edge), env(safe-area-inset-left)) max(var(--edge), env(safe-area-inset-right));
+    }
+    .hud {
+      height: clamp(87px, 10.6vh, 116px);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: 5px;
+      gap: 3.3%;
+    }
+    h1 { width: 24%; max-width: 340px; flex-shrink: 0 }
+    #logo { width: 100%; aspect-ratio: 622/133; filter: drop-shadow(0 2px 2px #000a) }
+    .resources { display: flex; flex: 1 }
+    .stat, .date {
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      white-space: nowrap;
+      column-gap: clamp(7px, .93vw, 17px);
+    }
+    .stat { flex: 1 }
+    .date { padding-left: 3.7% }
+    .stat canvas, .date canvas { grid-row: 1 / 3; width: clamp(34px, 3.55vw, 55px); aspect-ratio: 1; filter: drop-shadow(0 2px 2px #030505) }
+    .date canvas { width: clamp(43px, 4.4vw, 64px) }
+    dt { color: #d2b887; font-size: clamp(13px, 1.14vw, 19px); line-height: 1.4; letter-spacing: .18em; font-weight: 600 }
+    dd { font: 600 clamp(19px, 1.8vw, 30px)/1.2 Georgia, "Times New Roman", serif; color: #ffedca; letter-spacing: .025em }
+    dd small { font: 600 .68em/1 "Noto Serif CJK SC", serif; margin-left: .18em; color: #dfc18d }
+    .stat + .stat::before, .date::before, .order + .order::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      height: 110%;
+      width: 1px;
+      background: linear-gradient(transparent, #b5965c8c 45% 55%, transparent);
+    }
+    .date::after, .order + .order::after {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      left: -3px;
+      transform: rotate(45deg);
+      background: #1a2221;
+      border: 1px solid #96713d;
+    }
+    main { position: relative; overflow: hidden; background: #e9d7b4 }
+    #scroll { position: absolute; width: 100%; height: 100%; inset: 0 }
+    .orders { height: clamp(100px, 12vh, 134px); padding-top: 6px; padding-bottom: env(safe-area-inset-bottom) }
+    button {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      font: inherit;
+      color: inherit;
+      -webkit-text-fill-color: currentColor;
+      background: none;
+      text-shadow: inherit;
+      opacity: 1;
+    }
+    .order {
+      flex: 1;
+      flex-direction: column;
+      font-size: clamp(17px, 1.48vw, 24px);
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: .25em;
+      text-indent: .25em;
+      gap: 3px;
+    }
+    .order canvas { width: clamp(40px, 4.8vh, 56px); aspect-ratio: 1; filter: drop-shadow(0 2px 2px #040504) }
+    .order + .order::before { height: 92% }
+    .next {
+      width: 17.6%;
+      height: 59%;
+      margin-left: 3.5%;
+      background: var(--metal);
+      clip-path: polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px));
+      font-size: clamp(19px, 1.72vw, 29px);
+      letter-spacing: .18em;
+      font-weight: 700;
+      color: #ffe6ae;
+      text-shadow: 0 2px 2px #391003;
+      isolation: isolate;
+    }
+    .next::before, .next::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      z-index: -1;
+      clip-path: inherit;
+      background: var(--grain, none), radial-gradient(ellipse, #b33d29, #8d241b 68%, #581814);
+      box-shadow: inset 0 0 8px #330f06;
+    }
+    .next::after { inset: 6px; border: 1px solid #e0ad65ab; background: none; box-shadow: none }
+    .arrows { display: flex; margin-left: .48em; transform: translateX(-.15em) }
+    .arrows::before, .arrows::after { content: ""; width: .38em; height: .38em; transform: rotate(45deg); border: solid currentColor; border-width: 2px 2px 0 0 }
+    .arrows::before { opacity: .6 }
+    @media (max-width: 1000px) {
+      :root { --edge: 2.2vw }
+      .hud { gap: 1.4% }
+      h1 { width: 23% }
+      .date { padding-left: 2.4% }
+      .date dt { letter-spacing: .04em }
+      .next { margin-left: 1.4% }
+    }
+    @media (max-width: 720px) and (orientation: portrait), (max-width: 590px) {
+      :root { --edge: 3.2vw }
+      .game { grid-template-columns: minmax(0, 1fr) }
+      .hud {
+        height: auto;
+        padding-block: calc(9px + env(safe-area-inset-top)) 17px;
+        gap: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      h1 { width: min(54vw, 265px, 96%); margin-left: 1vw }
+      .date { grid-area: 1 / 2; padding: 0 1vw 0 0 }
+      .date::before, .date::after { display: none }
+      .date canvas { width: 38px }
+      .date dt, dt { font-size: 12px }
+      dd { font-size: clamp(14px, 4vw, 19px) }
+      .resources {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin: 9px -1.6vw 0;
+        padding-top: 10px;
+        grid-column: 1 / -1;
+        border-image: linear-gradient(90deg, transparent, #98743c9c 25% 75%, transparent) 1;
+        border-top: 1px solid;
+      }
+      .stat { gap: 2px 4px }
+      .stat canvas { grid-row: 1; justify-self: end; width: clamp(20px, 5.6vw, 26px) }
+      .stat dd { grid-column: 1 / -1; text-align: center; letter-spacing: 0 }
+      .orders { height: calc(86px + env(safe-area-inset-bottom)); padding-inline: 1vw 3vw }
+      .order { min-width: 0; height: 100%; white-space: nowrap; font-size: clamp(13px, 3.55vw, 16px); gap: 4px; letter-spacing: .12em; text-indent: .12em }
+      .order canvas { width: clamp(27px, 8vw, 36px) }
+      .order + .order::after, .arrows { display: none }
+      .next { flex: none; height: 47px; width: max(20.5%, 5.4em); white-space: nowrap; letter-spacing: .05em; font-size: clamp(12px, 3.3vw, 16px) }
+      .next::after { inset: 4px }
+    }
+    @media (max-height: 560px) and (orientation: landscape) {
+      .game { min-height: 312px }
+      .hud { height: 62px }
+      .orders { height: 64px }
+      .order { flex-direction: row; font-size: 15px }
+      .order canvas, .stat canvas { width: 30px }
+      .date canvas { width: 32px }
+      dt { font-size: 11px }
+      dd { font-size: 15px }
+      .next { font-size: 15px; height: 70% }
+    }
+    [hidden], .choosing > header, .choosing > footer { display: none !important }
+    .game.choosing { height: auto; grid-template-rows: auto }
+    .selection {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4vh 4vw 6vh;
+      color: #33291e;
+    }
+    #title { width: clamp(300px, min(32vw, 47vh), 480px); height: auto }
+    #continue { margin-top: 1vh; padding: .6em 1.3em; gap: 1em; color: #ffe5aa; background: var(--grain), #1a3832; border: 3px double #c99f60; cursor: pointer; font-size: clamp(13px, 3.4vw, 18px); box-shadow: 0 3px 8px #35231555 }
+    #continue:hover { background-color: #305349 }
+    #continue strong { flex: none }
+    #continue span { color: #f1ddbc; font-size: .9em }
+    .selection h2, .lord-name, .pledge { display: flex; align-items: center; justify-content: center }
+    .selection h2 {
+      font-size: clamp(19px, 2.5vh, 27px);
+      margin: 1.4vh 0 1.2vh;
+      letter-spacing: .4em;
+      text-indent: .4em;
+    }
+    .selection h2::before, .selection h2::after, .lord-name::before, .lord-name::after {
+      content: "";
+      width: 4.8em;
+      height: .45em;
+      margin: 0 .65em;
+      background: linear-gradient(90deg, transparent, #815225 90%);
+      clip-path: polygon(0 43%, 91% 43%, 95% 0, 100% 50%, 95% 100%, 91% 57%, 0 57%);
+    }
+    .selection h2::after, .lord-name::after { transform: scaleX(-1) }
+    #difficulty { display: flex; align-items: center; font-size: clamp(14px, 1.85vh, 18px); color: #513519 }
+    #difficulty b { margin-right: .8em; letter-spacing: .15em }
+    #difficulty label { position: relative; border: 1px solid #895d31; background: #fff2cd66; cursor: pointer }
+    #difficulty label + label { border-left: none }
+    #difficulty input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+    #difficulty span { display: block; padding: .45em 1.3em; line-height: 1.3; font-weight: 700 }
+    #difficulty label:hover { background: #ffedbe }
+    #difficulty input:checked + span { background: var(--grain), #852d20; color: #ffebba; box-shadow: inset 0 0 0 2px #d6a763 }
+    #difficulty input:focus-visible + span { outline: 3px solid #163f39; outline-offset: 2px }
+    #difficulty-note { margin: .45em 0 1.8vh; font-size: clamp(12px, 1.6vh, 16px); color: #503719; text-align: center; text-wrap: balance }
+    .cards { display: grid; width: min(100%, 1040px, 122vh); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: min(2.3vw, 36px) }
+    .lord {
+      --base: #0c2625;
+      --silk: #146653;
+      --light: #399c7e;
+      --hem: polygon(0 0,100% 0,100% 75%,92% 72%,92% 84%,50% 100%,8% 84%,8% 72%,0 75%);
+      flex-direction: column;
+      height: clamp(432px, 58vh, 580px);
+      cursor: pointer;
+      color: #ffedc8;
+      background: var(--grain), linear-gradient(var(--silk), var(--base) 48%, #0c1416 105%);
+      border: 2px solid #513c22;
+      border-radius: 5px;
+      box-shadow: inset 0 0 0 2px #d1ab6d, inset 0 0 25px #050a0bba, 0 9px 18px #1b110c66;
+      text-shadow: 0 2px 3px #000b;
+      transition: transform .18s, box-shadow .18s;
+    }
+    .wei {
+      --base: #101f35; --silk: #224b87; --light: #568dcc;
+      --hem: polygon(0 0,100% 0,100% 97%,86% 82%,50% 100%,14% 82%,0 97%);
+    }
+    .wu {
+      --base: #391916; --silk: #932e22; --light: #d85933;
+      --hem: polygon(0 0,100% 0,100% 84%,85% 79%,78% 91%,64% 87%,50% 100%,36% 87%,22% 91%,15% 79%,0 84%);
+    }
+    .lord::before {
+      content: ""; position: absolute; inset: 8px; z-index: 1;
+      border: 1px solid #d1ac6fa1;
+      background:
+        linear-gradient(#e0b777 0 0) 0 0 / 20px 3px, linear-gradient(#e0b777 0 0) 0 0 / 3px 20px,
+        linear-gradient(#e0b777 0 0) 100% 0 / 20px 3px, linear-gradient(#e0b777 0 0) 100% 0 / 3px 20px,
+        linear-gradient(#e0b777 0 0) 0 100% / 20px 3px, linear-gradient(#e0b777 0 0) 0 100% / 3px 20px,
+        linear-gradient(#e0b777 0 0) 100% 100% / 20px 3px, linear-gradient(#e0b777 0 0) 100% 100% / 3px 20px;
+      background-repeat: no-repeat;
+    }
+    .hills { position: absolute; inset: 3px 3px auto; width: calc(100% - 6px); height: 46%; opacity: .56; mix-blend-mode: luminosity; mask-image: linear-gradient(#0007,#000 66%,transparent) }
+    .standard { position: relative; height: 36%; aspect-ratio: .72; margin-top: 2%; filter: drop-shadow(0 6px 4px #040d0f8f) }
+    .flag, .flag::before, .flag::after { position: absolute; inset: 0; clip-path: var(--hem); background: var(--metal) }
+    .flag::before, .flag::after { content: ""; inset: 0 2% 2%; background: var(--silk) }
+    .flag::after {
+      inset: 0 5% 5%; border-inline: 1px solid #f4d591ab;
+      background: var(--grain), linear-gradient(90deg,#0a071257,transparent 15%,#ffffff1c 28%,#0002 44%,transparent 61%,#0003 85%,#fff1),
+                  radial-gradient(ellipse at 50% 6%,var(--light),var(--silk) 61%,var(--base));
+    }
+    .pole { position: absolute; inset: -2% -21% auto; height: 5%; background: linear-gradient(#6b4418,#ffe5a4 24%,#aa7034 60%,#462918); border-radius: 50% / 30% }
+    .pole::before, .pole::after { content: ""; position: absolute; width: 6%; height: 810%; left: 3%; top: -24%; background: var(--metal); clip-path: polygon(50% 0,100% 9%,63% 17%,63% 53%,91% 61%,71% 66%,100% 100%,0 100%,29% 66%,9% 61%,37% 53%,37% 17%,0 9%) }
+    .pole::after { left: auto; right: 3% }
+    .crest {
+      position: absolute; inset: 16% 12% auto; aspect-ratio: 1; display: grid; place-items: center;
+      border-radius: 50%; border: 2px solid #ffe4a1; outline: 1px solid #fee099bf; outline-offset: 4px;
+      background: #150f102e; color: #fff0b9; font-size: clamp(46px, 7vh, 72px); line-height: 1; font-weight: 900;
+    }
+    .crest::after { content: ""; position: absolute; width: 11%; aspect-ratio: 1; bottom: -9%; transform: rotate(45deg); background: var(--metal); box-shadow: 0 0 0 2px var(--silk) }
+    .details { position: relative; display: grid; justify-items: center; width: 100%; gap: clamp(5px, .9vh, 10px); margin-top: 3% }
+    .lord-name { font-size: clamp(28px, 3.8vh, 39px); font-weight: 800; letter-spacing: .18em; text-indent: .18em; line-height: 1.3 }
+    .lord-name::before, .lord-name::after { width: 1.4em; height: .22em; background: linear-gradient(90deg, transparent, #ebc57f); margin: 0 .35em }
+    .home, .stock, .pledge { display: flex; align-items: center; color: #e9c98c; font-weight: 600 }
+    .home { gap: .4em; font-size: clamp(14px, 1.8vh, 19px); letter-spacing: .16em }
+    .home canvas, .stock canvas { width: 1.35em; height: 1.35em }
+    .trait { color: #ecdec5; font-size: clamp(14px, 1.24vw, 18px); letter-spacing: .06em }
+    .supplies { width: 88%; display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid #d6ac604f; padding-block: clamp(8px, 1.4vh, 16px); margin-top: .6vh }
+    .stock { flex-wrap: wrap; justify-content: center; gap: .25em; font-size: clamp(12px, 1.05vw, 15px) }
+    .stock + .stock { border-left: 1px solid #e2bb7540 }
+    .stock b { width: 100%; color: #fff0d3; font: bold clamp(15px, 1.43vw, 21px)/1.3 Georgia, serif }
+    .pledge { font-size: clamp(16px, 2vh, 21px); letter-spacing: .22em; margin-top: 5% }
+    .pledge .arrows { font-size: .8em }
+    .lord:focus-visible { outline: 3px solid #ffdf90; outline-offset: 3px }
+    @media (hover: hover) { .lord:hover { transform: translateY(-6px); box-shadow: inset 0 0 0 2px #ffdf90, 0 12px 24px #21160a88 } }
+    .lord:active { transform: scale(.99) }
+    #seat { position: absolute; top: 6%; left: 4%; padding: .48em 1em; background: #122323e6; border: 1px solid #d3a665; font-weight: 700; letter-spacing: .15em }
+    @media (max-width: 740px) and (orientation: portrait), (max-width: 579px) {
+      .selection { padding: max(14px, env(safe-area-inset-top)) 4.5vw max(14px, env(safe-area-inset-bottom)) }
+      #title { width: min(67vw, 34vh) }
+      #continue { max-width: 100% }
+      .selection h2 { font-size: clamp(15px, min(2.1vh, 4.8vw), 21px); margin: 1vh 0 .8vh }
+      #difficulty-note { margin-bottom: 1.2vh }
+      .cards { width: min(100%, 455px); grid-template-columns: minmax(0, 1fr); gap: 1.6dvh }
+      .lord { flex-direction: row; justify-content: space-evenly; height: clamp(144px, 22.4dvh, 210px) }
+      #continue:not([hidden]) ~ .cards .lord { height: clamp(144px, 20.5dvh, 210px) }
+      .lord::before { inset: 5px }
+      .hills { width: 50%; height: calc(100% - 6px); mask-image: linear-gradient(90deg, #000, transparent) }
+      .standard { width: 22%; height: auto; margin: 0 4% }
+      .crest { font-size: min(9.4vw, 45px); outline-offset: 2px }
+      .details { width: 58%; margin: 0; grid-template-columns: auto auto; gap: clamp(3px, .9vh, 9px) 0; align-items: center }
+      .lord-name { font-size: clamp(21px, 6vw, 29px); justify-self: start; text-indent: 0 }
+      .home { font-size: 14px; justify-self: end; margin-right: 1em }
+      .trait, .supplies { grid-column: 1/-1; width: 100%; text-align: left }
+      .trait { font-size: clamp(12px, 3.65vw, 16px) }
+      .supplies { grid-template-columns: 1fr 1fr; row-gap: .45em; border-bottom: none; margin: 0; padding: .8vh 0 0 }
+      .stock { justify-content: flex-start; font-size: clamp(10px, 2.9vw, 13px); gap: .2em }
+      .stock + .stock { border: none }
+      .stock b { width: auto; font-size: clamp(12px, 3.5vw, 16px) }
+      .pledge, .lord-name::before, .lord-name::after { display: none }
+    }
+    @media (min-width: 580px) and (orientation: landscape) and (max-height: 800px) {
+      .selection { padding-block: 1.5vh }
+    }
+    @media (min-width: 580px) and (orientation: landscape) and (max-height: 560px) {
+      .selection { padding: 3vh 3vw }
+      #title { width: 45vh }
+      .selection h2 { margin: .5vh 0; font-size: 14px }
+      #difficulty span { padding-block: .3em }
+      #difficulty-note { margin: .2em 0 1vh }
+      .cards { width: 100%; gap: 1.5vw }
+      .lord { height: max(224px, 62vh) }
+      .standard { height: 32% }
+      .crest { font-size: 7vh; outline-offset: 1px }
+      .details { gap: 2px; margin-top: 2% }
+      .lord-name { font-size: 20px }
+      .home, .trait { font-size: 12px }
+      .supplies { padding-block: 4px; width: 91% }
+      .stock { font-size: 10px }
+      .stock b { font-size: 12px }
+      .pledge { display: none }
+    }
+    .game:not(.choosing) main { display: flex }
+    #world { position: relative; flex: 1; min-width: 0; container-type: size; --node: clamp(25px, min(6.8cqw, 7.2cqh), 52px) }
+    #atlas { width: 100%; height: 100%; position: absolute; inset: 0 }
+    #seat { top: 3%; left: 2.5%; font-size: clamp(12px, 2cqw, 19px); pointer-events: none }
+    #map-tools { position: absolute; top: 3%; right: 2.5%; z-index: 2; display: flex; gap: 6px; font-size: clamp(13px, 2cqw, 18px) }
+    #map-tools button { padding: .48em clamp(6px, 1.2cqw, 18px); border: 1px solid #d3a665; background: #122323e6; color: #ffe4aa; font-weight: 700; cursor: pointer }
+    #map-tools button:hover { background: #345449 }
+    .selection .sound-toggle, #map-tools .sound-toggle { width: clamp(34px, 3.5vw, 44px); padding: 5px; color: #ffe4aa; border: 1px solid #d3a665; background: #122323e6; cursor: pointer }
+    .selection .sound-toggle { position: absolute; top: max(14px,env(safe-area-inset-top)); right: max(14px,env(safe-area-inset-right)); aspect-ratio: 1; border-radius: 50%; box-shadow: 0 2px 6px #291b1040 }
+    .selection .rules-open {
+      position: absolute; top: max(14px,env(safe-area-inset-top)); left: max(min(3vw,14px),env(safe-area-inset-left));
+      width: clamp(38px,3.5vw,46px); aspect-ratio: 1; font-size: clamp(13px,1.3vw,16px); font-weight: 700;
+      color: #ffe4aa; border: 3px double #d3a665; background: #19302e; box-shadow: 0 2px 6px #291b1040; cursor: pointer;
+    }
+    .selection .rules-open:hover { background: #345449 }
+    .sound-toggle canvas { width: 100%; aspect-ratio: 1 }
+    .sound-toggle:disabled { opacity: .6 }
+    @container (width < 640px) {
+      #map-tools .rules-open { position: absolute; right: 0; top: 94cqh; transform: translateY(-100%) }
+    }
+    @container (width < 450px) {
+      #map-tools .sound-toggle { position: absolute; right: 0; top: calc(100% + 5px) }
+    }
+    #save-dialog p, #overwrite p { line-height: 1.7; color: #eedbb6 }
+    #save-dialog button, #overwrite button { cursor: pointer }
+    #resume-play, #confirm-new { background: #822e21 }
+    .town {
+      --size: var(--node);
+      position: absolute; width: clamp(44px, 8cqw, 76px); flex-direction: column;
+      transform: translate(-50%, calc(var(--size) * -.5)); cursor: pointer;
+      color: #fff0cf; font-size: clamp(12px, min(3cqw, 3.6cqh), 18px); font-weight: 700;
+    }
+    .town[data-rank="县城"] { --size: calc(var(--node) * .88) }
+    .town[data-rank="大城"] { --size: calc(var(--node) * 1.16) }
+    .town canvas { position: relative; width: var(--size); height: var(--size); filter: drop-shadow(0 2px 1px #40270e8c) }
+    .pennant {
+      position: absolute; top: calc(var(--size) * -.29); right: calc(50% + var(--size) * .23);
+      height: calc(var(--size) * .9); border-right: 2px solid #53331f; filter: drop-shadow(0 1px 1px #38241388);
+      font: 800 clamp(10px, calc(var(--size) * .37), 18px)/1.45 "Noto Serif CJK SC", serif;
+    }
+    .pennant::before { content: ""; position: absolute; right: -3px; top: -3px; width: 4px; height: 4px; transform: rotate(45deg); background: #ffe29a; box-shadow: 0 0 0 1px #6b401c }
+    .pennant::after {
+      content: attr(data-sigil); display: block; width: 1.8em; padding-left: .2em; color: #fff5c8; text-shadow: 0 1px 2px #241406;
+      clip-path: polygon(0 6%, 55% 0, 100% 6%, 100% 100%, 45% 94%, 0 100%, 16% 52%);
+      background: linear-gradient(100deg, #160c074a, transparent 35%, #fff2bb38 66%, #0003), var(--faction);
+      box-shadow: inset 0 0 0 1px #f9d486;
+    }
+    .town span {
+      position: relative; margin-top: 2px; padding: 0 .5em; line-height: 1.45; letter-spacing: .09em; text-indent: .09em;
+      white-space: nowrap; background: linear-gradient(#37352b, #171d1b); border: 1px solid #edcd89; border-radius: 3px;
+      box-shadow: 0 1px 3px #27190d99, inset 3px 0 var(--faction), inset -3px 0 var(--faction); text-shadow: 0 1px 2px #000;
+    }
+    .town[aria-pressed=true] { z-index: 1 }
+    .town[aria-pressed=true]::before {
+      content: ""; position: absolute; top: -4px; width: calc(var(--size) + 4px); height: calc(var(--size) + 4px);
+      border: 2px solid #fff1a4; border-radius: 50%; background: #ffc44955; pointer-events: none;
+      box-shadow: inset 0 0 0 1px #92510e, 0 0 0 1px #7c421c, 0 0 0 3px #e7af43, 0 0 0 4px #87441e, 0 0 14px 6px #ffce52;
+    }
+    .town[aria-pressed=true]::after {
+      content: ""; position: absolute; top: -10px; width: 6px; height: 6px; transform: rotate(45deg);
+      background: #ae301d; border: 1px solid #ffe6a1; box-shadow: 0 0 0 1px #754019; pointer-events: none;
+    }
+    .town[aria-pressed=true] span, .town:hover span { background: linear-gradient(#a54429, #681e17); color: #fff5cb; border-color: #fff0aa }
+    #city-info {
+      width: clamp(250px, 23vw, 350px); padding: clamp(18px, 2vw, 32px);
+      background: var(--grain), linear-gradient(125deg, #203331, #101b1c 80%);
+      border-left: 3px double #ae8c52; box-shadow: -5px 0 15px #2518003b;
+      z-index: 1; font-size: clamp(15px, 1.2vw, 19px); overflow: auto;
+    }
+    .city-heading, .facts div, .yield, .yield span { display: flex; align-items: center; justify-content: space-between }
+    .city-heading { border-bottom: 1px solid #af934d80; padding-bottom: 1em }
+    #city-name { margin: 0; letter-spacing: .17em; font-size: 2em }
+    #city-name::after { content: attr(data-rank); display: inline-block; vertical-align: middle; margin-left: .35em; padding: .16em .32em; font-size: .56em; line-height: 1.2; letter-spacing: .06em; color: #e6c584; border: 1px solid #c99c5e99 }
+    #owner { display: flex; align-items: center; gap: .4em; font-size: .95em }
+    #owner::before { content: ""; width: .76em; height: .76em; transform: rotate(45deg); background: var(--faction); border: 1px solid #e1c380 }
+    .facts div { padding-block: clamp(5px, 3.5vh - 20px, 16px); border-bottom: 1px solid #d7be8233 }
+    .facts dd { font-size: 1.2em }
+    .facts dt { font-size: .94em }
+    .facts meter { width: 40%; margin-left: auto; margin-right: 1em; accent-color: #d0af6f }
+    .facts meter::-webkit-meter-bar { background: #ffffff1f; border: none }
+    .facts meter::-webkit-meter-optimum-value { background: #d0af6f }
+    .yield { margin-top: 1.4em; flex-wrap: wrap; row-gap: .7em; font-size: .9em }
+    .yield strong { width: 100%; letter-spacing: .12em; color: #d2b887 }
+    .yield span { width: 100%; justify-content: start; gap: .5em }
+    .yield canvas { width: 1.8em; height: 1.8em }
+    .yield b { margin-left: auto; color: #add6ab; font: bold 1.3em Georgia, serif }
+    @media (max-height: 610px) and (orientation: landscape) {
+      #city-info { width: 26vw; padding: 1.5vw; font-size: 12px }
+      #city-name { font-size: 1.5em }
+      .city-heading { padding-bottom: .35em }
+      .facts div { padding-block: 1vh }
+      .facts meter { width: 28% }
+      .yield { margin-top: .6em; row-gap: .35em }
+    }
+    @media (max-width: 740px) and (orientation: portrait), (max-width: 579px) {
+      .game:not(.choosing) main { flex-direction: column }
+      #city-info { width: 100%; max-height: 45%; border: none; border-top: 3px double #ae8c52; font-size: 13px; padding: 9px 4vw }
+      #city-name { font-size: 1.55em }
+      .city-heading { padding-bottom: .4em }
+      .facts { display: grid; grid-template-columns: 1.3fr repeat(3, 1fr) 1.2fr 1fr }
+      .facts div { flex-direction: column; gap: 3px; padding-block: 8px }
+      .facts dd { font-size: 1.08em }
+      .facts meter { display: none }
+      .yield { margin-top: .55em; font-size: clamp(10px, 3vw, 14px) }
+      .yield strong, .yield span { width: auto; gap: .25em }
+      .yield strong { letter-spacing: 0 }
+      .yield canvas { width: 1.4em; height: 1.4em }
+      #seat { padding: .24em .5em }
+    }
+    .next, .records button, #ledger button { cursor: pointer }
+    .next:hover, .records button:hover { filter: brightness(1.15) }
+    .next:active { transform: translateY(2px) }
+    .records {
+      display: flex; align-items: center; gap: .8em; margin-top: 1.3em; padding: .85em 0;
+      border-top: 1px solid #af934d80; font-size: .84em; font-weight: 600;
+    }
+    #open-chronicle { flex: none; padding: .45em .65em; background: #782f23; color: #ffe0a2; border: 3px double #d6ad70 }
+    #open-log { flex: 1; flex-wrap: wrap; justify-content: space-between; gap: .3em; color: #e3c184 }
+    #summary { color: #ebdfc5; font-size: .95em }
+    dialog {
+      width: min(92vw, 510px); max-height: 78dvh; padding: clamp(14px, 3vw, 26px);
+      background: var(--grain), #142423; color: #f6e4c0; border: 3px double #c89a59;
+      box-shadow: 0 12px 60px #0007;
+    }
+    dialog::backdrop { background: #0815169c }
+    dialog form { display: flex; align-items: center; justify-content: space-between; font-size: 1.25em }
+    dialog form button { width: 36px; height: 36px; font: 26px serif; cursor: pointer }
+    #chronicle[open], #rules[open] { display: flex; flex-direction: column; overflow: hidden }
+    #rules { width: min(92vw, 570px); max-height: 86dvh }
+    #rules-body { overflow-y: auto; padding-right: .45em; line-height: 1.7; font-size: clamp(14px, 2vh, 16px) }
+    #rules-goal { margin: .65em 0 0; color: #ffe3a4; font-weight: 700 }
+    #rules-level { margin: .25em 0 0; color: #bfd8b6; font-size: .9em }
+    #rules-body h3 { margin: .8em 0 .2em; border-top: 1px solid #aa8b545e; padding-top: .6em; color: #ffdc92; font-size: 1.05em }
+    #rules-body h3 + p { margin: 0 }
+    #chronicle-list { overflow-y: auto; padding-right: .4em; font-size: clamp(14px, 3.6vw, 16px) }
+    #chronicle-list h3 { display: flex; align-items: center; gap: .7em; margin: 1em 0 .4em; color: #ffdc92 }
+    #chronicle-list h3::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg,#c89a59,transparent) }
+    #chronicle-list p { display: flex; align-items: baseline; gap: .8em; margin: 0; padding: .6em 0; line-height: 1.7 }
+    #chronicle-list b { flex: none; padding: 0 .45em; color: #e8c990; border: 1px solid #ad8d58; font-size: .9em }
+    #guide { inset: 0; margin: 0; padding: 0; width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden; border: 0; box-shadow: none; background: transparent }
+    #guide::backdrop { background: transparent }
+    #guide-focus { position: absolute; border: 2px solid #ffdf8a; border-radius: 6px; box-shadow: 0 0 0 150vmax #061514b8, inset 0 0 12px #eab45152 }
+    #guide-card { position: absolute; width: min(92%, 410px); max-height: calc(100% - 20px); padding: clamp(12px, 2.5vh, 22px); overflow: auto; background: var(--grain), #152a28; border: 3px double #c89a59; box-shadow: 0 8px 36px #0008 }
+    #guide-card header { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #e5c78f }
+    #guide-skip { cursor: pointer; padding: 6px 0 6px 12px }
+    #guide-title { font-size: clamp(18px, 3.2vh, 23px); margin: .3em 0; color: #ffe5ab; letter-spacing: .12em }
+    #guide-text { margin: .45em 0 1em; font-size: clamp(14px, 2.2vh, 16px); line-height: 1.65 }
+    #guide-next { background: #8c3124; color: #ffe7b5 }
+    .order:enabled { cursor: pointer; color: #ffe5a3 }
+    .order:disabled { opacity: .6 }
+    .order:enabled:hover canvas { transform: translateY(-3px); filter: brightness(1.25) }
+    #budget { color: #efd59a; margin: 8px 0 16px; font-size: clamp(12px, 3.5vw, 16px) }
+    #actions, #envoys, #event-options, #policy-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+    .action {
+      padding: 14px 3px; flex-direction: column; gap: 5px; border: 1px solid #b08e51;
+      background: linear-gradient(#28433f,#1d302f); font-size: clamp(12px,3.5vw,15px);
+    }
+    .action:enabled { cursor: pointer }
+    .action:enabled:hover { border-color: #ffdb8b; background: #30514b }
+    .action:disabled { background: #172322; border-color: #655b44; color: #aba89d }
+    .action strong { display: flex; gap: .4em; align-items: center; font-size: 1.25em }
+    .action canvas { width: 1.55em; height: 1.55em }
+    .action small { color: #edc882; font-size: .92em }
+    .action:disabled small { color: #e3a893 }
+    #policy-panel { max-height: 92dvh }
+    #policy-budget, #policy-help { font-size: 14px; color: #e1c792; line-height: 1.6 }
+    #policy-help { margin-bottom: 0 }
+    #policy-list .action[aria-pressed="true"] { border-color: #ffdc89; background: linear-gradient(#385c48,#274636); box-shadow: inset 0 0 0 3px #243d33 }
+    #policy-list .action[aria-pressed="true"] small { color: #bbecb1 }
+    #policy-list .action { padding-block: clamp(8px, 1.5vh, 14px) }
+    #feedback { color: #dbcea9; margin: 14px 0 0; font-size: 14px }
+    #military-stats { padding-top: .5em; font-size: .88em; color: #dcc396; display: flex; justify-content: space-between }
+    #limit { color: #dac7a1; font-size: 13px; margin: 0 0 12px }
+    .action span { line-height: 1.5 }
+    #officers { width: min(94vw, 800px); max-height: 88dvh }
+    #officers[open] { display: flex; flex-direction: column; overflow: hidden }
+    #officer-title { display: flex; align-items: center; gap: .5em; color: #ffe4ac; letter-spacing: .14em }
+    #officer-seal { width: 2em; height: 2em; filter: drop-shadow(0 2px 2px #090d0d80) }
+    #filters { display: flex; gap: 1em; border-bottom: 1px solid #a58a5a73; margin: 8px 0 12px }
+    #filters button { cursor: pointer; padding: .5em .1em; border-bottom: 2px solid transparent; color: #bcaf95; font-size: 15px }
+    #filters [aria-pressed=true] { color: #ffe099; border-color: #ddb472 }
+    #roster { display: grid; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #b38b53 #101f1e }
+    .general {
+      position: relative; display: grid; grid-template-columns: 27% minmax(0,1fr); align-items: center; align-content: start; column-gap: 13px;
+      padding: 15px; border: 1px solid #9c7240; color: #34261c;
+      background: var(--parchment), radial-gradient(ellipse at 43% 35%, #fff2d3, #ebd2a2 74%, #cda167);
+      box-shadow: inset 0 0 0 2px #fbdc9c, inset 0 0 18px #8d502456, 0 2px 6px #080e0d80;
+    }
+    .general::before {
+      content: ""; position: absolute; inset: 3px; pointer-events: none;
+      border: 17px solid transparent; border-image: var(--fret) 40 stretch;
+    }
+    .general canvas { width: 100%; padding: 2px; border: 1px solid #513821; background: var(--metal); box-shadow: 0 1px 3px #52331080 }
+    .general h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: .08em; display: flex; justify-content: space-between; align-items: center }
+    .general small {
+      font-size: 12px; letter-spacing: 0; font-weight: 600; padding: 3px 7px; color: #fff2da;
+      background: linear-gradient(#1b110b15,#1b110b4d), var(--owner); text-shadow: 0 1px 1px #1e120b9c;
+      box-shadow: inset 0 0 0 2px #28160538, inset 0 0 0 3px #f5d99966;
+    }
+    .general dl { display: grid; grid-template-columns: repeat(4,1fr) }
+    .general dt { font-size: 12px; letter-spacing: .05em; color: #745232 }
+    .general dd { font-size: 18px; color: #213632 }
+    .general-skill { grid-column: 1/-1; display: flex; align-items: baseline; gap: 8px; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #93643169; color: #493420; font-size: 13px; line-height: 1.6 }
+    .general-skill strong { flex: none; color: #742a1e; letter-spacing: .05em }
+    .general-skill b { display: inline-block; transform: rotate(-3deg); margin-right: 6px; padding: 0 3px; border: 1px solid; border-radius: 2px; color: #992f1c; font-size: 12px; line-height: 1.45 }
+    #commander-skill { display: block; margin-top: 5px; line-height: 1.5; color: #f1d090; font-size: 13px }
+    #roster > p { text-align: center; grid-column: 1/-1 }
+    #recruit-info, #recruit-result { font-size: clamp(12px, 3.4vw, 14px); line-height: 1.6 }
+    #recruit-info { color: #e5c78d }
+    #recruit-result { color: #d9d1ba; margin: 0 0 12px }
+    #recruit-result[data-result="success"] { color: #a6e1a8 }
+    #recruit-result[data-result="failure"] { color: #ffb399 }
+    .invite {
+      margin-top: 9px; grid-column: 1/-1; border: 1px solid #cba361;
+      background: #7c3025; color: #ffe6b4; font-size: 14px; font-weight: 700; min-height: 36px;
+    }
+    .invite:enabled { cursor: pointer }
+    .invite:enabled:hover { background: #9b3b2d }
+    .invite:disabled { background: #25302b; border-color: #746646; color: #c7b99b }
+    @media (max-height: 500px) {
+      #officers { max-height: 96dvh; padding-block: 8px }
+      #filters, #recruit-result { margin: 0 0 4px }
+    }
+    @media (max-width: 720px) {
+      #roster { grid-template-columns: 1fr }
+      .general { padding: 13px; column-gap: 10px }
+      .general h3 { font-size: 17px }
+    }
+    #ledger p { margin: .6em 0 1em; font-size: 13px; color: #ceb488 }
+    #ledger table { width: 100%; border-collapse: collapse; text-align: right; font-size: clamp(12px, 3.3vw, 16px) }
+    #ledger :is(th,td) { padding: .64em 0; border-top: 1px solid #aa8b544f }
+    #ledger :is(th,td):first-child { text-align: left }
+    #ledger td { color: #b1d8ae }
+    #ledger td:nth-child(3) { color: #efae8d }
+    #ledger .event-log { color: #e2c48e; text-align: left; line-height: 1.6; border-top: none; padding-top: 0 }
+    #ledger details { margin-bottom: 12px; border-block: 1px solid #aa8b544f }
+    #ledger summary { cursor: pointer; padding: .7em 0; color: #ffdc92; font-weight: 700 }
+    #ledger details > div { max-height: 32dvh; overflow-y: auto }
+    #ledger article { padding: 10px 0; border-top: 1px solid #aa8b544f; font-size: 14px; color: #b3dcb6 }
+    #battle-records .defeat { color: #f2a68b }
+    #ledger article p { line-height: 1.65; margin: .35em 0 0; color: #e5dac1 }
+    #ai-records strong { color: #efbd90 }
+    #incident { text-align: center; max-height: 92dvh }
+    #event-place { color: #dcb77e; font-size: 14px; letter-spacing: .12em }
+    #event-icon { width: clamp(48px, 9vh, 78px); display: block; margin: 10px auto 4px }
+    #event-title { color: #ffe2a2; letter-spacing: .18em; margin: 0 }
+    #event-story { line-height: 1.8; padding-bottom: 1em; border-bottom: 1px solid #af934d80 }
+    #event-options .loss { color: #ffaf91 }
+    @media (max-width: 740px) and (orientation: portrait), (max-width: 579px) {
+      .records { margin-top: .5em; padding: .55em 0 0; font-size: 12px }
+      #open-log { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px }
+      #summary { text-align: right; overflow-wrap: anywhere }
+    }
+    @media (max-width: 579px) and (max-height: 700px) {
+      #city-info { padding-block: 3px }
+      .city-heading { padding-bottom: 0 }
+      .facts div { padding-block: 3px; gap: 0 }
+      #military-stats { padding-top: .2em }
+      .records { margin-top: .25em; padding-top: .25em }
+      #open-chronicle { padding-block: .2em }
+    }
+    @media (max-height: 610px) and (orientation: landscape) {
+      .records { margin-top: .4em; padding: .4em 0 }
+    }
+    @container (height < 250px) {
+      .town { --node: 21px }
+      .pennant { top: -2px }
+      .town span { font-size: 11px; line-height: 1.15; margin-top: 1px }
+    }
+    #embassy, #expedition { max-height: 92dvh }
+    #embassy label, #expedition label { display: block; color: #d9bc82; font-size: 14px; font-weight: 600 }
+    #embassy label { margin-top: 12px }
+    #relations { display: flex; align-items: center; gap: 10px; margin: 10px 0; color: #f2d590 }
+    #relations meter { flex: 1; min-width: 0; accent-color: #a8cc91 }
+    #envoy-budget, #envoy-result { font-size: 14px; line-height: 1.6; color: #dcd0ad }
+    #envoy-result { margin-bottom: 0; color: #b9dfb4 }
+    #embassy select, #expedition select {
+      width: 100%; min-width: 0; margin: 6px 0; padding: 8px; border: 1px solid #9a7947;
+      background: #233b37; color: #ffeac0; font-family: inherit; font-size: 16px; font-weight: 700;
+    }
+    #expedition option:disabled { color: #a09b8f }
+    .route { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 10px; align-items: center; margin-top: 1em }
+    .route small, #commander-stats, #reserve { font-size: clamp(12px, 3vw, 14px); color: #dad4ba }
+    .route > span { color: #dfb573; font-size: 20px }
+    .commander { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 14px; margin: 16px 0; padding-block: 14px; border-block: 1px solid #bc995342 }
+    #commander-face { width: 100%; border: 1px solid #b9955a }
+    #expedition .force-label, .dispatch-buttons { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+    #committed { font-size: 21px; color: #ffe6ae }
+    #march-troops { width: 100%; height: 26px; accent-color: #d7a75e; margin: 4px 0; cursor: pointer }
+    #march-status { color: #c4dfbd; font-size: 14px; margin: 14px 0 }
+    #march-status.invalid { color: #edad85 }
+    .dispatch-buttons button { min-height: 44px; flex: 1; font-weight: 700; border: 1px solid #987d51; cursor: pointer }
+    #confirm-march { background: #973927; border-color: #d3a568 }
+    #confirm-march:disabled { cursor: default; filter: grayscale(.75); opacity: .55 }
+    #battle { width: min(94vw, 620px); max-height: 94dvh; text-align: center }
+    #battle h2 { margin: 0 0 .55em; color: #f1d399; letter-spacing: .18em }
+    .battlefield { position: relative; overflow: hidden; height: clamp(145px, 26vh, 222px); border: 1px solid #c5a05c; background: #dbc499 }
+    #battle-land { width: 100%; height: 100%; opacity: .8 }
+    .wing { position: absolute; top: 55%; left: var(--start); transform: translate(-50%,-50%); --hem: polygon(0 0,100% 0,100% 94%,80% 82%,50% 100%,20% 82%,0 94%) }
+    .wing .standard { display: block; width: clamp(54px, min(16vw,12vh), 100px); height: auto; margin: 0 }
+    .wing .crest { font-size: clamp(27px, min(8vw,6vh), 50px); outline-offset: 2px }
+    #attack-flag { --start: 21%; --impact: 43%; --tilt: 14deg }
+    #defend-flag { --start: 79%; --impact: 57%; --tilt: -14deg }
+    .impact { position: absolute; top: 48%; left: 50%; width: 16%; transform: translate(-50%,-50%); filter: drop-shadow(0 2px 4px #342212) }
+    .damage { position: absolute; top: 7%; left: 21%; transform: translateX(-50%); font: bold clamp(20px, 4vw, 29px) Georgia,serif; color: #992c1e; text-shadow: 0 0 4px #fff7cd, 0 1px #fff9dc }
+    #defend-loss { left: 79% }
+    #armies { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid #c1a86960; color: #e6c78b; font-size: clamp(12px, 3vw, 15px) }
+    #report { font-size: clamp(13px, 3.2vw, 16px); line-height: 1.6 }
+    #report p { margin: .7em 0 }
+    #report strong { display: block; color: #b3dcb6; font-size: 1.12em }
+    #report .defeat { color: #f2a68b }
+    #battle-done, #restart { background: #822e21; border: 1px solid #d9ad67; cursor: pointer }
+    #battle-done { margin: 18px auto 0; width: 10em; min-height: 42px }
+    #settlement .dispatch-buttons { margin-top: 18px }
+    #settlement { text-align: center; max-height: 94dvh; background: var(--grain), radial-gradient(ellipse at top,#405339,#132624 73%) }
+    #settlement[data-outcome="defeat"] { background: var(--grain), radial-gradient(ellipse at top,#583731,#1d2425 73%) }
+    #settlement::backdrop { background: #081516d6 }
+    #settlement .standard { display: block; height: clamp(66px,12vh,110px); width: auto; margin: 6px auto 12px; --hem: polygon(0 0,100% 0,100% 94%,80% 82%,50% 100%,20% 82%,0 94%); --light: #ffffff38; --base: #151b1a }
+    #settlement .crest { font-size: clamp(25px,4.6vh,42px); outline-offset: 2px }
+    #result-title { color: #ffe2a2; margin: .4em 0; letter-spacing: .14em; font-size: clamp(23px,5vw,32px) }
+    #result-reason { font-size: 15px; line-height: 1.6; margin: 0 0 1em }
+    #result-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px 6px; padding: 16px 0; border-block: 1px solid #bd9b5f85 }
+    #result-stats dd { margin: 4px 0 0; font-size: clamp(16px,4.5vw,23px) }
+    .playing .wing { animation: charge 1.65s ease-in-out }
+    .playing .impact { animation: clash .48s .58s 2 both }
+    .playing .damage { animation: strike .62s .75s both }
+    .playing #report > * { animation: reveal .32s .16s both }
+    .playing #report > :nth-child(2) { animation-delay: 1s }
+    .playing #report > strong { animation-delay: 1.8s }
+    @keyframes charge {
+      39%, 68% { left: var(--impact); transform: translate(-50%,-47%) rotate(var(--tilt)) }
+      51% { left: var(--start); transform: translate(-50%,-52%) rotate(0) }
+    }
+    @keyframes clash {
+      0% { opacity: 0; transform: translate(-50%,-50%) scale(.2) }
+      35% { opacity: 1; transform: translate(-50%,-50%) scale(1.55); filter: brightness(1.7) drop-shadow(0 0 12px #ffdc75) }
+    }
+    @keyframes strike { from { opacity: 0; transform: translate(-50%,180%) scale(.5) } 55% { opacity: 1; transform: translate(-50%,0) scale(1.3) } }
+    @keyframes reveal { from { opacity: 0; transform: translateY(8px) } }
+  </style>
+</head>
+<body>
+  <div class="game choosing">
+    <header class="lacquer">
+      <div class="hud">
+        <h1><canvas id="logo" width="1244" height="266">三国·江山图</canvas></h1>
+        <dl class="resources" aria-label="资源">
+          <div class="stat"><canvas data-icon="grain" aria-hidden="true"></canvas><dt>粮草</dt><dd id="grain"></dd></div>
+          <div class="stat"><canvas data-icon="gold" aria-hidden="true"></canvas><dt>金钱</dt><dd id="gold"></dd></div>
+          <div class="stat"><canvas data-icon="troops" aria-hidden="true"></canvas><dt>兵力</dt><dd id="troops"></dd></div>
+          <div class="stat"><canvas data-icon="morale" aria-hidden="true"></canvas><dt>民心</dt><dd id="morale"></dd></div>
+        </dl>
+        <dl class="date"><canvas data-icon="season" role="img" aria-label="春"></canvas><dt id="turn">第1回合</dt><dd><span id="year"></span><small>年</small></dd></dl>
+      </div>
+    </header>
+    <main>
+      <canvas id="scroll" aria-hidden="true"></canvas>
+      <section class="selection" aria-labelledby="prompt">
+        <button class="rules-open" aria-controls="rules" aria-haspopup="dialog">玩法</button>
+        <button class="sound-toggle" aria-label="静音"><canvas data-icon="sound" aria-hidden="true"></canvas></button>
+        <canvas id="title" width="1244" height="266" role="img" aria-label="三国·江山图"></canvas>
+        <button id="continue" hidden><strong>继续游戏</strong><span id="save-preview"></span></button>
+        <h2 id="prompt">选择主公</h2>
+        <div id="difficulty" role="radiogroup" aria-labelledby="difficulty-label" aria-describedby="difficulty-note">
+          <b id="difficulty-label">难度</b>
+          <label><input type="radio" name="difficulty" value="简单"><span>简单</span></label>
+          <label><input type="radio" name="difficulty" value="普通" checked><span>普通</span></label>
+          <label><input type="radio" name="difficulty" value="困难"><span>困难</span></label>
+        </div>
+        <p id="difficulty-note" aria-live="polite"></p>
+        <div class="cards"></div>
+      </section>
+      <section id="world" aria-label="九州地图" hidden>
+        <canvas id="atlas" role="img" aria-label="黄河、长江与十二城之间的山脉和道路"></canvas>
+        <div id="seat"></div>
+        <div id="map-tools">
+          <button class="sound-toggle" aria-label="静音"><canvas data-icon="sound" aria-hidden="true"></canvas></button>
+          <button class="rules-open" aria-controls="rules" aria-haspopup="dialog">玩法</button>
+          <button id="guide-open" aria-label="新手引导" aria-haspopup="dialog">引导</button>
+          <button id="save" aria-haspopup="dialog">存档</button>
+        </div>
+      </section>
+      <aside id="city-info" aria-live="polite" aria-label="城池详情" hidden>
+        <div class="city-heading"><h2 id="city-name"></h2><span id="owner"></span></div>
+        <dl class="facts"></dl>
+        <div id="military-stats"></div>
+        <div class="yield">
+          <strong>每季预估产出</strong>
+          <span><canvas data-icon="grain"></canvas>粮草<b id="grain-yield"></b></span>
+          <span><canvas data-icon="gold"></canvas>金钱<b id="gold-yield"></b></span>
+        </div>
+        <div class="records">
+          <button id="open-chronicle" aria-controls="chronicle" aria-haspopup="dialog">史记</button>
+          <button id="open-log" aria-haspopup="dialog">日志与战报 › <span id="summary">尚未结算</span></button>
+        </div>
+      </aside>
+    </main>
+    <footer class="lacquer">
+      <nav class="orders" aria-label="行动栏">
+        <button class="order" id="domestic" aria-haspopup="dialog"><canvas data-icon="city"></canvas>内政</button>
+        <button class="order" id="policy" aria-haspopup="dialog"><canvas data-icon="policy"></canvas>政策</button>
+        <button class="order" id="talent" aria-haspopup="dialog"><canvas data-icon="recruit"></canvas>招贤</button>
+        <button class="order" id="military" aria-label="征兵与练兵" title="征兵与练兵" aria-haspopup="dialog"><canvas data-icon="drill"></canvas>练兵</button>
+        <button class="order" id="diplomacy" aria-haspopup="dialog"><canvas data-icon="diplomacy"></canvas>外交</button>
+        <button class="order" id="march" aria-haspopup="dialog"><canvas data-icon="march"></canvas>出征</button>
+        <button class="next">结束回合<span class="arrows" aria-hidden="true"></span></button>
+      </nav>
+    </footer>
+  </div>
+  <dialog id="rules" aria-labelledby="rules-title">
+    <form method="dialog"><strong id="rules-title">玩法说明</strong><button aria-label="关闭玩法说明">×</button></form>
+    <div id="rules-body" tabindex="0">
+      <p id="rules-goal"></p>
+      <p id="rules-level"></p>
+      <h3>第一回合怎么走？</h3>
+      <p>点选己方城池，在「内政」中屯田增粮、兴商增金，再到「练兵」中征兵。三项各用 1 点行动点。</p>
+      <h3>换季与收支</h3>
+      <p>一回合为一季。点「结束回合」收取钱粮、扣除军粮，其他势力也会行动。每 4 名士兵每季消耗 1 粮，扩军前先看城池的预估产出。</p>
+      <h3>招贤与政策</h3>
+      <p id="rules-talent"></p>
+      <h3>外交与结盟</h3>
+      <p>赠礼可提高好感，达到 60 可结盟，每个盟友每季进贡 100 金。也可停战 3 回合。要提前解除约定，先在「外交」中宣战。</p>
+      <h3>出征与占城</h3>
+      <p>点选有道路直连的敌城，点「出征」，从己方邻城选一名驻将，派出至少 1,000 人。练兵能提升战力，城防会增强守军。攻克后主将移驻新城，别忘了给原城留兵。</p>
+      <h3>存档与回看</h3>
+      <p>行动后自动保存到本机，重开页面可选「继续游戏」。在「日志与战报」查收支和敌情，在「史记」回看历年大事。新开一局会覆盖旧档。</p>
+    </div>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title" aria-describedby="guide-text">
+    <div id="guide-focus" aria-hidden="true"></div>
+    <section id="guide-card">
+      <header><strong id="guide-progress"></strong><button id="guide-skip">跳过引导</button></header>
+      <div aria-live="polite"><h2 id="guide-title"></h2><p id="guide-text"></p></div>
+      <div class="dispatch-buttons"><button id="guide-back">上一步</button><button id="guide-next" autofocus>下一步</button></div>
+    </section>
+  </dialog>
+  <dialog id="save-dialog" aria-labelledby="save-title">
+    <form method="dialog"><strong id="save-title">本地存档</strong><button aria-label="关闭存档面板">×</button></form>
+    <p id="save-status" role="status"></p>
+    <div class="dispatch-buttons"><button id="new-game">新开一局</button><button id="resume-play">继续游戏</button></div>
+  </dialog>
+  <dialog id="overwrite" aria-labelledby="overwrite-title">
+    <form method="dialog"><strong id="overwrite-title">新开一局</strong><button aria-label="取消新开">×</button></form>
+    <p id="overwrite-message"></p>
+    <div class="dispatch-buttons"><button id="cancel-new">保留存档</button><button id="confirm-new">确认覆盖</button></div>
+  </dialog>
+  <dialog id="embassy" aria-labelledby="embassy-title">
+    <form method="dialog"><strong id="embassy-title">外交使节</strong><button aria-label="关闭外交面板">×</button></form>
+    <label>出使势力<select id="counterpart"></select></label>
+    <div id="relations"><strong id="accord"></strong><meter id="favor" aria-label="好感" max="100"></meter><span id="favor-value"></span></div>
+    <p id="envoy-budget"></p>
+    <div id="envoys"></div>
+    <p id="envoy-result" role="status"></p>
+  </dialog>
+  <dialog id="expedition" aria-labelledby="march-title">
+    <form method="dialog"><strong id="march-title">出征部署</strong><button aria-label="关闭出征面板">×</button></form>
+    <div class="route">
+      <label>出发城池<select id="march-source"></select><small id="source-info"></small></label>
+      <span aria-hidden="true">→</span>
+      <label>攻城目标<select id="march-target"></select><small id="target-info"></small></label>
+    </div>
+    <div class="commander">
+      <canvas id="commander-face" aria-hidden="true"></canvas>
+      <label>出征主将<select id="march-general"></select><span id="commander-stats"></span><span id="commander-skill"></span></label>
+    </div>
+    <label class="force-label" for="march-troops">投入兵力<output id="committed" for="march-troops"></output></label>
+    <input type="range" id="march-troops" min="0" step="100" aria-describedby="reserve">
+    <div id="reserve"></div>
+    <p id="march-status" role="status"></p>
+    <div class="dispatch-buttons"><button id="cancel-march">取消</button><button id="confirm-march" disabled>确认出征</button></div>
+  </dialog>
+  <dialog id="battle" aria-labelledby="battle-title">
+    <h2 id="battle-title"></h2>
+    <div class="battlefield" aria-hidden="true">
+      <canvas id="battle-land" width="1100" height="420"></canvas>
+      <div class="wing" id="attack-flag"></div><div class="wing" id="defend-flag"></div>
+      <canvas class="impact" data-icon="drill"></canvas>
+      <span class="damage" id="attack-loss"></span><span class="damage" id="defend-loss"></span>
+    </div>
+    <div id="armies"></div>
+    <div id="report" role="status"></div>
+    <button id="battle-done">返回地图</button>
+  </dialog>
+  <dialog id="settlement" aria-labelledby="result-title" aria-describedby="result-reason">
+    <span class="standard" aria-hidden="true"><span class="flag"></span><span class="pole"></span><span class="crest" id="result-crest"></span></span>
+    <div id="result-date"></div>
+    <h2 id="result-title"></h2>
+    <p id="result-reason"></p>
+    <dl id="result-stats"></dl>
+    <div class="dispatch-buttons">
+      <button aria-controls="chronicle" aria-haspopup="dialog">回看史记</button>
+      <button id="restart">再来一局</button>
+    </div>
+  </dialog>
+  <dialog id="officers" aria-labelledby="officer-title">
+    <form method="dialog"><strong id="officer-title"><canvas id="officer-seal" width="144" height="144" aria-hidden="true"></canvas>武将名册</strong><button aria-label="关闭武将名册">×</button></form>
+    <div id="filters" aria-label="筛选武将"></div>
+    <div id="recruit-info"></div>
+    <p id="recruit-result" role="status"></p>
+    <div id="roster"></div>
+  </dialog>
+  <dialog id="policy-panel" aria-labelledby="policy-title" aria-describedby="policy-help">
+    <form method="dialog"><strong id="policy-title">势力政策</strong><button aria-label="关闭政策面板">×</button></form>
+    <p id="policy-budget" role="status"></p>
+    <div id="policy-list"></div>
+    <p id="policy-help">每项政策施行消耗 1 行动点、300 金，持续生效。可随时废止，费用不退。招募成功率最高 95%。</p>
+  </dialog>
+  <dialog id="commands" aria-labelledby="command-title">
+    <form method="dialog"><strong id="command-title"></strong><button aria-label="关闭行动面板">×</button></form>
+    <div id="budget"></div>
+    <div id="limit" hidden></div>
+    <div id="actions"></div>
+    <p id="feedback" role="status"></p>
+  </dialog>
+  <dialog id="incident" aria-labelledby="event-title" aria-describedby="event-place event-story">
+    <div id="event-place"></div>
+    <canvas id="event-icon" aria-hidden="true"></canvas>
+    <h2 id="event-title"></h2>
+    <p id="event-story"></p>
+    <div id="event-options"></div>
+  </dialog>
+  <dialog id="chronicle" aria-labelledby="chronicle-title">
+    <form method="dialog"><strong id="chronicle-title">史记 · 大事记</strong><button aria-label="关闭史记">×</button></form>
+    <div id="chronicle-list" tabindex="0"></div>
+  </dialog>
+  <dialog id="ledger" aria-labelledby="log-title">
+    <form method="dialog"><strong id="log-title">回合日志</strong><button aria-label="关闭日志">×</button></form>
+    <p id="campaign-goal"></p>
+    <details id="battle-history">
+      <summary id="battle-total">历次战报</summary>
+      <div id="battle-records"></div>
+    </details>
+    <details>
+      <summary>敌方动向 · 经营与进攻</summary>
+      <div id="ai-records"></div>
+    </details>
+    <p>每季收取己方城池产出，每个盟友另贡献 100 金。每 4 名士兵消耗 1 粮，计入政策加成后向上取整。</p>
+    <table>
+      <thead><tr><th>年月</th><th>粮草收入</th><th>军粮消耗</th><th>金钱收入</th></tr></thead>
+      <tbody id="log-rows"></tbody>
+    </table>
+  </dialog>
+  <script>
+  (() => {
+    'use strict';
+    window.__ready = false;
+    const lords = [
+      { faction: 'shu', lord: '刘备', city: '成都', trait: '仁德爱民，民心所向', grain: 24000, gold: 4800, troops: 8000, morale: 95, charm: 96 },
+      { faction: 'wei', lord: '曹操', city: '许昌', trait: '兵强马壮，擅长攻伐', grain: 30000, gold: 6800, troops: 15000, morale: 76, charm: 91 },
+      { faction: 'wu', lord: '孙权', city: '建业', trait: '坐拥江东，钱粮充盈', grain: 42000, gold: 9600, troops: 10000, morale: 84, charm: 87 }
+    ];
+    const seasons = ['春','夏','秋','冬'];
+    const maxAP = 3;
+    const turnLimit = 60;
+    const difficulties = {
+      简单: { output: 120, safeTurns: 4, enemyTraining: 0 },
+      普通: { output: 100, safeTurns: 2, enemyTraining: 0 },
+      困难: { output: 80, safeTurns: 1, enemyTraining: 10 }
+    };
+    function difficultyNote(level) {
+      const { output, safeTurns, enemyTraining } = difficulties[level];
+      const training = enemyTraining ? ` · 敌军初始训练度 +${enemyTraining}` : '';
+      return `我方城池钱粮产出 ${output}% · 前 ${safeTurns} 回合免受进攻${training}`;
+    }
+    const campaignGoal = () => `${turnLimit} 回合内统一 ${cities.length} 城`;
+    const newState = () => ({ screen: 'select', difficulty: '普通', lord: null, faction: null, city: null, year: 190, season: '春', turn: 1, ap: maxAP, logs: [], battles: [], chronicle: [], relations: {}, policies: [] });
+    let state = newState();
+    const policies = {
+      grain: { name: '重农令', icon: 'grain', effect: '粮草产出', bonus: 20 },
+      gold: { name: '通商令', icon: 'gold', effect: '金钱产出', bonus: 20 },
+      upkeep: { name: '节粮令', icon: 'city', effect: '军粮消耗', bonus: -20 },
+      talent: { name: '求贤令', icon: 'recruit', effect: '招募率', bonus: 15 },
+      levy: { name: '募兵令', icon: 'troops', effect: '征兵钱粮', bonus: -25 },
+      attack: { name: '强军令', icon: 'march', effect: '出征战力', bonus: 10 }
+    };
+    const policyBonus = key => state.policies.includes(key) ? policies[key].bonus : 0;
+    const resources = { grain: '粮草', gold: '金钱', troops: '兵力', morale: '民心' };
+    const format = value => value.toLocaleString('en-US');
+    const colors = { 刘备: '#197359', 曹操: '#254e92', 孙权: '#ae3928', 董卓: '#624275', 刘表: '#237384', 袁绍: '#965727', 马腾: '#625336', 张鲁: '#58612e', 陶谦: '#616879', 袁术: '#b4751c' };
+    const cities = [
+      ['成都',14,77,'刘备',126000,85,62,68,8000], ['汉中',24,52,'张鲁',68000,66,45,82,6200],
+      ['长安',32,31,'董卓',138000,68,81,93,12300], ['洛阳',49,23,'董卓',156000,65,90,87,13500],
+      ['许昌',59,41,'曹操',115000,72,73,80,15000], ['邺城',66,12,'袁绍',132000,81,68,76,14200],
+      ['建业',88,72,'孙权',142000,78,88,72,10000], ['荆州',51,78,'刘表',121000,86,74,65,9200],
+      ['襄阳',42,53,'刘表',93000,67,70,88,8400], ['徐州',84,29,'陶谦',106000,73,78,61,7200],
+      ['扬州',74,53,'袁术',114000,82,76,60,7800], ['凉州',11,21,'马腾',58000,52,41,74,9600]
+    ].map(([name,x,y,owner,population,agriculture,commerce,defense,garrison]) =>
+      ({ name, x, y, owner, population, agriculture, commerce, defense, garrison, morale: lords.find(choice => choice.city === name)?.morale ?? 70, training: 50, spirit: 75 }));
+    const garrisonLimit = city => Math.floor(city.population / 5);
+    const generalSkills = {
+      关羽: { skill: '青龙破阵', skillText: '长刀开路，直取敌军中帐。' },
+      张飞: { skill: '横矛断桥', skillText: '据险扼守，以声威阻退追兵。' },
+      赵云: { skill: '银枪突围', skillText: '轻骑穿阵，接应被围友军。' },
+      诸葛亮: { skill: '八阵推演', skillText: '依山川布阵，诱敌深入。' },
+      曹操: { skill: '兵贵神速', skillText: '昼夜兼程，抢占敌军要道。' },
+      夏侯惇: { skill: '铁壁先登', skillText: '披甲持盾，身先士卒登城。' },
+      司马懿: { skill: '藏锋待变', skillText: '坚守营垒，待敌疲敝反击。' },
+      张辽: { skill: '陷阵奇袭', skillText: '率敢死之士突袭敌军前锋。' },
+      孙权: { skill: '江东统御', skillText: '调度诸部，水陆联防。' },
+      周瑜: { skill: '借风纵火', skillText: '顺风放出火船，焚敌连舟。' },
+      陆逊: { skill: '连营伏火', skillText: '察敌营布置，伏兵引火。' },
+      甘宁: { skill: '锦帆夜袭', skillText: '轻舟衔枚，夜袭敌军粮道。' }
+    };
+    const generals = [
+      ['关羽',98,77,94,100,'刘备','成都','#226955','巾','长','#b95337'],
+      ['张飞',99,42,86,99,'刘备','成都','#53434c','盔','络','#a75e40'],
+      ['赵云',96,80,93,86,null,'邺城','#7c9aaa','盔','','#efb785'],
+      ['诸葛亮',38,100,96,88,null,'襄阳','#54827a','冠','须','#df9f74'],
+      ['曹操',74,94,99,100,'曹操','许昌','#334e86','冕','络','#cc835a'],
+      ['夏侯惇',92,65,88,98,'曹操','许昌','#435872','盔','须','#bc7550'],
+      ['司马懿',61,98,95,71,null,'洛阳','#65507d','冠','长','#d79569'],
+      ['张辽',94,79,96,91,'曹操','许昌','#386380','盔','长','#d58f5a'],
+      ['孙权',71,88,89,100,'孙权','建业','#a0442d','冕','须','#dd9265'],
+      ['周瑜',73,97,98,99,'孙权','建业','#ae3641','冠','','#ecb183'],
+      ['陆逊',69,95,96,94,'孙权','建业','#9e6432','巾','','#eaa77d'],
+      ['甘宁',95,69,89,76,null,'荆州','#327a83','巾','络','#bb6e45']
+    ].map(([name,martial,intelligence,command,loyalty,owner,city,color,hat,beard,skin]) =>
+      ({ name, martial, intelligence, command, loyalty, owner, city, color, hat, beard, skin, ...generalSkills[name] }));
+    const startingCities = cities.map(city => ({ ...city }));
+    const startingGenerals = generals.map(general => ({ ...general }));
+    const attributes = { martial: '武力', intelligence: '智力', command: '统率', loyalty: '忠诚' };
+    function portrait(canvas, general) {
+      canvas.width = 200;
+      canvas.height = 224;
+      const context = canvas.getContext('2d');
+      context.scale(2,2);
+      const { color, hat, beard, skin } = general;
+      const ink = '#211c20', gold = '#edc276';
+      function shape(data, fill, stroke, weight = 1.5) {
+        const outline = new Path2D(data);
+        if (fill) { context.fillStyle = fill; context.fill(outline) }
+        if (stroke) { context.strokeStyle = stroke; context.lineWidth = weight; context.stroke(outline) }
+      }
+      context.fillStyle = ramp(context,0,112,[color,'#1a2325']);
+      context.fillRect(0,0,100,112);
+      context.fillStyle = '#f6d397a8';
+      context.beginPath(); context.arc(50,50,40,0,Math.PI*2); context.fill();
+      shape('M0 112V92L35 76L65 76L100 92V112',color,ink,3);
+      shape('M16 85L32 76L50 92L69 76L85 85L57 112H43Z',ink,gold,2);
+      shape('M50 95L72 80M7 97L18 94L35 112M93 97L82 94L65 112',null,gold,2);
+      shape('M22 80L20 37L32 21H69L81 39L78 80L66 74H34Z',ink);
+      shape('M26 37L74 37L73 53L80 51L77 65L70 66L65 78L50 89L35 78L30 66L23 65L20 51L27 53Z',skin,ink,2);
+      shape('M50 39H74L70 63L61 77L50 84L54 69L64 64L52 60Z','#64231442');
+      shape('M30 48L46 51L45 55L36 53ZM70 48L54 51L55 55L64 53Z M33 55L45 57L41 60H37Z M67 55L55 57L59 60H63Z',ink);
+      shape('M50 55L46 66L54 66M44 73H56',null,'#733d2a',2);
+      if (beard) {
+        shape('M50 68L42 67L32 75L46 72L50 70L54 72L68 75L58 67Z',ink);
+        const tips = { 长:'M28 56L40 77L50 80L61 76L72 56L68 87L52 110L45 99L41 104L32 83Z', 络:'M25 53L37 71L50 77L63 71L75 53L74 78L67 88L62 85L50 96L38 85L33 88L26 78Z', 须:'M35 76L50 80L65 76L56 87L50 99L44 87Z' };
+        shape(tips[beard],general.name === '孙权' ? '#693519' : ink);
+        shape('M45 81L50 90L55 81',null,'#ffcf954d');
+      }
+      if (hat === '盔') {
+        shape('M44 23Q35 4 68 1L61 7L78 9Q59 10 54 24','#ac3b2b',ink);
+        shape('M18 52L22 29L43 16H57L78 29L82 52L68 43L50 49L32 43Z',color,ink,2);
+        shape('M21 40L43 36L50 21L57 36L79 40L57 42L50 48L43 42Z',gold);
+      } else if (hat === '巾') {
+        shape('M22 49L21 26L39 12L69 17L79 32L75 47Q50 36 22 49Z',color,ink,2);
+        shape('M24 39Q52 26 76 38M24 29L51 34',null,gold,2);
+      } else {
+        shape(hat === '冠' ? 'M24 42L29 15L43 7L55 13L68 9L76 42Z' : 'M29 43L35 13H65L71 43Z',color,ink,2);
+        shape('M24 33H76V44H24Z',ink,gold);
+        if (hat === '冕') shape('M20 8H80L72 17H28Z',ink,gold,2);
+        else shape('M37 17L40 33M61 17L60 33',null,gold);
+      }
+      shape('M50 32L56 38L50 44L44 38Z',gold,ink);
+      if (general.name === '夏侯惇') shape('M26 43L75 58M34 52H45V61L40 64L34 61Z',ink,ink,3);
+    }
+    const filters = { 全部: () => true, 我方: general => general.owner === state.lord, 在野: general => !general.owner };
+    const recruitCost = 600;
+    function recruitChance(general, city) {
+      const difficulty = (general.martial + general.intelligence + general.command) / 12;
+      return Math.max(10, Math.min(95, Math.round((city.morale + state.charm) / 2 - difficulty) + policyBonus('talent')));
+    }
+    function recruit(general, city, filter) {
+      if (state.screen !== 'game' || general.owner || city.owner !== state.lord || state.gold < recruitCost) return;
+      const chance = recruitChance(general,city);
+      state.gold -= recruitCost;
+      const success = Math.random() < chance / 100;
+      playEffect(success ? 'coin' : 'thud');
+      if (success) {
+        general.owner = state.lord;
+        general.city = city.name;
+        recordMilestone('投奔',`${general.name}投奔${state.lord}，驻守${city.name}。`);
+      }
+      saveGame();
+      renderResources(true);
+      showRoster(filter);
+      const result = document.getElementById('recruit-result');
+      result.dataset.result = success ? 'success' : 'failure';
+      const message = success ? `招募成功！${general.name}已投效${state.lord}，驻守${city.name}。`
+        : `招募失败，${general.name}婉拒邀请，仍在野。`;
+      result.textContent = `${message}本次成功率 ${chance}% · 金钱 −${recruitCost}`;
+    }
+    function showRoster(filter) {
+      const tabs = document.getElementById('filters');
+      const roster = document.getElementById('roster');
+      const city = cities.find(item => item.name === state.selectedCity);
+      const result = document.getElementById('recruit-result');
+      document.getElementById('recruit-info').textContent = `${city.name}民心 ${city.morale}　主公魅力 ${state.charm}　金钱 ${format(state.gold)}`;
+      result.dataset.result = '';
+      const bonus = policyBonus('talent');
+      const hint = bonus ? `求贤令生效：招募成功率 +${bonus} 个百分点，最高 95%。` : '民心与魅力越高，招募越容易。';
+      if (city.owner !== state.lord) result.textContent = '请在地图上选中己方城池后招募。';
+      else if (state.gold < recruitCost) result.textContent = `招募需要 ${recruitCost} 金，尚缺 ${recruitCost - state.gold} 金。`;
+      else result.textContent = `${hint}每次花费 ${recruitCost} 金，失败不退。`;
+      tabs.replaceChildren();
+      roster.replaceChildren();
+      for (const [label,match] of Object.entries(filters)) {
+        const tab = document.createElement('button');
+        tab.textContent = `${label} ${generals.filter(match).length}`;
+        tab.setAttribute('aria-pressed',String(filter === label));
+        tab.addEventListener('click', () => showRoster(label));
+        tabs.append(tab);
+      }
+      for (const general of generals.filter(filters[filter])) {
+        const card = document.createElement('article');
+        card.className = 'general';
+        card.style.setProperty('--owner',colors[general.owner] || '#785833');
+        card.innerHTML = `<canvas aria-hidden="true"></canvas><div>
+          <h3>${general.name}<small>${general.owner || '在野'} · ${general.city}</small></h3>
+          <dl>${Object.entries(attributes).map(([key,label]) => `<div><dt>${label}</dt><dd>${general[key]}</dd></div>`).join('')}</dl>
+        </div><p class="general-skill"><strong><b>技能</b>${general.skill}</strong>${general.skillText}</p>`;
+        portrait(card.querySelector('canvas'),general);
+        if (!general.owner) {
+          const invite = document.createElement('button');
+          invite.className = 'invite';
+          const reason = city.owner !== state.lord ? '非己方城池' : state.gold < recruitCost ? '金钱不足' : '';
+          invite.disabled = Boolean(reason);
+          invite.textContent = reason || `招募 · ${recruitCost} 金 · 成功率 ${recruitChance(general,city)}%`;
+          invite.addEventListener('click', () => recruit(general,city,filter));
+          card.append(invite);
+        }
+        roster.append(card);
+      }
+      if (!roster.childElementCount) roster.innerHTML = '<p>暂无在野武将</p>';
+    }
+    document.getElementById('talent').addEventListener('click', () => {
+      showRoster('全部');
+      document.getElementById('officers').showModal();
+    });
+    const facts = { population: '人口', agriculture: '农业', commerce: '商业', defense: '城防', garrison: '驻军', morale: '民心' };
+    function production(city) {
+      const rate = key => city.owner === state.lord ? difficulties[state.difficulty].output * (100 + policyBonus(key)) / 100 : 100;
+      return {
+        grain: Math.floor(city.population * city.agriculture * rate('grain') / 200000),
+        gold: Math.floor(city.population * city.commerce * rate('gold') / 800000)
+      };
+    }
+    const roads = [[0,1],[0,7],[1,2],[1,8],[1,11],[2,3],[2,11],[2,8],[3,4],[3,5],[3,8],[4,5],[4,8],[4,9],[4,10],[5,9],[6,7],[6,10],[7,8],[7,10],[9,10]];
+    const world = document.getElementById('world');
+    const cityRank = city => city.population >= 130000 ? '大城' : city.population >= 100000 ? '郡城' : '县城';
+    function updateTown(button, city, selected) {
+      const rank = cityRank(city);
+      if (button.dataset.rank !== rank) {
+        button.dataset.rank = rank;
+        drawIcon(button.querySelector('canvas'));
+      }
+      button.setAttribute('aria-pressed',String(selected));
+      button.style.setProperty('--faction',colors[city.owner]);
+      button.querySelector('.pennant').dataset.sigil = city.owner[0];
+      button.title = `${city.name} · ${rank} · ${city.owner}势力`;
+      button.setAttribute('aria-label',button.title);
+    }
+    function selectCity(city) {
+      state.selectedCity = city.name;
+      for (const button of world.querySelectorAll('.town')) {
+        const town = cityByName(button.dataset.city);
+        updateTown(button,town,town === city);
+      }
+      const panel = document.getElementById('city-info');
+      panel.hidden = false;
+      panel.style.setProperty('--faction', colors[city.owner]);
+      document.getElementById('city-name').textContent = city.name;
+      document.getElementById('city-name').dataset.rank = cityRank(city);
+      document.getElementById('owner').textContent = city.owner === state.lord ? `${city.owner}势力` : `${city.owner} · ${state.relations[city.owner].status}`;
+      panel.querySelector('.facts').innerHTML = Object.entries(facts).map(([key,label]) => {
+        const bar = ['agriculture','commerce','defense','morale'].includes(key) ? `<meter aria-hidden="true" max="100" value="${city[key]}"></meter>` : '';
+        return `<div><dt>${label}</dt>${bar}<dd>${format(city[key])}</dd></div>`;
+      }).join('');
+      document.getElementById('military-stats').innerHTML = `<span>士气 ${city.spirit}</span><span>训练度 ${city.training}</span>`;
+      const output = production(city);
+      document.getElementById('grain-yield').textContent = `+${format(output.grain)}`;
+      document.getElementById('gold-yield').textContent = `+${format(output.gold)}`;
+    }
+    for (const city of cities) {
+      const town = document.createElement('button');
+      town.className = 'town';
+      town.dataset.city = city.name;
+      town.style.cssText = `left:${city.x}%;top:${city.y}%`;
+      town.dataset.rank = cityRank(city);
+      town.innerHTML = `<i class="pennant" aria-hidden="true"></i><canvas data-icon="stronghold" aria-hidden="true"></canvas><span>${city.name}</span>`;
+      town.addEventListener('click', () => {
+        selectCity(city);
+        saveGame();
+      });
+      world.append(town);
+    }
+    window.__state = () => ({ ...state, expedition: state.expedition ? { ...state.expedition } : null, generals: generals.map(general => ({ ...general })), logs: state.logs.map(entry => ({ ...entry })), cities: cities.map(city => ({ ...city, garrisonLimit: garrisonLimit(city), production: production(city) })) });
+    const marchDialog = document.getElementById('expedition');
+    const sourceSelect = document.getElementById('march-source');
+    const targetSelect = document.getElementById('march-target');
+    const commanderSelect = document.getElementById('march-general');
+    const troopSlider = document.getElementById('march-troops');
+    const confirmMarch = document.getElementById('confirm-march');
+    const cancelMarch = document.getElementById('cancel-march');
+    const marchStatus = document.getElementById('march-status');
+    const cityByName = name => cities.find(city => city.name === name);
+    const embassy = document.getElementById('embassy');
+    const counterpart = document.getElementById('counterpart');
+    const missions = [
+      { name: '赠礼', cost: 300, favor: 20, detail: '300 金 · 好感 +20', blocked: relation => relation.favor === 100 && '好感已满' },
+      { name: '停战', favor: 10, detail: '3 回合 · 好感 +10', blocked: relation => relation.status !== '交战' && '仅限交战中' },
+      { name: '结盟', favor: 10, detail: '每回合 +100 金', blocked: relation => relation.status === '结盟' ? '已结盟' : relation.favor < 60 && '需好感 60' },
+      { name: '宣战', favor: -40, detail: '解除约定 · 好感 −40', blocked: relation => relation.status === '交战' && '已在交战' }
+    ];
+    function missionError(mission, relation) {
+      return mission.blocked(relation) || (state.ap < 1 && '行动点不足') || (state.gold < (mission.cost || 0) && '金钱不足');
+    }
+    function sendEnvoy(mission) {
+      const lord = counterpart.value;
+      const relation = state.relations[lord];
+      if (!embassy.open || !relation || missionError(mission,relation)) return;
+      state.ap--;
+      state.gold -= mission.cost || 0;
+      const before = relation.favor;
+      relation.favor = Math.max(0,Math.min(100,before + mission.favor));
+      if (mission.name !== '赠礼') {
+        relation.status = mission.name === '宣战' ? '交战' : mission.name;
+        relation.remaining = mission.name === '停战' ? 3 : 0;
+        if (mission.name === '结盟') recordMilestone('结盟',`${state.lord}与${lord}结盟。`);
+      }
+      saveGame();
+      renderResources(true);
+      selectCity(cityByName(state.selectedCity));
+      renderEmbassy(lord,`${lord} · ${mission.name}成功。好感 ${before} → ${relation.favor}。`);
+    }
+    function renderEmbassy(lord, message) {
+      const relation = state.relations[lord];
+      counterpart.replaceChildren(...Object.entries(state.relations).map(([name,item]) =>
+        new Option(`${name} · ${item.status} · 好感 ${item.favor}`,name)));
+      counterpart.value = lord;
+      document.getElementById('accord').textContent = relation.remaining ? `停战 · 余 ${relation.remaining} 回合` : relation.status;
+      document.getElementById('favor').value = relation.favor;
+      document.getElementById('favor-value').textContent = `好感 ${relation.favor}/100`;
+      document.getElementById('envoy-budget').textContent = `行动点 ${state.ap}/${maxAP}　金钱 ${format(state.gold)}　每次出使消耗 1 点`;
+      document.getElementById('envoys').replaceChildren(...missions.map(mission => {
+        const button = document.createElement('button');
+        const reason = missionError(mission,relation);
+        button.className = 'action';
+        button.disabled = Boolean(reason);
+        button.innerHTML = `<strong>${mission.name}</strong><small>${reason || mission.detail}</small>`;
+        button.addEventListener('click', () => sendEnvoy(mission));
+        return button;
+      }));
+      document.getElementById('envoy-result').textContent = message || '停战期满自动恢复交战。结盟长期有效，宣战可提前解除约定。';
+    }
+    counterpart.addEventListener('change', () => renderEmbassy(counterpart.value));
+    const diplomacy = document.getElementById('diplomacy');
+    diplomacy.addEventListener('click', () => {
+      if (state.screen !== 'game') return;
+      const selected = cityByName(state.selectedCity).owner;
+      const lord = [selected,counterpart.value,...Object.keys(state.relations)].find(name => state.relations[name]);
+      if (!lord) return;
+      renderEmbassy(lord);
+      embassy.showModal();
+    });
+    function adjacent(source, target) {
+      return roads.some(([from,to]) => (cities[from] === source && cities[to] === target) ||
+        (cities[to] === source && cities[from] === target));
+    }
+    function marchError(source, target, general, troops) {
+      if (!source || source.owner !== state.lord) return '请选择己方城池出征。';
+      if (!target || target.owner === state.lord) return '请选择相邻的敌方城池。';
+      const relation = state.relations[target.owner];
+      if (relation.status !== '交战') return `与${target.owner}处于${relation.status}状态，请先在外交中宣战。`;
+      if (!adjacent(source,target)) return '两城不相邻，请选择有道路直连的敌城。';
+      if (!general || general.owner !== state.lord || general.city !== source.name) return '请选择驻守出发城池的己方主将。';
+      if (!Number.isInteger(troops) || troops < 1000) return '兵力不足，出征至少需要 1,000 人。';
+      if (troops > source.garrison || troops > state.troops) return '兵力不足，不能超过可用驻军。';
+      return '';
+    }
+    function reviewMarch(confirm = false) {
+      const source = cityByName(sourceSelect.value);
+      const target = cityByName(targetSelect.value);
+      const general = generals.find(item => item.name === commanderSelect.value);
+      const troops = Number(troopSlider.value);
+      const error = marchError(source,target,general,troops);
+      document.getElementById('source-info').textContent = source ? `驻军 ${format(source.garrison)}` : '无己方城池';
+      document.getElementById('target-info').textContent = target ? `${target.owner} · 驻军 ${format(target.garrison)}` : '仅限相邻敌城';
+      document.getElementById('committed').textContent = `${format(troops)} 人`;
+      document.getElementById('reserve').textContent = `留守 ${format(Math.max(0,(source?.garrison || 0)-troops))} 人 · 每次至少投入 1,000 人`;
+      confirmMarch.disabled = Boolean(error);
+      marchStatus.classList.toggle('invalid',Boolean(error));
+      if (error) { marchStatus.textContent = error; return }
+      const summary = `${general.name}率 ${format(troops)} 人从${source.name}出征${target.name}`;
+      marchStatus.textContent = `${summary}，敌方城防 ${target.defense}。`;
+      if (!confirm || !marchDialog.open) return;
+      state.expedition = { source: source.name, target: target.name, general: general.name, troops, turn: state.turn };
+      marchDialog.close();
+      resolveBattle(source,target,general,troops);
+    }
+    function updateCommander() {
+      const general = generals.find(item => item.name === commanderSelect.value);
+      const face = document.getElementById('commander-face');
+      face.hidden = !general;
+      if (general) portrait(face,general);
+      document.getElementById('commander-stats').textContent = general ? Object.entries(attributes).map(([key,label]) => `${label} ${general[key]}`).join('　') : '本城暂无主将';
+      document.getElementById('commander-skill').textContent = general ? `技能 · ${general.skill}：${general.skillText}` : '';
+      reviewMarch();
+    }
+    function prepareMarch(preferredTarget) {
+      const source = cityByName(sourceSelect.value);
+      const enemies = cities.filter(city => city.owner !== state.lord);
+      const neighbors = enemies.filter(city => adjacent(source,city));
+      targetSelect.replaceChildren(new Option('选择邻城',''));
+      for (const city of [...neighbors, ...enemies.filter(item => !neighbors.includes(item))]) {
+        const nearby = neighbors.includes(city);
+        const status = state.relations[city.owner].status;
+        const reason = status !== '交战' ? status : nearby ? '' : '不相邻';
+        const option = new Option(reason ? `${city.name}（${reason}）` : city.name,city.name);
+        option.disabled = Boolean(reason);
+        targetSelect.append(option);
+      }
+      const attackable = neighbors.find(city => state.relations[city.owner].status === '交战');
+      targetSelect.value = preferredTarget || attackable?.name || neighbors[0]?.name || '';
+      const officers = generals.filter(general => general.owner === state.lord && general.city === source?.name);
+      commanderSelect.replaceChildren(...officers.map(general => new Option(general.name,general.name)));
+      const available = Math.min(source?.garrison || 0,state.troops);
+      troopSlider.max = available;
+      troopSlider.value = Math.min(available,Math.max(1000,Math.floor(available/200)*100));
+      troopSlider.disabled = available < 1000;
+      updateCommander();
+    }
+    document.getElementById('march').addEventListener('click', () => {
+      if (state.screen !== 'game') return;
+      const selected = cityByName(state.selectedCity);
+      const owned = cities.filter(city => city.owner === state.lord);
+      sourceSelect.replaceChildren(...owned.map(city => new Option(city.name,city.name)));
+      if (owned.includes(selected)) sourceSelect.value = selected.name;
+      else {
+        const nearby = owned.filter(city => adjacent(city,selected));
+        const ready = nearby.find(city => city.garrison >= 1000 && generals.some(general => general.owner === state.lord && general.city === city.name));
+        if (nearby.length) sourceSelect.value = (ready || nearby[0]).name;
+      }
+      prepareMarch(owned.includes(selected) ? '' : selected?.name);
+      marchDialog.showModal();
+    });
+    sourceSelect.addEventListener('change', () => prepareMarch());
+    commanderSelect.addEventListener('change', updateCommander);
+    targetSelect.addEventListener('change', () => reviewMarch());
+    troopSlider.addEventListener('input', () => reviewMarch());
+    cancelMarch.addEventListener('click', () => marchDialog.close());
+    confirmMarch.addEventListener('click', () => reviewMarch(true));
+    function battlePower(troops, general, city, defending) {
+      const command = .6 + general.martial * .002 + general.command * .003;
+      const readiness = .65 + city.spirit * .004 + city.training * .002;
+      const walls = defending ? 1 + city.defense / 300 : 1;
+      const attack = !defending && city.owner === state.lord ? 1 + policyBonus('attack') / 100 : 1;
+      return Math.round(troops * command * readiness * walls * attack * (.88 + Math.random() * .24));
+    }
+    function cityCommander(city) {
+      return generals.filter(person => person.city === city.name && person.owner === city.owner)
+        .sort((first,second) => second.command - first.command)[0] || { name: `${city.owner}军`, martial: 60, command: 65 };
+    }
+    function fightBattle(source, target, general, troops) {
+      const attacker = source.owner;
+      const enemy = target.owner;
+      const defenders = target.garrison;
+      const defender = cityCommander(target);
+      const attack = battlePower(troops,general,source,false);
+      const defense = battlePower(defenders,defender,target,true);
+      const won = attack > defense;
+      const ratio = Math.min(attack,defense) / Math.max(attack,defense);
+      const losses = Math.round(troops * (won ? .42 * ratio : .75 - .3 * ratio));
+      const enemyLosses = won ? defenders : Math.round(defenders * .42 * ratio);
+      const survivors = troops - losses;
+      const occupying = won ? Math.min(survivors,garrisonLimit(target)) : 0;
+      source.garrison -= losses + occupying;
+      target.garrison -= enemyLosses;
+      if (won) {
+        const refuge = cities.find(city => city !== target && city.owner === enemy);
+        for (const officer of generals) {
+          if (officer.city !== target.name || officer.owner !== enemy) continue;
+          if (refuge) officer.city = refuge.name;
+          else officer.owner = null;
+        }
+        target.owner = attacker;
+        recordMilestone('占城',`${attacker}军攻克${target.name}，${enemy}失守。`);
+        if (enemy === state.lord && refuge) {
+          if (target.name === state.city) {
+            state.city = refuge.name;
+            state.morale = refuge.morale;
+          }
+          if (state.selectedCity === target.name) state.selectedCity = refuge.name;
+        }
+        if (!refuge && enemy !== state.lord) delete state.relations[enemy];
+        diplomacy.disabled = !Object.keys(state.relations).length;
+        target.garrison = occupying;
+        target.training = source.training;
+        target.spirit = source.spirit;
+        if (general.owner === attacker) general.city = target.name;
+      }
+      state.troops = cities.reduce((sum,city) => sum + (city.owner === state.lord ? city.garrison : 0),0);
+      return Object.freeze({ turn: state.turn, source: source.name, target: target.name, general: general.name, troops,
+        attacker, enemy, defender: defender.name, defenders,
+        attack, defense, won, losses, enemyLosses, survivors, occupying });
+    }
+    function resolveBattle(source, target, general, troops) {
+      state.lastBattle = fightBattle(source,target,general,troops);
+      state.battles.push(state.lastBattle);
+      selectCity(state.lastBattle.won ? target : source);
+      renderResources(true);
+      if (!checkOutcome()) saveGame();
+      showBattle(state.lastBattle);
+    }
+
+    const battleDialog = document.getElementById('battle');
+    const battleDone = document.getElementById('battle-done');
+    let battleTimer, clashTimer;
+    function finishBattleAnimation() {
+      clearTimeout(battleTimer);
+      clearTimeout(clashTimer);
+      battleDialog.classList.remove('playing');
+      battleDone.textContent = state.outcome ? '查看结算' : '返回地图';
+    }
+    function battleOutcome(result) {
+      if (!result.won) return `战败，${result.general}率 ${format(result.survivors)} 人退回${result.source}。`;
+      const returned = result.survivors - result.occupying;
+      const overflow = returned ? `驻军已满，余下 ${format(returned)} 人返回${result.source}。` : '';
+      return `大捷！攻克${result.target}，${result.general}率 ${format(result.occupying)} 人驻守。${overflow}`;
+    }
+    function renderBattleHistory() {
+      const playerWon = result => result.enemy === state.lord ? !result.won : result.won;
+      const wins = state.battles.filter(playerWon).length;
+      document.getElementById('battle-total').textContent = `历次战报 · ${wins} 胜 ${state.battles.length-wins} 负`;
+      const records = document.getElementById('battle-records');
+      records.replaceChildren(...state.battles.slice().reverse().map(result => {
+        const row = document.createElement('article');
+        row.className = playerWon(result) ? 'victory' : 'defeat';
+        const heading = document.createElement('strong');
+        const defending = result.enemy === state.lord;
+        const outcome = defending ? (result.won ? '失守' : '守住') : (result.won ? '占城' : '败退');
+        heading.textContent = `第${result.turn}回合 · ${result.source} → ${result.target} · ${outcome}`;
+        const detail = document.createElement('p');
+        detail.textContent = `${result.general}率 ${format(result.troops)} 人迎战${result.defender}所部 ${format(result.defenders)} 人，双方战力 ${format(result.attack)} 对 ${format(result.defense)}，攻方折损 ${format(result.losses)} 人，守方损失 ${format(result.enemyLosses)} 人。${defending ? '' : battleOutcome(result)}`;
+        row.append(heading,detail);
+        return row;
+      }));
+      if (!state.battles.length) records.textContent = '暂无战报';
+      records.scrollTop = 0;
+    }
+    function showBattle(result) {
+      const land = document.getElementById('battle-land');
+      land.getContext('2d').drawImage(document.getElementById('scroll'),0,0,land.width,land.height);
+      document.getElementById('battle-title').textContent = `战报 · ${result.target}之战`;
+      for (const [side,lord,losses] of [['attack',state.lord,result.losses],['defend',result.enemy,result.enemyLosses]]) {
+        const flag = document.getElementById(`${side}-flag`);
+        flag.style.setProperty('--silk',colors[lord]);
+        flag.style.setProperty('--base','#151e21');
+        flag.style.setProperty('--light',`color-mix(in srgb, ${colors[lord]}, white 25%)`);
+        flag.innerHTML = `<span class="standard"><span class="flag"></span><span class="pole"></span><span class="crest">${lord[0]}</span></span>`;
+        document.getElementById(`${side}-loss`).textContent = `−${format(losses)}`;
+      }
+      document.getElementById('armies').innerHTML = `<span>攻 · ${result.general}　${format(result.troops)}</span><span>守 · ${result.defender}　${format(result.defenders)}</span>`;
+      document.getElementById('report').innerHTML = `
+        <p>我军战力 ${format(result.attack)}　守军战力 ${format(result.defense)}</p>
+        <p>我军折损 ${format(result.losses)} 人，守军${result.won ? '溃散' : '折损'} ${format(result.enemyLosses)} 人。</p>
+        <strong class="${result.won ? 'victory' : 'defeat'}">${battleOutcome(result)}</strong>`;
+      finishBattleAnimation();
+      const impact = () => playEffect(result.won ? 'clash' : 'thud');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        battleDialog.classList.add('playing');
+        battleDone.textContent = '跳过动画';
+        clashTimer = setTimeout(impact,600);
+        battleTimer = setTimeout(finishBattleAnimation,2200);
+      } else impact();
+      battleDialog.showModal();
+    }
+    battleDone.addEventListener('click', () => {
+      if (battleDialog.classList.contains('playing')) finishBattleAnimation();
+      else battleDialog.close();
+    });
+    battleDialog.addEventListener('close', () => {
+      finishBattleAnimation();
+      if (state.outcome) showSettlement();
+    });
+    const settlement = document.getElementById('settlement');
+    settlement.addEventListener('cancel', event => event.preventDefault());
+    function showSettlement() {
+      playEffect(state.outcome === 'victory' ? 'gong' : 'thud');
+      settlement.showModal();
+    }
+    function checkOutcome(turnEnded = false) {
+      const held = cities.filter(city => city.owner === state.lord).length;
+      const won = held === cities.length;
+      if (!won && held && !(turnEnded && state.turn >= turnLimit)) return false;
+      state.screen = 'result';
+      state.outcome = won ? 'victory' : 'defeat';
+      savedGame = null;
+      try { localStorage.removeItem(saveKey); } catch {}
+      settlement.dataset.outcome = state.outcome;
+      settlement.style.setProperty('--silk',colors[state.lord]);
+      document.getElementById('result-crest').textContent = state.lord[0];
+      document.getElementById('result-date').textContent = `${state.year}年${state.season} · ${state.lord}势力 · ${state.difficulty}难度`;
+      document.getElementById('result-title').textContent = won ? '胜利 · 天下归一' : '失败 · 霸业未竟';
+      document.getElementById('result-reason').textContent = won ? `天下${cities.length}城尽归麾下，四海一统。`
+        : held ? `${turnLimit} 回合已尽，尚有 ${cities.length - held} 城未能收复。` : `${state.logs.at(-1)?.alert || '最后一座城池失守'}，势力覆灭。`;
+      const stats = { 回合: state.turn, 城池: `${held}/${cities.length}`, 武将: generals.filter(person => person.owner === state.lord).length,
+        兵力: format(state.troops), 粮草: format(state.grain), 金钱: format(state.gold) };
+      document.getElementById('result-stats').innerHTML = Object.entries(stats).map(([label,value]) =>
+        `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('');
+      return true;
+    }
+    document.getElementById('restart').addEventListener('click', () => {
+      if (!settlement.open) return;
+      settlement.close();
+      returnToSelection();
+    });
+    function restoreBoard(towns, officers) {
+      cities.forEach((city,index) => Object.assign(city,towns[index]));
+      generals.forEach((general,index) => Object.assign(general,officers[index]));
+      for (const town of world.querySelectorAll('.town')) {
+        updateTown(town,cityByName(town.dataset.city),false);
+      }
+      counterpart.replaceChildren();
+      diplomacy.disabled = false;
+    }
+    function returnToSelection() {
+      state = newState();
+      restoreBoard(startingCities,startingGenerals);
+      world.hidden = true;
+      document.getElementById('city-info').hidden = true;
+      document.querySelector('.game').classList.add('choosing');
+      document.querySelector('.selection').hidden = false;
+      document.getElementById('scroll').hidden = false;
+      updateSavePreview();
+      paintScroll();
+      document.querySelector('.lord').focus();
+    }
+    function renderResources(animate = false) {
+      document.getElementById('seat').textContent = `${state.lord} · ${state.city}　行动点 ${state.ap}/${maxAP}`;
+      for (const key of Object.keys(resources)) {
+        const counter = document.getElementById(key);
+        const value = format(state[key]);
+        if (counter.textContent === value) continue;
+        counter.textContent = value;
+        if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          counter.animate([{}, { transform: 'translateY(-4px) scale(1.12)', color: '#ffd566', offset: .35 }, {}], 420);
+        }
+      }
+      document.getElementById('turn').textContent = `回合 ${state.turn}/${turnLimit}`;
+      document.getElementById('year').textContent = state.year;
+      const badge = document.querySelector('.date canvas');
+      badge.setAttribute('aria-label',state.season);
+      drawIcon(badge);
+    }
+    const policyPanel = document.getElementById('policy-panel');
+    const policyList = document.getElementById('policy-list');
+    const policyCost = 300;
+    const policyLimit = 2;
+    function policyError() {
+      if (state.policies.length >= policyLimit) return '需先废止一项';
+      if (!state.ap) return '行动点不足';
+      if (state.gold < policyCost) return '金钱不足';
+      return '';
+    }
+    function refreshPolicies() {
+      document.getElementById('policy-budget').textContent = `施行中 ${state.policies.length}/${policyLimit}　行动点 ${state.ap}/${maxAP}　金钱 ${format(state.gold)}`;
+      for (const button of policyList.children) {
+        const active = state.policies.includes(button.dataset.policy);
+        const reason = active ? '' : policyError();
+        button.setAttribute('aria-pressed',String(active));
+        button.disabled = Boolean(reason);
+        button.querySelector('small').textContent = active ? '施行中 · 点击废止' : reason || '点击施行';
+      }
+    }
+    for (const [key,policy] of Object.entries(policies)) {
+      const button = document.createElement('button');
+      button.className = 'action';
+      button.dataset.policy = key;
+      const unit = key === 'talent' ? ' 个百分点' : '%';
+      button.innerHTML = `<strong><canvas data-icon="${policy.icon}"></canvas>${policy.name}</strong>
+        <span>${policy.effect} ${policy.bonus > 0 ? '+' : ''}${policy.bonus}${unit}</span><small></small>`;
+      button.addEventListener('click', () => {
+        if (!policyPanel.open) return;
+        if (state.policies.includes(key)) {
+          state.policies = state.policies.filter(active => active !== key);
+        } else {
+          if (policyError()) return;
+          state.gold -= policyCost;
+          state.ap--;
+          state.policies.push(key);
+        }
+        saveGame();
+        refreshPolicies();
+        renderResources(true);
+        selectCity(cityByName(state.selectedCity));
+      });
+      policyList.append(button);
+    }
+    document.getElementById('policy').addEventListener('click', () => {
+      if (state.screen !== 'game') return;
+      refreshPolicies();
+      policyPanel.showModal();
+    });
+    const domestic = [
+      { name: '屯田', key: 'agriculture', icon: 'grain', gold: 300, gain: 5 },
+      { name: '兴商', key: 'commerce', icon: 'gold', gold: 350, gain: 5 },
+      { name: '修城', key: 'defense', icon: 'city', gold: 400, gain: 8 },
+      { name: '安民', key: 'morale', icon: 'morale', gold: 250, gain: 5 }
+    ];
+    const military = [
+      { name: '征兵', key: 'garrison', icon: 'troops', gain: 1000, grain: 600, gold: 300 },
+      { name: '练兵', key: 'training', icon: 'drill', gain: 10, grain: 300, gold: 200 }
+    ];
+    function quote(city, action, budget = state) {
+      const recruiting = action.key === 'garrison';
+      const training = action.key === 'training';
+      const limit = recruiting ? garrisonLimit(city) : 100;
+      const gain = Math.max(0, Math.min(action.gain, limit - city[action.key]));
+      const spirit = training ? Math.min(5, 100 - city.spirit) : 0;
+      const discount = budget === state ? policyBonus('levy') : 0;
+      const cost = amount => recruiting ? Math.ceil(amount * gain * (100 + discount) / (action.gain * 100)) : amount;
+      const gold = cost(action.gold);
+      const grain = cost(action.grain || 0);
+      const label = training ? '训练度' : facts[action.key];
+      let reason = '';
+      if (budget === state && city.owner !== state.lord) reason = '非己方城池';
+      else if (budget === state && state.ap <= 0) reason = '行动点已耗尽';
+      else if (training && !city.garrison) reason = '城内无驻军';
+      else if (!gain && !spirit) reason = recruiting ? '驻军已达人口上限' : `${label}已满`;
+      else if (budget.gold < gold) reason = '金钱不足';
+      else if (budget.grain < grain) reason = '粮草不足';
+      return { gain, gold, grain, spirit, label, reason };
+    }
+    function applyCommand(city, action, cost, budget) {
+      budget.gold -= cost.gold;
+      budget.grain -= cost.grain;
+      city[action.key] += cost.gain;
+      city.spirit += cost.spirit;
+    }
+    function openCommands(title, actions) {
+      const city = cities.find(item => item.name === state.selectedCity);
+      if (!city || state.screen !== 'game') return;
+      const dialog = document.getElementById('commands');
+      const list = document.getElementById('actions');
+      document.getElementById('command-title').textContent = `${city.name} · ${title}`;
+      const limit = document.getElementById('limit');
+      limit.hidden = actions !== military;
+      limit.textContent = `驻军上限 ${format(garrisonLimit(city))}（人口的 20%），每次最多征兵 1,000 人。`;
+      list.replaceChildren();
+      const buttons = actions.map(action => {
+        const button = document.createElement('button');
+        button.className = 'action';
+        button.innerHTML = `<strong><canvas data-icon="${action.icon}"></canvas>${action.name}</strong><span></span><small></small>`;
+        drawIcon(button.querySelector('canvas'));
+        button.addEventListener('click', () => {
+          const cost = quote(city, action);
+          if (cost.reason) return;
+          state.ap--;
+          applyCommand(city,action,cost,state);
+          if (action.key === 'garrison') state.troops += cost.gain;
+          if (action.key === 'morale') state.morale = city.morale;
+          saveGame();
+          renderResources(true);
+          selectCity(city);
+          refresh(`${action.name}完成，${cost.label} +${format(cost.gain)}${cost.spirit ? `，士气 +${cost.spirit}` : ''}。`);
+        });
+        list.append(button);
+        return button;
+      });
+      function refresh(message = '') {
+        document.getElementById('budget').textContent = `行动点 ${state.ap}/${maxAP}　金钱 ${format(state.gold)}　粮草 ${format(state.grain)}`;
+        buttons.forEach((button,index) => {
+          const action = actions[index];
+          const cost = quote(city, action);
+          button.disabled = Boolean(cost.reason);
+          const preview = `${cost.label} ${format(city[action.key])} → ${format(city[action.key]+cost.gain)}`;
+          button.querySelector('span').innerHTML = action.key === 'training' ? `${preview}<br>士气 ${city.spirit} → ${city.spirit+cost.spirit}` : preview;
+          button.querySelector('small').textContent = cost.reason || `金钱 ${format(cost.gold)}${cost.grain ? ` · 粮草 ${format(cost.grain)}` : ''}`;
+        });
+        const hint = city.owner !== state.lord ? '请先在地图上选择己方城池。' : state.ap ? '每次行动消耗 1 点。' : '行动点已耗尽，下回合恢复。';
+        document.getElementById('feedback').textContent = message + hint;
+      }
+      refresh();
+      dialog.showModal();
+    }
+    document.getElementById('domestic').addEventListener('click', () => openCommands('内政', domestic));
+    document.getElementById('military').addEventListener('click', () => openCommands('征兵与练兵', military));
+    const randomEvents = [
+      { name: '五谷丰收', icon: 'grain', story: '新谷堆满晒场，仓吏来请示：余粮是留作军需，还是平价售与百姓？', choices: [
+        ['充实粮仓', { grain: 1800 }], ['平粜惠民', { gold: 350, morale: 3 }]
+      ] },
+      { name: '流民叩关', icon: 'morale', story: '数百户流民携家眷来投，城外荒地正待开垦，旧城墙也亟待修缮。', choices: [
+        ['拨粮安置', { grain: -800, population: 4000 }], ['以工代赈', { population: 1500, defense: 3 }]
+      ] },
+      { name: '商旅云集', icon: 'gold', story: '南北商队齐聚城中，坊市人声鼎沸。税吏请示是否加收市税。', choices: [
+        ['加征市税', { gold: 650, morale: -2 }], ['薄税留商', { gold: 100, commerce: 5 }]
+      ] },
+      { name: '河堤告急', icon: 'city', story: '连日暴雨冲垮河堤，若趁水退疏浚沟渠，来年农田便可自流灌溉。', choices: [
+        ['雇工疏浚', { gold: -350, agriculture: 6 }], ['征调民夫', { morale: -4, agriculture: 3 }]
+      ] },
+      { name: '山匪请降', icon: 'march', story: '山寨粮尽，匪首献上寨门钥匙，愿率部众听候发落。', choices: [
+        ['收缴赃财', { gold: 480, spirit: 3 }], ['编户归农', { population: 2400, morale: 3 }]
+      ] },
+      { name: '军中比武', icon: 'drill', story: '校场上数名勇士连胜十阵，众将请主公定夺如何嘉奖。', choices: [
+        ['设宴犒军', { grain: -500, spirit: 12 }], ['擢为教头', { training: 5 }]
+      ] },
+      { name: '良匠来投', icon: 'recruit', story: '能工巧匠携图样入城，所带木料只够造一批器械。', choices: [
+        ['加固城门', { defense: 7 }], ['改良农具', { agriculture: 5 }]
+      ] },
+      { name: '边市马商', icon: 'troops', story: '西域马商带来一批骏马，愿折价卖给军营，也可托官市代售。', choices: [
+        ['购马练骑', { gold: -450, training: 9 }], ['代售抽佣', { gold: 280, commerce: 2 }]
+      ] }
+    ];
+    const incident = document.getElementById('incident');
+    incident.addEventListener('cancel', event => event.preventDefault());
+    const eventLabels = { ...facts, grain: '粮草', gold: '金钱', spirit: '士气', training: '训练度' };
+    function eventEffects(city, changes) {
+      return Object.entries(changes).map(([key,amount]) => {
+        const target = key === 'grain' || key === 'gold' ? state : city;
+        const limit = target === city && key !== 'population' ? 100 : Infinity;
+        const delta = Math.min(amount,limit - target[key]);
+        const label = `${eventLabels[key]} ${delta > 0 ? '+' : ''}${format(delta)}`;
+        return { target, key, delta, label };
+      }).filter(effect => effect.delta !== 0);
+    }
+    function rollEvent(entry) {
+      if (entry.turn !== 1 && Math.random() >= .35) return;
+      const owned = cities.filter(city => city.owner === state.lord);
+      if (!owned.length) return;
+      const city = owned[Math.floor(Math.random() * owned.length)];
+      const pool = randomEvents.filter(event => event.name !== state.lastEvent && event.choices.every(([,changes]) => {
+        const effects = eventEffects(city,changes);
+        return effects.some(effect => effect.delta > 0) && effects.every(effect => effect.target[effect.key] + effect.delta >= 0);
+      }));
+      const event = pool[Math.floor(Math.random() * pool.length)];
+      if (!event) return;
+      state.pendingEvent = { name: event.name, city: city.name };
+      showIncident(entry,event,city);
+    }
+    function showIncident(entry, event, city) {
+      document.getElementById('event-place').textContent = `${entry.year}年${entry.season} · ${city.name}来报`;
+      document.getElementById('event-title').textContent = event.name;
+      document.getElementById('event-story').textContent = event.story;
+      const icon = document.getElementById('event-icon');
+      icon.dataset.icon = event.icon;
+      drawIcon(icon);
+      document.getElementById('event-options').replaceChildren(...event.choices.map(([choice,changes]) => {
+        const effects = eventEffects(city,changes);
+        const button = document.createElement('button');
+        button.className = 'action';
+        button.innerHTML = `<strong>${choice}</strong>` + effects.map(effect =>
+          `<small class="${effect.delta < 0 ? 'loss' : ''}">${effect.label}</small>`).join('');
+        button.addEventListener('click', () => {
+          if (!incident.open || entry.event) return;
+          for (const { target, key, delta } of effects) {
+            target[key] += delta;
+            if (key === 'morale') state.morale = city.morale;
+          }
+          state.lastEvent = event.name;
+          state.pendingEvent = null;
+          entry.event = `${city.name} · ${event.name}　${choice}：${effects.map(effect => effect.label).join('，')}`;
+          entry.summary = entry.alert || `${event.name} · ${choice}`;
+          saveGame();
+          incident.close();
+          selectCity(cityByName(state.selectedCity));
+          renderResources(true);
+          document.getElementById('summary').textContent = entry.summary;
+        });
+        return button;
+      }));
+      incident.showModal();
+    }
+    function manageAI(lord, relation) {
+      const lands = cities.filter(city => city.owner === lord);
+      const budget = relation.budget ??= { gold: 0, grain: 0 };
+      let upkeep = 0;
+      for (const city of lands) {
+        const income = production(city);
+        budget.gold += income.gold;
+        budget.grain += income.grain;
+        upkeep += city.garrison / 4;
+      }
+      budget.grain = Math.max(0,budget.grain - Math.ceil(upkeep));
+      const strength = city => city.garrison / garrisonLimit(city);
+      const city = lands.sort((first,second) => strength(first) - strength(second))[0];
+      const plans = domestic.slice(0,3).sort((first,second) => city[first.key] - city[second.key]);
+      if (state.turn % 3 === 0) plans.unshift(military[1]);
+      if (strength(city) < .4 || (state.turn % 2 === 0 && strength(city) < .72)) plans.unshift(military[0]);
+      for (const action of plans) {
+        const cost = quote(city,action,budget);
+        if (cost.reason) continue;
+        applyCommand(city,action,cost,budget);
+        return `${lord}在${city.name}${action.name}，${cost.label} +${format(cost.gain)}`;
+      }
+      return `${lord}积蓄钱粮`;
+    }
+    function runEnemyAI(entry) {
+      entry.aiActions = Object.entries(state.relations).map(([lord,relation]) => manageAI(lord,relation));
+      let plan = null;
+      for (const source of cities) {
+        if (source.owner === state.lord) continue;
+        const troops = Math.floor(source.garrison * .65 / 100) * 100;
+        if (troops < 1000 || source.garrison - troops < 1500) continue;
+        for (const target of cities) {
+          if (source.owner === target.owner || !adjacent(source,target)) continue;
+          const playerCity = target.owner === state.lord;
+          if (playerCity && (state.turn <= difficulties[state.difficulty].safeTurns || state.relations[source.owner].status !== '交战')) continue;
+          const advantage = troops / Math.max(1000,target.garrison) / (1 + target.defense / 300);
+          if (advantage < .9) continue;
+          if (!plan || advantage > plan.advantage) plan = { source, target, troops, advantage };
+        }
+      }
+      if (!plan) return;
+      const { source, target, troops } = plan;
+      const result = fightBattle(source,target,cityCommander(source),troops);
+      const headline = result.won ? `${result.attacker}攻克${target.name}` : `${result.attacker}进攻${target.name}受挫`;
+      entry.aiAttack = `${headline}。${source.name}出兵 ${format(troops)} 人，攻方折损 ${format(result.losses)} 人，守方损失 ${format(result.enemyLosses)} 人。`;
+      if (result.enemy === state.lord) {
+        entry.alert = result.won ? `${target.name}失守 · ${result.attacker}占领` : `${target.name}击退${result.attacker}`;
+        state.lastBattle = result;
+        state.battles.push(result);
+      }
+    }
+    function renderAILog() {
+      const records = document.getElementById('ai-records');
+      const entries = state.logs.filter(entry => entry.aiActions).reverse();
+      records.replaceChildren(...entries.map(entry => {
+        const row = document.createElement('article');
+        const heading = document.createElement('strong');
+        heading.textContent = `${entry.year}年${entry.season} · ${entry.aiAttack || '各军休整，未发起进攻。'}`;
+        const detail = document.createElement('p');
+        detail.textContent = entry.aiActions.join('；');
+        row.append(heading,detail);
+        return row;
+      }));
+      if (!entries.length) records.textContent = '暂无敌方动向';
+      records.scrollTop = 0;
+    }
+    function endTurn() {
+      if (state.screen !== 'game' || incident.open || battleDialog.open) return;
+      const entry = { turn: state.turn, year: state.year, season: state.season, grain: 0, gold: 0 };
+      for (const city of cities) {
+        if (city.owner !== state.lord) continue;
+        const income = production(city);
+        entry.grain += income.grain;
+        entry.gold += income.gold;
+      }
+      for (const relation of Object.values(state.relations)) {
+        if (relation.status === '结盟') entry.gold += 100;
+      }
+      const needed = Math.ceil(state.troops * (100 + policyBonus('upkeep')) / 400);
+      entry.upkeep = Math.min(state.grain + entry.grain, needed);
+      entry.shortfall = needed - entry.upkeep;
+      const net = entry.grain - entry.upkeep;
+      state.grain += net;
+      state.gold += entry.gold;
+      runEnemyAI(entry);
+      for (const relation of Object.values(state.relations)) {
+        if (relation.status === '停战' && --relation.remaining === 0) relation.status = '交战';
+      }
+      state.logs.push(entry);
+      if (checkOutcome(true)) {
+        renderResources(true);
+        showSettlement();
+        return;
+      }
+      state.season = seasons[state.turn % seasons.length];
+      if (state.season === '春') {
+        state.year++;
+        const held = cities.filter(city => city.owner === state.lord).length;
+        recordMilestone('岁首',`${state.lord}坐拥 ${held} 城，拥兵 ${format(state.troops)} 人。`);
+      }
+      state.turn++;
+      state.expedition = null;
+      state.ap = maxAP;
+      selectCity(cityByName(state.selectedCity));
+      renderResources(true);
+      entry.summary = entry.alert || `${entry.season} · 粮 ${net >= 0 ? '+' : ''}${format(net)}　金 +${format(entry.gold)}`;
+      document.getElementById('summary').textContent = entry.summary;
+      rollEvent(entry);
+      playEffect(state.pendingEvent ? 'paper' : 'drum');
+      saveGame();
+    }
+    document.querySelector('.next').addEventListener('click', endTurn);
+    function recordMilestone(type, text) {
+      state.chronicle.push({ year: state.year, season: state.season, type, text });
+    }
+    function showChronicle() {
+      const list = document.getElementById('chronicle-list');
+      list.textContent = state.chronicle.length ? '' : '旧档未载往事，今后大事将记于此。';
+      let year;
+      for (const entry of state.chronicle.slice().reverse()) {
+        if (entry.year !== year) {
+          year = entry.year;
+          const heading = document.createElement('h3');
+          heading.textContent = `${year}年`;
+          list.append(heading);
+        }
+        const row = document.createElement('p');
+        const badge = document.createElement('b');
+        badge.textContent = `${entry.season} · ${entry.type}`;
+        row.append(badge,entry.text);
+        list.append(row);
+      }
+      document.getElementById('chronicle').showModal();
+      list.scrollTop = 0;
+    }
+    document.querySelectorAll('[aria-controls="chronicle"]').forEach(button => button.addEventListener('click',showChronicle));
+    document.getElementById('open-log').addEventListener('click', () => {
+      renderBattleHistory();
+      renderAILog();
+      const held = cities.filter(city => city.owner === state.lord).length;
+      document.getElementById('campaign-goal').textContent = `${state.difficulty}难度：${difficultyNote(state.difficulty)}。胜利目标：${campaignGoal()}。已占 ${held} 城，失去全部城池或超时则失败。`;
+      document.getElementById('log-rows').innerHTML = state.logs.slice().reverse().map(entry =>
+        `<tr><th scope="row">${entry.year}年${entry.season}</th><td>+${format(entry.grain)}</td><td>−${format(entry.upkeep)}${entry.shortfall ? `<br>缺 ${format(entry.shortfall)}` : ''}</td><td>+${format(entry.gold)}</td></tr>` +
+        (entry.event ? `<tr><td class="event-log" colspan="4">${entry.event}</td></tr>` : '')
+      ).join('') || '<tr><td colspan="4">尚未结算</td></tr>';
+      document.getElementById('ledger').showModal();
+    });
+    const WebAudio = window.AudioContext || window.webkitAudioContext;
+    const muteKey = 'sanguo.jiangshantu.muted';
+    const soundButtons = document.querySelectorAll('.sound-toggle');
+    const effects = {
+      tap: [1550, 870, .055, 3, .3],
+      stamp: [630, 205, .12, 2, .65],
+      coin: [3900, 3450, .28, 26, .48],
+      paper: [700, 3800, .26, .6, .22],
+      drum: [255, 95, .38, 3, 1.1],
+      clash: [5200, 780, .38, 1.4, .52],
+      thud: [380, 65, .47, 1.2, .85],
+      gong: [1800, 610, .85, 9, .75]
+    };
+    let muted = false;
+    let soundAvailable = Boolean(WebAudio);
+    let audioContext, impactNoise;
+    const playingEffects = new Set();
+    try { muted = localStorage.getItem(muteKey) === '1'; } catch {}
+    function updateSoundButtons() {
+      for (const button of soundButtons) {
+        button.disabled = !soundAvailable;
+        button.title = soundAvailable ? (muted ? '开启音效' : '静音') : '此浏览器不支持音效';
+        button.setAttribute('aria-pressed',String(muted || !soundAvailable));
+        drawIcon(button.querySelector('canvas'));
+      }
+    }
+    function stopEffects() {
+      for (const source of playingEffects) source.stop();
+      playingEffects.clear();
+    }
+    function playEffect(name) {
+      if (muted || !soundAvailable || document.hidden) return;
+      try {
+        if (!audioContext) {
+          audioContext = new WebAudio();
+          impactNoise = audioContext.createBuffer(1,audioContext.sampleRate,audioContext.sampleRate);
+          const samples = impactNoise.getChannelData(0);
+          const random = generator(806);
+          for (let index = 0; index < samples.length; index++) samples[index] = random() * 2 - 1;
+        }
+        if (audioContext.state !== 'running') audioContext.resume().catch(stopEffects);
+        const [start,end,duration,resonance,volume] = effects[name];
+        const now = audioContext.currentTime;
+        const source = audioContext.createBufferSource();
+        source.buffer = impactNoise;
+        const filter = audioContext.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = resonance;
+        filter.frequency.setValueAtTime(start,now);
+        filter.frequency.exponentialRampToValueAtTime(end,now+duration);
+        const envelope = audioContext.createGain();
+        envelope.gain.setValueAtTime(0,now);
+        envelope.gain.linearRampToValueAtTime(volume,now+.003);
+        envelope.gain.exponentialRampToValueAtTime(.0001,now+duration);
+        source.connect(filter).connect(envelope).connect(audioContext.destination);
+        source.onended = () => playingEffects.delete(source);
+        source.start(now,0,duration);
+        playingEffects.add(source);
+      } catch {
+        soundAvailable = false;
+        stopEffects();
+        updateSoundButtons();
+      }
+    }
+    for (const button of soundButtons) {
+      button.addEventListener('click', () => {
+        muted = !muted;
+        try { localStorage.setItem(muteKey,muted ? '1' : '0'); } catch {}
+        if (muted) stopEffects();
+        else playEffect('tap');
+        updateSoundButtons();
+      });
+    }
+    document.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || button.disabled || button.matches('.sound-toggle, .next, .invite')) return;
+      playEffect(button.matches('.action, .lord, .town, #confirm-march') ? 'stamp' : 'tap');
+    },true);
+    const guideKey = 'sanguo.jiangshantu.guide.v1';
+    const guide = document.getElementById('guide');
+    const guideCard = document.getElementById('guide-card');
+    const guideFocus = document.getElementById('guide-focus');
+    const guideNext = document.getElementById('guide-next');
+    const guideBack = document.getElementById('guide-back');
+    function showRules() {
+      document.getElementById('rules-goal').textContent = `胜利目标：${campaignGoal()}。失去全部城池或超时则败。每回合恢复至 ${maxAP} 点行动点。`;
+      document.getElementById('rules-level').textContent = `难度：${state.difficulty} · ${difficultyNote(state.difficulty)}`;
+      document.getElementById('rules-talent').textContent = `选中己城，点「招贤」邀请在野武将，每次花费 ${recruitCost} 金，失败不退。民心越高，招募越容易。「政策」可同时施行 ${policyLimit} 项，缺粮时可选重农令或节粮令。`;
+      document.getElementById('rules').showModal();
+      document.getElementById('rules-body').scrollTop = 0;
+    }
+    document.querySelectorAll('.rules-open').forEach(button => button.addEventListener('click',showRules));
+    const guideSteps = [
+      { target: () => `.town[data-city="${state.city}"]`, title: '查看城池',
+        text: () => `${state.city}是你的治所。点选地图上的城池，查看归属、驻军和产出。目标是${campaignGoal()}。` },
+      { target: () => '#domestic, #policy, #talent, #military', title: '发展军政',
+        text: () => `每回合有 ${maxAP} 点行动点。选中己方城池，在「内政」中屯田、兴商，从「练兵」征兵。还可施行政策、招募武将。` },
+      { target: () => '#diplomacy, #march, .next', title: '征战与换季',
+        text: () => '从「出征」选择主将和兵力，进攻相邻敌城。对盟友或停战势力须先用「外交」宣战。结束回合会结算钱粮、恢复行动点并自动存档。' }
+    ];
+    let guideIndex = 0;
+    let guideSeen = false;
+    try { guideSeen = localStorage.getItem(guideKey) === '1'; } catch {}
+    function positionGuide() {
+      if (!guide.open) return;
+      const rects = [...document.querySelectorAll(guideSteps[guideIndex].target())].map(target => target.getBoundingClientRect());
+      const width = guide.clientWidth, height = guide.clientHeight;
+      const left = Math.max(3,Math.min(...rects.map(rect => rect.left)) - 5);
+      const right = Math.min(width - 3,Math.max(...rects.map(rect => rect.right)) + 5);
+      const top = Math.max(3,Math.min(...rects.map(rect => rect.top)) - 5);
+      const bottom = Math.min(height - 3,Math.max(...rects.map(rect => rect.bottom)) + 5);
+      Object.assign(guideFocus.style,{ left: `${left}px`, top: `${top}px`, width: `${right-left}px`, height: `${bottom-top}px` });
+      const above = top >= height - bottom;
+      const vertical = Math.max(top,height-bottom);
+      const horizontal = Math.max(left,width-right);
+      guideCard.style.width = '';
+      if (vertical < 245 && horizontal >= 260) {
+        guideCard.style.width = `${Math.min(410,horizontal-24)}px`;
+        guideCard.style.maxHeight = `${height-20}px`;
+        guideCard.style.left = `${left > width-right ? left-guideCard.offsetWidth-12 : right+12}px`;
+        guideCard.style.top = `${(height-guideCard.offsetHeight)/2}px`;
+        return;
+      }
+      guideCard.style.maxHeight = `${Math.max(100,vertical-24)}px`;
+      const center = (left + right - guideCard.offsetWidth) / 2;
+      guideCard.style.left = `${Math.max(10,Math.min(center,width-guideCard.offsetWidth-10))}px`;
+      guideCard.style.top = `${above ? top-guideCard.offsetHeight-12 : bottom+12}px`;
+    }
+    function showGuideStep(index) {
+      guideIndex = index;
+      const step = guideSteps[index];
+      document.getElementById('guide-progress').textContent = `新手引导 · ${index + 1} / ${guideSteps.length}`;
+      document.getElementById('guide-title').textContent = step.title;
+      document.getElementById('guide-text').textContent = step.text();
+      guideBack.hidden = !index;
+      guideNext.textContent = index === guideSteps.length - 1 ? '完成引导' : '下一步';
+      if (!guide.open) guide.showModal();
+      positionGuide();
+      guideCard.scrollTop = 0;
+    }
+    document.getElementById('guide-open').addEventListener('click', () => showGuideStep(0));
+    document.getElementById('guide-skip').addEventListener('click', () => guide.close());
+    guideBack.addEventListener('click', () => showGuideStep(guideIndex - 1));
+    guideNext.addEventListener('click', () => {
+      if (guideIndex === guideSteps.length - 1) guide.close();
+      else showGuideStep(guideIndex + 1);
+    });
+    guide.addEventListener('close', () => {
+      guideSeen = true;
+      try { localStorage.setItem(guideKey,'1'); } catch {}
+    });
+    window.addEventListener('resize',positionGuide);
+    const saveKey = 'sanguo.jiangshantu.v1';
+    const difficultyKey = 'sanguo.jiangshantu.difficulty';
+    const saveButton = document.getElementById('save');
+    const saveDialog = document.getElementById('save-dialog');
+    const continueButton = document.getElementById('continue');
+    const overwrite = document.getElementById('overwrite');
+    let savedGame = readSave();
+    function validSave({ state: progress, cities: towns, generals: officers }) {
+      const validNumber = value => Number.isSafeInteger(value) && value >= 0;
+      const lord = lords.find(choice => choice.lord === progress.lord);
+      if (!lord || typeof progress.difficulty !== 'string' || !Object.hasOwn(difficulties,progress.difficulty) ||
+          progress.screen !== 'game' || progress.outcome || !cityByName(progress.selectedCity) ||
+          !seasons.includes(progress.season) || progress.turn < 1 || progress.turn > turnLimit ||
+          progress.ap > maxAP || !['turn','year','ap','gold','grain','troops','morale','charm'].every(key => validNumber(progress[key]))) return false;
+      if (!Array.isArray(progress.policies) || progress.policies.length > policyLimit || !progress.policies.every(key => Object.hasOwn(policies,key))) return false;
+      if (!Array.isArray(progress.chronicle) || !progress.chronicle.every(entry =>
+        validNumber(entry.year) && entry.year <= progress.year && seasons.includes(entry.season) &&
+        ['起兵','占城','结盟','投奔','岁首'].includes(entry.type) && typeof entry.text === 'string')) return false;
+      if (!Array.isArray(progress.battles) || !progress.battles.every(result =>
+        typeof result.won === 'boolean' && cityByName(result.source) && cityByName(result.target) &&
+        ['turn','troops','defenders','attack','defense','losses','enemyLosses','survivors','occupying'].every(key => validNumber(result[key])))) return false;
+      if (!Array.isArray(progress.logs) || progress.logs.length !== progress.turn - 1 || !progress.logs.every(entry =>
+        seasons.includes(entry.season) && ['year','grain','gold','upkeep','shortfall'].every(key => validNumber(entry[key])) &&
+        (entry.aiActions == null || (Array.isArray(entry.aiActions) && entry.aiActions.every(action => typeof action === 'string'))) &&
+        (!entry.event || (typeof entry.event === 'string' && !entry.event.includes('<'))))) return false;
+      if (!Array.isArray(towns) || towns.length !== cities.length || !towns.every((town,index) =>
+        town.name === startingCities[index].name && Object.hasOwn(colors,town.owner) &&
+        Object.keys(startingCities[index]).every(key => key === 'name' || key === 'owner' || validNumber(town[key])))) return false;
+      const owned = towns.filter(town => town.owner === lord.lord);
+      if (!owned.some(town => town.name === progress.city) || owned.length === towns.length || owned.reduce((sum,town) => sum + town.garrison,0) !== progress.troops) return false;
+      const rivals = new Set(towns.filter(town => town.owner !== lord.lord).map(town => town.owner));
+      if (Object.keys(progress.relations).length !== rivals.size || !Object.entries(progress.relations).every(([name,relation]) =>
+        rivals.has(name) && ['交战','结盟','停战'].includes(relation.status) && validNumber(relation.favor) && validNumber(relation.remaining) &&
+        (!relation.budget || (validNumber(relation.budget.grain) && validNumber(relation.budget.gold))))) return false;
+      if (!Array.isArray(officers) || officers.length !== generals.length || !officers.every((officer,index) =>
+        officer.name === startingGenerals[index].name && cityByName(officer.city) && (officer.owner === null || Object.hasOwn(colors,officer.owner)))) return false;
+      const pending = progress.pendingEvent;
+      return !pending || (progress.logs.length && !progress.logs.at(-1).event && owned.some(town => town.name === pending.city) && randomEvents.some(event => event.name === pending.name));
+    }
+    function readSave() {
+      try {
+        const record = JSON.parse(localStorage.getItem(saveKey));
+        if (!record) return null;
+        record.state.battles ??= record.state.lastBattle ? [record.state.lastBattle] : [];
+        record.state.chronicle ??= [];
+        record.state.difficulty ??= '普通';
+        return validSave(record) ? record : null;
+      } catch { return null; }
+    }
+    function saveGame() {
+      if (state.screen !== 'game') return false;
+      const text = JSON.stringify({ state, cities, generals: generals.map(({name,owner,city}) => ({name,owner,city})) });
+      savedGame = JSON.parse(text);
+      try {
+        localStorage.setItem(saveKey,text);
+        saveButton.textContent = '存档';
+        return true;
+      } catch {
+        saveButton.textContent = '临时存档';
+        return false;
+      }
+    }
+    function saveLabel(progress) {
+      return `${progress.lord} · ${progress.difficulty} · ${progress.year}年${progress.season} · 第${progress.turn}回合`;
+    }
+    function selectDifficulty(level) {
+      state.difficulty = level;
+      document.querySelectorAll('#difficulty input').forEach(input => input.checked = input.value === level);
+      document.getElementById('difficulty-note').textContent = difficultyNote(level);
+    }
+    document.getElementById('difficulty').addEventListener('change', event => {
+      const level = event.target.value;
+      if (state.screen !== 'select' || !Object.hasOwn(difficulties,level)) return;
+      selectDifficulty(level);
+      try { localStorage.setItem(difficultyKey,level); } catch {}
+    });
+    function updateSavePreview() {
+      let preference;
+      try { preference = localStorage.getItem(difficultyKey); } catch {}
+      selectDifficulty(Object.hasOwn(difficulties,preference) ? preference : savedGame?.state.difficulty ?? '普通');
+      continueButton.hidden = !savedGame;
+      document.getElementById('save-preview').textContent = savedGame ? saveLabel(savedGame.state) : '';
+      document.getElementById('prompt').textContent = savedGame ? '新开一局' : '选择主公';
+    }
+    saveButton.addEventListener('click', () => {
+      const message = saveGame() ? '存档成功。每次行动后自动保存到本机，可在下次打开时继续。' : '无法写入本地存储。仅保留本页临时存档，刷新或关闭页面将丢失本次进度。';
+      document.getElementById('save-status').textContent = `${saveLabel(state)}。${message}`;
+      saveDialog.showModal();
+    });
+    document.getElementById('resume-play').addEventListener('click', () => saveDialog.close());
+    document.getElementById('new-game').addEventListener('click', () => {
+      saveDialog.close();
+      returnToSelection();
+    });
+    continueButton.addEventListener('click', () => {
+      if (!savedGame || state.screen !== 'select') return;
+      state = savedGame.state;
+      restoreBoard(savedGame.cities,savedGame.generals);
+      enterMap();
+      const pending = state.pendingEvent;
+      if (pending) showIncident(state.logs.at(-1),randomEvents.find(event => event.name === pending.name),cityByName(pending.city));
+    });
+    document.getElementById('cancel-new').addEventListener('click', () => overwrite.close());
+    updateSavePreview();
+    function enterMap() {
+      document.getElementById('summary').textContent = state.logs.at(-1)?.summary || campaignGoal();
+      renderResources();
+      document.querySelector('.selection').hidden = true;
+      document.getElementById('scroll').hidden = true;
+      world.hidden = false;
+      document.querySelector('.game').classList.remove('choosing');
+      selectCity(cityByName(state.selectedCity));
+      drawMap();
+    }
+    function startGame(choice) {
+      Object.assign(state, choice, { screen: 'game', selectedCity: choice.city });
+      recordMilestone('起兵',`${state.lord}于${state.city}起兵。`);
+      for (const city of cities) {
+        if (city.owner === state.lord) continue;
+        city.training += difficulties[state.difficulty].enemyTraining;
+        state.relations[city.owner] = { status: '交战', favor: 40, remaining: 0 };
+      }
+      enterMap();
+      saveGame();
+      if (!guideSeen) showGuideStep(0);
+    }
+    for (const choice of lords) {
+      const card = document.createElement('button');
+      card.className = `lord ${choice.faction}`;
+      card.innerHTML = `
+        <canvas class="hills" aria-hidden="true"></canvas>
+        <span class="standard" aria-hidden="true"><span class="flag"></span><span class="pole"></span><span class="crest">${choice.lord[0]}</span></span>
+        <span class="details">
+          <span class="lord-name">${choice.lord}</span>
+          <span class="home" aria-label="起始城池：${choice.city}"><canvas data-icon="city"></canvas>${choice.city}</span>
+          <span class="trait">${choice.trait}</span>
+          <span class="supplies">${Object.entries(resources).map(([key,label]) =>
+            `<span class="stock"><canvas data-icon="${key}"></canvas>${label}<b>${format(choice[key])}</b></span>`).join('')}</span>
+        </span>
+        <span class="pledge">奉为主公<span class="arrows"></span></span>`;
+      card.addEventListener('click', () => {
+        if (!savedGame) return startGame(choice);
+        document.getElementById('overwrite-message').textContent = `以${choice.lord}开启${state.difficulty}难度将覆盖存档「${saveLabel(savedGame.state)}」，原进度无法恢复。`;
+        document.getElementById('confirm-new').onclick = () => {
+          overwrite.close();
+          startGame(choice);
+        };
+        overwrite.showModal();
+      });
+      document.querySelector('.cards').append(card);
+    }
+
+    function generator(seed) {
+      return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    }
+
+    function ramp(context, top, bottom, colors) {
+      const gradient = context.createLinearGradient(0, top, 0, bottom);
+      colors.forEach((color, index) => gradient.addColorStop(index / (colors.length - 1), color));
+      return gradient;
+    }
+
+    function paperFibres(context, width, height, random) {
+      context.save();
+      for (let count = 0; count < width*height/680; count++) {
+        const left = random()*width, top = random()*height;
+        const length = 2+random()**2*17, drift = (random()-.5)*length;
+        context.strokeStyle = random() < .6 ? '#77461833' : '#fff6df85';
+        context.lineWidth = .3+random()*.65;
+        context.beginPath();
+        context.moveTo(left,top);
+        context.quadraticCurveTo(left+length*.45,top+drift*.5+1.5,left+length,top+drift);
+        context.stroke();
+      }
+      context.restore();
+    }
+
+    function paperGrain() {
+      const tile = document.createElement('canvas');
+      tile.width = tile.height = 180;
+      const context = tile.getContext('2d');
+      const pixels = context.createImageData(180, 180);
+      const random = generator(231);
+      for (let index = 0; index < pixels.data.length; index += 4) {
+        pixels.data[index] = pixels.data[index + 1] = pixels.data[index + 2] = random() < .69 ? 0 : 236;
+        pixels.data[index + 3] = random() * 13;
+      }
+      context.putImageData(pixels, 0, 0);
+      document.documentElement.style.setProperty('--grain', `url(${tile.toDataURL()})`);
+      for (let count = 0; count < 46; count++) {
+        const radius = 2+random()**3*37;
+        const left = radius+random()*(tile.width-2*radius), top = radius+random()*(tile.height-2*radius);
+        const bloom = context.createRadialGradient(left,top,0,left,top,radius);
+        bloom.addColorStop(0,random() < .55 ? '#944f181e' : '#fff5d844');
+        bloom.addColorStop(1,'#ac652000');
+        context.fillStyle = bloom;
+        context.fillRect(left-radius,top-radius,radius*2,radius*2);
+      }
+      paperFibres(context,tile.width,tile.height,random);
+      document.documentElement.style.setProperty('--parchment',`url(${tile.toDataURL()})`);
+
+      tile.width = tile.height = 128;
+      context.scale(2,2);
+      context.strokeStyle = '#83562b';
+      context.fillStyle = '#a36c31';
+      context.lineWidth = 1.25;
+      const fret = new Path2D('M32 1H9V5H5V9H1V32M16 1V9H9V16H1M13 5H5V13');
+      for (let corner = 0; corner < 4; corner++) {
+        context.stroke(fret);
+        context.fillRect(.5,.5,3,3);
+        context.translate(64,0);
+        context.rotate(Math.PI/2);
+      }
+      document.documentElement.style.setProperty('--fret',`url(${tile.toDataURL()})`);
+    }
+
+    function drawIcon(canvas) {
+      canvas.width = canvas.height = 180;
+      const context = canvas.getContext('2d');
+      context.scale(2.5, 2.5);
+      context.lineJoin = 'round';
+      context.lineCap = 'round';
+      const gilt = ramp(context, 4, 68, ['#fff1b9', '#edcb85', '#cb974e', '#f0cf8a']);
+      const bronze = ramp(context, 8, 66, ['#eec075', '#9f6731', '#604025']);
+      const scarlet = ramp(context, 10, 63, ['#ffab76', '#e45f40', '#a52a23', '#661918']);
+      const shine = '#fff0af', dark = '#162122';
+      function path(data, fill, stroke, width = 1.6) {
+        const outline = new Path2D(data);
+        if (fill) { context.fillStyle = fill; context.fill(outline) }
+        if (stroke) { context.strokeStyle = stroke; context.lineWidth = width; context.stroke(outline) }
+      }
+      function line(data, color = gilt, width = 2) { path(data, null, color, width) }
+      function circle(centerX, centerY, radius, fill, stroke, width = 1.5) {
+        context.beginPath();
+        context.arc(centerX, centerY, radius, 0, Math.PI * 2);
+        if (fill) { context.fillStyle = fill; context.fill() }
+        if (stroke) { context.strokeStyle = stroke; context.lineWidth = width; context.stroke() }
+      }
+      switch (canvas.dataset.icon) {
+        case 'sound':
+          path('M8 27H21L38 12V60L21 45H8Z',gilt,dark,2);
+          line('M21 28V44',bronze,2);
+          if (canvas.parentElement.getAttribute('aria-pressed') === 'true') {
+            line('M47 27L64 45M64 27L47 45','#ff9877',5);
+          } else {
+            line('M47 26Q56 36 47 46M55 17Q73 36 55 55',gilt,4);
+          }
+          break;
+        case 'grain':
+          path('M10 51Q27 38 46 48Q23 46 10 51M18 64Q38 54 43 32Q42 57 18 64M11 29Q28 34 30 51Q25 41 11 29', gilt);
+          line('M12 64Q33 43 46 14M21 65Q35 45 58 35', '#d7a84f', 2.7);
+          for (const [originX, originY, angle, scale] of [[45,16,.45,1],[58,34,.93,.77]]) {
+            context.save();
+            context.translate(originX, originY);
+            context.rotate(angle);
+            context.scale(scale, scale);
+            path('M0 3Q-7 -3 0 -15Q7 -4 0 3', '#ffe498', '#92632d', .8);
+            for (let row = 0; row < 4; row++) {
+              for (const side of [-1, 1]) {
+                context.save();
+                context.translate(0, row * 8 + 8);
+                context.scale(side * (1 - row * .055), 1);
+                path('M0 3Q-1 -5 10 -12Q12 0 0 3', ['#ffe394','#f2c665','#e3af4e','#c48a3b'][row], '#714624', .9);
+                line('M2 0L8 -8M10 -11L12 -17', shine, 1);
+                context.restore();
+              }
+            }
+            context.restore();
+          }
+          break;
+        case 'gold':
+          path('M3 25Q8 17 16 22Q33 35 52 23Q63 16 69 25L60 49Q55 60 36 60Q15 60 11 48Z', ramp(context, 24, 60, ['#ffeb8c','#bd7123','#edaa36','#9c531c']), '#f5c967');
+          path('M4 24Q11 32 20 29H53Q63 32 68 24Q61 44 36 44Q10 44 4 24', '#91511a', shine, 2);
+          path('M15 34Q18 15 35 15Q52 15 56 34Q38 44 15 34', ramp(context, 16, 39, ['#fff4ac','#ffd764','#cf7e20','#e39c37']), '#ffe387');
+          line('M21 27Q26 19 34 20M12 39Q17 53 30 54', shine, 2.4);
+          line('M41 53Q55 52 60 41', '#ffd26c');
+          break;
+        case 'troops':
+          path('M33 19Q24 10 36 6Q51 -1 66 16Q58 13 54 14L59 20Q50 14 44 16L37 21Z', scarlet, '#8c3620');
+          line('M32 10Q40 4 54 10', '#ffb371', 1.6);
+          path('M13 36L8 56L24 64L27 38M59 36L64 56L48 64L45 38', bronze, gilt);
+          line('M12 44L24 50M10 51L23 57M60 44L48 50M62 51L49 57', dark, 2.6);
+          path('M15 35Q36 41 57 35L51 57L36 67L21 57Z', '#292c2a', gilt, 1.9);
+          path('M11 40Q11 20 31 17V13H41V17Q61 21 61 40L36 45Z', ramp(context, 16, 45, ['#c59558','#80603e','#50381d','#ae7940']), gilt, 2);
+          path('M30 17L34 38L15 32L33 47L36 58L39 47L57 32L38 38L42 17L36 21Z', gilt);
+          line('M26 21Q19 27 18 32M46 21Q53 27 54 32M14 39L29 43M58 39L43 43', shine, 1.6);
+          path('M36 25L40 32L36 38L32 32Z', '#963526', shine, 1);
+          break;
+        case 'morale':
+          path('M36 64C30 57 5 43 5 26C5 8 26 5 36 20C46 5 67 8 67 26C67 43 42 57 36 64Z', scarlet, '#ffcf88', 2.2);
+          line('M11 29C8 14 24 10 33 23M44 20Q51 13 58 19', '#ffbd87', 2.4);
+          path('M14 37Q24 46 36 47Q49 46 60 34Q54 45 36 59Q22 48 14 37', '#9e2920');
+          line('M18 42Q25 41 33 49L36 53L39 49Q47 41 54 42M36 46L36 42', '#f8bb72', 1.8);
+          break;
+        case 'season':
+          circle(36,36,33,ramp(context, 2, 70, [{春:'#547b5f',夏:'#39858a',秋:'#b68138',冬:'#738ea6'}[state.season],'#182f30']),gilt,1.8);
+          circle(36,36,29.5,null,'#b5b475',.9);
+          path('M6 43Q15 46 21 57Q12 54 6 43M11 48Q10 36 5 33Q4 40 11 48M64 29Q52 24 50 14Q60 20 64 29', '#b5c785');
+          context.fillStyle = '#ffecaf';
+          context.textAlign = 'center';
+          context.font = 'bold 37px "Songti SC", "Noto Serif CJK SC", serif';
+          context.fillText(state.season,36,49);
+          break;
+        case 'stronghold': {
+          const rank = canvas.parentElement.dataset.rank;
+          const great = rank === '大城';
+          const stone = ramp(context,35,65,['#fff0bd','#d6ac71','#916141']);
+          const roof = great ? gilt : ramp(context,15,42,['#708380','#223a3d','#142324']);
+          const ink = '#382719';
+          path('M3 64L8 40H64L69 64L59 68H13Z',stone,ink,3);
+          path('M6 38H14V44H20V38H52V44H58V38H66V49H6Z',stone,ink,2.5);
+          line('M10 56H20M52 56H62M5 64H67',ink,2.6);
+          if (rank !== '县城') {
+            path('M6 44V32H21V44ZM51 44V32H66V44Z',scarlet,ink,2.5);
+            path('M2 34Q9 30 13 22Q17 30 25 34ZM47 34Q55 30 59 22Q63 30 70 34Z',roof,ink,2.5);
+            line('M13 37V41M59 37V41',shine,3);
+          }
+          path('M21 64V42H51V64Z',stone,ink,3);
+          path('M28 65V56A8 8 0 0 1 44 56V65Z',dark,ink,2);
+          path('M21 43V30H51V43Z',scarlet,ink,2.5);
+          line('M27 35V40M36 35V40M45 35V40',shine,3);
+          if (great) {
+            path('M25 28V15H47V28Z',scarlet,ink,2.5);
+            path('M15 15Q25 16 36 3Q47 16 57 15L51 21H21Z',gilt,ink,2.8);
+          }
+          path(great ? 'M11 28Q22 31 28 24H44Q50 31 61 28L55 34H17Z' :
+            'M11 28Q25 29 36 14Q47 29 61 28L55 34H17Z',roof,ink,2.8);
+          line('M17 30H55M20 44H52',shine,2);
+          break;
+        }
+        case 'city':
+          path('M7 27Q23 25 31 12L36 5L41 12Q50 25 65 27L57 32H15Z M2 46Q20 42 24 34H48Q52 42 70 46L62 50H10Z', gilt);
+          line('M7 25L4 20M65 25L68 20M3 45L1 41M69 45L71 41M18 31V38M54 31V38M27 31V38M45 31V38M12 50V63M60 50V63M19 50V63H53V50M29 62V52H43V62M7 66H65', gilt, 3.2);
+          line('M21 27L32 19M51 27L40 19M15 46L28 40M57 46L44 40M36 53V63', dark, 1.5);
+          break;
+        case 'recruit':
+          path('M23 20L22 11L31 13L35 4L41 13L51 10L48 21L37 17Z M18 33Q18 17 36 17Q54 17 54 33L48 32Q43 27 35 26Q26 32 18 33', gilt, gilt);
+          path('M20 32L23 44Q25 51 36 56Q47 51 49 44L52 32M21 29L15 44L21 46M51 29L57 44L51 46', null, gilt, 3.2);
+          path('M22 40Q30 42 36 47Q42 42 50 40L45 54L36 62L27 54Z M4 65L7 56Q17 50 23 51L32 65Z M68 65L65 56Q55 50 49 51L40 65Z', gilt);
+          line('M36 4V17M27 34L31 36M45 34L41 36', gilt, 2.6);
+          line('M6 57L22 55L16 60L26 61M66 57L50 55L56 60L46 61', dark);
+          break;
+        case 'drill':
+          for (const side of [-1,1]) {
+            context.save();
+            if (side < 0) { context.translate(72,0); context.scale(-1,1) }
+            path('M8 5L22 11L53 47L47 53L12 20Z', gilt, dark, 2.2);
+            line('M14 13L49 49', '#76532f', 1.6);
+            path('M40 56L56 40L60 43L54 50L65 60L66 65L61 66L50 54L43 60Z', gilt, dark, 1.4);
+            line('M61 43L43 61', gilt, 2.2);
+            context.restore();
+          }
+          break;
+        case 'policy':
+          path('M11 13H59V59H11Z',bronze,dark,2);
+          for (let left = 9; left <= 54; left += 9) {
+            context.save();
+            context.translate(left,0);
+            path('M0 9L4 7L8 9V62L4 64L0 62Z',gilt,dark,1.4);
+            line('M4 21V25M4 28V34M4 37V41M4 44V48',dark,1.8);
+            context.restore();
+          }
+          line('M8 16H56M8 54H56',dark,2.8);
+          path('M43 39H64V60H43Z',scarlet,dark,2);
+          line('M47 55V44H52V55M56 55V44H60V51H56',shine,2);
+          break;
+        case 'diplomacy':
+          context.translate(36,36);
+          context.rotate(-.4);
+          context.translate(-36,-36);
+          path('M17 10H56L55 60H17Q25 55 17 49Z', gilt);
+          path('M12 11Q12 6 17 6Q22 6 22 11V59Q22 66 17 66Q12 66 12 59Z M51 11Q51 6 56 6Q61 6 61 11V59Q61 66 56 66Q51 66 51 59Z', gilt, dark, 2);
+          line('M27 12V59M45 12V59M12 31H61M12 39H61',dark,2.5);
+          path('M35 37Q22 44 25 32Q28 28 36 35Q45 26 47 34Q49 41 36 37L46 52L36 43L29 51Z', bronze,dark,1.7);
+          break;
+        case 'march':
+          path('M15 13Q29 4 44 12Q57 20 69 10L60 24L68 34Q57 42 43 37Q29 31 15 41Z', gilt);
+          path('M15 43Q30 34 43 40Q57 46 69 39Q58 53 39 46Q25 42 15 49Z', gilt);
+          path('M17 17Q28 9 44 17Q52 22 60 20Q57 28 62 32Q54 36 43 32Q30 26 17 34Z', dark);
+          path('M36 15L40 21L45 24L38 26L35 31L32 25L26 22L33 20Z', gilt);
+          line('M12 12V66', gilt, 4);
+          path('M12 1L17 10L12 14L7 10Z', gilt);
+          break;
+      }
+    }
+
+    const enclosure = [
+      [12,13,2, 19,20,12, 17,60,11, 16,88,13, 14,98,1],
+      [13,21,1, 26,17,6, 62,10,8, 81,8,11, 90,13,15, 87,30,13, 84,70,14, 81,90,17, 77,99,2],
+      [15,88,3, 36,84,8, 63,81,9, 82,82,6]
+    ];
+    const writing = {
+      三: [
+        [17,24,1, 28,25,9, 51,20,11, 70,14,13, 82,17,1],
+        [24,50,1, 33,52,9, 62,45,11, 75,46,2],
+        [2,81,2, 14,85,13, 30,81,12, 60,77,12, 83,76,15, 98,81,2]
+      ],
+      国: [
+        ...enclosure,
+        [29,35,1, 37,35,7, 61,29,9, 73,29,1],
+        [44,32,1, 52,39,10, 48,66,8],
+        [29,52,1, 41,51,7, 61,46,8, 68,46,1],
+        [23,71,1, 32,72,7, 56,66,8, 76,65,3],
+        [59,52,1, 67,55,7, 69,61,2]
+      ],
+      江: [
+        [15,5,1, 26,10,11, 33,17,13, 22,20,1],
+        [2,30,1, 14,34,12, 22,40,11, 12,44,1],
+        [3,66,1, 13,71,9, 19,82,15, 17,94,2],
+        [16,80,9, 21,65,7, 36,32,.5],
+        [37,31,1, 45,34,10, 64,27,10, 81,21,13, 94,23,1],
+        [54,30,2, 65,37,15, 60,67,11, 56,77,5],
+        [26,82,1, 37,85,12, 63,78,12, 84,75,14, 98,79,1]
+      ],
+      山: [
+        [43,3,1, 54,7,13, 57,13,16, 51,45,12, 46,78,9],
+        [14,35,1, 18,46,12, 14,73,14, 12,84,14, 22,82,9, 53,76,8, 81,74,7],
+        [81,28,1, 91,36,14, 87,50,13, 81,77,15, 74,92,1]
+      ],
+      图: [
+        ...enclosure,
+        [46,21,1, 47,28,10, 37,41,7, 23,51,1],
+        [39,36,2, 61,28,7, 68,30,7, 59,41,9, 43,53,8, 21,63,1],
+        [36,39,1, 49,45,6, 67,53,11, 81,54,1],
+        [44,55,1, 54,57,7, 58,62,1],
+        [35,65,1, 49,68,8, 60,74,7, 62,77,1]
+      ],
+      待: [
+        [30,4,1, 34,11,11, 25,21,10, 6,34,1],
+        [30,27,1, 32,34,12, 18,49,10, 0,63,1],
+        [19,49,4, 23,55,11, 19,85,12, 16,97,1],
+        [42,25,1, 51,27,8, 75,20,10, 85,21,1],
+        [58,2,1, 67,8,13, 60,40,8],
+        [31,46,1, 42,47,9, 69,40,10, 88,37,11, 99,39,1],
+        [32,64,1, 41,65,8, 76,57,10, 97,56,2],
+        [68,42,2, 75,48,12, 70,83,11, 66,92,12, 49,83,1],
+        [38,68,1, 47,72,11, 49,79,2]
+      ],
+      绘: [
+        [26,5,1, 31,13,12, 20,28,11, 8,42,9, 30,36,4],
+        [32,28,1, 34,35,9, 10,63,10, 20,60,7, 35,53,1],
+        [3,82,2, 10,83,12, 35,65,1],
+        [61,3,1, 67,11,11, 54,29,10, 34,47,1],
+        [62,14,1, 75,25,8, 88,34,13, 102,37,1],
+        [46,45,1, 55,45,8, 73,39,9, 81,39,1],
+        [34,62,1, 43,63,10, 81,54,10, 97,55,1],
+        [58,60,3, 59,66,11, 41,88,10, 52,86,7, 82,78,4],
+        [69,68,1, 82,76,10, 89,87,13, 88,94,1]
+      ]
+    };
+
+    function calligraphy(context, character, left, top, size, color) {
+      const random = generator(character.charCodeAt(0));
+      context.save();
+      context.translate(left, top);
+      context.scale(size / 100, size / 100);
+      context.fillStyle = color;
+      for (const stroke of writing[character]) {
+        const fibers = [];
+        for (let index = 0; index < stroke.length - 3; index += 3) {
+          const deltaX = stroke[index+3] - stroke[index];
+          const deltaY = stroke[index+4] - stroke[index+1];
+          const length = Math.hypot(deltaX, deltaY);
+          for (let step = 0; step < length; step += .55) {
+            const ratio = step / length;
+            const width = (stroke[index+2] * (1-ratio) + stroke[index+5] * ratio) * .5;
+            const centerX = stroke[index] + deltaX * ratio;
+            const centerY = stroke[index+1] + deltaY * ratio;
+            const radius = width * (.92 + random() * .12);
+            context.beginPath();
+            context.ellipse(centerX,centerY,radius*.9,radius,-.48,0,Math.PI*2);
+            context.fill();
+            fibers.push([centerX,centerY,deltaY/length*width,-deltaX/length*width]);
+          }
+        }
+        context.strokeStyle = color;
+        for (let count = 0; count < 18; count++) {
+          const offset = (.8 + random()*.63) * (count % 2 ? 1 : -1);
+          const first = Math.floor(random()*fibers.length*.86);
+          const last = Math.min(fibers.length, first + 5 + Math.floor(random()*35));
+          context.globalAlpha = .35 + random()*.6;
+          context.lineWidth = .18 + random()*.62;
+          context.beginPath();
+          for (let index = first; index < last; index++) {
+            const [centerX, centerY, dx, dy] = fibers[index];
+            context.lineTo(centerX+dx*offset+random()*.6, centerY+dy*offset+random()*.6);
+          }
+          context.stroke();
+        }
+        context.globalAlpha = 1;
+      }
+      context.restore();
+    }
+
+    function seal(context, left, top, size, inscription) {
+      const random = generator(861);
+      context.save();
+      context.translate(left,top);
+      context.scale(size/64,size/64);
+      context.rotate(-.065);
+      const stamp = new Path2D('M4 1L26 2L55 0Q64 0 63 7L64 34L62 60Q62 64 55 63L30 64L4 63Q0 63 1 56L0 9Q0 2 4 1Z');
+      context.fillStyle = ramp(context,0,64,['#ba3d26','#982116','#bf4026']);
+      context.fill(stamp);
+      context.clip(stamp);
+      context.strokeStyle = '#ffdfa2';
+      context.lineWidth = 1.8;
+      context.stroke(new Path2D('M5 5L59 4L58 59L5 60Z'));
+      const paired = inscription.length === 4;
+      context.font = `900 ${paired ? 25 : 49}px "STKaiti", "KaiTi", "Noto Serif CJK SC", serif`;
+      context.fillStyle = '#ffedbf';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      [...inscription].forEach((character,index) => {
+        const column = paired ? 45-26*Math.floor(index/2) : 32;
+        const row = paired ? 20+26*(index%2) : 34;
+        context.fillText(character,column,row);
+      });
+      context.globalCompositeOperation = 'destination-out';
+      for (let count = 0; count < 170; count++) {
+        const edge = count < 44;
+        const depth = edge ? (random() < .5 ? 1 : 61)+random()*2 : random()*64;
+        const distance = random()*64;
+        context.globalAlpha = edge ? .78 : .16+random()*.4;
+        context.fillRect(count%2 ? depth : distance,count%2 ? distance : depth,.4+random()*2,.5+random());
+      }
+      context.restore();
+    }
+
+    function drawTitle(id) {
+      const context = document.getElementById(id).getContext('2d');
+      context.scale(2,2);
+      const gold = id === 'title' ? '#192526' : ramp(context,10,112,['#fbe0a5','#ffe7ae','#d6a65e']);
+      [...'三国江山图'].forEach((character, index) => {
+        calligraphy(context, character, [3,108,262,367,471][index], [12,10,13,16,11][index], 109, gold);
+      });
+      context.fillStyle = gold;
+      context.beginPath();
+      context.ellipse(239,68,8,9,.4,0,Math.PI*2);
+      context.fill();
+      seal(context,583,61,34,'漢');
+    }
+
+    const noiseSeed = generator(1753);
+    const lattice = Float32Array.from({ length: 65536 }, () => noiseSeed() * 2 - 1);
+    function noise(horizontal, vertical) {
+      const column = Math.floor(horizontal), row = Math.floor(vertical);
+      const start = (column + row * 256) & 65535;
+      const dx = horizontal-column, dy = vertical-row;
+      return (lattice[start]*(1-dx) + lattice[(start+1)&65535]*dx)*(1-dy) +
+             (lattice[(start+256)&65535]*(1-dx) + lattice[(start+257)&65535]*dx)*dy;
+    }
+    const clamp = value => Math.min(1,Math.max(0,value));
+
+    function paintRanges(context, width, height, unit) {
+      const random = generator(415);
+      const ridge = new Path2D('M-36 6L-23 -5L-18 -15L-12 -17L-5 -32L0 -37L5 -29L10 -26L14 -16L22 -12L31 4');
+      const shade = new Path2D('M0 -37L5 -29L10 -26L14 -16L22 -12L31 4L-3 3L3 -9L-2 -13L2 -25Z');
+      const crags = new Path2D('M-23 0L-14 -13L-11 -13L-5 -25M-10 -4L-3 -15L0 -17M6 -24L8 -14L17 -4M12 -10L8 -5M17 -10L24 -1');
+      const pine = new Path2D('M0 -20L-5 -11L-2 -12L-7 -6L-3 -7L-9 -1L0 -3L8 0L4 -6L6 -5L2 -12L5 -10Z');
+      for (const [center,base,count,relief] of [
+        [8,42,8,1.1],[28,21,5,.72],[33,42,8,1],[10,65,9,1.25],[29,66,7,1.1],
+        [35,91,11,.9],[46,12,5,.82],[68,34,5,.72],[62,89,7,.84],[81,87,9,1.12]
+      ]) {
+        context.save();
+        context.translate(center*width/100,base*height/100);
+        context.scale(unit,unit*relief);
+        for (const distant of [true,false]) {
+          context.globalAlpha = distant ? .4 : .85;
+          for (let index = 0; index < count; index++) {
+            const offset = index-(count-1)/2;
+            context.save();
+            context.translate(offset*18+random()*10,random()*20-(distant ? 23 : 5));
+            context.scale(.65+random()*.55,(.76+random()*.85)*(1-Math.abs(offset)/count));
+            context.fillStyle = ramp(context,-38,6,['#687974','#9f9b79','#e4d5a820']);
+            context.fill(ridge);
+            context.fillStyle = ramp(context,-35,4,['#2f4b48','#4f6258ba','#55665606']);
+            context.fill(shade);
+            context.strokeStyle = ramp(context,-37,6,['#243b37','#4d5343','#594e3900']);
+            context.lineWidth = 1.7;
+            context.stroke(ridge);
+            context.lineWidth = 1;
+            context.stroke(crags);
+            context.strokeStyle = '#f5e8bd9c';
+            context.stroke(new Path2D('M-16 -13L-10 -16L-5 -29L0 -35'));
+            context.restore();
+          }
+        }
+        context.restore();
+      }
+      for (const [center,base,count] of [[7,28,11],[18,48,15],[37,33,9],[35,57,14],[21,72,12],
+        [8,88,15],[46,90,16],[56,61,11],[75,23,9],[83,47,15],[66,70,10],[84,91,16]]) {
+        for (let index = 0; index < count; index++) {
+          const size = unit*(.45+random()*.58);
+          context.save();
+          context.translate(center*width/100+(random()-.5)*unit*73,base*height/100+index*unit*2);
+          context.scale(size,size);
+          context.fillStyle = '#45392299';
+          context.fillRect(-1,-7,2,11);
+          context.fillStyle = random() < .5 ? '#335647c7' : '#526b4dcb';
+          context.fill(pine);
+          context.restore();
+        }
+      }
+    }
+
+    function drawMap() {
+      const canvas = document.getElementById('atlas');
+      const width = world.clientWidth, height = world.clientHeight;
+      if (!width || !height) return;
+      const ratio = Math.min(devicePixelRatio, 2);
+      if (canvas.width === Math.round(width*ratio) && canvas.height === Math.round(height*ratio)) return;
+      canvas.width = Math.round(width*ratio);
+      canvas.height = Math.round(height*ratio);
+      const context = canvas.getContext('2d');
+      const random = generator(347);
+      const unit = Math.min(width/820,height/610);
+      const paper = context.createImageData(canvas.width,canvas.height);
+      for (let row = 0; row < canvas.height; row++) {
+        const south = row/canvas.height;
+        for (let column = 0; column < canvas.width; column++) {
+          const pixel = (row*canvas.width+column)*4;
+          const edge = Math.min(row,column,canvas.width-column,canvas.height-row)/ratio;
+          const east = column/canvas.width;
+          const wash = noise(east*8,south*7);
+          const moisture = clamp(east*.52+south*.8-.38+wash*.56);
+          const tone = wash*13 + noise(east*38,south*32)*8 + random()*15 - 37*Math.exp(-edge/24);
+          paper.data[pixel] = 224+tone-moisture*52;
+          paper.data[pixel+1] = 201+tone-moisture*17;
+          paper.data[pixel+2] = 151+tone-moisture*9;
+          paper.data[pixel+3] = 255;
+        }
+      }
+      context.putImageData(paper,0,0);
+      context.scale(ratio,ratio);
+      context.lineJoin = context.lineCap = 'round';
+      paintRanges(context,width,height,unit);
+      context.save();
+      context.scale(width/1000,height/700);
+      function trace(data, color, weight) {
+        context.strokeStyle = color;
+        context.lineWidth = weight;
+        context.stroke(new Path2D(data));
+      }
+      const coast = 'M899 0Q850 42 908 62L878 85Q855 115 937 108L982 124Q884 155 918 219T949 319Q918 364 975 414L938 465L967 495Q917 566 946 594L895 700';
+      const sea = new Path2D(coast+'H1000V0Z');
+      context.fillStyle = ramp(context,0,700,['#78a4a4cb','#54888ed9','#709c95cc']);
+      context.fill(sea);
+      context.save();
+      context.clip(sea);
+      trace(coast,'#d2e0c96b',28);
+      trace(coast,'#f6edc8a8',10);
+      for (let level = 6; level < 700; level += 14) {
+        const start = 850+random()*36;
+        trace(`M${start} ${level}q8 -5 16 0t16 0t16 0m22 0q8 -5 16 0t16 0t16 0`,'#f7f0c96b',1.5);
+      }
+      context.restore();
+      trace(coast,'#375b55a6',2);
+      for (const stream of [
+        'M67 175Q108 136 176 176T283 169Q309 146 385 168',
+        'M201 326Q266 334 308 371T395 412Q412 458 462 476',
+        'M495 672Q522 616 558 610T581 548',
+        'M721 636Q752 608 734 575T753 495',
+        'M565 198Q572 249 648 264T763 290Q827 356 947 309'
+      ]) {
+        trace(stream,'#f7e4b788',7);
+        trace(stream,'#52888aab',3.5);
+      }
+      const lakes = new Path2D('M577 529Q543 551 568 561T561 587Q611 583 589 557L596 540Z M751 484Q725 505 743 523L729 553Q771 551 761 524T763 496Z');
+      context.fillStyle = '#649594';
+      context.fill(lakes);
+      trace('M566 554h13m-5 14h13M742 514h10m-7 20h11','#e1e3bfaa',2);
+      for (const river of [
+        'M-5 335Q65 314 80 264T165 239C238 238 160 70 245 72S398 48 385 168Q373 236 472 215T563 203C628 223 658 154 709 166S759 80 797 91Q852 109 894 85',
+        'M-5 408C92 381 33 586 140 606S274 482 347 479Q439 462 490 485T628 560C732 598 696 429 802 462S900 419 963 436'
+      ]) {
+        trace(river,'#f5e7bc99',18);
+        trace(river,'#4d6f64',12);
+        trace(river,'#669b9e',9);
+        trace(river,'#c8dcc6b3',2.5);
+      }
+      context.restore();
+      const trail = new Path2D();
+      for (const [from,to] of roads) {
+        const start = cities[from], end = cities[to];
+        trail.moveTo(start.x*width/100,start.y*height/100);
+        trail.quadraticCurveTo((start.x+end.x)*width/200+12*unit,(start.y+end.y)*height/200-12*unit,end.x*width/100,end.y*height/100);
+      }
+      const weight = Math.max(1.4,unit*2.1);
+      context.strokeStyle = '#fff0c795';
+      context.lineWidth = weight*2.4;
+      context.stroke(trail);
+      context.setLineDash([weight*2,weight*2.1]);
+      context.lineWidth = weight;
+      context.strokeStyle = '#70432ade';
+      context.stroke(trail);
+      context.setLineDash([]);
+      context.fillStyle = '#204f50';
+      context.strokeStyle = '#efe2baeb';
+      context.lineWidth = 3;
+      context.font = `bold ${Math.max(12,unit*16)}px "Noto Serif CJK SC",serif`;
+      for (const [label,east,south] of [['黄 河',.295,.15],['长 江',.328,.735]]) {
+        context.strokeText(label,width*east,height*south);
+        context.fillText(label,width*east,height*south);
+      }
+    }
+
+    function paintScroll() {
+      if (state.screen !== 'select') return;
+      const canvas = document.getElementById('scroll');
+      const pixelRatio = Math.min(2, Math.max(1, devicePixelRatio), 2300 / canvas.clientWidth);
+      const width = Math.round(canvas.clientWidth * pixelRatio);
+      const height = Math.round(canvas.clientHeight * pixelRatio);
+      if (!width || !height || (width === canvas.width && height === canvas.height)) return;
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
+      const scale = height / 900;
+      const span = width / scale;
+      const middle = span / 2;
+      const compact = Math.min(1, span / 1180);
+      const random = generator(2291);
+      const jitter = extent => (random()-.5) * extent;
+      context.scale(scale, scale);
+      context.lineJoin = 'round';
+      context.lineCap = 'round';
+
+      function path(data, fill, stroke, thickness = 1) {
+        const outline = new Path2D(data);
+        if (fill) { context.fillStyle = fill; context.fill(outline) }
+        if (stroke) { context.strokeStyle = stroke; context.lineWidth = thickness; context.stroke(outline) }
+      }
+      function spot(centerX, centerY, radiusX, radiusY, color, angle = 0) {
+        context.fillStyle = color;
+        context.beginPath();
+        context.ellipse(centerX,centerY,radiusX,radiusY,angle,0,Math.PI*2);
+        context.fill();
+      }
+      function line(startX, startY, endX, endY, color, thickness = 1) {
+        context.strokeStyle = color;
+        context.lineWidth = thickness;
+        context.beginPath();
+        context.moveTo(startX,startY);
+        context.lineTo(endX,endY);
+        context.stroke();
+      }
+
+      function ridge(knots, ink, density, roughness, mist, bottom, trees = 0) {
+        const offset = random()*190;
+        const first = Math.max(0, Math.floor(knots[0][0] * width));
+        const last = Math.min(width, Math.ceil(knots.at(-1)[0] * width));
+        const crest = new Float32Array(last-first);
+        let section = 1, highest = bottom;
+        for (let column = first; column < last; column++) {
+          const portion = column / width;
+          while (knots[section][0] < portion) section++;
+          const [left, start] = knots[section-1], [right, end] = knots[section];
+          const distance = column / scale;
+          const broken = noise(distance/36,offset)*.64 + noise(distance/13,offset+1)*.32 +
+                         noise(distance/5,offset+2)*.18 + noise(distance/2,offset+3)*.11 + jitter(.065);
+          const level = start+(end-start)*(portion-left)/(right-left)+broken*roughness;
+          crest[column-first] = level;
+          highest = Math.min(highest,level);
+        }
+        const top = Math.max(0,Math.floor(highest*scale));
+        const area = context.getImageData(first,top,last-first,Math.min(height,Math.ceil(bottom*scale))-top);
+        const data = area.data;
+        for (let row = 0; row < area.height; row++) {
+          const altitude = (row+top)/scale;
+          for (let column = 0; column < area.width; column++) {
+            const depth = altitude-crest[column];
+            if (depth < 0) continue;
+            const horizontal = (column+first)/scale + offset*9;
+            const vertical = altitude+offset*3;
+            const billow = noise(horizontal/138, vertical/22)*.6+noise(horizontal/46,vertical/9)*.27;
+            const veil = clamp((altitude-mist + billow*48)/(bottom-mist));
+            const warp = noise(horizontal/73,vertical/83)*36 + noise(horizontal/24,vertical/33)*10 +
+                         noise(horizontal/9,vertical/14)*5 + noise(horizontal/3,vertical/3)*1.8;
+            const rock = horizontal+warp+vertical*(offset%1-.5);
+            const plane = noise(rock/58, vertical/120);
+            const grain = noise(rock/17,vertical/70);
+            const etch = noise(rock/5,vertical/29);
+            const cracks = noise(rock/2,vertical/14);
+            const stone = plane*.41 + grain*.28 + etch*.19 + cracks*.12 + jitter(.105);
+            const shade = clamp(density * (1 + stone*.74 + (depth < 2 ? .18 : 0) -
+                                (Math.abs(etch+.26*plane)<.048 ? .13 : 0)));
+            const intensity = shade * (1-veil*veil*(3-2*veil));
+            const alpha = clamp((bottom-altitude)/34);
+            const index = (row*area.width+column)*4;
+            data[index]   += (239 + (ink[0]-239)*intensity - data[index]) * alpha;
+            data[index+1] += (227 + (ink[1]-227)*intensity - data[index+1]) * alpha;
+            data[index+2] += (199 + (ink[2]-199)*intensity - data[index+2]) * alpha;
+          }
+        }
+        context.putImageData(area,first,top);
+        const pigment = `rgb(${ink.join(',')})`;
+        for (let index = 0; index < crest.length; index += Math.ceil((1+random()*3)*scale)) {
+          const position = (index+first)/scale;
+          const level = crest[index];
+          const strength = clamp((bottom-level)/(bottom-mist)) * density;
+          if (strength < .11) continue;
+          context.globalAlpha = strength * (.25+random()*.6);
+          if (random() < .47) {
+            const reach = roughness * (.3+random());
+            for (let count = 0; count < 15; count++) {
+              spot(position+jitter(12),level+random()*reach,random()*3+.4,random()*1.8+.2,pigment,jitter(.8));
+            }
+          }
+          if (trees && random() < .44) {
+            const size = trees * (.22+random()*.95);
+            line(position,level+3,position,level-size,pigment,1.2);
+            for (let branch = 0; branch < 7; branch++) {
+              const spread = size*(.6+branch*.12);
+              spot(position+jitter(spread*.28),level-size+branch*size*.143,spread*.23,size*.13,pigment,jitter(.35));
+            }
+          }
+        }
+        context.globalAlpha = 1;
+      }
+
+      function pine(baseX, baseY, size, side) {
+        context.save();
+        context.translate(baseX,baseY);
+        context.scale(size*side,size);
+        const ink = '#122325';
+        const trunk = 'M-33 14Q-5 -24 -8 -60L-10 -74Q-6 -119 36 -139L60 -159L54 -190Q47 -208 67 -225L89 -239L114 -277L128 -283L101 -237L79 -217Q64 -202 73 -181L82 -155Q84 -135 53 -121Q12 -100 14 -73Q28 -16 21 8Z';
+        path(trunk,ink);
+        path('M4 7Q-2 -24 2 -59Q-12 -97 26 -121L63 -145M11 -15Q24 -28 12 -62M70 -158L61 -194L66 -210M22 -108L54 -126',null,'#83907888',2.1);
+        function needles(originX, originY, radius) {
+          for (let tuft = 0; tuft < 45; tuft++) {
+            const shift = jitter(2);
+            const centerX = originX + shift * radius;
+            const centerY = originY - Math.sqrt(1-shift*shift)*radius*(.08+random()*.32);
+            const length = radius * (.09+random()*.23);
+            const pigment = random()<.6 ? '#0f2121ed' : '#223638d9';
+            spot(centerX,centerY,length*.95,length*.43,pigment,jitter(.7));
+            for (let needle = 0; needle < 11; needle++) {
+              const angle = random()*3.48-.18;
+              line(centerX,centerY,centerX+Math.cos(angle)*length*random()*1.45,centerY-Math.sin(angle)*length*random(),pigment,.65+random()*1.2);
+            }
+          }
+        }
+        function limb(points, thickness, radius) {
+          for (let segment = 1; segment < points.length; segment++) {
+            const [fromX,fromY] = points[segment-1], [toX,toY] = points[segment];
+            const breadth = thickness*(1-(segment-1)/points.length);
+            line(fromX,fromY,toX,toY,ink,breadth);
+            line(fromX,fromY-breadth*.34,toX,toY-breadth*.34,'#948d6890',breadth*.11);
+            if (segment > 1) {
+              const reach = jitter(radius*1.25);
+              line(toX,toY,toX+reach,toY-radius*.43,ink,Math.max(1,breadth*.4));
+              needles(toX+reach,toY-radius*.43,radius*(.48+random()*.42));
+            }
+          }
+          needles(...points.at(-1),radius);
+        }
+        limb([[6,-88],[-36,-136],[-89,-126],[-126,-141]],16,67);
+        limb([[66,-155],[129,-146],[172,-162],[218,-153],[270,-175]],13,55);
+        limb([[162,-159],[178,-187],[208,-200]],7,47);
+        limb([[62,-198],[14,-230],[-35,-217],[-73,-246]],12,68);
+        limb([[83,-225],[118,-247],[172,-244],[206,-259]],8,51);
+        limb([[100,-253],[82,-280],[34,-289],[5,-299]],7,59);
+        limb([[102,-246],[112,-281],[142,-302],[167,-319]],8,75);
+        context.restore();
+      }
+
+      function banner(baseX, baseY, size) {
+        context.save();
+        context.translate(baseX,baseY);
+        context.scale(size,size);
+        line(0,0,0,-68,'#332f21',2);
+        path('M0 -62Q16 -57 30 -63T60 -60Q49 -61 42 -55L55 -53Q39 -53 31 -48Q23 -42 0 -48Z', '#9c2c1b');
+        path('M0 -61Q17 -56 30 -62T56 -61M2 -47Q19 -40 31 -46T49 -47',null,'#bf4831',2);
+        path('M0 -73L3 -65H-3Z','#483820');
+        context.restore();
+      }
+
+      function fortress(baseX, baseY, size) {
+        context.save();
+        context.translate(baseX,baseY);
+        context.scale(size,size);
+        const ink = '#192c2c';
+        function roof(level, half, rise) {
+          context.save();
+          context.translate(0,level);
+          context.scale(half/100, rise/48);
+          path('M-100 -22Q-69 -3 -30 -46L30 -46Q71 -3 100 -22L81 -3Q28 4 -81 -3Z',ink);
+          path('M-100 -22Q-66 -6 -29 -46H29Q69 -6 100 -22M-36 -52L-28 -46L28 -46L36 -52',null,ink,3.8);
+          for (let tile = -13; tile <= 13; tile++) {
+            const reach = tile*6.35;
+            path(`M${tile*2.15} -43 Q${reach*.72} -13 ${reach} ${-5-Math.abs(tile*.5)}`,null,'#85918180',1.2);
+          }
+          path('M-95 -15Q-76 -5 0 -6Q76 -5 95 -15M-25 -43H25',null,'#c5b486bf',1.6);
+          for (const edge of [-1,1]) {
+            line(89*edge,-12,89*edge,3,ink,1.2);
+            spot(89*edge,3,2.5,2,ink);
+          }
+          context.restore();
+        }
+        function hall(level, half, tall) {
+          context.save();
+          context.translate(0,level);
+          context.fillStyle = '#253736';
+          context.fillRect(-half,-tall,2*half,tall);
+          const bay = half/4;
+          for (let column = -4; column < 4; column++) {
+            context.fillStyle = Math.abs(column+.5)>2 ? '#d6c396' : '#9a7851';
+            context.fillRect(column*bay+3,-tall+7,bay-6,tall-16);
+            line((column+.5)*bay,-tall+4,(column+.5)*bay,-4,ink,1.8);
+            line(column*bay,-tall,column*bay,0,'#733a27',3);
+          }
+          for (let post = -7; post <= 7; post++) line(post*half/6,-10,post*half/6,0,ink,2.6);
+          line(-half*1.2,-10,half*1.2,-10,ink,2.8);
+          line(-half*1.2,-1,half*1.2,-1,ink,6);
+          line(-half*1.2,-3,half*1.2,-3,'#a3875f',1.4);
+          context.restore();
+        }
+        path('M-124 6L-103 -38H92L241 -13V43H-124Z','#3b4942');
+        for (let row = 0; row < 6; row++) {
+          for (let column = -6; column < 8; column++) {
+            context.fillStyle = random()>.5 ? '#2537348f' : '#958e705e';
+            context.fillRect(column*16+(row%2)*8,-38+row*8,15,6);
+          }
+        }
+        for (let block = -105; block < 213; block += 16) {
+          const level = -37+Math.max(0,block-84)*.15;
+          context.fillStyle = ink;
+          context.fillRect(block,level-9,10,13);
+          context.fillRect(block,level,18,5);
+        }
+        path('M-25 5V-11A25 23 0 0 1 25 -11V5Z',ink,'#927f58',2);
+        banner(-97,-42,.75);
+        banner(106,-40,.86);
+        banner(164,-30,.62);
+        hall(-41,64,40);
+        roof(-80,102,32);
+        hall(-105,44,30);
+        roof(-134,80,41);
+        banner(0,-174,.83);
+        context.restore();
+      }
+
+      function river(level) {
+        const waterline = Math.round(scale*level);
+        const scene = context.getImageData(0,0,width,height);
+        const pixels = scene.data;
+        for (let row = waterline; row < height; row++) {
+          const depth = (row-waterline)/scale;
+          const shift = jitter(depth*.28+4);
+          for (let column = 0; column < width; column++) {
+            const drift = noise(column/55,row/1.5);
+            const reflectedX = Math.round(Math.abs(column+shift+drift*depth*.28))%width;
+            const reflectedY = Math.floor(waterline-depth*scale*(.8+drift*.12)-1);
+            const source = (reflectedY*width+reflectedX)*4;
+            const target = (row*width+column)*4;
+            const opacity = .46-depth*.0012+drift*.11;
+            const shadow = drift*6 + depth*.055;
+            pixels[target] = 239-shadow+(pixels[source]-239)*opacity;
+            pixels[target+1] = 226-shadow+(pixels[source+1]-226)*opacity;
+            pixels[target+2] = 195-shadow+(pixels[source+2]-195)*opacity;
+          }
+        }
+        context.putImageData(scene,0,0);
+        for (let count = 0; count < span*1.2; count++) {
+          const center = random()*span;
+          const surface = level+random()*(900-level);
+          const breadth = (random()**3*56+3)*compact;
+          const shade = random()<.38 ? '#53584440' : '#fff6dc95';
+          spot(center,surface,breadth,.15+random()*.77,shade,jitter(.025));
+        }
+      }
+
+      function junk(centerX, level, size) {
+        context.save();
+        context.translate(centerX,level);
+        context.scale(size,size);
+        const ink = '#27312d';
+        for (let count = 0; count < 130; count++) {
+          const depth = random()*78;
+          spot(jitter(depth<12 ? 96 : 44),depth+2,random()*14,random()*1.5,'#55503c49');
+        }
+        line(-72,1,81,1,'#fff4d7',2);
+        line(-43,-14,-5,-107,ink,1.1);
+        line(46,-10,-5,-107,ink,1.1);
+        path('M-5 -98Q-46 -78 -38 -24L11 -21Q25 -64 4 -91Z',ramp(context,-96,-21,['#b08a55','#d3b681','#93794d']),ink,2);
+        for (const [left,top,right] of [[-16,-90,5],[-26,-79,10],[-32,-68,14],[-36,-57,16],[-38,-46,15],[-39,-35,14]]) {
+          path(`M${left} ${top}Q-14 ${top+6} ${right} ${top+4}`,null,'#4f4632',1.7);
+        }
+        line(-4,-110,-4,-7,ink,3);
+        path('M-5 -109Q3 -110 11 -106L33 -108Q19 -102 11 -103L-5 -102Z','#a93924');
+        path('M-61 -19Q-35 -10 16 -11L62 -23L42 -4L24 0H-43Z M8 -15L17 -24H41L50 -19V-14Z',ink);
+        path('M-47 -11Q-5 -2 47 -12M22 -20H39',null,'#d6b479',1.8);
+        line(-46,-10,-66,4,ink,2);
+        context.restore();
+      }
+
+      function birds(originX, originY, size) {
+        for (const [left,top,extent,angle] of [[0,31,15,-.17],[46,-3,24,.19],[84,18,17,.14],[113,-21,21,-.27],[157,-30,11,-.13],[178,-57,14,.24],[210,-43,8,.16]]) {
+          context.save();
+          context.translate(originX+left*size,originY+top*size);
+          context.rotate(angle);
+          context.scale(extent*size/22,extent*size/22);
+          path('M-14 -8Q-6 -10 0 -3Q4 -10 14 -7Q5 -7 0 2Q-5 -6 -14 -8','#273531');
+          context.restore();
+        }
+      }
+
+      function patina() {
+        const image = context.getImageData(0,0,width,height);
+        const pixels = image.data;
+        for (let row = 0; row < height; row++) {
+          const vertical = row/scale;
+          for (let column = 0; column < width; column++) {
+            const horizontal = column/scale;
+            const edge = Math.min(horizontal,span-horizontal,vertical,900-vertical);
+            const stain = noise(horizontal/85,vertical/84)*11 + noise(horizontal/31,vertical/29)*7 +
+                          noise(horizontal/11,vertical/8)*5 + noise(horizontal/3,vertical/3)*4;
+            const fiber = jitter(16)+jitter(9)+noise(horizontal/9,vertical)*3;
+            const burn = 1-clamp((edge + stain*.8)/86);
+            const index = (row*width+column)*4;
+            const variation = stain + fiber - burn*burn*28;
+            const weight = .35+pixels[index]*.0029;
+            pixels[index]   += variation * weight;
+            pixels[index+1] += (variation - burn*7) * weight;
+            pixels[index+2] += (variation - burn*14) * weight;
+          }
+        }
+        context.putImageData(image,0,0);
+        paperFibres(context,span,900,random);
+        for (let count = 0; count < span*4; count++) {
+          const pigment = random()<.5 ? '#ffdf9b52' : '#64250724';
+          spot(random()*span,random()*900,random()**4*2+.4,.2+random()*.54,pigment,jitter(5));
+        }
+      }
+
+      function frame() {
+        const inset = Math.min(18,span*.019);
+        const unit = inset/18;
+        context.save();
+        for (const length of [span,900,span,900]) {
+          context.beginPath();
+          context.moveTo(0,0);
+          for (let mark = 0; mark < length; mark += 2) {
+            context.lineTo(mark,unit*(4+noise(mark/19,length)*2+jitter(3)));
+          }
+          context.lineTo(length,0);
+          context.fillStyle = '#572b0e66';
+          context.fill();
+          context.translate(length,0);
+          context.rotate(Math.PI/2);
+        }
+        context.restore();
+        context.strokeStyle = '#ffedb36b';
+        context.lineWidth = .85;
+        context.strokeRect(inset-3,inset-3,span-2*inset+6,906-2*inset);
+        context.strokeStyle = '#89653594';
+        context.lineWidth = 1.25;
+        context.strokeRect(inset,inset,span-2*inset,900-2*inset);
+        for (const side of [-1,1]) {
+          for (const direction of [-1,1]) {
+            context.save();
+            context.translate(side===1 ? inset : span-inset,direction===1 ? inset : 900-inset);
+            context.scale(side*unit,direction*unit);
+            const gilt = direction===1 ? '#876234' : '#d3af70';
+            path('M0 74V25H9V9H25V0H74M35 0V16H16V35H0M0 46H9V28H28V9H46V0',null,gilt,1.8);
+            path('M-4 0L0 -4L4 0L0 4ZM16 16L21 21L16 26L11 21Z',gilt);
+            context.restore();
+          }
+        }
+      }
+
+      const sky = context.createRadialGradient(middle,390,60,middle,370,Math.max(span*.64,625));
+      sky.addColorStop(0,'#faf0d3');
+      sky.addColorStop(.54,'#eddbb6');
+      sky.addColorStop(1,'#c6a272');
+      context.fillStyle = sky;
+      context.fillRect(0,0,span,900);
+      const sunX = state.screen === 'select' ? span*.205 : middle-93, sunY = 169;
+      spot(sunX,sunY,86,86,ramp(context,132,304,['#ba412c','#c85634','#d98855dc']));
+      for (let count = 0; count < 95; count++) {
+        const center = random()*span;
+        const level = 78+random()*372;
+        const length = 15+random()**2*186;
+        spot(center,level,length,random()*4,'#fff1c628');
+        spot(center-length*.37,level+4,length*.52,random()*3,'#fff5d421');
+      }
+      ridge([[0,220],[.08,257],[.15,119],[.19,204],[.23,226],[.26,286],[.302,249],[.317,278],[.345,287],[.39,423],[.43,448],[.49,539],[.528,561],[.615,405],[.639,409],[.681,280],[.706,341],[.76,294],[.794,323],[.877,183],[.92,244],[1,110]], [100,117,111],.41,36,238,655);
+      ridge([[0,194],[.046,128],[.11,286],[.19,370],[.235,315],[.257,357],[.29,362],[.319,472],[.358,514],[.38,494],[.41,536],[.448,550],[.507,625],[.547,592],[.58,582],[.606,524],[.649,512],[.688,430],[.735,418],[.793,312],[.823,280],[.85,224],[.88,308],[.931,276],[1,336]], [58,82,81],.48,39,345,672);
+      ridge([[0,305],[.034,384],[.064,299],[.082,278],[.102,206],[.121,203],[.138,265],[.152,362],[.181,334],[.193,389],[.22,420],[.24,477],[.264,461],[.284,528],[.34,560],[.391,618],[.461,682]], [42,66,67],.76,39,333,675,6);
+      ridge([[.55,684],[.62,595],[.655,582],[.69,514],[.713,536],[.747,486],[.79,455],[.813,402],[.843,390],[.881,263],[.913,179],[.93,190],[.95,304],[.975,245],[1,224]], [43,65,65],.72,46,341,674,6);
+      ridge([[0,351],[.033,393],[.08,407],[.128,482],[.164,485],[.22,553],[.285,563],[.308,592],[.359,609],[.397,657],[.48,689]], [28,49,50],.78,31,459,690,12);
+      ridge([[.59,687],[.634,655],[.708,573],[.764,594],[.859,546],[.894,474],[.925,466],[1,351]], [29,49,49],.82,22,560,730,13);
+      const keepX = span * .774;
+      fortress(keepX,567,compact);
+      ridge([[.573,698],[.627,638],[.674,626],[.713,579],[.733,562],[.78,570],[.844,564],[.869,539],[.923,523],[.964,450],[1,482]], [21,42,43],.88,18,577,733,10);
+      pine(span*.94,537,compact*.48,-1);
+      ridge([[0,530],[.068,569],[.14,593],[.185,619],[.23,607],[.284,647],[.324,648],[.354,665],[.41,686]], [37,58,58],.82,16,631,711,14);
+      river(678);
+      ridge([[0,567],[.05,598],[.099,635],[.16,685],[.221,696],[.25,718],[.291,731],[.365,747],[.371,789]], [25,43,43],.9,13,641,757,13);
+      ridge([[.661,808],[.672,753],[.738,716],[.782,714],[.83,683],[.864,616],[.897,618],[.96,575],[1,586]], [22,40,41],.94,25,663,799,18);
+      junk(span*.394,706,.32*compact);
+      junk(span*.547,788,.98*Math.max(.62,compact));
+      ridge([[0,695],[.032,748],[.062,760],[.123,802],[.167,783],[.212,827],[.277,864],[.337,872],[.398,931]], [13,29,31],1.08,27,914,1050,12);
+      ridge([[.635,946],[.708,888],[.771,864],[.839,829],[.872,784],[.931,751],[1,696]], [15,30,32],1.02,30,905,1080,19);
+      pine(span*.047,789,compact*.96,1);
+      pine(span*.181,830,compact*.41,1);
+      pine(span*.948,797,compact*.65,-1);
+      birds(middle+span*.088,239,compact);
+      birds(span*.29,424,compact*.51);
+      patina();
+      document.querySelectorAll('.hills').forEach((surface,index) => {
+        surface.width = 540;
+        surface.height = 380;
+        surface.getContext('2d').drawImage(canvas,[0,.68,.08][index]*width,height*.23,width*.32,height*.55,0,0,540,380);
+      });
+      frame();
+    }
+
+    paperGrain();
+    seal(document.getElementById('officer-seal').getContext('2d'),4,12,128,'武將之印');
+    drawTitle('logo');
+    drawTitle('title');
+    document.querySelectorAll('[data-icon]:not([data-icon="sound"])').forEach(drawIcon);
+    updateSoundButtons();
+    paintScroll();
+    new ResizeObserver(paintScroll).observe(document.querySelector('main'));
+    new ResizeObserver(drawMap).observe(world);
+    window.__ready = true;
+  })();
+  </script>
+</body>
+</html>
