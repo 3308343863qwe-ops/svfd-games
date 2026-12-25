@@ -289,6 +289,9 @@
 
     .battle-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; padding: 2px 4px 14px; }
     .battle-head h2 { margin: 4px 0 0; font-size: 21px; letter-spacing: 0.08em; }
+    #runSeed { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; padding: 3px 7px; vertical-align: middle; border: 1px solid #376274; border-radius: 5px; background: #102c39; color: #a5edff; font: 600 12px/1.2 var(--mono); letter-spacing: .06em; white-space: nowrap; }
+    #runSeed svg { width: 15px; height: 15px; transform: rotate(-12deg); }
+    @media (max-width: 1220px) { #runSeed { display: none; } }
     .battle-head p { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
     .head-actions { display: flex; gap: 8px; align-items: center; }
     .icon-btn, .turn-btn { border: 1px solid var(--line-strong); border-radius: 8px; color: #b9d8e5; background: rgba(13, 27, 38, 0.72); cursor: pointer; transition: 160ms ease; }
@@ -407,7 +410,13 @@
     .wave-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .wave-no { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid rgba(255, 196, 95, 0.35); border-radius: 8px; color: var(--amber); font-family: var(--mono); font-size: 11px; }
     .wave-head b { flex: 1; font-size: 11px; }
+    .wave-head strong { color: #ffad93; font-size: 11px; }
     .wave-head span { color: var(--muted); font-family: var(--mono); font-size: 9px; }
+    #waveLanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    #waveLanes span { display: flex; align-items: center; justify-content: space-around; padding: 4px; border-radius: 4px; background: #ffffff08; color: #97aeb9; font-size: 11px; }
+    #waveLanes b { font: 700 13px var(--mono); }
+    #waveLanes .hot { color: #ffc18c; background: #ff99421a; box-shadow: inset 0 -2px #e59a53; }
+    @media (max-height: 779px) { #waveLanes { display: none; } }
     .wave-card p { margin: 8px 0 0; color: #9dafb9; font-size: 10px; line-height: 1.55; }
     .enemy-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
     .tag { padding: 3px 6px; border: 1px solid rgba(127, 149, 164, 0.2); border-radius: 4px; color: var(--muted); font-size: 9px; }
@@ -504,6 +513,13 @@
       .rightbar { grid-template-rows: auto auto auto; }
       .rightbar .panel { padding-block: 10px; }
       .rightbar .block-title { margin-block: 3px 7px; }
+    }
+    @media (min-width: 861px) and (min-height: 1000px) and (max-height: 1050px) {
+      .rightbar { gap: 7px; }
+      .rightbar .panel { padding-block: 8px; }
+      .rightbar .build-list { gap: 6px; }
+      .enemy-index { gap: 2px; }
+      .enemy-entry { min-height: 18px; }
     }
 
     @media (min-width: 861px) and (min-height: 541px) and (max-height: 999px) {
@@ -1291,7 +1307,7 @@
         <div class="battle-head">
           <div class="battle-title">
             <div class="eyebrow" id="nightText">tactical overlay / night 03</div>
-            <h2 id="stageTitle">旧港外环 · 堤岸防线</h2>
+            <h2><span id="stageTitle">旧港外环 · 堤岸防线</span><span id="runSeed" title="在新局地址中加上 seed 参数可复现开局"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="6" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="14" cy="14" r="1.7"/></svg><span id="seedText"></span></span></h2>
             <p id="battleNote">清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。</p>
           </div>
           <div class="head-actions">
@@ -1412,6 +1428,7 @@
           <div class="eyebrow">incoming threat</div>
           <div class="block-title"><span>波次情报</span><span id="waveProgress"></span></div>
           <div class="wave-head" id="waveHead"></div>
+          <div id="waveLanes" title="当前存活敌军：北翼第 1–2 行，中线第 3–5 行，南翼第 6–7 行"></div>
           <p id="waveHint"></p>
           <div class="enemy-tags" id="nextWave"></div>
         </section>
@@ -2074,7 +2091,13 @@
         } catch {}
         return null;
       };
-      const requested = new URLSearchParams(location.search).get('stage');
+      const params = new URLSearchParams(location.search);
+      const requested = params.get('stage');
+      const seedParam = params.get('seed');
+      const validSeed = value => Number.isInteger(value) && value >= 0 && value < 4294967296;
+      const requestedSeed = /^\d{1,10}$/.test(seedParam) && validSeed(Number(seedParam)) ? Number(seedParam) : undefined;
+      let seed;
+      let reshuffles = 0;
       const campaign = requested === 'campaign';
       const journey = campaign && readCampaign();
       const trail = journey?.trail || [Object.hasOwn(stages, requested) ? requested : 'harbor'];
@@ -2086,6 +2109,7 @@
       const campaignMap = document.querySelector('#campaignMap');
       const otherStage = document.querySelector('#otherStage');
       if (campaign) document.querySelector('#restartNote').textContent = `将清空整条战役的进度、物资和构筑，从首站${stages[trail[0]].name}重新出击。单关存档不受影响。`;
+      document.querySelector('#restartNote').textContent += requestedSeed === undefined ? '新局将随机生成种子。' : `新局将使用指定种子 ${requestedSeed}。`;
       const guideSteps = [
         fjord || forge ? `${terrainRule}点蓝格移动，点金框攻击。` : '选友军，点蓝格移动或点金框敌军攻击。每次消耗 1 AP。',
         '选牌后点高亮目标施放。再点原牌可免费取消。',
@@ -2185,18 +2209,40 @@
       const acquired = [];
       let offers = [];
       let picked = -1;
-      const shuffle = (pile) => {
+      const randomFor = (channel, index = waveIndex, atNight = night) => {
+        let value = seed;
+        for (const symbol of `${stage}:${atNight}:${index}:${channel}`) value = Math.imul(value ^ symbol.charCodeAt(0), 16777619);
+        return () => {
+          value = (value + 0x6d2b79f5) | 0;
+          let mixed = Math.imul(value ^ value >>> 15, 1 | value);
+          mixed ^= mixed + Math.imul(mixed ^ mixed >>> 7, 61 | mixed);
+          return ((mixed ^ mixed >>> 14) >>> 0) / 4294967296;
+        };
+      };
+      const shuffle = (pile, random) => {
         for (let index = pile.length - 1; index > 0; index -= 1) {
-          const other = Math.floor(Math.random() * (index + 1));
+          const other = Math.floor(random() * (index + 1));
           [pile[index], pile[other]] = [pile[other], pile[index]];
         }
         return pile;
       };
       const standard = ['arrows', 'freeze', 'rally', 'repair', 'blink'];
-      const opening = trail[0] === 'fjord' ? ['pierce', 'thunder', 'medkit', 'repair', 'blink'] : standard;
-      const reserve = [...standard, 'pulse', 'pulse'];
-      const drawPile = shuffle(reserve.slice());
-      drawPile.push(...opening.slice().reverse());
+      const starter = trail[0] === 'fjord' ? ['pierce', 'thunder', 'medkit', 'repair', 'blink'] : standard;
+      const baseDeck = [...standard, 'pulse', 'pulse', ...starter];
+      const drawPile = [];
+      const prepareOpening = () => {
+        const random = randomFor('opening');
+        drawPile.push(...shuffle(baseDeck.slice(), random));
+        const opening = [];
+        const take = matches => opening.push(...drawPile.splice(drawPile.findIndex(matches), 1));
+        const attacks = fjord ? ['pierce', 'thunder'] : ['arrows', 'freeze'];
+        take(type => attacks.includes(type));
+        const command = type => cardCatalog[type].resource === 'CP';
+        if (!opening.some(command)) take(command);
+        while (opening.length < 4) take(type => !opening.includes(type));
+        opening.push(drawPile.shift());
+        drawPile.push(...shuffle(opening, random));
+      };
       const hand = [];
       const discardPile = [];
       const deckCards = () => [...hand, ...drawPile, ...discardPile];
@@ -2274,38 +2320,54 @@
           range: 3, wallDamage: 2, blastRadius: 5, blastDamage: 3, melee: 1 },
         boss: { name: '夜潮母巢', glyph: '王', hp: 80, speed: 1, color: [255, 76, 119], behavior: '集火', counter: 'mage' }
       };
+      const flank = (...options) => ({ options });
+      const artillery = flank(['siege', 3, 7], ['siege', 3, 8]);
       const waves = forge ? [
         { name: '熔脉前锋', hint: '趁敌人还在发光的熔脉上集火。飞行体不受熔脉影响。',
-          line: [['brute', 0, 5], ['raider', 1, 4], ['flyer', 4, 5], ['parasite', 2, 3], ['shade', 1, 1]] },
+          line: [flank(['brute', 0, 5], ['brute', 0, 4]), ['raider', 1, 4], flank(['flyer', 4, 5], ['flyer', 4, 6], ['flyer', 0, 6]),
+            flank(['parasite', 2, 3], ['parasite', 2, 5]), flank(['shade', 1, 1], ['raider', 1, 3])] },
         { name: '焦土列阵', hint: '两路重装压境。南侧信标在熔脉上，驻守时注意近战。', beacon: 56, interval: 3, impact: 1,
-          line: [['brute', 1, 5], ['brute', 2, 5], ['raider', 0, 5], ['flyer', 4, 6], ['parasite', 2, 3], ['shade', 1, 1]] },
+          line: [flank(['brute', 1, 5], ['brute', 1, 4]), ['brute', 2, 5], flank(['raider', 0, 5], ['raider', 0, 6]),
+            flank(['flyer', 4, 6], ['flyer', 4, 4]), flank(['parasite', 2, 3], ['shade', 0, 4]), ['shade', 1, 1]] },
         { name: '铸铁攻城', hint: '贴身拦截北路火炮。敌军站在熔脉上时，用范围牌一并击破。', beacon: 35, interval: 3, impact: 2,
-          line: [['siege', 3, 7], ['brute', 0, 5], ['brute', 1, 4], ['raider', 2, 5], ['flyer', 4, 5], ['shade', 1, 1], ['parasite', 2, 3]] },
+          line: [artillery, ['brute', 0, 5], flank(['brute', 1, 4], ['brute', 2, 4]), ['raider', 2, 5],
+            flank(['flyer', 4, 5], ['flyer', 0, 6]), ['shade', 1, 1], flank(['parasite', 2, 3], ['raider', 1, 3])] },
         { name: '炉心决战', hint: '母巢正在穿越熔脉，先封锁北路炮火，再集火母巢。', beacon: 45, interval: 2, impact: 2,
-          line: [['siege', 3, 7], ['boss', 1, 4], ['brute', 0, 5], ['brute', 2, 5], ['raider', 1, 3], ['flyer', 4, 6], ['shade', 1, 1]] }
+          line: [artillery, ['boss', 1, 4], flank(['brute', 0, 5], ['brute', 0, 4]), ['brute', 2, 5],
+            flank(['raider', 1, 3], ['parasite', 2, 3]), flank(['flyer', 4, 6], ['flyer', 0, 6]), ['shade', 1, 1]] }
       ] : fjord ? [
-        { name: '渡口伏兵', hint: '贯阵箭横扫南桥，引雷术纵击同列敌军。飞行体能越过急流。',
-          line: [['brute', 0, 3], ['raider', 0, 4], ['flyer', 4, 3], ['parasite', 2, 4], ['shade', 2, 3]] },
+        { name: '渡口伏兵', hint: '贯阵箭横扫一行，引雷术纵击一列。留意越过急流的飞行体。',
+          line: [flank(['brute', 0, 3], ['brute', 2, 5]), flank(['raider', 0, 4], ['raider', 0, 5]),
+            flank(['flyer', 4, 3], ['flyer', 4, 4], ['flyer', 4, 5]), ['parasite', 2, 4], flank(['shade', 2, 3], ['raider', 1, 4])] },
         { name: '双翼奔袭', hint: '双翼从河心突入，优先迎击，再派人驻守南桥。', beacon: 55, interval: 3, impact: 1,
-          line: [['flyer', 4, 5], ['flyer', 4, 4], ['brute', 2, 5], ['raider', 0, 5], ['shade', 2, 3], ['parasite', 0, 4]] },
+          line: [['flyer', 4, 5], flank(['flyer', 4, 4], ['flyer', 4, 3]), flank(['brute', 2, 5], ['brute', 0, 4]),
+            ['raider', 0, 5], flank(['shade', 2, 3], ['shade', 1, 4]), flank(['parasite', 0, 3], ['raider', 2, 4])] },
         { name: '北桥重围', hint: '破城者架炮。贴身拦截，靠桥上火力压制两名重装体。', beacon: 15, interval: 3, impact: 2,
-          line: [['siege', 3, 7], ['brute', 0, 5], ['brute', 2, 5], ['shade', 1, 3], ['shade', 2, 3], ['flyer', 4, 4]] },
+          line: [artillery, ['brute', 0, 5], flank(['brute', 2, 5], ['brute', 0, 4]),
+            flank(['shade', 1, 3], ['raider', 2, 4]), ['shade', 2, 3], flank(['flyer', 4, 4], ['flyer', 4, 5])] },
         { name: '裂冰终潮', hint: '母巢从南桥逼近，北岸还有炮击。守标时别忘了照看伤员。', beacon: 56, interval: 2, impact: 2,
-          line: [['siege', 3, 7], ['boss', 2, 5], ['flyer', 4, 4], ['flyer', 4, 5], ['raider', 0, 5], ['brute', 0, 4], ['shade', 2, 3]] }
+          line: [artillery, ['boss', 2, 5], flank(['flyer', 4, 4], ['flyer', 4, 3]), ['flyer', 4, 5],
+            flank(['raider', 0, 5], ['parasite', 2, 4]), ['brute', 0, 4], flank(['shade', 2, 3], ['shade', 1, 4])] }
       ] : [
-        { name: '侦察波', hint: '敌军集中在中段，试试箭雨与冰冻。',
-          line: [['raider', 0, 6], ['flyer', 0, 5], ['shade', 1, 5]] },
+        { name: '侦察波', hint: '弦歌克制飞行体。敌军分散时，优先封住靠近防线的一路。',
+          line: [flank(['raider', 0, 6], ['raider', 1, 4], ['raider', 0, 3]), flank(['flyer', 0, 5], ['flyer', 2, 5], ['flyer', 0, 7]),
+            flank(['shade', 1, 5], ['shade', 1, 2], ['parasite', 1, 5])] },
         { name: '混合夜潮', hint: '飞行体绕到南翼。弦歌可迎击，哨火可驻守信标。', beacon: 25, interval: 3, impact: 1,
-          line: [['raider', 0, 6], ['brute', 0, 4], ['flyer', 1, 8], ['shade', 2, 4], ['parasite', 1, 5]] },
+          line: [flank(['raider', 0, 6], ['raider', 0, 5]), flank(['brute', 0, 4], ['brute', 1, 4]),
+            flank(['flyer', 1, 8], ['flyer', 2, 5]), ['shade', 2, 4], flank(['parasite', 1, 5], ['raider', 1, 6])] },
         { name: '精英波', hint: '北路破城者已就位。贴身拦截或冰冻可阻止炮击。', beacon: 45, interval: 3, impact: 1,
-          line: [['siege', 3, 3], ['brute', 1, 4], ['raider', 0, 5], ['parasite', 0, 4], ['shade', 2, 4], ['flyer', 2, 5]] },
+          line: [flank(['siege', 3, 3], ['siege', 3, 5]), flank(['brute', 1, 4], ['brute', 0, 6]),
+            ['raider', 0, 5], flank(['parasite', 0, 4], ['shade', 1, 2]), ['shade', 2, 4], flank(['flyer', 2, 5], ['flyer', 3, 1])] },
         { name: '夜潮压境', hint: '拦截北路破城者，同时守住中路信标。烬语克制母巢。', beacon: 34, interval: 2, impact: 2,
-          line: [['siege', 3, 5], ['raider', 0, 6], ['brute', 0, 5], ['flyer', 3, 2], ['shade', 2, 4], ['parasite', 1, 5], ['boss', 1, 4]] }
+          line: [flank(['siege', 3, 5], ['siege', 3, 3]), flank(['raider', 0, 6], ['raider', 1, 6]), ['brute', 0, 5],
+            flank(['flyer', 3, 2], ['flyer', 2, 5]), ['shade', 2, 4], flank(['parasite', 1, 5], ['raider', 0, 4]), ['boss', 1, 4]] }
       ];
       const enemies = [];
       const firstNight = stages[trail[0]].night + trail.length - 1;
       let waveIndex = 0;
       let night = firstNight;
+      let surge = false;
+      const surgeIndex = () => 2 + Math.floor(randomFor('surge', 0)() * 2);
       let endless = false;
       let outcome = null;
       const pad = (value) => String(value).padStart(2, '0');
@@ -2349,14 +2411,15 @@
         return unit;
       };
       const isHidden = (enemy) => enemy.type === 'shade' && getCell(enemy.col, enemy.row).classList.contains('shadow') && !illuminated.has(getCellIndex(enemy.col, enemy.row));
+      const tideDamage = () => waves[waveIndex].impact + Number(surge);
       const beaconState = () => {
-        const { beacon, interval, impact } = waves[waveIndex];
+        const { beacon, interval } = waves[waveIndex];
         if (!interval) return null;
         const held = !!getUnitAt(beacon % 10, Math.floor(beacon / 10));
         const remaining = interval - (turn - 1) % interval;
-        return { index: beacon, held, remaining, due: remaining === 1, impact };
+        return { index: beacon, held, remaining, due: remaining === 1, impact: tideDamage() };
       };
-      const beaconRule = () => `每 ${waves[waveIndex].interval} 回合未守 ◆ 则墙 −${waves[waveIndex].impact}。驻守者受近战伤害 −2，最低 1。`;
+      const beaconRule = () => `${surge ? '强潮 · ' : ''}每 ${waves[waveIndex].interval} 回合未守 ◆ 则墙 −${tideDamage()}。驻守者受近战伤害 −2，最低 1。`;
       const siegeIntent = () => {
         if (enemyPhase) return null;
         const enemy = enemies.find(actor => actor.type === 'siege' && actor.alive && !actor.frozen);
@@ -2391,7 +2454,9 @@
         beaconInfo.classList.toggle('held', beacon.held);
         beaconInfo.classList.toggle('urgent', !!danger);
         const countdown = enemyPhase && beacon.due ? '已结算' : beacon.due ? '本回合' : `${beacon.remaining} 回合`;
-        beaconInfo.textContent = compact.matches ? `◆ ${beacon.held ? '已守' : '信标'} ${countdown}` : `◆ 信标${beacon.held ? '已驻守' : '未驻守'} · 潮击 ${countdown}`;
+        const tide = surge ? '强潮' : '潮击';
+        const risk = !beacon.held && !enemyPhase ? ` −${beacon.impact}` : '';
+        beaconInfo.textContent = compact.matches ? `◆ ${beacon.held ? '已守' : surge ? '强潮' : '信标'} ${countdown}` : `◆ 信标${beacon.held ? '已驻守' : '未驻守'} · ${tide}${risk} · ${countdown}`;
       };
       beaconInfo.addEventListener('click', () => showToast(beaconRule()));
       const runOutcome = (state) => {
@@ -2425,7 +2490,7 @@
         while (drawn < count) {
           if (!drawPile.length) {
             if (!discardPile.length) break;
-            drawPile.push(...shuffle(discardPile.splice(0)));
+            drawPile.push(...shuffle(discardPile.splice(0), randomFor(`recycle:${reshuffles++}`)));
             recycled = true;
           }
           hand.push(drawPile.pop());
@@ -3082,6 +3147,10 @@
 
       const updateEnemyStatus = () => {
         const aliveEnemies = enemies.filter((enemy) => enemy.alive);
+        const lanes = [0, 0, 0];
+        for (const enemy of aliveEnemies) lanes[enemy.row < 2 ? 0 : enemy.row < 5 ? 1 : 2] += 1;
+        document.querySelector('#waveLanes').innerHTML = ['北翼', '中线', '南翼'].map((name, index) =>
+          `<span class="${lanes[index] && lanes[index] === Math.max(...lanes) ? 'hot' : ''}">${name}<b>${lanes[index]}</b></span>`).join('');
         enemyCountText.textContent = `剩余 ${aliveEnemies.length} / ${enemies.length}`;
         enemyIndex.innerHTML = enemies.map(enemy => {
           const info = enemyCatalog[enemy.type];
@@ -3094,18 +3163,32 @@
         document.querySelector('#waveText').textContent = `${prefix}${fraction} · 敌 ${aliveEnemies.length}`;
       };
 
+      const waveLine = (index, atNight) => {
+        const random = randomFor('wave', index, atNight);
+        const occupied = new Set(units.filter(unit => unit.alive).map(unit => getCellIndex(unit.col, unit.row)));
+        const line = [];
+        for (const slot of waves[index].line) {
+          const [type, preferred, start] = slot.options ? slot.options[Math.floor(random() * slot.options.length)] : slot;
+          for (const route of new Set([preferred, ...routes.keys()])) {
+            const path = routes[route];
+            const nearest = [...path.keys()].sort((first, second) => Math.abs(first - start) - Math.abs(second - start));
+            const routeIndex = nearest.find(point => {
+              const tile = getCellIndex(...path[point]);
+              return !occupied.has(tile) && cells[tile] !== facilityCell && !cells[tile].classList.contains('wall') &&
+                (type === 'flyer' || !cells[tile].classList.contains('rapid'));
+            });
+            if (routeIndex === undefined) continue;
+            occupied.add(getCellIndex(...path[routeIndex]));
+            line.push([type, route, routeIndex]);
+            break;
+          }
+        }
+        return line;
+      };
       const spawnWave = () => {
-        const wave = waves[waveIndex];
         enemies.length = 0;
-        wave.line.forEach(([type, route, start], slot) => {
-          const path = routes[route];
-          const routeIndex = [start, ...path.keys()].find((index) => {
-            const [col, row] = path[index];
-            const cell = getCell(col, row);
-            return cell !== facilityCell && !getUnitAt(col, row) && !getEnemyAt(col, row) && (type === 'flyer' || !blocksGround(cell));
-          });
-          if (routeIndex === undefined) return;
-          const [col, row] = path[routeIndex];
+        waveLine(waveIndex, night).forEach(([type, route, routeIndex], slot) => {
+          const [col, row] = routes[route][routeIndex];
           const { hp, behavior } = enemyCatalog[type];
           enemies.push({ id: `${type}-${night}-${waveIndex}-${slot}`, type, route, routeIndex, col, row, hp, maxHp: hp, alive: true, aiState: behavior });
         });
@@ -3120,11 +3203,13 @@
         document.querySelector('#nightTrack').innerHTML = waves.map((stage, index) => `<span class="${index === waveIndex ? 'current' : index < waveIndex ? 'cleared' : ''}"><b>${index < waveIndex ? '✓' : pad(index + 1)}</b>${stage.name}</span>`).join('');
         document.querySelector('#battleNote').textContent = fjord || forge ? terrainRule : wave.interval ? beaconRule() : '清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。';
         document.querySelector('#nightText').textContent = `${campaign ? `战役 · 第 ${trail.length} 站` : 'tactical overlay'} / night ${pad(night)}`;
-        document.querySelector('#waveHead').innerHTML = `<span class="wave-no">${pad(waveIndex + 1)}</span><b>${wave.name}</b><span>${enemies.length} 体</span>`;
+        document.querySelector('#seedText').textContent = `种子 ${seed}`;
+        const warning = surge ? `<strong>强潮 −${tideDamage()}</strong>` : '';
+        document.querySelector('#waveHead').innerHTML = `<span class="wave-no">${pad(waveIndex + 1)}</span><b>${wave.name}</b>${warning}<span>${enemies.length} 体</span>`;
         document.querySelector('#waveHint').textContent = wave.hint;
         document.querySelector('#nextWave').innerHTML = !endless && waveIndex === waves.length - 1
           ? '<span class="tag">最终波 · 击退全部敌军即胜利</span>'
-          : `<span class="tag">${waveIndex === waves.length - 1 ? '下夜' : '下波'} · ${next.name}</span><span class="tag hot">${next.line.length} 体</span>`;
+          : `<span class="tag">${waveIndex === waves.length - 1 ? '下夜' : '下波'} · ${next.name}</span><span class="tag hot">${next.line.length} 体${waveIndex + 1 === surgeIndex() ? ' · 强潮' : ''}</span>`;
         enemyAiNote.textContent = '夜潮已抵达，结束回合后敌军行动。';
       };
 
@@ -3212,9 +3297,10 @@
         };
       };
       const rollRewards = () => {
+        const random = randomFor('rewards');
         const available = Object.keys(relicCatalog).filter((key) => !relics.has(key) && (key !== 'compass' || fjord));
-        const relic = fjord && !endless && waveIndex === 0 ? 'compass' : shuffle(available.length ? available : ['quiver', 'prism', 'stone'])[0];
-        const paths = shuffle(Object.keys(schools).filter((school) => school !== relicCatalog[relic].school));
+        const relic = fjord && !endless && waveIndex === 0 ? 'compass' : shuffle(available.length ? available : ['quiver', 'prism', 'stone'], random)[0];
+        const paths = shuffle(Object.keys(schools).filter((school) => school !== relicCatalog[relic].school), random);
         const { upgrade, card } = schools[paths[1]];
         return [schools[paths[0]].card, deckCards().includes(upgrade) ? upgrade : card, relic].map(rewardInfo);
       };
@@ -3314,6 +3400,7 @@
         units.forEach((unit) => { unit.inspired = false; });
       };
       const startWave = (reward) => {
+        reshuffles = 0;
         economy.wallHit = false;
         economy.income = null;
         economy.shop = null;
@@ -3322,7 +3409,7 @@
           waveIndex = (waveIndex + 1) % waves.length;
           if (waveIndex === 0) night += 1;
           drawPile.push(...hand.splice(0), ...discardPile.splice(0));
-          shuffle(drawPile);
+          shuffle(drawPile.sort(), randomFor('deck'));
           const priority = drawPile.indexOf(reward.type);
           if (priority >= 0) drawPile.push(...drawPile.splice(priority, 1));
           readout.textContent = `获得「${reward.name}」 · ${schools[reward.school].name} ${ranks[reward.school]} 阶`;
@@ -3332,6 +3419,7 @@
         handPage = 0;
         damageNumbers.length = 0;
         resetTurnEffects();
+        surge = waveIndex === surgeIndex();
         spawnWave();
         renderWave();
         updateBuild();
@@ -3350,8 +3438,8 @@
         openShop();
       };
       const shopButtons = ['buyCard0', 'buyCard1', 'buyCard2', 'mendWall', 'hireUnit', 'removeCard'];
-      const recruitSite = (next = waves[(waveIndex + 1) % waves.length]) => {
-        const spawns = next.line.map(([, route, start]) => getCellIndex(...routes[route][start]));
+      const recruitSite = (next = (waveIndex + 1) % waves.length) => {
+        const spawns = waveLine(next, night + Number(next < waveIndex)).map(([, route, start]) => getCellIndex(...routes[route][start]));
         return cells.findIndex((cell, index) => index % 10 >= 6 && !spawns.includes(index) && isOpenForDeploy(index % 10, Math.floor(index / 10)));
       };
       const wallAfterRepair = () => Math.min(facilityHp + 2, maxFacilityHp);
@@ -3406,7 +3494,10 @@
         for (const id of shopButtons) document.querySelector(`#${id}`).setAttribute('aria-pressed', String(id === item?.id));
         const next = waves[(waveIndex + 1) % waves.length];
         if (item || receipt) tradeStatus.textContent = item ? item.text : receipt;
-        else tradeStatus.innerHTML = `<b>下一波 · ${next.name}</b>${next.line.length} 体　${next.hint}`;
+        else {
+          const hint = waveIndex + 1 === surgeIndex() ? `强潮来袭！每 ${next.interval} 回合城墙 −${next.impact + 1}，驻守信标可抵消。` : next.hint;
+          tradeStatus.innerHTML = `<b>下一波 · ${next.name}</b>${next.line.length} 体　${hint}`;
+        }
       };
       const renderShop = (receipt) => {
         document.querySelector('#shopFunds').innerHTML = stockIcons(economy.wallet, economy.income);
@@ -3750,6 +3841,7 @@
       let storageWarning = false;
       const saveGame = () => {
         const state = {
+          seed, reshuffles, surge,
           night, waveIndex, endless, outcome, turn, ap, cp, facilityHp, units, enemies, reinforcementCount, selectedUnitId, selectedType,
           hand, drawPile, discardPile, illuminated: [...illuminated], enemyPhase, speed, guideIndex, supplyUsed,
           acquired: acquired.map((item) => item.type), offers: offers.map((item) => item.type), picked, economy,
@@ -3769,7 +3861,7 @@
       };
       const hasCompleteDeck = (state) => {
         const newCards = Object.values(schools).map((school) => school.card);
-        const expected = [...opening, ...reserve, ...state.acquired.filter((type) => newCards.includes(type)), ...state.economy.bought].sort();
+        const expected = [...baseDeck, ...state.acquired.filter((type) => newCards.includes(type)), ...state.economy.bought].sort();
         const actual = [...state.hand, ...state.drawPile, ...state.discardPile];
         if (actual.length < minimumDeck) return false;
         actual.push(...state.economy.removed);
@@ -3791,6 +3883,8 @@
         try {
           const state = campaign ? journey : JSON.parse(localStorage.getItem(saveKey));
           if (!state) return null;
+          if ((state.seed !== undefined && !validSeed(state.seed)) || (state.reshuffles !== undefined && !validSeed(state.reshuffles))) throw new Error('Invalid seed');
+          if (state.surge !== undefined && (typeof state.surge !== 'boolean' || (state.surge && state.waveIndex < 2))) throw new Error('Invalid surge');
           const rewards = [...Object.keys(relicCatalog), ...Object.values(schools).flatMap((school) => [school.card, school.upgrade])];
           if (state.entry) {
             if (!campaign || state.entry !== true) throw new Error('Invalid campaign');
@@ -3837,9 +3931,9 @@
         drawPile.splice(0, drawPile.length, ...state.drawPile);
         if (state.entry) {
           speed = state.speed;
-          shuffle(drawPile);
+          shuffle(drawPile.sort(), randomFor('deck'));
           for (const type of state.recruits) {
-            const index = recruitSite(waves[0]);
+            const index = recruitSite(0);
             addReinforcement(type, index % 10, Math.floor(index / 10)).hired = true;
           }
           readout.textContent = `抵达${stageName} · 携带 ${drawPile.length} 张牌、${acquired.length} 项强化 · ${stockText(economy.wallet, '')}`;
@@ -3892,7 +3986,7 @@
       const openPause = () => {
         if (!choiceLayer.hidden) return;
         const phase = enemyPhase ? '敌军行动' : '玩家回合';
-        document.querySelector('#pauseSummary').textContent = `${stageName} · 夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波 · ${phase} ${pad(turn)} · ${speed}×`;
+        document.querySelector('#pauseSummary').textContent = `${stageName} · 夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波 · ${phase} ${pad(turn)} · ${speed}× · 种子 ${seed}`;
         openCommand('pausePanel', '战斗暂停', 'TACTICAL PAUSE');
         saveGame();
       };
@@ -3987,7 +4081,7 @@
         if (canAdvance()) {
           entry.trail = [...trail, destination];
           Object.assign(entry, {
-            acquired: acquired.map(item => item.type), hand: [], discardPile: [], drawPile: deckCards(), recruits: hires(), speed,
+            seed, acquired: acquired.map(item => item.type), hand: [], discardPile: [], drawPile: deckCards(), recruits: hires(), speed,
             economy: { ...economy, income: null, wallHit: false, shop: null }
           });
         }
@@ -3999,7 +4093,7 @@
         }
         embark.disabled = true;
         if (campaign) location.reload();
-        else location.href = 'index.html?stage=campaign';
+        else location.href = 'index.html?stage=campaign' + (requestedSeed === undefined ? '' : `&seed=${requestedSeed}`);
       });
       const openSupply = () => {
         if (supplyUsed || enemyPhase || !choiceLayer.hidden) return;
@@ -4394,8 +4488,16 @@
       });
       new ResizeObserver(drawBoard).observe(board);
       const saved = readSave();
-      if (saved) restoreGame(saved);
-      else startWave();
+      seed = saved?.seed ?? requestedSeed ?? Math.floor(Math.random() * 4294967296);
+      if (saved) {
+        reshuffles = saved.reshuffles ?? 0;
+        surge = saved.surge ?? false;
+        restoreGame(saved);
+        if (saved.seed === undefined) saveGame();
+      } else {
+        prepareOpening();
+        startWave();
+      }
       renderGuide();
       renderSpeed();
       drawBoard();
