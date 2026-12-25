@@ -91,6 +91,12 @@ function settleWeek(){
   const earned=weekDue();
   if(run.week>meta.weekly.week)meta.weekly={week:run.week,claims:0};
   meta.weekly.claims|=earned;
+  if(meta.weekStats?.week!==run.week)meta.weekStats={week:run.week,games:0,wins:0,first:0};
+  const stats=meta.weekStats;
+  if(stats.games<999999){
+    stats.games++;
+    if(run.won){stats.wins++;if(!run.revived)stats.first++}
+  }
   return weekAmount(earned);
 }
 const weeklyRows=week=>meta.tables.weekly[0]?.day===week?meta.tables.weekly:[];
@@ -171,6 +177,10 @@ function restoreScores(data,fresh){
   fresh.tables.weekly=fresh.tables.weekly.filter(row=>row.day===week).slice(0,5);
   fresh.weekly={week,claims:claimed&&savedWeek===week?claims:0};
   for(const row of fresh.tables.weekly)fresh.weekly.claims|=weekFlags(row);
+  if(week&&data.weekStats?.week===week){
+    const {games,wins,first}=data.weekStats;
+    if([games,wins,first].every(Number.isSafeInteger)&&first>=0&&first<=wins&&wins<=games&&games>0&&games<=999999)fresh.weekStats={week,games,wins,first};
+  }
 }
 function recordScore(){
   const kind=league(),{floor,kills,won,warden,starter}=run;
@@ -204,6 +214,7 @@ function readSave(){
   fresh.fx=2;fresh.music=2;fresh.mix=0;
   fresh.tables={normal:[],daily:[],endless:[],nightmare:[],weekly:[]};
   fresh.weekly={week:0,claims:0};
+  fresh.weekStats=null;
   fresh.book=restoreBook(null,fresh.owned);
   fresh.unread=[];
   let raw;
@@ -383,6 +394,7 @@ function again(){
   start(run.day,run.endless,run.nightmare,run.week);setMode('play');
 }
 function fitBuffer(ratio){
+  crowdArt.clear();
   pixelRatio=ratio;
   board.width=Math.round(viewport.width*ratio);board.height=Math.round(viewport.height*ratio);
   ctx.setTransform(board.width/width,0,0,board.height/height,0,0);
@@ -439,8 +451,12 @@ function start(day=0,endless=false,nightmare=false,week=0){
   const hp=wardens[warden].hp+(contract?.health||0);
   run={day,week,contract,starter,warden,endless:!day&&endless,earned:[],time:0,floor:1,kills:0,coins:contract?.coins||0,wave:0,age:0,enemies:[],shots:[],loot:[],effects:[],rerolls:contract?.fixed?0:2,bonusRefresh:!contract?.fixed};
   run.nightmare=!day&&!endless&&nightmare;
+  run.bookStart=bookCount();
   run.seals=0;
-  if(run.nightmare)run.audit={hits:0,patrol:0,front:0,return:0,first:0,cause:null};
+  if(run.nightmare){
+    run.audit={hits:0,patrol:0,front:0,return:0,first:0,cause:null};
+    run.sealCounts=curses.map(()=>0);
+  }
   const normal=league()==='normal';
   run.novice=normal&&!meta.taught;
   run.paths=normal?meta.paths.slice():[0,0,0];
@@ -1124,6 +1140,7 @@ function strike(foe,power,force=80,bonusCrit=0){
   studyEnemy(foe);
   if(foe.curse!=null){
     run.seals++;
+    run.sealCounts[foe.curse]++;
     run.lastSeal={id:foe.curse,until:run.time+1.4};
   }
   if(run.warden===1&&run.kills%15===0&&player.feathers<2){
@@ -2173,9 +2190,15 @@ function figure(kind,posX,posY,unit,frame=0,face=1){
   }));
   const left=Math.round(posX)+(face<0?Math.floor(wide/2)-wide:-Math.floor(wide/2));
   const source=face<0?mirrored.get(image):image,top=Math.round(posY)-Math.floor(tall/2);
-  if(lean&&compactBuffer&&board.width===width&&board.height===height&&(kind<=5||kind===9)){
-    if(!crowdArt.has(source))crowdArt.set(source,layer(wide,tall,()=>ctx.drawImage(source,0,0,wide,tall)));
-    ctx.drawImage(crowdArt.get(source),Math.round(left),top);
+  if(lean&&run.enemies.length>80&&unit>=2.5&&(kind<=5||kind===9)){
+    const ratioX=board.width/width,ratioY=board.height/height;
+    let stamp=crowdArt.get(source);
+    if(!stamp){
+      const pixelsX=Math.round(wide*ratioX),pixelsY=Math.round(tall*ratioY);
+      stamp=layer(pixelsX,pixelsY,()=>ctx.drawImage(source,0,0,pixelsX,pixelsY));
+      crowdArt.set(source,stamp);
+    }
+    ctx.drawImage(stamp,Math.round(left*ratioX)/ratioX,Math.round(top*ratioY)/ratioY,stamp.width/ratioX,stamp.height/ratioY);
   }else ctx.drawImage(source,left,top,wide,tall);
 }
 function knight(foe,frame){
@@ -2237,10 +2260,10 @@ function reserveLabel(posX,posY,wide,high){
 }
 let shadow;
 const frostRings=new Map();
-function frost(foe){
+function frost(foe,aligned){
   const half=foe.r+3;
   if(!frostRings.has(half))frostRings.set(half,layer(half*2,half*2,()=>ring(half,half,half-2,'#71e8ffac',2),2));
-  ctx.drawImage(frostRings.get(half),foe.x-half,foe.y-half,half*2,half*2);
+  ctx.drawImage(frostRings.get(half),(aligned?Math.round(foe.x):foe.x)-half,(aligned?Math.round(foe.y):foe.y)-half,half*2,half*2);
 }
 function enemy(foe){
   const {kind,x,y,r,phase,boss}=foe;
@@ -2258,7 +2281,8 @@ function enemy(foe){
   else figure(kind,x,posY,unit,frame,face);
   if(kind===2&&near&&!lean)glow(x,posY-4,17,'#ff4baf70');
   if(foe.flash>0)glow(x,y,r*1.5,'#fffcdacc');
-  if(foe.slow>0)frost(foe);
+  const aligned=crowd&&lean&&compactBuffer&&board.width===width&&board.height===height;
+  if(foe.slow>0)frost(foe,aligned);
   if(foe.curse!=null){
     const [name,tint]=curses[foe.curse];
     const active=foe.curse===0?foe.hp*2<=foe.max:foe.curse===1?foe.hp*2>foe.max:foe.flare<.7;
@@ -2273,7 +2297,10 @@ function enemy(foe){
     if(labelY!==null){bevel(x,labelY,48,21,6,'#180f28e6');text(foe.affix,x,labelY,16,tint)}
     if(foe.cd<.48)ring(x,y,r+foe.cd*29,tint,2);
   }
-  if(near&&!boss&&foe.hp<foe.max){rect(x-17,y-r-19,34,5,'#090918');rect(x-16,y-r-18,32*foe.hp/foe.max,3,'#fa586a')}
+  if(near&&!boss&&foe.hp<foe.max){
+    const left=(aligned?Math.round(x):x)-17,top=(aligned?Math.round(y):y)-r-19;
+    rect(left,top,34,5,'#090918');rect(left+1,top+1,32*foe.hp/foe.max,3,'#fa586a');
+  }
 }
 function hero(){
   const {x,y,walk,face}=player;
@@ -2466,6 +2493,21 @@ function particles(){
   }
   ctx.globalAlpha=1;
 }
+const damageArt=new Map();
+function damageLabel(value,posX,posY,size,crit,wide){
+  const color=crit?'#ffe359':'#fffbef';
+  if(!lean){text(value,posX+1,posY+2,size,'#171122');text(value,posX,posY,size,color);return}
+  const key=size+':'+value,tall=size+10;
+  let image=damageArt.get(key);
+  if(!image){
+    if(damageArt.size>=64)damageArt.delete(damageArt.keys().next().value);
+    image=layer(wide,tall,()=>{
+      text(value,wide/2+1,tall/2+2,size,'#171122');text(value,wide/2,tall/2,size,color);
+    },2);
+    damageArt.set(key,image);
+  }
+  ctx.drawImage(image,posX-wide/2,posY-tall/2,wide,tall);
+}
 function magic(){
   if(rank(5)){
     const size=(96+rank(5)*8)*(1+.15*rank(14));
@@ -2490,7 +2532,7 @@ function magic(){
       const size=item.crit?23:portrait?19:16,value=compact(item.damage);
       const wide=Math.ceil(value.length*size*.65)+8,posX=clamp(x,room.left+wide/2,room.right-wide/2);
       const top=reserveLabel(posX,y-progress*43,wide,size);
-      if(top!==null){text(value,posX+1,top+2,size,'#171122');text(value,posX,top,size,item.crit?'#ffe359':'#fffbef')}
+      if(top!==null)damageLabel(value,posX,top,size,item.crit,wide);
     }else if(type==='arc'){
       const points=[x,y];
       for(let index=1;index<10;index++)points.push(x+(item.tx-x)*index*.1+9*Math.sin(index*31.6+y),y+(item.ty-y)*index*.1+9*Math.sin(index*133+x));
@@ -2699,10 +2741,7 @@ function drawLesson(){
   rect(center-210,mid+16,420*(1-run.time/60),2,'#87ebd4');
   text(label,center,mid,portrait?20:18,'#f8ebc8');
 }
-function hud(){
-  const {cx}=room;
-  if(homeModes.has(mode)){masthead();return}
-  const left=portrait?9:21,mid=portrait?51:48,wide=portrait?282:320;
+function vitals(left,mid,wide){
   panel(left+wide/2,mid,wide,76,'#252842','#cca36a',true);
   bevel(left+39,mid,61,61,7,'#b48b62');bevel(left+39,mid,57,57,6,'#19284a');
   figure(wardens[run.warden].sprite,left+39,mid-4,2,0);bevel(left+39,mid+24,64,21,4,'#34283a');
@@ -2717,6 +2756,20 @@ function hud(){
     rect(bar,mid+28,len,4,'#191226');rect(bar,mid+28,len*progress,4,'#ffa058');
     for(let index=0;index<2;index++)diamond(bar-11-index*12,mid+30,5,player.feathers>index?'#ffcc77':'#72566a');
   }
+}
+let vitalArt,vitalKey;
+function hud(){
+  const {cx}=room;
+  if(homeModes.has(mode)){masthead();return}
+  const left=portrait?9:21,mid=portrait?51:48,wide=portrait?282:320;
+  if(lean&&mode==='play'){
+    const key=[wide,run.warden,player.level,player.hp,player.max,player.xp,need(),player.feathers,run.warden?run.kills%15:0].join(':');
+    if(key!==vitalKey){
+      vitalArt=layer(wide+16,94,()=>vitals(8,47,wide),2);
+      vitalKey=key;
+    }
+    ctx.drawImage(vitalArt,left-8,mid-47,wide+16,94);
+  }else vitals(left,mid,wide);
   const edge=width-left;
   const size=portrait?66:clamp(Math.ceil(38/scale),52,80);
   const gap=clamp(Math.ceil(44/scale)-size,9,portrait?15:18);
@@ -3171,7 +3224,9 @@ function bookSpark(posX,posY){
 function bookPanel(){
   const center=room.cx,high=portrait?820:690,step=portrait?94:77,gap=portrait?100:110;
   const chapter=chapters[volume],[label,field,ids]=chapter,count=bookCount();
-  const progress=`${label} ${collected(chapter)} / ${ids.length}   ·   总收录 ${count} / ${bookTotal}`;
+  const total=ids.reduce((sum,id)=>sum+meta.book[field][id],0);
+  const extra=field==='gear'?`满级 ${ids.filter(id=>meta.book.gear[id]===5).length}`:field==='links'?`未激活 ${ids.length-collected(chapter)}`:`击败 ${compact(total)}`;
+  const progress=`${label} ${collected(chapter)} / ${ids.length}  ·  ${extra}  ·  总收录 ${count} / ${bookTotal}`;
   const top=modal('巡夜图鉴',progress,portrait?546:602,high),bottom=top+high;
   chapters.forEach(([name,category,items],index)=>{
     const posX=center+(index-2)*gap,posY=top+(portrait?174:164);
@@ -3193,7 +3248,8 @@ function bookPanel(){
   });
   const entry=entryFor(volume,page),posY=bottom-(portrait?212:175);
   panel(center,posY,5*gap-9,portrait?164:132,'#181a31',entry.value?entry.color:'#6f6480');
-  const caption=entry.value?`${entry.name}  ·  ${entry.status}`:`${label} ${pad(page+1)}  ·  尚未收录`;
+  const thisRun=field==='marks'&&bookOrigin==='summary'&&run.nightmare?` · 本局 ${run.sealCounts[entry.id]}`:'';
+  const caption=entry.value?`${entry.name}  ·  ${entry.status}${thisRun}`:`${label} ${pad(page+1)}  ·  尚未收录`;
   title(caption,center,posY-(portrait?49:39),24,entry.value?entry.color:gold);
   text(entry.value?entry.detail:entry.hint,center,posY+2,19,pale);
   const unlock=field==='gear'?'实际持有后收录，不等于永久解锁':field==='links'?'同一局内达成配方后收录':'亲手击败后收录';
@@ -3233,7 +3289,9 @@ function weeklyPanel(){
   const hint=!persistent?'存储不可用 · 本页有效':week<meta.weekly.week?'时钟回退 · 本周不计榜及加奖':'每项每周仅一次 · 结算自动领取';
   text(hint,center,bottom-199,18,gold);
   const best=weeklyRows(week)[0];
-  button(best?`周常榜 · ${best.won?'已通关':`最深 ${best.floor} 层`}`:'查看周常榜',center,bottom-144,318,60,openScores,false,'record',20);
+  const stats=meta.weekStats?.week===week?meta.weekStats:null;
+  const label=stats?`周常榜 · ${stats.games} 局 ${stats.wins} 胜 · 免复活胜 ${stats.first}`:best?`周常榜 · ${best.won?'已通关':`最深 ${best.floor} 层`}`:'查看周常榜';
+  button(label,center,bottom-144,450,60,openScores,false,stats?null:'record',stats?stats.games>9999?16:19:20);
   button('返回主页',center-126,bottom-58,194,74,()=>setMode('ready'));
   button('开始周常',center+111,bottom-58,226,74,joinWeekly,true,'play',23);
 }
@@ -3341,17 +3399,18 @@ function menu(){
     button('返回主页',center,bottom-58,234,65,back);
   }else if(mode==='pause'){
     const ids=player.build.map((level,id)=>id).filter(id=>rank(id));
-    const spacing=Math.min(portrait?49:39,Math.floor((high-360)/Math.max(1,Math.ceil(ids.length/2)-1)));
+    const spacing=Math.min(portrait?49:39,Math.floor((high-(run.nightmare?416:360))/Math.max(1,Math.ceil(ids.length/2)-1)));
     ids.forEach((id,index)=>{
       const posX=center+(index%2?1:-1)*119,posY=top+163+Math.floor(index/2)*spacing;
       icon(id,posX-91,posY,spacing<36?.72:.86);text(upgrades[id][0],posX-64,posY,20,pale,'left');text('Lv.'+rank(id),posX+96,posY,18,upgrades[id][3],'right');
     });
-    if(ids.length<13){
-      if(run.warden===1){
+    if(ids.length<13||run.nightmare){
+      if(run.warden===1&&ids.length<13){
         const next=player.feathers===2?'已蓄满':`再击败 ${15-run.kills%15} 名敌人凝羽`;
         text(`烬羽 ${player.feathers} / 2   ·   ${next}   ·   已消耗 ${player.spent} 羽`,center,bottom-253,19,'#ffbc80');
       }
-      text(run.contract?.rule??(run.nightmare?`梦印 ${run.seals} 枚 · 结算额外 +${run.seals*2} 夜晶`:'武器达到 Ⅲ 级并持有对应被动即可共鸣'),center,bottom-214,19,dim);
+      const tally=run.nightmare?curses.map(([name],index)=>name+' '+run.sealCounts[index]).join(' · '):'';
+      text(run.contract?.rule??(run.nightmare?`${tally} · 夜晶 +${run.seals*2}`:'武器达到 Ⅲ 级并持有对应被动即可共鸣'),center,bottom-214,19,dim);
     }
     button('画质 · '+qualityNames[meta.quality],center-161,bottom-133,144,60,cycleQuality);
     button('停顿 · '+(meta.hitStop?'开':'关'),center-6,bottom-133,144,60,toggleImpact);
@@ -3390,7 +3449,8 @@ function menu(){
         const first=medals.find(([id])=>id===run.earned[0])[1];
         button(run.earned.length>1?`新成就 ×${run.earned.length}`:first,center-122,badgeY,206,badgeHeight,()=>setMode('medals'),false,'medal',19);
       }else text(`${wardens[run.warden].name} · ${run.revived?'已复活':'未复活'}`,center-119,badgeY,19,gold);
-      const bookLabel=meta.unread.length?`图鉴新录 · ${meta.unread.length}`:`图鉴 ${bookCount()}/${bookTotal}`;
+      const added=bookCount()-run.bookStart;
+      const bookLabel=added>0?`图鉴 · 本局 +${added}`:meta.unread.length?`图鉴未读 · ${meta.unread.length}`:`图鉴 ${bookCount()}/${bookTotal}`;
       button(bookLabel,center+113,badgeY,231,badgeHeight,openBook,false,'record',19);
       if(meta.unread.length)bookSpark(center+217,badgeY-badgeHeight/2+9);
       const rewardY=bottom-(portrait||shortScreen?219:200),rewardHeight=portrait?80:shortScreen?82:57;
