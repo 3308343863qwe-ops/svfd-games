@@ -603,6 +603,8 @@
     [data-school="bow"] { --accent: #76e5d3; --hue: 118,229,211; --deep: #15585a; }
     [data-school="spell"] { --accent: #c3a2ff; --hue: 195,162,255; --deep: #513284; }
     [data-school="wall"] { --accent: #ffcb77; --hue: 255,203,119; --deep: #895125; }
+    [data-school="rift"] { --accent: #ff8aa1; --hue: 255,138,161; --deep: #6d2948; }
+    [data-school="beacon"] { --accent: #8cf0d0; --hue: 140,240,208; --deep: #155b59; }
     .build-button { display: flex; gap: 6px; align-items: center; padding: 8px 12px; border: 1px solid #74603d; border-radius: 7px; background: #2c251b; color: #ffdc96; font-size: 12px; cursor: pointer; white-space: nowrap; }
     .build-button:hover { border-color: var(--amber); }
     .build-button svg { width: 18px; height: 18px; }
@@ -3127,6 +3129,18 @@
         <path d="M99 72l9-8 5-31h-3v-5h20v5h-3l5 31 10 8zm10-54 11-10 11 10zM112 18h3v10h-3zm13 0h3v10h-3z"/>
         <path fill="#ffe8ab" d="M111 44l16-6 1 7-18 6zm-2 14 20-7 1 7-22 7z"/>
       </g>
+      <g id="seal" fill="currentColor" stroke="#fff0c4" stroke-width="2" stroke-linejoin="round">
+        <path d="m120 7 25 25-25 41-25-41z" fill="#ff879c" stroke="#4a2037"/>
+        <path d="M120 18v31m-13-17 13 7 13-7m-20 16 7-4 7 4" fill="none" stroke="#fff5d4"/>
+        <circle cx="120" cy="32" r="8" fill="#5c2946" stroke="#ffd9a0"/>
+      </g>
+      <g id="resonate" fill="currentColor" stroke-linejoin="round">
+        <path d="M103 72h34l-5-7h-24z" fill="#a4ffe5" stroke="#153c3b" stroke-width="3"/>
+        <path d="M110 65V32h20v33z" fill="#4fb8a8" stroke="#153c3b" stroke-width="3"/>
+        <path d="M105 31h30l-15-14z" fill="#d8fff0" stroke="#153c3b" stroke-width="3"/>
+        <path d="M120 16V7m-12 8-7-8m31 8 7-8" stroke="#fff4bd" stroke-width="3"/>
+        <circle cx="120" cy="42" r="6" fill="#fff1a8"/>
+      </g>
       <linearGradient id="goldEdge" x1="0" y1="0" x2=".8" y2="1">
         <stop stop-color="#fff7cd"/><stop offset=".32" stop-color="#e7a44b"/><stop offset=".54" stop-color="#fff1a5"/><stop offset="1" stop-color="#b76329"/>
       </linearGradient>
@@ -3421,15 +3435,19 @@
         freeze: { name: '冰冻', cost: 1, resource: 'CP', sky: '#68b3d0', ink: '#183f60', power: 3,
           get desc() { return `单体 ${this.power} 点伤害，令其跳过下次行动。`; }, prompt: '选择一名未冻结的敌军' },
         rally: { name: '鼓舞', cost: 1, resource: 'CP', sky: '#d26850', ink: '#55201d',
-          desc: '本回合一名友军普攻伤害 +3。', prompt: '选择一名友军，本回合普攻伤害 +3' },
+          power: 3, get desc() { return `本回合一名友军普攻伤害 +${this.power}。`; }, prompt: '选择一名友军，本回合普攻伤害提升' },
         repair: { name: '修墙', cost: 1, resource: 'AP', sky: '#76a698', ink: '#1d4141', power: baseRepair,
           get desc() { return maxFacilityHp > baseWallHp ? `修 ${this.power} 点。未守◆仅修 ${baseRepair}，至多 ${baseWallHp}。` : `城墙耐久恢复 ${this.power} 点，不超过上限。`; },
           get prompt() { return maxFacilityHp > baseWallHp && !wallSupplied() ? `未守信标 · 应急修墙 +${baseRepair}，最多修至 ${baseWallHp}` : '选择右上角受损的城墙炮台'; } },
         blink: { name: '短距跃迁', cost: 1, resource: 'AP', sky: '#a599d4', ink: '#3b2e62',
           desc: '友军越障跃迁至 3 格内的空地。', prompt: '先选择一名友军，再选择落点' },
         pulse: { name: '脉冲照明', cost: 1, resource: 'AP', sky: '#d6a54c', ink: '#503823',
-          desc: campaign ? '周围 2 格破隐、受伤 +2 一回合。封锁活跃裂隙。' : '本回合周围 2 格破隐，敌军受伤 +2。',
+          get desc() { const radius = 2 + (this.level || 0); return campaign ? `周围 ${radius} 格破隐、受伤 +2 一回合。封锁活跃裂隙。` : `本回合周围 ${radius} 格破隐，敌军受伤 +2。`; },
           prompt: campaign ? '照明周围 2 格 · 覆盖活跃裂隙可封锁至清场' : '选择照明中心，揭露周围 2 格' },
+        seal: { name: '裂隙封印', cost: 1, resource: 'AP', sky: '#d96a86', ink: '#54253f', power: 1,
+          get desc() { return `封锁一个裂隙；战役清场压力额外 −${this.power}。`; }, prompt: '选择活跃裂隙，立即封锁并稳定裂口' },
+        resonate: { name: '信标回响', cost: 1, resource: 'CP', sky: '#57c9b0', ink: '#164944', power: 2,
+          get desc() { return `驻守信标时本波潮击伤害 −${this.power}；无潮波可修复城墙 1 点。`; }, prompt: '选择己方驻守的信标' },
         snipe: { name: '穿云箭', cost: 1, resource: 'AP', sky: '#499e99', ink: '#153c46', power: 9,
           get desc() { return `单体 ${this.power} 点伤害，对飞行体额外 +4。`; }, prompt: '选择一名可见敌军' },
         frost: { name: '霜星法阵', cost: 1, resource: 'CP', sky: '#9379da', ink: '#3a275c', power: 4,
@@ -3441,7 +3459,9 @@
       const schools = {
         bow: { name: '弓箭流', card: 'snipe', upgrade: 'arrows', gain: 3, bonuses: ['弓手普攻伤害 +2', '弓手射程 +1'] },
         spell: { name: '法术流', card: 'frost', upgrade: 'freeze', gain: 4, bonuses: ['法师普攻伤害 +2', '每回合指挥点 +1'] },
-        wall: { name: '城墙流', card: 'cannon', upgrade: 'repair', gain: 2, bonuses: ['城墙耐久上限 +2', '回合开始全队回复 1 点生命'] }
+        wall: { name: '城墙流', card: 'cannon', upgrade: 'repair', gain: 2, bonuses: ['城墙耐久上限 +2', '回合开始全队回复 1 点生命'] },
+        rift: { name: '裂隙流', card: 'seal', upgrade: 'pulse', gain: 1, bonuses: ['封锁裂隙时本波压力额外 −1', '封锁裂隙后恢复 1 点稳定度'] },
+        beacon: { name: '信标流', card: 'resonate', upgrade: 'rally', gain: 2, bonuses: ['驻守信标时潮击伤害 −1', '守标清场额外恢复 1 点稳定度'] }
       };
       const relicCatalog = {
         hawk: { school: 'bow', name: '鹰眼镜片', desc: '所有弓手的普攻伤害永久 +2，增援同样生效。' },
@@ -3449,7 +3469,9 @@
         prism: { school: 'spell', name: '极寒棱镜', desc: '冰冻和霜星法阵对每名目标的伤害永久 +3。' },
         tome: { school: 'spell', name: '月纹秘典', desc: '每波起手及后续回合开始时，额外抽 1 张牌。' },
         stone: { school: 'wall', name: '灯塔基石', desc: '城墙耐久上限永久 +3，立即恢复 3 点耐久。' },
-        forge: { school: 'wall', name: '余烬熔炉', desc: '每个玩家回合开始时城墙耐久 +1。信标无人驻守时暂停。' }
+        forge: { school: 'wall', name: '余烬熔炉', desc: '每个玩家回合开始时城墙耐久 +1。信标无人驻守时暂停。' },
+        riftstone: { school: 'rift', name: '裂隙楔石', desc: '封锁裂隙时额外降低 1 点压力，清场时额外恢复 1 点稳定度。' },
+        lighthouse: { school: 'beacon', name: '长明灯', desc: '驻守信标时潮击伤害额外 −1；守标清场再恢复 1 点稳定度。' }
       };
       if (trail.includes('fjord')) relicCatalog.compass = { school: 'wall', name: '潮汐罗盘', desc: '每波首回合额外获得 1 AP，可与补给叠加。' };
       const relics = new Set();
