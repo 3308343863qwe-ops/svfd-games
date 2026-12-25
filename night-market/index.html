@@ -312,6 +312,21 @@ nav [data-open="crew"]{position:relative}
 .labSlip{border:1px dashed #c88c4e;border-radius:10px;padding:6px 9px;background:#fff0c7;font-size:14px;font-weight:700;line-height:1.5}.labSlip.spark{color:#225c50;background:#e3f4d0;border-color:#61945c}.labSlip b{color:#a93924}.labTools{grid-template-columns:1fr 1fr}.labTools button:only-child{grid-column:span 2}.labMeter{height:9px;border-radius:8px;background:#efdeb7;overflow:hidden}.labMeter div{height:100%;background:linear-gradient(90deg,#299282,#8bb849);border-radius:8px}
 .labLog{display:grid;gap:5px}.labLog div{display:flex;justify-content:space-between;font-size:13px;color:#774030;padding:4px 0;border-bottom:1px dashed #e4bf86}.labLog b{color:#28604f}
 #inside .labLink{background:linear-gradient(#388477,#206057);color:#fff2bd;border-color:#204942;box-shadow:inset 0 2px #76bf9d,0 2px #393342}
+#inside .craftLink{justify-content:space-between;background:linear-gradient(#5c4164,#392846);color:#fff3c9;border-color:#392641;box-shadow:inset 0 2px #997085,0 2px #823d33}
+.craftLink span,.craftPins b{color:#ffe08c}
+.craftHead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 8px;padding:11px 14px;border:2px solid #39243d;border-radius:16px;color:#fff6d3;background:radial-gradient(circle at 95% -48%,#d99553 0 12%,transparent 13%),repeating-radial-gradient(circle at 96% 117%,#f4bf6815 0 2px,transparent 3px 11px),linear-gradient(115deg,#382846,#594569);box-shadow:inset 0 0 0 3px #906163,0 2px #a96949}
+.craftHead small{grid-column:1/-1;font-size:14px}.craftHead button{color:#592d32}.craftPins{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:13px}.craftPins i{background:#33263e;box-shadow:inset 0 0 0 2px #b18875;border-radius:50%;width:14px;height:14px}.craftPins .ready{background:#ffe38b;box-shadow:0 0 6px #f7ad36,inset 0 0 0 2px #e99835}.craftPins .spent{background:#82dfbc;box-shadow:inset 0 0 0 2px #387774;transform:rotate(45deg) scale(.8);border-radius:3px}
+.craftRail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#inside .craftRail button{min-width:0;flex-direction:column;gap:2px;padding:5px 0 7px;background:#fff6da;border-color:#cb925b;line-height:1.25}
+.craftRail svg{width:44px;height:44px;background:#f7d699;border-radius:50%;border:2px solid #de9a50}.craftRail small{font-size:13px}
+#inside .craftRail [aria-pressed=true]{background:linear-gradient(#36786e,#195454);color:#fff3c6;border-color:#163b48;box-shadow:inset 0 0 0 2px #f4c471,0 2px #764336}
+.craftLesson,.craftEvent,.craftConfirm{gap:7px}.craftLesson .spread b,.craftEvent .spread b{font-size:14px;color:#1e6759}
+.craftConfirm{scroll-margin-bottom:12px}.craftEvent .duo button{min-width:0}.craftLesson .spread,.craftEvent .spread{flex-wrap:wrap}
+.craftLesson p,.craftEvent p{color:#6e4736;line-height:1.5}.craftConfirm{display:grid;font-size:15px;color:#88312a;line-height:1.4}
+.craftEvent{border-color:#cd8756;background:linear-gradient(110deg,#fff6d4,#ffe1a6)}.craftEvent h3{color:#902f27}.craftEvent.done{background:#e3f2d2;border-color:#78a77c}.craftEvent.done h3{color:#226455}.craftEvent blockquote{margin:0;font-size:15px;line-height:1.5;border-left:3px solid #cd7042;padding-left:9px}
+.craftTrack{display:flex;gap:5px}.craftTrack i{height:8px;flex:1;background:#e9bc7d;border-radius:8px}.craftTrack .hit{background:#267166}
+@media(max-width:359px){.craftHead,.entry.craftLesson,.entry.craftEvent{padding:8px}.craftRail svg{width:34px;height:34px}#inside .craftEvent button{padding-inline:3px}.craftPins{gap:4px}.craftPins i{width:12px;height:12px}}
+.large #inside .craftRail button{font-size:16px}.large .craftRail small,.large .craftHead small,.large .craftPins b{font-size:15px}.large .craftEvent blockquote,.large .craftConfirm{font-size:17px}
 @media(max-width:359px){.labHead{gap:4px}.labHead svg{width:19%}.labHead p,.labHead small{font-size:12px}#inside .labTools button{padding-inline:2px;font-size:13px}.labTree{column-gap:10px}.labPick{gap:5px}}
 #inside .brandLink{background:linear-gradient(110deg,#913337,#bb5036);border-color:#65273a;box-shadow:inset 0 0 0 2px #ffc87680,0 2px #6e3332;color:#fff1c1}
 .brandHead{border:2px solid #392738;border-radius:16px;overflow:hidden;background:linear-gradient(122deg,#173545,#21736a);color:#ffe8ab;position:relative;padding:12px 13px;box-shadow:inset 0 0 0 3px #ffffff1c}
@@ -1053,6 +1068,36 @@ const Market=(()=>{
   const kitchen=()=>({notes:dishPaths.map(()=>({tries:0,praise:0,sold:0})),menu:[],star:-1,cursor:0,spent:0,used:0});
   const attempts=bits=>bits.toString(2).split('1').length-1;
   const learned=(lab,index,node)=>!!(lab.notes[node].tries&(1<<cookbooks[index][3][node]));
+  const craftSteps=[12,60,180,360],craftNames=['火候','刀工','摆盘'],craftGoal=3;
+  const craftBooks=[
+    [['隔炭回烤','斜纹穿串','纸舟叠签'],[0,2,4],'校门口的风一吹，串上的孜然全落进了纸袋。','放学分着吃，最后一口也有香气。','我举着它走到桥上，连袋底都干干净净。'],
+    [['余温焖豆','莲心薄片','浮花映月'],[6,5,0],'小伞桌上挤了两只勺子，谁也不舍得搅散那朵桂花。','小的那勺也能舀到一整朵花了。','灯影晃了三回，碗里还是一轮满月。'],
+    [['抛锅收汁','双丝齐落','盘龙绕筷'],[1,4,7],'换班铃响，第一筷挑起了半盘面，后面的人急得直看表。','三筷刚好吃完，末班车还没来。','码头风大，这面端上船也没结团。'],
+    [['两遍复炸','十字开花','竹格藏香'],[2,0,1],'刚出锅的金砖咬开一角，酱汁顺着竹签淌到了袖口。','带回旅店的那份，脆壳里还藏着汁。','这回不用拿练习册垫着吃啦。'],
+    [['盐壳封鲜','虾背一线','银滩留白'],[3,2,5],'潮水退了，桌上留着一只虾。两位客人都想把它让给对方。','不必动手剥壳，一桌人都多聊了半晌。','我记住这条巷子，是从这一口海风开始的。']
+  ];
+  function craftState(shop,index){
+    const {ranks,path,judge,hits}=shop.craft??{ranks:[0,0,0],path:-1,judge:-1,hits:0};
+    const studied=learned(shop.lab,index,0);
+    const next=craftSteps.find(step=>shop.sales<step);
+    const earned=craftSteps.filter(step=>shop.sales>=step).length+Number(studied);
+    const spent=ranks.reduce((sum,rank)=>sum+rank,0);
+    return {ranks,path,judge,hits,studied,next,earned,spent,free:earned-spent,done:hits===craftGoal}
+  }
+  function trainCraft(game,index,route,rank,district){
+    const shop=game.shops[index];
+    if(game.district!==district||!integer(index,0,4)||!shop.level||!integer(route,0,2))return false;
+    const state=craftState(shop,index);
+    if(state.free<1||state.ranks[route]!==rank||rank>=3||rank===2&&(!state.done||state.path!==route))return false;
+    shop.craft??={ranks:[0,0,0],path:-1,judge:-1,hits:0};
+    shop.craft.ranks[route]++;return true
+  }
+  function inviteJudge(game,index,route,judge,district){
+    const shop=game.shops[index];
+    if(game.district!==district||!integer(index,0,4)||!shop.level||!integer(route,0,2)||shop.craft?.ranks[route]!==2||
+      shop.craft.path!==-1||!craftBooks[index][1].slice(0,2).includes(judge))return false;
+    shop.craft.path=route;shop.craft.judge=judge;return true
+  }
   function tasting(index,node,pair){
     const answer=cookbooks[index][3][node],base=Math.floor(pair/3)===Math.floor(answer/3),finish=pair%3===answer%3;
     return {score:50+node*2+(base?23:0)+(finish?17:0),base,finish,success:base&&finish}
@@ -1064,7 +1109,9 @@ const Market=(()=>{
       node>=3&&lab.notes[parent].praise<3?`${dishPaths[parent]}好评 ${lab.notes[parent].praise}/3`:'';
     const tier=choiceFree(shop)?shop.trace.batch.tier:0;
     const inspired=!known&&misses>=2,fee=inspired?0:ingredients[index][1]*Math.max(0,(node>=3?3:2)-tier);
-    return {known,listed,gate,fee,tier,misses,inspired,record,name:cookbooks[index][2][node],badge:lab.star===node,
+    const knife=shop.craft?.ranks[1]??0,book=cookbooks[index],answer=book[3][node];
+    const hint=known||gate||inspired||!knife||knife===1&&!misses?'':book[0][Math.floor(answer/3)]+(knife===3?'＋'+book[1][answer%3]:'');
+    return {known,listed,gate,fee,tier,misses,inspired,hint,record,name:cookbooks[index][2][node],badge:lab.star===node,
       block:gate||(known?'已收录':available(shop)<1?'需 1 份余料':game.coins<fee?'金币不足':'')}
   }
   function experiment(game,index,node,pair,district){
@@ -2459,6 +2506,22 @@ const Market=(()=>{
     const bonus=dishRate(lab,node)+(paired?[0,8,10,6][node]:0);
     order.dish=node;order.bonus=bonus;order.quote=Math.round(order.quote*(100+bonus)/100)
   }
+  function craftTicket(shop,index,{kind,dish}){
+    const {ranks,judge,hits}=shop.craft;
+    const plated=craftBooks[index][1].includes(kind)||shop.audience.focus===kind;
+    return [ranks[0],dish===undefined?0:ranks[1],plated?ranks[2]:0,
+      dish===undefined||judge!==kind?0:hits<craftGoal?1:2]
+  }
+  const plateRates=[0,1,2,4];
+  const craftTip=art=>art?art[1]+plateRates[art[2]]+(art[3]===2?2:0):0;
+  function validArt(shop,order){
+    const art=order?.art;
+    if(art===undefined)return true;
+    if(!validTicket(order)||!shop.craft||!Array.isArray(art)||art.length!==4||!integer(order.kind,0,guests.length-1))return false;
+    if(!shop.craft.ranks.every((rank,route)=>integer(art[route],0,rank))||!integer(art[3],0,2))return false;
+    if((art[1]||art[3])&&order.dish===undefined)return false;
+    return !art[3]||order.kind===shop.craft.judge&&art[shop.craft.path]>=2&&(art[3]===1||shop.craft.hits===craftGoal)
+  }
   function enqueue(game,index,amount,kind,set,special=false,seasonal=null,newcomer=false){
     const shop=game.shops[index];
     const free=choiceFree(shop);
@@ -2471,6 +2534,7 @@ const Market=(()=>{
     if(set){order.side=set.side;game.shops[set.side].linked++}
     if(!newcomer)regularTicket(game,index,order);
     seasonOrder(shop,order);
+    if(shop.craft)order.art=craftTicket(shop,index,order);
     if(choice){
       const batch=shop.trace.batch;
       batch.locked+=amount;order.origin=batch.seq;order.markup=batch.markup;
@@ -2779,15 +2843,17 @@ const Market=(()=>{
   }
   function sell(game,index,perfect,manual,managed=false){
     const shop=game.shops[index],amount=shop.queue.shift();
-    const {quote,kind,side,left,limit,special,regular,custom,term,dish,bonus,stub,origin,markup,walk}=shop.tickets.shift();
+    const {quote,kind,side,left,limit,special,regular,custom,term,dish,bonus,stub,origin,markup,walk,art}=shop.tickets.shift();
     const batch=origin?shop.trace.batch:null,tier=batch?.tier??0;
-    const taste=Math.min(100,tasteScores[tier]+(dish!==undefined?4:0));
+    const heat=art?.[0]??0,tip=craftTip(art);
+    const taste=Math.min(100,tasteScores[tier]+(dish!==undefined?4:0)+heat*4);
     const favorite=!game.shops[4].level||special||term!==undefined||side!==undefined||guests[kind].taste[index]>=93;
     let stars=perfect||favorite&&left>=limit*.5?5:left>=limit*.2?4:3;
     if(batch){
       const raised=Math.min(5-stars,Number(taste>=84)+Number(markup<tier*10));
       batch.raised+=raised;stars+=raised
     }
+    if(heat&&(stars===3&&taste>=78||stars===4&&taste>=84&&left>=limit*.5))stars++;
     if(lit(game)){
       const civic=game.lane.civic,festive=civic.until>game.seconds;
       if(festive)civic.orders++;
@@ -2803,7 +2869,12 @@ const Market=(()=>{
       const record=shop.lab.notes[dish];record.sold++;
       if(stars>=4)record.praise++
     }
-    const coins=Math.round(quote*amount*gratuity(game,kind)*boost(game)*(perfect?1.6:1)*(manual&&heirloomActive(game,0)?1.12:1));
+    let passed=false,judged=false;
+    if(art?.[3]===1&&stars>=4&&shop.craft.hits<craftGoal){
+      judged=shop.craft.path===0?taste>=82:shop.craft.path===1?left>=limit*.5:stars===5||amount===2;
+      if(judged)passed=++shop.craft.hits===craftGoal
+    }
+    const coins=Math.round(quote*amount*gratuity(game,kind)*boost(game)*(perfect?1.6:1)*(manual&&heirloomActive(game,0)?1.12:1)*(1+tip/100));
     const stamp=practiceLegacy(game,manual?0:1,1);
     const activity=activityCurrent(game);
     if(activity){
@@ -2830,7 +2901,7 @@ const Market=(()=>{
     relaySale(game,index);
     if(stub)guildSale(game,stub,kind,stars,amount+Number(side!==undefined));
     noteSale(game,amount+Number(side!==undefined),coins,index);
-    credit(game,coins,game.district,managed);return {index,coins,perfect,amount,manual,kind,side,stars,tier,taste,special,regular,custom,term,dish,bonus,sealed,prize,district:game.district,managed,photo,stamp}
+    credit(game,coins,game.district,managed);return {index,coins,perfect,amount,manual,kind,side,stars,tier,taste,special,regular,custom,term,dish,bonus,sealed,prize,district:game.district,managed,photo,stamp,tip,passed,art,judged}
   }
   const warmup=game=>!game.branch&&!game.auto&&!game.crew[0]&&game.active===0&&game.seconds<90&&game.manual<8;
   function tap(game){
@@ -3424,6 +3495,17 @@ const Market=(()=>{
       integer(last.stage,0,street.lane.civic.stage)&&integer(last.rank,0,last.stage)&&
       Number.isFinite(last.score)&&last.score>=4&&last.score<=5
   }
+  function validCraft(shop,index){
+    if(shop.craft===undefined)return true;
+    if(!shop.level||!shop.craft||!Array.isArray(shop.craft.ranks))return false;
+    const {ranks,path,judge,hits}=shop.craft;
+    if(ranks.length!==3||!ranks.every(rank=>integer(rank,0,3))||!integer(path,-1,2)||!integer(hits,0,craftGoal))return false;
+    const {spent,free,done}=craftState(shop,index);
+    if(!spent||free<0||ranks.some((rank,route)=>rank===3&&(!done||path!==route)))return false;
+    if(path<0)return judge===-1&&!hits;
+    return ranks[path]>=2&&craftBooks[index][1].slice(0,2).includes(judge)&&
+      hits<=shop.lab.notes.reduce((total,note)=>total+note.praise,0)
+  }
   function validKitchen(shop,index){
     const lab=shop.lab;
     if(!lab||!Array.isArray(lab.notes)||lab.notes.length!==5||!Array.isArray(lab.menu)||lab.menu.length>2||
@@ -3514,12 +3596,13 @@ const Market=(()=>{
     if(!integer(listed,-1,Number.MAX_SAFE_INTEGER)||listed>=0&&!game.shops[terms[listed%terms.length][1]].level)return false;
     for(const shop of game.shops)shop.linked=0;
     for(const [index,shop] of game.shops.entries()){
-      if(!validKitchen(shop,index)||!validAudience(shop,seconds))return false;
+      if(!validKitchen(shop,index)||!validCraft(shop,index)||!validAudience(shop,seconds))return false;
       if(shop.bundle!==undefined&&(typeof shop.bundle!=='boolean'||shop.bundle&&!(shop.level&&game.shops[recipes[index][1]].level)))return false;
       if(!Array.isArray(shop.queue)||shop.queue.length>5)return false;
       let regular=false;
       for(const [position,amount] of shop.queue.entries()){
         const order=shop.tickets?.[position];
+        if(!validArt(shop,order))return false;
         if(order?.dish!==undefined||order?.bonus!==undefined){
           if(!integer(order.dish,0,4)||!learned(shop.lab,index,order.dish)||order.special||!validTicket(order))return false;
           const extra=order.dish===1&&order.term!==undefined?8:order.dish===2&&order.regular!==undefined?10:order.dish===3&&order.side!==undefined?6:0;
@@ -3808,6 +3891,7 @@ const Market=(()=>{
     position,focusTime,opposite,termFans,timetable,audienceSource,audience,patience,affinityFor,campaignFlow,branchBonus,branchLimit,
     newFinance,financeLimit,financeReport,cashOutlook,validFinance,tourStops,tourGap,tourOffer,tourResult,dispatchTour,styles,slots,setPerks,ensemble,fitting,furnish,seatTime,photoStatus,photoGap,exposure,reachTime,
     cookbooks,dishPaths,prereqs,signatureGoal,experiment,research,curate,tasting,dishRate,
+    craftSteps,craftNames,craftGoal,craftBooks,craftState,trainCraft,inviteJudge,craftTip,plateRates,
     letterTypes,letterThanks,letterState,replyLetter,collections,pageLimit,sealCount,recordValue,titleName,wear,nightPage,heirlooms,inherit,mastered,lineageTitles,canWear,
     brandRanks,brandGates,partners,brandPeriod,cutPeriod,cutCount,crisisTime,brandRank,brandAccount,brandFlow,brandRisk,signName,royalty,applications,decide,coach,nextCut,
     moves,vendorName,rivalStyle,rivalDishes,challenge,respond,roundTime,landmarks,plans,partyTimes,prestige,project,build,upkeep,renew,lit,celebrate,landmarkFlow,
@@ -5254,11 +5338,13 @@ function selectShop(index){
 }
 function sale(order){
   if(!order)return;
+  if(order.art)craftReceipts.set(game.streetStates[order.district].shops[order.index],order);
   if(order.photo&&!panel&&!order.managed&&order.index===active)toast(`${Market.guests[order.kind].name}晒出街景 · 本摊客流 +${Market.exposure(order.photo)}%`);
   if(!order.managed&&order.dish!==undefined&&order.stars>=4&&game.shops[order.index].lab.notes[order.dish].praise===Market.signatureGoal)toast(Market.cookbooks[order.index][2][order.dish]+' · 可立招牌了');
   if(order.prize)toast('集齐 8 份 · 灯印 +1，金币 +'+order.prize);
   if(order.sealed)toast(`${Market.districts[order.district]} · ${Market.terms[order.term][0]}节印入册`);
   if(order.stamp)toast(`${Market.heirlooms[game.legacy.choice].name}传习达标 · 纪念馆查看`);
+  if(order.passed&&!order.managed)toast(`${Market.shops[order.index][0]}试席通过 · 独门三阶解锁`);
   if(order.managed){refresh();return}
   const local=order.index===active;
   if(!panel&&local)sound(order.perfect?'perfect':order.manual?'coin':'auto',order.index);
@@ -6569,7 +6655,7 @@ function audiencePage(){
     <small>免费换牌，${Market.focusTime} 营业秒后才能再换。只影响新客，清空本摊本次记录。</small></section>
     <section class="entry guestDraft"><h3>这块招牌带来了谁？</h3><div id="guestRecord"></div>
     <small>来客有空位、有余料才计看摊；入队不是成交。开张赠单、巡演和离线不计。</small></section>
-    ${button('返回调价 · '+Market.shops[index][0],'price',index,false,'soft')}`
+    ${craftLink(index)}${button('返回调价 · '+Market.shops[index][0],'price',index,false,'soft')}`
 }
 function updateAudience(){
   const board=find('#guestBoard'),index=focusIndex,shop=game.shops[index],log=shop.audience;
@@ -6737,6 +6823,125 @@ function updateFit(){
   find('#appeal').textContent='+'+percent(Market.appeal(game,index)-1);
   find('#fitFlow').textContent=Market.storm(game).closed?'临时歇业 · 当前无来客':`平均 ${forecast.arrival.toFixed(1)} 秒来一单 · 托管 ${forecast.cook.toFixed(1)} 秒出一单`
 }
+titles.craft=['摊位专精','stick'];
+const craftReceipts=new WeakMap();
+function craftReceipt(shop){
+  const last=craftReceipts.get(shop);
+  if(!last)return '修习后，新单成交会在这里显示口味与专精加成。';
+  const mark=last.judged?'试席达标':last.art[3]===1&&shop.craft.hits<Market.craftGoal?'试席未达标':'最近一单';
+  return `${mark} · ${Market.guests[last.kind].name} ${last.stars} 星 · 口味 ${last.taste} · 专精 +${last.tip}% · 实收 ${short(last.coins)} 金`
+}
+let craftRoute=0,craftDraft=null;
+function craftSeal(route){
+  const motif=[
+    '<path fill="#ff8040" d="M32 7C39 22 22 22 40 34Q46 30 45 22C64 47 41 59 30 57C11 56 5 36 19 23Q18 34 23 33C30 29 20 23 32 7Z"/><path fill="#ffeb80" d="M28 55Q19 50 28 40L31 43L34 34Q47 49 36 55Z"/>',
+    '<g transform="rotate(-36 32 32)"><rect x="5" y="20" width="26" height="9" rx="4" fill="#e78341"/><path d="M24 17H58V43Q52 51 24 45Z" fill="#f5f5d1"/><path fill="#9accbb" d="M24 38Q41 43 58 36V43Q52 51 24 45Z"/><circle cx="51" cy="23" r="2" fill="#735049"/><path d="M15 21V28M32 22V30"/></g>',
+    '<ellipse cx="32" cy="38" rx="26" ry="15" fill="#a6e1d7"/><ellipse cx="32" cy="34" rx="26" ry="15" fill="#fff8ce"/><ellipse cx="32" cy="34" rx="19" ry="10" fill="#f2bd60"/><path fill="#f0784a" d="M16 35Q24 18 31 33Q41 18 47 35Q32 45 16 35Z"/><path fill="#68b875" d="M32 31Q27 14 16 14Q17 27 32 31Q46 24 44 10Q32 16 32 31Z"/>'
+  ];
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#502939" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.7">${motif[route]}</g></svg>`
+}
+function craftLabel(shop,index){
+  const {free,hits,path,done}=Market.craftState(shop,index);
+  if(path>=0&&!done)return `试席 ${hits}/${Market.craftGoal}`;
+  return free?`可用 ${free} 点`:done?Market.craftBooks[index][0][path]:'修习手艺'
+}
+const craftLink=index=>button(`摊位专精 <span>${craftLabel(game.shops[index],index)}　›</span>`,'craft',index,false,'soft craftLink');
+function craftLesson(index,route,rank){
+  const guests=Market.craftBooks[index][1].map(kind=>Market.guests[kind].name).join('、');
+  if(route===0)return `口味 +${rank*4} 分。达到 78 分，三星变四星；达到 84 分且耐心余半，四星变五星。`;
+  if(route===1)return `${['','试错一次提示底味','试做前提示底味','试做前提示完整配方'][rank]}。研发菜结算 +${rank}%。`;
+  return `${guests}及本摊定位客结算 +${Market.plateRates[rank]}%，重合不重复。`
+}
+function craftProgress(shop,state){
+  return [state.next?`已售 ${shop.sales}/${state.next} 份`:'销量点已齐',state.studied?'本味已研成':'研成本味 +1 点'].join(' · ')
+}
+function craftPage(){
+  const index=focusIndex,shop=game.shops[index],state=Market.craftState(shop,index);
+  const {free,earned,spent,ranks,done,path}=state,route=craftRoute,rank=ranks[route];
+  const book=Market.craftBooks[index],title=book[0][route],next=Math.min(3,rank+1);
+  const pins=Array.from({length:5},(_,slot)=>`<i class="${slot<spent?'spent':slot<earned?'ready':''}"></i>`).join('');
+  const head=`<section class="craftHead" data-district="${game.district}" data-key="${craftKey()}">
+    <div><h3>${Market.shops[index][0]} · 余 ${free} 点</h3><div class="craftPins" aria-label="已用 ${spent} 点，共得 ${earned} 点">${pins}<b>已用 ${spent}/5</b></div></div>
+    ${Market.openCount(game)>1?button('换摊','craft',(index+1)%Market.openCount(game),false,'soft'):''}<small id="craftProgress">${craftProgress(shop,state)}</small></section>`;
+  const rail=`<div class="craftRail">${Market.craftNames.map((name,skill)=>`<button class="soft" data-do="craftPick" data-index="${skill}" aria-pressed="${route===skill}">${craftSeal(skill)}<b>${name} ${ranks[skill]}/3</b><small>${book[0][skill]}</small></button>`).join('')}</div>`;
+  const locked=rank===3?'已练至三阶':rank===2&&path>=0&&path!==route?'已选另一门主修':!free?earned===5?'本摊点数已用完':'还需 1 点':rank===2&&!done?'先通过试席':'';
+  const confirm=craftDraft?.type==='train';
+  const train=confirm?craftConfirm(`花 1 点修习${Market.craftNames[route]} ${next} 阶？${spent===4&&next!==3&&!ranks.includes(3)?'将无法练至三阶。':'本店不能退点。'}`):
+    button(locked||`练${Market.craftNames[route]} · 消耗 1 点`,'craftTrain',rank,!!locked);
+  const current=rank&&rank<3?['口味 +'+rank*4+' 分','研发菜 +'+rank+'%','合客 +'+Market.plateRates[rank]+'%'][route]:'';
+  const lesson=`<section class="entry craftLesson"><div class="spread"><h3>${title}</h3><b>${rank===3?'已掌握':current||'尚未修习'}</b></div>
+    <p>${next} 阶 · ${craftLesson(index,route,next)}</p>${train}</section>`;
+  const mission=craftEvent(index,state);
+  const links=`<div class="duo">${button('菜品研发','lab',index,false,'soft')}${button('客群定位','audience',index,false,'soft')}</div>`;
+  return head+rail+(rank===2&&!done&&(path<0||path===route)?mission+lesson:lesson+mission)+links+
+    `<div class="labSlip spark" id="craftReceipt">${craftReceipt(shop)}</div>`+
+    note(`每摊售出 ${Market.craftSteps.join('、')} 份各得 1 点，研成本味另得 1 点。三路共用 5 点，本店不退，交棒重练。<br>仅在线新单生效。原料口味 70 / 84 / 96，研发菜另加 4，最高 100。结算加成相加后取整。`)+button('返回摊位','shops',active,false,'soft')
+}
+function craftConfirm(text){
+  return `<div class="craftConfirm"><strong>${text}</strong><div class="duo">${button('再想想','craftCancel',0,false,'soft')}${button('确定','craftConfirm')}</div></div>`
+}
+function craftEvent(index,state){
+  const {ranks,judge,path,hits,done}=state,route=path<0?craftRoute:path;
+  const [titles,kinds,story,first,second]=Market.craftBooks[index];
+  if(path<0&&ranks[route]<2){
+    const ready=ranks.indexOf(2);
+    return ready<0?note('独门试席 · 任一门练至二阶，可邀一类客人试菜。只有通过试席的那一门能升三阶，记得留 1 点。'):
+      button(`去看${Market.craftNames[ready]}试席 ›`,'craftPick',ready,false,'soft')
+  }
+  const name=Market.guests[judge]?.name,goal=Market.craftGoal;
+  const test=['口味至少 82 分','上桌时耐心至少剩一半','五星或主菜双份'][route];
+  const advice=['本味新菜配二阶火候即可。','排长队时，手动帮忙出餐。','把握完美出餐，也算五星。'][route];
+  const method=[
+    ['隔炭再烘一遍，让香料粘住油花。','斜切细纹，把孜然揉进去。','折一条窄纸舟，兜住掉下的香料。'],
+    ['让余温焖出的豆沙托住花瓣。','把莲子削成薄片，一勺一朵。','用两圈桂花围出两轮月亮。'],
+    ['收干汤汁，面条根根分明。','笋丝面丝一刀断，齐齐好入口。','拿长筷将面分绕成三簇。'],
+    ['复炸脆壳，开口朝上灌汁。','划十字刀，留一层薄底。','每格放一块，铺片竹叶接汁。'],
+    ['借盐壳余温，把虾肉从壳里震松。','沿虾背片成两瓣，一人一半。','虾尾一分为二，隔盘遥望。']
+  ][index][route];
+  const profile=Market.audience(game,index),listed=game.shops[index].lab.menu.length;
+  const title=`<div class="spread"><h3>${done?'落印':'试席'} · ${titles[route]}</h3><b>${done?'通过':path<0?'只选一门':`${hits} / ${goal}`}</b></div>`;
+  let body;
+  if(done){
+    body=`<blockquote>${method}<br>${name}说：「${judge===kinds[0]?first:second}」</blockquote><p>${name}点研发菜，结算再加 2%。${ranks[path]===3?'三阶已成。':state.free||state.earned<5?`${Market.craftNames[path]}三阶已解锁，仍需 1 点。`:'点数已用完，手艺留在二阶。'}</p>`
+  }else if(path>=0){
+    body=`<blockquote>${method}</blockquote><p>${name} · 当前占比 ${guestShare(profile,judge)}。新接 ${goal} 单该客群的研发菜，四星起，${test}。${advice}</p><div class="craftTrack">${Array.from({length:goal},(_,slot)=>`<i class="${slot<hits?'hit':''}"></i>`).join('')}</div>`+
+      (listed?button(`去定位${name}`,'craftTarget',judge,false,'soft'):button('先上架研发菜','lab',index,false,'soft'))
+  }else{
+    const picks=kinds.slice(0,2).map(kind=>button(`${Market.guests[kind].name} ${guestShare(profile,kind)}`,'craftInvite',kind,false,'soft')).join('');
+    body=`<blockquote>${story}</blockquote><p>邀一类客人，做 ${goal} 单研发菜：四星起，${test}。过席可练${Market.craftNames[route]}三阶，受邀客点研发菜另加 2%。</p>`+
+      (craftDraft?.type==='invite'?craftConfirm(`主修${Market.craftNames[route]}，请${Market.guests[craftDraft.value].name}试席？本店不可改。`):`<div class="duo">${picks}</div>`)
+  }
+  return `<section class="entry craftEvent${done?' done':''}">${title}${body}</section>`
+}
+function craftAct(action,value){
+  if(action==='craft'&&game.shops[value]?.level){
+    const state=Market.craftState(game.shops[value],value);
+    craftRoute=state.path>=0?state.path:Math.max(0,state.ranks.indexOf(Math.max(...state.ranks)));
+    craftDraft=null;show('craft',value);find('#inside').scrollTop=0;return
+  }
+  if(panel!=='craft')return;
+  const index=focusIndex,district=+find('.craftHead').dataset.district;
+  if(action==='craftTarget'){
+    show('audience',index);guestChoice=value;find('#guestBoard').dataset.state='';return updateAudience()
+  }
+  const draft=craftDraft;craftDraft=null;
+  if(action==='craftPick')craftRoute=value;
+  if(action==='craftTrain'||action==='craftInvite')craftDraft={type:action==='craftTrain'?'train':'invite',value};
+  if(action==='craftConfirm'&&draft){
+    const train=draft.type==='train';
+    const success=train?Market.trainCraft(game,index,craftRoute,draft.value,district):Market.inviteJudge(game,index,craftRoute,draft.value,district);
+    if(success){persist();refresh();sound('coin',index)}else toast('进度已变，请重新确认')
+  }
+  show('craft',index);
+  if(craftDraft){
+    const box=find('.craftConfirm');box.scrollIntoView({block:'nearest'});box.querySelector('button').focus({preventScroll:true})
+  }else find('#inside').scrollTop=0
+}
+function craftKey(){
+  const shop=game.shops[focusIndex],state=Market.craftState(shop,focusIndex);
+  const profile=Market.audience(game,focusIndex);
+  return [state.earned,state.hits,shop.lab.menu.length,...Market.craftBooks[focusIndex][1].slice(0,2).map(kind=>guestShare(profile,kind))].join(':')
+}
 titles.lab=['菜品研发','stick'];
 function testKitchen(){
   return `<svg viewBox="0 0 112 94" aria-hidden="true">
@@ -6752,7 +6957,7 @@ let labNode=0,labPair=0;
 function labPage(){
   const index=focusIndex,shop=game.shops[index],lab=shop.lab,node=labNode,kit=Market.cookbooks[index];
   const branches=Market.dishPaths.map((path,position)=>Market.research(game,index,position));
-  const {known,gate,listed,record,name,inspired,badge,fee,block}=branches[node];
+  const {known,gate,listed,record,name,inspired,badge,fee,block,hint}=branches[node];
   const pairName=pair=>kit[0][Math.floor(pair/3)]+'＋'+kit[1][pair%3];
   const select=(label,action,value,pressed,style='')=>`<button class="soft ${style}" data-do="${action}" data-index="${value}" aria-pressed="${pressed}">${label}</button>`;
   const tree=branches.map((branch,position)=>{
@@ -6780,7 +6985,7 @@ function labPage(){
     const feedback=tried?`<b>${result.score} 分 · 试制失败</b>　${result.base?'底味对了，换点缀':result.finish?'点缀对了，换底味':'两味都换换'}。`:'两行各选一种，试出合拍的搭配。';
     const tips=['锅边手记','节气摊主捎来了配方',`${patron}来帮忙试味`,'邻摊递来一张菜单','老厨师点拨火候'];
     body=`<div class="labPick">${kit.slice(0,2).map((row,group)=>row.map((label,value)=>select(label,group?'finishTaste':'baseTaste',value,(group?labPair%3:Math.floor(labPair/3))===value)).join('')).join('')}</div>
-      <div role="status" class="labSlip ${inspired?'spark':''}">${feedback}${inspired?`<br>灵感 · ${tips[node]}：${pairName(kit[3][node])}，本菜免配料金。`:'<br>两次不同失败可得灵感。'}</div>
+      <div role="status" class="labSlip ${inspired||hint?'spark':''}">${feedback}${inspired?`<br>灵感 · ${tips[node]}：${pairName(kit[3][node])}，本菜免配料金。`:hint?`<br>刀工识味 · ${hint}`:'<br>两次不同失败可得灵感。'}</div>
       <div class="spread"><small>${Market.qualityNames[branches[node].tier]}${Market.ingredients[index][0]} · 共余 ${Market.available(shop)} 份</small><small>配料 ${fee} 金</small></div>${branches[node].tier?`<small>试味 +${branches[node].tier*4} 分，配料费已减。试味簿记配方原分。</small>`:''}`+
       button(tried?'已试过 · 换搭配':block||`试做 · 1 份料${fee?' + '+fee+' 金':inspired?' · 灵感免金':' · 特供免金'}`,'cookTest',labPair,tried||!!block)
   }
@@ -6789,7 +6994,7 @@ function labPage(){
     return `<div>${pairName(pair)}<b>${score} 分 · ${success?'成菜':base?'换点缀':finish?'换底味':'都换换'}</b></div>`
   }).join('');
   const paths=[['进货','stock'],['四时食单','calendar'],['常客口味','traffic'],['跨摊套餐','recipes'],['进货','stock']];
-  return head+`<section class="entry" id="labBench">${title}${body}</section>`+
+  return head+`<section class="entry" id="labBench">${title}${body}</section>`+craftLink(index)+
     `<div class="labTools">${button('返回摊位','shops',active,false,'soft')}${button(...paths[node],index,false,'soft')}</div>`+
     `<section class="entry"><h3>试味簿 · ${name}</h3>${history?`<div class="labLog">${history}</div>`:''}<p>${patron}说：${wish}<br>本摊累计试做 ${lab.used} 份 · 配料 ${short(lab.spent)} 金</p></section>`+
     note('试做只用未锁定的原料。研成有空位就上架，满两道先存谱。仅影响在线新单，按原报价叠加后取整；灯会限定、离线和排队旧单不变。招牌仅一席，淘汰后复售可恢复。')
@@ -6822,6 +7027,7 @@ function lookNote(shop){
 function shopPage(){
   const count=game.shops[active].lab.menu.length;
   return button(icon('stick')+'菜品研发 · '+Market.shops[active][0]+(count?' '+count+'/2':' 试新味')+' ›','lab',active,false,'soft labLink')+
+    craftLink(active)+
     button('跨摊套餐 · '+(Market.openCount(game)>1?'已上架 '+game.shops.filter(shop=>shop.bundle).length+' 款':'预览配方'),'recipes',active,false,'soft')+Market.shops.map(([name],index)=>{
     const shop=game.shops[index],open=shop.level>0,locked=index>Market.openCount(game);
     const tag=open?`Lv.${shop.level}`:locked?'未开放':'待开张';
@@ -8075,6 +8281,17 @@ function ledgerPage(){
     game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button(game.branch===Market.branchLimit?'分店已达上限':'开分店 · 下家总加成 +'+Market.branchBonus(game.branch+1)+'%','branch',0,false,'soft')
 }
 function livePanel(){
+  if(panel==='craft'){
+    if(find('.craftHead').dataset.key!==craftKey())return show('craft',focusIndex);
+    const shop=game.shops[focusIndex];
+    const receipt=find('#craftReceipt'),text=craftReceipt(shop);
+    if(receipt.textContent!==text)receipt.textContent=text;
+    find('#craftProgress').textContent=craftProgress(shop,Market.craftState(shop,focusIndex));return
+  }
+  if(panel==='shops'||panel==='audience'||panel==='lab'){
+    const link=find('.craftLink'),index=+link.dataset.index;
+    link.querySelector('span').textContent=craftLabel(game.shops[index],index)+'　›'
+  }
   if(panel==='postbox'){
     if(find('.mailDesk').dataset.key!==mailKey(mailStates())){
       const expanded=find('.mailPast')?.open;
@@ -8440,6 +8657,7 @@ function show(name,index=active){
   pages.storm=stormPage;
   pages.tour=tourPage;
   pages.lab=labPage;
+  pages.craft=craftPage;
   pages.brand=brandPage;
   pages.journal=journalPage;
   pages.postbox=postboxPage;
@@ -8519,6 +8737,7 @@ function show(name,index=active){
   (replacement||find('#panel')).focus({preventScroll:true})
 }
 function act(action,index){
+  if(action.startsWith('craft'))return craftAct(action,index);
   if(action.startsWith('mail'))return mailAct(action,index);
   if(action.startsWith('vault'))return vaultAction(action,index);
   if(action.startsWith('race'))return raceAction(action,index);
