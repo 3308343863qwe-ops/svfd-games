@@ -325,6 +325,7 @@ function start(day=0,endless=false,nightmare=false){
   const warden=day?0:meta.warden,{hp,speed}=wardens[warden];
   run={day,starter,warden,endless:!day&&endless,earned:[],time:0,floor:1,kills:0,coins:0,wave:0,age:0,enemies:[],shots:[],loot:[],effects:[],rerolls:2,bonusRefresh:true};
   run.nightmare=!day&&!endless&&nightmare;
+  if(run.nightmare)run.audit={hits:0,patrol:0,front:0,return:0,first:0,cause:null};
   const normal=league()==='normal';
   run.novice=normal&&!meta.taught;
   run.paths=normal?meta.paths.slice():[0,0,0];
@@ -487,7 +488,7 @@ function impact(duration){
   run.stop=Math.max(run.stop,duration);
   run.nextImpact=run.time+.28;
 }
-function hurt(amount){
+function hurt(amount,wall=null){
   if(player.inv>0||player.hp<=0)return;
   if(player.feathers){
     player.feathers--;amount-=5;burst(player.x,player.y,'#ffbc65',12);
@@ -495,6 +496,11 @@ function hurt(amount){
   }
   amount=Math.max(1,amount-rank(9)*2);
   player.hp=Math.max(0,player.hp-amount);player.inv=.73+.09*rank(20);
+  if(run.audit){
+    run.audit.hits++;
+    if(wall)run.audit[wall]++;
+    if(!player.hp&&!run.audit.first){run.audit.first=run.floor;run.audit.cause=wall}
+  }
   if(!player.hp&&run.sigil===0&&!run.savedByLight){
     player.hp=1;player.inv=Math.max(player.inv,gifts.ward);
     run.savedByLight=true;run.lightUntil=run.time+player.inv;
@@ -508,7 +514,8 @@ function launch(origin,direction,speed,damage,radius,life,hostile,ice=false,pier
   const shot=shotPool.pop()||{hit:new Set()};
   shot.x=origin.x;shot.y=origin.y;shot.vx=Math.cos(direction)*speed;shot.vy=Math.sin(direction)*speed;
   shot.hostile=hostile;shot.ice=ice;shot.damage=damage;shot.r=radius;shot.life=life;shot.pierce=pierce;
-  run.shots.push(shot);
+  shot.wall=null;run.shots.push(shot);
+  return shot;
 }
 function bolt(foe,direction,speed=155){
   launch(foe,direction,speed,foe.power,6,6,true);
@@ -536,6 +543,7 @@ function gapGuide(foe){
 }
 function sweep(foe,preview){
   const {vertical,start,span,edge,count,direction,gap}=wallLayout(foe);
+  const wall=!run.nightmare?null:!foe.boss?'patrol':foe.sweep%2?'return':'front';
   for(let index=0;index<count;index++){
     const offset=start+(index+.5)*span/count;
     const posX=vertical?offset:edge,posY=vertical?edge:offset;
@@ -549,7 +557,7 @@ function sweep(foe,preview){
     }else if(preview){
       line([posX,posY,posX+Math.cos(direction)*52,posY+Math.sin(direction)*52],'#ff685ca1',3);
       disk(posX,posY,7,'#ff7149');disk(posX,posY,3,'#ffe2b8');
-    }else launch({x:posX,y:posY},direction,foe.boss?185:151,foe.power,6,8,true);
+    }else launch({x:posX,y:posY},direction,foe.boss?185:151,foe.power,6,8,true).wall=wall;
   }
 }
 function pulse(foe){
@@ -1097,7 +1105,7 @@ function missiles(step){
   for(const shot of run.shots){
     shot.x+=shot.vx*step;shot.y+=shot.vy*step;shot.life-=step;
     if(shot.x<room.left||shot.x>room.right||shot.y<room.top||shot.y>room.bottom)shot.life=0;
-    if(shot.hostile&&squareDist(shot,player)<(shot.r+player.r)**2){hurt(shot.damage);shot.life=0}
+    if(shot.hostile&&squareDist(shot,player)<(shot.r+player.r)**2){hurt(shot.damage,shot.wall);shot.life=0}
     if(mode!=='play')break;
     if(!shot.hostile)for(const foe of neighbors(shot.x,shot.y)){
       if(foe.hp<=0||foe.wait>0||squareDist(shot,foe)>(foe.r+shot.r)**2||shot.hit.has(foe))continue;
@@ -2484,7 +2492,9 @@ function hud(){
   const name=run.type==='altar'?(run.debt?'负契祭坛':'借时祭坛'):run.type==='rest'?'巡夜驿站':run.type==='chest'?'遗珍密室':halls[run.hall];
   const boss=run.enemies.find(foe=>foe.boss);
   const prefix=run.nightmare?'噩梦':run.day?'每日':run.endless?'无尽':'第';
-  title(`${prefix} ${compact(run.floor)} 层 · ${boss?boss.name:name}`,cx,centerY-12,run.floor>=100?20:24,run.nightmare?'#ffb2a3':'#ffe2a7');
+  const returning=run.nightmare&&boss?.sweep%2===1;
+  const heading=returning?'反向回摆':boss?boss.name:name;
+  title(`${prefix} ${compact(run.floor)} 层 · ${heading}`,cx,centerY-12,run.floor>=100?20:24,returning?'#ffe194':run.nightmare?'#ffb2a3':'#ffe2a7');
   const cleared=guiding()?(portrait?'向上走或点前进':'Enter 进入下一层'):'本层已清理';
   const status=run.open?cleared:boss?(boss.stage===2?'Ⅱ · ':'Ⅰ · ')+(armored(boss)?'钟甲减伤':'破绽强攻'):run.type==='boss'?'清理随从':`第 ${Math.max(1,run.wave)} / 3 波`;
   const warning=wallWarning(boss)?boss:run.nightmare?run.pendulum:null;
@@ -2640,6 +2650,11 @@ function timingPanel(){
   button('重置采样',center-119,top+600,202,64,clearTiming);
   button('返回暂停',center+119,top+600,202,64,()=>setMode('pause'),true);
 }
+function firstFall(){
+  const {first,cause}=run.audit;
+  const source={patrol:'巡墙',front:'首扫',return:'回摆'}[cause];
+  return first?`首倒 ${first} 层${source?' · '+source:''}`:'未倒下';
+}
 function paintReport(){
   const center=270,warden=wardens[run.warden],accent=warden.color;
   const result=run.nightmare?(run.won?'噩梦初醒':'噩梦足迹'):run.won?'钟楼破晓':run.endless?'无尽归来':'巡夜足迹';
@@ -2683,7 +2698,8 @@ function paintReport(){
   const place=run.place?`本地榜第 ${run.place} 名`:run.kills?'未入前五':'未上榜';
   text(`${place}   ·   ${run.revived?'复活一次':'未复活'}   ·   新成就 ${run.earned.length}`,center,640,19,gold);
   flourish(center,661,148);
-  text(`${run.day?'每日种子':'巡夜日期'}   ${run.reportDay}`,center,684,17,dim);
+  const dateLabel=`${run.day?'每日种子':'巡夜日期'}   ${run.reportDay}`;
+  text(run.audit?`${dateLabel}   ·   ${firstFall()}`:dateLabel,center,684,17,dim);
 }
 let report=null;
 function openReport(){
@@ -2813,7 +2829,7 @@ function nightmarePanel(){
   }
   title('无天赋 · 无守夜灯',center,mid+100,27,red);
   text('敌人更耐打，伤害逐段提高',center,mid+144,21,pale);
-  text('4 层起穿绿隙 · 首领弹墙会反向回摆',center,mid+180,20,'#96f7db');
+  text('4 层起穿巡墙绿隙 · 首领首扫后反向回摆',center,mid+180,20,'#96f7db');
   text('战斗回复 75%   ·   复活一次，恢复 40%',center,mid+216,20,dim);
   button(meta.nightBest?`噩梦榜 · 最深 ${meta.nightBest} 层`:'查看噩梦榜',center,top+high-168,338,78,openScores,false,'record',20);
   button('返回主页',center-126,top+high-60,194,80,()=>setMode('ready'));
@@ -2939,6 +2955,11 @@ function menu(){
   const detail={arsenal:`持有 ${compact(meta.shards)} 枚夜晶   ·   解锁后永久可选`,records:persistent?'本机最佳纪录':'存储不可用 · 记录仅在本页有效',
     pause:`${floorLabel}  ·  ${progress}  ·  ${clock(run.time)}${equipped}`,dead:'每局仅一次   ·   模拟激励，无需联网',
     summary:!persistent?'存储不可用 · 记录仅在本页有效':run.day?`每日 ${run.day} · ${run.dailyBest?'刷新当日最佳':'挑战结束'}`:run.record?'刷新巡夜纪录':run.won?'永夜消散，黎明已至':'夜巡者的足迹已记入档案'};
+  if(run.audit){
+    const {hits,patrol,front,return:backHits}=run.audit;
+    detail.dead=`${firstFall()}   ·   每局一次模拟复活`;
+    if(persistent)detail.summary=`受击 ${compact(hits)}  ·  巡墙 ${compact(patrol)}  ·  首扫 ${compact(front)}  ·  回摆 ${compact(backHits)}`;
+  }
   const top=modal(headings[mode],detail[mode],portrait?530:610,high),bottom=top+high;
   const back=()=>setMode('ready');
   if(mode==='arsenal'){
