@@ -39,12 +39,12 @@ const paths=[
   {name:'引星',color:'#89eddf',nodes:[['拾光',7,`晶石拾取半径 +${gifts.radius}`],['路资','coin',`开局获得 ${gifts.coins} 枚金币`],['改命',13,'每局额外获得一次免费选卡刷新']]}
 ];
 const pathCosts=[8,30,70];
+const moonStride=720,moonPower=32,moonSlow=1.35;
 const wardens=[
   {name:'夜巡者',sprite:7,hp:110,speed:205,color:'#83eaff',gift:'厚甲护身 · 初始生命更高'},
   {name:'烬羽使',sprite:11,hp:92,speed:215,color:'#ffab77',gift:'每 15 杀凝一羽 · 受击耗一羽减伤 5，最多两羽'},
-  {name:'逐月客',sprite:12,hp:98,speed:210,color:'#dfb2ff',gift:'移动蓄满月刃 · 下一击威力 +28，减速 1.2 秒'}
+  {name:'逐月客',sprite:12,hp:104,speed:210,color:'#dfb2ff',gift:`月刃 · 每移动 ${moonStride}，下一击 +${moonPower} 并减速 ${moonSlow} 秒`}
 ];
-const moonStride=840;
 const medals=[
   ['hundred','百影斩','单局击败 100 敌人','kill'],['knight','断钟之刻','击败断钟骑士',1],
   ['bond','同频','点亮任一共鸣',2],['debt','契约已偿','负契清空祭坛',11],
@@ -836,6 +836,7 @@ function linkText(id){
   const weapon=weaponFor(id);
   if(weapon<0)return '';
   const passive=partners[weapon];
+  if(id===7&&linked(21)&&rank(7)<5)return `共鸣中 · 回响 ${bellEcho(rank(7))}% → ${bellEcho(rank(7)+1)}%`;
   if(linked(weapon))return '共鸣中 · '+bondEffect(weapon,id);
   if(rank(weapon)+Number(id===weapon)>=3&&(rank(passive)||id===passive))return '点亮 · '+bondEffect(weapon,id);
   return `共鸣：${upgrades[weapon][0]}Ⅲ + ${upgrades[passive][0]}`;
@@ -1121,7 +1122,7 @@ const armored=foe=>foe.boss&&foe.wind<=0&&foe.dash<=0&&!foe.pulses;
 function strike(foe,power,force=80,bonusCrit=0){
   if(foe.hp<=0||foe.wait>0)return;
   if(player.moon===moonStride){
-    player.moon=0;power+=28;foe.slow=Math.max(foe.slow,1.2);
+    player.moon=0;power+=moonPower;foe.slow=Math.max(foe.slow,moonSlow);
     effect('moon',foe.x,foe.y,.32,{radius:foe.r+18});
   }
   const crit=rand()<(7+rank(8)*9+(run.paths[1]>=2?gifts.crit:0))/100+bonusCrit;
@@ -3480,6 +3481,8 @@ function optionsPanel(){
 }
 function menu(){
   const shortScreen=!portrait&&scale<.7;
+  const ids=mode==='pause'?player.build.map((level,id)=>id).filter(id=>rank(id)):[];
+  const moonStatus=player.moon===moonStride?'就绪':`蓄力 ${Math.floor(player.moon*100/moonStride)}%`;
   const center=room.cx,high=mode==='summary'?(portrait?800:shortScreen?710:666):mode==='pause'?(portrait?816:674):portrait?706:592;
   const floorLabel=run.week?`周常 ${run.contract.name} · ${run.floor} 层`:run.day?`每日 ${run.day} · ${run.floor} 层`:run.realm?`无尽 · ${run.realm.name} ${compact(run.floor)} 层`:`${run.nightmare?'噩梦':'第'} ${run.floor} 层`;
   const progress=run.week?weekProgress():run.recovery<100?`战斗回复 ${run.recovery}%`:`Lv.${compact(player.level)}`;
@@ -3491,6 +3494,7 @@ function menu(){
     pause:`${floorLabel}  ·  ${progress}  ·  ${clock(run.time)}${equipped}`,dead:'每局仅一次   ·   模拟激励，无需联网',
     summary:!persistent?'存储不可用 · 记录仅在本页有效':run.day?`每日 ${run.day} · ${run.dailyBest?'刷新当日最佳':'挑战结束'}`:run.record?'刷新巡夜纪录':run.won?'永夜消散，黎明已至':'夜巡者的足迹已记入档案'};
   if(run.week&&persistent)detail.summary=`${run.contract.name}  ·  ${run.week} 起  ·  ${run.place?'本周第 '+run.place+' 名':'挑战结束'}`;
+  if(run.warden===2&&ids.length>=13)headings.pause+=` · 月刃${moonStatus}`;
   if(run.audit){
     const {hits,patrol,front,return:backHits}=run.audit;
     detail.dead=`${firstFall()}   ·   每局一次模拟复活`;
@@ -3511,7 +3515,6 @@ function menu(){
     });
     button('返回主页',center,bottom-58,234,65,back);
   }else if(mode==='pause'){
-    const ids=player.build.map((level,id)=>id).filter(id=>rank(id));
     const spacing=Math.min(portrait?49:39,Math.floor((high-(run.nightmare?416:360))/Math.max(1,Math.ceil(ids.length/2)-1)));
     ids.forEach((id,index)=>{
       const posX=center+(index%2?1:-1)*119,posY=top+163+Math.floor(index/2)*spacing;
@@ -3519,8 +3522,8 @@ function menu(){
     });
     if(ids.length<13||run.nightmare){
       if(run.warden===2&&ids.length<13){
-        const status=player.moon===moonStride?'就绪':`蓄力 ${Math.floor(player.moon*100/moonStride)}%`;
-        text(`月刃${status} · 移动蓄力，下一击 +28 并减速 1.2 秒`,center,bottom-253,18,wardens[2].color);
+        const remaining=player.moon===moonStride?'':` · 再移动 ${Math.ceil(moonStride-player.moon)}`;
+        text(`月刃${moonStatus}${remaining} · 下一击 +${moonPower}，减速 ${moonSlow} 秒`,center,bottom-253,18,wardens[2].color);
       }else if(run.warden===1&&ids.length<13){
         const next=player.feathers===2?'已蓄满':`再击败 ${15-run.kills%15} 名敌人凝羽`;
         text(`烬羽 ${player.feathers} / 2   ·   ${next}   ·   已消耗 ${player.spent} 羽`,center,bottom-253,19,'#ffbc80');
