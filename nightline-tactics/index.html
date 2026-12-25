@@ -318,6 +318,7 @@
     .cell.deploy-range { border-color: #80dfadb3; box-shadow: inset 0 0 0 60px #80dfad24; }
     .cell:is(.move-range,.attack-range,.deploy-range,.card-target):hover { border-color: white; }
     .cell.has-actor .terrain-mark { display: none; }
+    .cell-hp { display: none; }
     .cell.selected-unit-cell { border-color: var(--cyan); box-shadow: inset 0 0 0 1px rgba(87, 213, 238, 0.8), 0 0 18px rgba(87, 213, 238, 0.2); }
     .cell > .unit.ally, .cell > .unit.ally + .unit-label { display: none; }
     .cell > .unit.enemy, .cell > .unit.enemy + .unit-label { display: none; }
@@ -780,7 +781,7 @@
     }
     @media (max-width: 860px), (max-height: 540px) {
       #beaconInfo { padding-inline: 2px; font-size: 10px; line-height: 2; }
-      .board .cell[data-forecast]::before { top: 0; right: 0; font-size: 9px; padding: 0 2px; }
+      .board .cell[data-forecast]::before { top: 0; right: 0; font-size: 10px; line-height: 12px; padding: 0 2px; }
       .beacon:not(.has-actor)::before { font-size: 14px; }
       .board .beacon::after { inset: 4px; }
       .board .beacon.move-range { outline-offset: -3px; }
@@ -813,13 +814,24 @@
       .board-meta:has(#beaconInfo:not([hidden])) .map-name { display: none; }
       .board-meta:has(#beaconInfo:not([hidden])) #stageBtn::before { content: '关卡'; }
       .wall-status { gap: 4px; font-size: 11px; }
-      .board { flex: 1 0 208px; min-height: 0; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 2px; }
+      .board { container-type: size; flex: 1 0 208px; min-height: 0; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 2px; }
       .cell { border-radius: 4px; }
-      .cell:hover { transform: none; }
-      .cell[data-status]::before { z-index: 5; top: 0; right: 0; padding: 0 2px; font-size: 9px; }
+      .cell:hover { transform: none; z-index: auto; }
+      .cell[data-status]::before { z-index: 5; top: 0; right: 0; padding: 0 2px; font-size: 9px; line-height: 11px; }
+      .board .cell.aimed { border-color: #fff6ce; box-shadow: inset 0 0 0 2px #ffbd54, inset 0 0 20px #ffbd5444, 0 0 8px #ffbd5466; }
+      .has-actor .cell-hp {
+        --team: #64e4ff;
+        position: absolute; z-index: 5; bottom: 1px; width: min(100% - 2px, 44px); height: 17px;
+        display: flex; justify-content: center; align-items: center; gap: 1px; padding-bottom: 3px;
+        color: #fff; font: 800 13px/1 var(--mono); letter-spacing: 0; border-radius: 3px; pointer-events: none;
+        background: linear-gradient(to right, var(--team) var(--health), #424957 var(--health)) bottom / 100% 3px no-repeat, #041521;
+      }
+      .cell-hp::before { content: attr(data-glyph); font: 700 10px/1 var(--sans); color: var(--team); }
+      .cell-hp.hostile { --team: #ff9686; background-color: #2b101d; }
+      .unit.facility ~ .cell-hp { --team: #8dffbe; background-color: #07261f; }
       .terrain-mark { bottom: 2px; right: 3px; font-size: 8px; }
       .cell.road .terrain-mark, .unit.facility + .unit-label { display: none; }
-      .unit.facility { width: min(24px, 90%); height: min(24px, 90%); margin: 0; }
+      .unit.facility { width: auto; height: min(24px, 100% - 18px); margin-bottom: 17px; }
       .board-footer { flex: none; margin: 0; padding: 4px 4px 0; min-height: 27px; }
       .board-footer:has(#siegeAlert:not([hidden])) #readout { display: none; }
       #siegeAlert { font-size: 11px; }
@@ -855,6 +867,7 @@
       .cost, .card-level { top: 5px; left: 5px; padding: 0 4px; font: 700 10px/16px var(--mono); }
       .card-level { top: 26px; }
       .card:not(.selected-card):hover { transform: none; outline: none; }
+      .card.selected-card { transform: translateY(-2px); }
       .head-actions { order: 4; flex: none; display: grid; grid-template-columns: repeat(3, 1fr) 2fr; gap: 6px; background: #090f19; }
       #rosterBtn { display: flex; color: #9ddff3; background: #122736; border-color: #365769; }
       #rosterBtn.active { border-color: var(--green); color: var(--green); }
@@ -863,9 +876,17 @@
       #supplyBtn span, #buildCount { display: none; }
       #supplyBtn:enabled::after { position: absolute; content: ''; background: var(--green); width: 6px; height: 6px; border-radius: 50%; right: 8px; top: 7px; box-shadow: 0 0 6px #80dfad88; }
       .turn-btn { padding: 0 5px; height: 52px; gap: 5px; font-size: 15px; }
+      .head-actions:has(#actionReview:not([hidden])) > button { display: none; }
+      #actionReview { grid-column: 1 / -1; display: grid; grid-template-columns: 3fr 2fr; gap: 8px; }
+      #actionReview button { font-size: 14px; letter-spacing: .02em; }
+      #confirmAction { background: #ffcf79; border-color: #ffe2a8; }
+      #cancelAction { background: #15273a; color: #d6e7f5; border-color: #4e687e; }
       .toast { bottom: 1px; right: 50%; transform: translateX(50%); padding: 2px 6px; font-size: 11px; }
     }
     @media (max-width: 365px) {
+      .app { width: calc(100% - 12px); }
+      .board-wrap { padding-inline: 2px; }
+      .board { flex-basis: 180px; }
       .board-meta:has(#beaconInfo:not([hidden])) .wall-status svg { display: none; }
       .turn-btn.at-risk { font-size: 13px; }
       .pile-totals, .insignia { display: none; }
@@ -875,8 +896,15 @@
       .resource b { font-size: 12px; }
       .board-meta { font-size: 10px; }
       .guide > div { font-size: 11px; }
-      .card-desc { font-size: 10px; }
-      .deck-btn { min-width: 40px; }
+      .hand-area { padding-inline: 6px; }
+      .hand { gap: 5px; }
+      .card-desc { padding-inline: 5px; }
+      .guide #guideSkip { width: 44px; }
+      .commands button { min-width: 44px; }
+    }
+    @media (max-width: 365px) and (min-height: 761px) {
+      .hand, .card { min-height: 130px; }
+      .guide { min-height: 62px; padding-block: 3px; }
     }
     @media (max-width: 860px) and (max-height: 760px), (max-height: 540px) {
       .app { gap: 4px; padding-block: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-bottom)); }
@@ -895,10 +923,27 @@
       .hand, .card { min-height: 118px; }
       .card { padding-bottom: 6px; }
       .card-art { height: 44px; }
-      .card-name { margin-block: 3px 1px; font-size: 14px; }
+      .card-name { margin-block: 2px 0; font-size: 14px; line-height: 1.5; }
       .card-desc { line-height: 1.35; }
       .build-button, .turn-btn { height: 46px; }
       .build-button svg { width: 17px; height: 17px; }
+    }
+    @media (max-width: 599px) and (max-height: 680px) {
+      .hand, .card { min-height: 105px; }
+      .card-art { height: 39px; }
+      .card-desc { font-size: 10px; }
+    }
+    @container (max-height: 260px) {
+      .has-actor .cell-hp { height: 14px; bottom: 0; font-size: 11px; }
+      .board .cell[data-forecast]::before, .cell[data-status]::before { font-size: 9px; line-height: 10px; }
+      .unit.facility { height: min(22px, 100% - 14px); margin-bottom: 14px; }
+    }
+    @container (max-height: 193px) {
+      .has-actor .cell-hp { height: 12px; padding-bottom: 2px; background-size: 100% 2px; }
+    }
+    @container (max-width: 320px) {
+      .has-actor .cell-hp { width: 100%; gap: 0; font-size: 11px; }
+      .cell-hp::before { font-size: 9px; }
     }
     @media (max-width: 599px) and (max-height: 620px) {
       .app { gap: 3px; }
@@ -1009,6 +1054,10 @@
             <button class="build-button" id="viewBuild"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#compass"/></svg>构筑 <span id="buildCount">0</span></button>
             <button class="build-button" id="supplyBtn" title="模拟激励广告 · 行动点 +1"><svg class="symbol" aria-hidden="true"><use href="#video"/></svg>补给<span>+1 AP</span></button>
             <button class="turn-btn" id="endTurn"><span id="turnCaption">结束回合</span><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></button>
+            <div id="actionReview" hidden>
+              <button class="turn-btn" id="confirmAction"></button>
+              <button class="turn-btn" id="cancelAction">取消</button>
+            </div>
           </div>
         </div>
 
@@ -1102,7 +1151,7 @@
             <div class="board-legend"><span class="legend-item"><i class="legend-dot"></i>移动</span><span class="legend-item"><i class="legend-dot attack"></i>攻击</span><span class="legend-item"><i class="legend-dot rift"></i>裂隙</span></div>
             <div id="siegeAlert" role="status" hidden></div>
             <div class="selected-readout" id="readout" aria-live="polite">弦歌已选 · 蓝格可移动，金框敌军可攻击</div>
-            <div class="selected-readout" id="forecast" hidden></div>
+            <div class="selected-readout" id="forecast" aria-live="polite" hidden></div>
           </div>
           <div class="toast" id="toast" role="status"></div>
         </div>
@@ -1476,6 +1525,8 @@
       const forecast = document.querySelector('#forecast');
       const toast = document.querySelector('#toast');
       const endTurn = document.querySelector('#endTurn');
+      const actionReview = document.querySelector('#actionReview');
+      const confirmAction = document.querySelector('#confirmAction');
       const deployBtn = document.querySelector('#deployBtn');
       const phaseText = document.querySelector('#phaseText');
       const apText = document.querySelector('#apText');
@@ -1526,6 +1577,12 @@
         '选牌后点高亮目标施放。再点原牌可免费取消。',
         '选择兵种并部署到绿色地块，增援消耗 2 AP。',
         '结束回合后敌军行动。击退四波即胜，墙破或全队阵亡即败。'
+      ];
+      const mobileSteps = [
+        fjord ? '急流仅飞行体可过，桥上普攻 +2。选目标后在底栏确认。' : '蓝格移动、金框攻击，确认耗 1 AP。长按敌军查看战况。',
+        '选牌后在棋盘上滑动预览，松手选定目标。底栏确认才扣费。',
+        '点「增援」选择兵种，选绿色地块后确认部署，消耗 2 AP。',
+        '点「结束回合」再确认。击退四波获胜，墙破或全灭则败。'
       ];
       let guideIndex = 0;
       let speed = 1;
@@ -1842,6 +1899,7 @@
         discardBtn.setAttribute('aria-pressed', String(discarding));
         discardBtn.textContent = discarding ? (compact.matches ? '取消' : '取消弃置') : '弃置';
         cancelCard.hidden = selectedCard < 0;
+        cancelCard.textContent = compact.matches ? '取消选牌' : '取消';
         cardHint.textContent = cardPrompt();
         handView.innerHTML = hand.slice(first, first + slots).map((type, offset) => {
           const card = cardCatalog[type];
@@ -1908,12 +1966,17 @@
         const type = hand[index];
         const card = cardCatalog[type];
         if (!card) return;
+        cancelInput();
         toast.classList.remove('show');
         if (discarding) {
-          discardCard(index);
-          readout.textContent = `已弃置「${card.name}」 · 不消耗点数`;
-          saveGame();
-          return;
+          const discard = () => {
+            discardCard(index);
+            readout.textContent = `已弃置「${card.name}」 · 不消耗点数`;
+            saveGame();
+          };
+          if (!compact.matches) return discard();
+          showForecast(`将「${card.name}」移入弃牌堆？`);
+          return reviewAction(`确认弃置 · ${card.name}`, discard);
         }
         if (selectedCard === index) return cancelSelection();
         if (!canAfford(card)) return showToast(`${card.resource} 不足，${card.name}需要 ${card.cost} ${card.resource}`);
@@ -2060,7 +2123,7 @@
         const catalog = unitCatalog[unit.type];
         const rect = cellRect(metrics, unit.col, unit.row);
         const x = rect.x + rect.width / 2;
-        const y = rect.y + rect.height / 2 - 5;
+        const y = rect.y + rect.height / 2 - (compact.matches ? 7 : 5);
         const ctx = unitContext;
         const color = catalog.color;
         const scale = Math.min(1.18, (rect.width - 2) / 49, (rect.height - 12) / 40);
@@ -2150,6 +2213,7 @@
       };
 
       const drawActorLabel = (rect, actor, catalog, hostile) => {
+        if (compact.matches) return;
         const ctx = unitContext;
         const center = rect.x + rect.width / 2;
         const bottom = rect.y + rect.height;
@@ -2235,7 +2299,7 @@
         const catalog = enemyCatalog[enemy.type];
         const rect = cellRect(metrics, enemy.col, enemy.row);
         const x = rect.x + rect.width / 2;
-        const y = rect.y + rect.height / 2 - 5;
+        const y = rect.y + rect.height / 2 - (compact.matches ? 7 : 5);
         const ctx = unitContext;
         const color = catalog.color;
         const boss = enemy.type === 'boss';
@@ -2301,13 +2365,26 @@
         });
       };
 
+      const updateCellHealth = (cell, ally, enemy) => {
+        const label = cell.querySelector('.cell-hp');
+        const actor = ally || enemy;
+        const hp = actor ? actor.hp : facilityHp;
+        const maxHp = actor ? actor.maxHp : maxFacilityHp;
+        const info = ally ? unitCatalog[ally.type] : enemy ? enemyCatalog[enemy.type] : { glyph: '城', name: '城墙炮台' };
+        label.textContent = hp;
+        label.dataset.glyph = info.glyph;
+        label.classList.toggle('hostile', !!enemy);
+        label.setAttribute('aria-label', `${info.name} ${hp}/${maxHp}`);
+        label.setAttribute('style', `--health:${100 * hp / maxHp}%`);
+      };
+
       const syncBoardState = () => {
         const selectedUnit = getUnit();
         const beacon = beaconState();
         const siege = siegeIntent();
         const firing = siege?.target === cannon;
         renderThreats(beacon, siege);
-        clearPreview();
+        cancelInput();
         const normalAction = !enemyPhase && !deployMode && selectedCard < 0 && !discarding;
         const canAct = normalAction && ap > 0;
         const moveCells = canAct ? getReachableCells(selectedUnit) : new Set();
@@ -2320,7 +2397,9 @@
           cell.classList.toggle('beacon', index === beacon?.index);
           cell.classList.toggle('guarded', index === beacon?.index && beacon.held);
           cell.classList.toggle('incoming', index === beacon?.index && beacon.due && !beacon.held);
-          cell.classList.toggle('has-actor', !!(ally || enemy) || cell === facilityCell);
+          const occupied = !!(ally || enemy) || cell === facilityCell;
+          cell.classList.toggle('has-actor', occupied);
+          if (compact.matches && occupied) updateCellHealth(cell, ally, enemy);
           cell.classList.toggle('acting', !!enemy && enemyPhase?.active === enemy.id);
           cell.classList.toggle('illuminated', illuminated.has(index));
           cell.classList.toggle('blast-zone', firing && (cell === facilityCell || (!!ally && inBlast(ally))));
@@ -2484,6 +2563,7 @@
       };
       const openLayer = (kicker, title, sub, foot) => {
         stopClock();
+        cancelInput();
         toast.classList.remove('show');
         document.querySelector('#choiceKicker').textContent = kicker;
         document.querySelector('#choiceTitle').textContent = title;
@@ -2924,9 +3004,7 @@
         app.dataset.guide = guide.hidden ? '' : String(guideIndex + 1);
         if (guide.hidden) return;
         document.querySelector('#guideStep').textContent = `${pad(guideIndex + 1)} / ${pad(guideSteps.length)}`;
-        document.querySelector('#guideText').textContent = compact.matches && guideIndex === 0 && !fjord
-          ? '蓝格移动，金框攻击，各耗 1 AP。长按敌军查看战况。'
-          : compact.matches && guideIndex === 2 ? '点「增援」选择兵种，确认部署后再点绿色地块，消耗 2 AP。' : guideSteps[guideIndex];
+        document.querySelector('#guideText').textContent = (compact.matches ? mobileSteps : guideSteps)[guideIndex];
         guideNext.textContent = guideIndex === guideSteps.length - 1 ? '完成' : '下一步 ›';
       };
       const setGuide = (index) => {
@@ -3032,6 +3110,7 @@
       let adTick = 0;
       const openCommand = (panel, title, kicker) => {
         stopClock();
+        cancelInput();
         toast.classList.remove('show');
         document.querySelector('#commandTitle').textContent = title;
         document.querySelector('#commandKicker').textContent = kicker;
@@ -3140,20 +3219,42 @@
       document.addEventListener('visibilitychange', () => {
         if (adTimer) adTick = performance.now();
         if (document.hidden) {
+          cancelInput();
           stopClock();
           if (enemyPhase && !commandDialog.open) openPause();
         } else runClock();
       });
 
       const previewCells = new Set();
+      let boardPress = null;
+      let pendingAction = null;
       const clearPreview = () => {
+        pendingAction = null;
+        actionReview.hidden = true;
         previewCells.forEach(cell => {
-          cell.classList.remove('card-preview');
+          cell.classList.remove('card-preview', 'aimed');
           delete cell.dataset.forecast;
         });
         previewCells.clear();
         forecast.hidden = true;
       };
+      const cancelInput = () => {
+        boardPress = null;
+        clearPreview();
+      };
+      const reviewAction = (caption, execute) => {
+        toast.classList.remove('show');
+        pendingAction = execute;
+        confirmAction.textContent = caption;
+        actionReview.hidden = false;
+      };
+      document.querySelector('#cancelAction').addEventListener('click', cancelInput);
+      confirmAction.addEventListener('click', () => {
+        if (!pendingAction || enemyPhase || commandDialog.open || !choiceLayer.hidden) return;
+        const execute = pendingAction;
+        cancelInput();
+        execute();
+      });
       const showForecast = (text) => {
         forecast.textContent = text;
         forecast.hidden = false;
@@ -3174,7 +3275,7 @@
           toast.classList.remove('show');
           const info = enemyCatalog[enemy.type];
           const summary = `${info.name} ${enemy.hp}/${enemy.maxHp}`;
-          const inspectNote = touch ? ' · 长按查看不消耗 AP' : '';
+          const inspectNote = touch ? (compact.matches ? ' · 长按不耗 AP' : ' · 长按查看不消耗 AP') : '';
           if (!cells[index].classList.contains('attack-range')) {
             const reason = isHidden(enemy) ? '潜行' : !ap ? 'AP 不足' : '射程外';
             return showForecast(`${summary} · ${reason} · 克星 ${unitCatalog[info.counter].name}${inspectNote}`);
@@ -3192,7 +3293,7 @@
           previewCells.add(target);
           target.classList.add('card-preview');
         });
-        const action = touch ? '松手' : '点击';
+        const action = compact.matches ? '确认' : touch ? '松手' : '点击';
         if (areaStrikes.has(type) || type === 'pulse') {
           const targets = enemiesInArea(type, index);
           let kills = 0;
@@ -3211,53 +3312,80 @@
           showForecast(`${unitCatalog[ally.type].name}生命 ${ally.hp} → ${healedHp(ally, card)} · ${action}包扎`);
         }
       };
-      const cellAtPointer = (event) => {
-        const bounds = board.getBoundingClientRect();
-        const col = Math.floor((event.clientX - bounds.left) * 10 / bounds.width);
-        const row = Math.floor((event.clientY - bounds.top) * 7 / bounds.height);
-        return isInside(col, row) ? getCellIndex(col, row) : -1;
+      const activateCell = (index) => {
+        const cell = cells[index];
+        if (!cell || enemyPhase || commandDialog.open || !choiceLayer.hidden) return;
+        const execute = () => handleCellClick(cell, index);
+        if (!compact.matches) return execute();
+        const type = hand[selectedCard];
+        let caption;
+        if (cell.classList.contains('card-target') && (type !== 'blink' || blinkUnit)) {
+          const card = cardCatalog[type];
+          caption = `确认${card.name} · ${card.cost} ${card.resource}`;
+        } else if (cell.classList.contains('deploy-range')) caption = '确认部署 · 2 AP';
+        else if (cell.classList.contains('attack-range')) caption = '确认攻击 · 1 AP';
+        else if (cell.classList.contains('move-range')) caption = '确认移动 · 1 AP';
+        if (!caption) return execute();
+        previewTarget(index);
+        if (forecast.hidden) {
+          const unit = getUnitAt(index % 10, Math.floor(index / 10)) || blinkUnit || getUnit();
+          const name = unitCatalog[deployMode ? selectedType : unit.type].name;
+          showForecast(`${name} · 目标 ${index % 10 + 1} 列 ${Math.floor(index / 10) + 1} 行 · 可点其他格改选`);
+        }
+        cell.classList.add('aimed');
+        previewCells.add(cell);
+        reviewAction(caption, execute);
       };
-      let boardPointer = null;
-      let inspectStart = null;
+      const cellAtPointer = (event) => cells.indexOf(document.elementFromPoint(event.clientX, event.clientY)?.closest('.cell'));
       cells.forEach((cell, index) => {
         const terrain = ['wall', 'ruin', 'water', 'shadow', 'rapid', 'bridge'].find(name => cell.classList.contains(name));
         const fit = terrain === 'rapid' || terrain === 'bridge' ? 'none' : 'xMidYMid meet';
         if (terrain) cell.insertAdjacentHTML('afterbegin', `<svg class="tile-art" viewBox="0 0 80 48" preserveAspectRatio="${fit}" aria-hidden="true"><use href="#tile-${terrain}"/></svg>`);
+        cell.insertAdjacentHTML('beforeend', '<span class="cell-hp" role="img"></span>');
         cell.addEventListener('click', (event) => {
-          if (event.pointerType !== 'touch') handleCellClick(cell, index);
+          if (event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) return;
+          cancelInput();
+          activateCell(index);
         });
         cell.addEventListener('pointerenter', (event) => {
-          if (event.pointerType !== 'touch') previewTarget(index);
+          if (!pendingAction && event.pointerType !== 'touch') previewTarget(index);
         });
       });
-      board.addEventListener('pointerleave', clearPreview);
+      board.addEventListener('pointerleave', () => {
+        if (!pendingAction && !boardPress) clearPreview();
+      });
       board.addEventListener('pointerdown', (event) => {
-        if (event.pointerType !== 'touch' || !event.isPrimary) return;
-        boardPointer = event.pointerId;
-        board.setPointerCapture(boardPointer);
+        if (event.pointerType !== 'touch') return;
+        cancelInput();
+        if (!event.isPrimary || enemyPhase || commandDialog.open || !choiceLayer.hidden) return;
         const index = cellAtPointer(event);
-        inspectStart = selectedCard < 0 && !deployMode && !discarding && getEnemyAt(index % 10, Math.floor(index / 10)) ? performance.now() : null;
+        if (index < 0) return;
+        board.setPointerCapture(event.pointerId);
+        const inspect = selectedCard < 0 && !deployMode && !discarding && getEnemyAt(index % 10, Math.floor(index / 10));
+        boardPress = { id: event.pointerId, index, start: performance.now(), inspect, x: event.clientX, y: event.clientY };
         previewTarget(index, true);
       });
+      const dragged = (event) => Math.hypot(event.clientX - boardPress.x, event.clientY - boardPress.y) > 10;
       board.addEventListener('pointermove', (event) => {
-        if (event.pointerId === boardPointer) previewTarget(cellAtPointer(event), true);
+        if (event.pointerId !== boardPress?.id) return;
+        if (selectedCard >= 0) previewTarget(cellAtPointer(event), true);
+        else if (dragged(event)) cancelInput();
       });
-      board.addEventListener('lostpointercapture', (event) => {
-        if (event.pointerId !== boardPointer) return;
-        boardPointer = null;
-        clearPreview();
-      });
+      const abortPress = (event) => {
+        if (event.pointerId === boardPress?.id) cancelInput();
+      };
+      board.addEventListener('pointercancel', abortPress);
+      board.addEventListener('lostpointercapture', abortPress);
       board.addEventListener('pointerup', (event) => {
-        if (event.pointerId !== boardPointer) return;
-        boardPointer = null;
-        if (inspectStart !== null && performance.now() - inspectStart >= 350) {
-          if (!forecast.hidden) readout.textContent = forecast.textContent;
-          clearPreview();
-          return;
-        }
-        clearPreview();
+        if (event.pointerId !== boardPress?.id) return;
         const index = cellAtPointer(event);
-        if (index >= 0 && !enemyPhase && !commandDialog.open && choiceLayer.hidden) handleCellClick(cells[index], index);
+        if (index < 0 || (selectedCard < 0 && (index !== boardPress.index || dragged(event)))) return cancelInput();
+        if (boardPress.inspect && performance.now() - boardPress.start >= 350) {
+          if (!forecast.hidden) readout.textContent = forecast.textContent;
+          return cancelInput();
+        }
+        cancelInput();
+        activateCell(index);
       });
 
       unitCards.forEach((card) => card.addEventListener('click', () => {
@@ -3279,7 +3407,7 @@
         renderHand();
         if (deployMode) {
           readout.textContent = `${unitCatalog[selectedType].name}部署模式 · 绿色地块需要 2 AP`;
-          showToast('部署模式开启：点击绿色地块召唤增援');
+          showToast(compact.matches ? '点绿色地块选址，再确认部署' : '部署模式开启：点击绿色地块召唤增援');
         } else {
           readout.textContent = `${unitCatalog[selectedType].name}已选 · 蓝格可移动，金框敌军可攻击`;
         }
@@ -3319,6 +3447,7 @@
       });
       cancelCard.addEventListener('click', cancelSelection);
       const changePage = (step) => {
+        cancelInput();
         if (selectedCard >= 0) {
           clearCard();
           readout.textContent = '已切换手牌 · 请选择战术';
@@ -3359,13 +3488,14 @@
         }
         if (event.key.toLowerCase() === 'p') return openPause();
         if (enemyPhase) return;
+        if (event.key === 'Escape' && pendingAction) return cancelInput();
         if (event.key === 'Escape' && (selectedCard >= 0 || discarding)) return cancelSelection();
         if (event.key === 'Escape' && deployMode) return deployBtn.click();
         const offset = cardKeys.indexOf(event.key.toUpperCase());
         if (offset >= 0 && offset < pageSize()) selectCard(handPage * pageSize() + offset);
       });
 
-      endTurn.addEventListener('click', () => {
+      const finishTurn = () => {
         if (enemyPhase || !choiceLayer.hidden || commandDialog.open) return;
         toast.classList.remove('show');
         advanceGuide(3);
@@ -3382,6 +3512,14 @@
         renderPhase();
         saveGame();
         runClock();
+      };
+      endTurn.addEventListener('click', () => {
+        if (!compact.matches) return finishTurn();
+        if (enemyPhase || !choiceLayer.hidden || commandDialog.open) return;
+        cancelInput();
+        const risk = endTurn.classList.contains('at-risk');
+        showForecast(`剩余 ${ap} AP / ${cp} CP · ${risk ? document.querySelector('#turnCaption').textContent : '确认后敌军行动'}`);
+        reviewAction('确认结束回合', finishTurn);
       });
 
       window.addEventListener('resize', () => {
