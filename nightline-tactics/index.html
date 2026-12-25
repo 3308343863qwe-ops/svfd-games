@@ -392,6 +392,12 @@
     .wall-status .critical, #beaconInfo.urgent { color: #ff9685; }
     #beaconInfo { padding: 0 6px; border: 1px solid #a780475e; border-radius: 5px; background: #362a21; font: 700 11px/1.5 var(--sans); color: #ffda88; cursor: help; white-space: nowrap; }
     #beaconInfo.held { color: #89f6bd; border-color: #437167; background: #153332; }
+    #repairLink { display: inline-flex; align-items: center; gap: 7px; padding: 3px 8px; border-radius: 5px; color: #ffcb88; background: #422b1f; font: 700 11px/1.5 var(--sans); letter-spacing: 0; }
+    #repairLink::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px currentColor; }
+    #repairLink.linked { color: #89f6bd; background: #153332; }
+    @media (max-width: 1399px), (max-height: 540px) {
+      #repairLink { display: none; }
+    }
     .cell.bridge.has-actor .tile-art, .cell.bridge.beacon .tile-art { opacity: .52; }
     .board .beacon { --signal: #ffd479; outline: 2px solid var(--signal); outline-offset: -3px; background: radial-gradient(ellipse, #755024, #302827); }
     .board .beacon.guarded { --signal: #8affbf; background: #11453f; }
@@ -1477,6 +1483,7 @@
             <button id="stageBtn" aria-haspopup="dialog" aria-label="战役地图 · 选择关卡" title="战役地图 · 选择关卡"><span class="map-name" id="stageName">战役 · 旧港外环</span></button>
             <button id="beaconInfo" hidden></button>
             <span><span class="grid-size">GRID 10 × 7 · </span><b id="waveText"></b></span>
+            <span id="repairLink" hidden></span>
             <span class="wall-status"><svg class="symbol" aria-hidden="true"><use href="#castle"/></svg><span id="wallStatus"></span></span>
           </div>
           <div class="board" id="board" aria-label="10列7行战场网格">
@@ -2424,6 +2431,7 @@
       const nextCards = document.querySelector('#nextCards');
       const wallStatus = document.querySelector('#wallStatus');
       const beaconInfo = document.querySelector('#beaconInfo');
+      const repairLink = document.querySelector('#repairLink');
       const siegeAlert = document.querySelector('#siegeAlert');
       const enemyCountText = document.querySelector('#enemyCount');
       const enemyIndex = document.querySelector('#enemyIndex');
@@ -2508,7 +2516,9 @@
       let tickTimer;
       let lastTick;
       let maxCp = 1;
-      let maxFacilityHp = 5;
+      const baseWallHp = 5;
+      const baseRepair = 2;
+      let maxFacilityHp = baseWallHp;
       const facilityCell = board.querySelector('.unit.facility').closest('.cell');
       if (fjord || forge) {
         const terrainNames = { '.': 'road', '#': 'wall', '~': 'rapid', '=': 'bridge', 'R': 'rift', 'N': 'shadow', 'X': 'ruin', '*': 'vent' };
@@ -2554,8 +2564,9 @@
           get desc() { return `单体 ${this.power} 点伤害，令其跳过下次行动。`; }, prompt: '选择一名未冻结的敌军' },
         rally: { name: '鼓舞', cost: 1, resource: 'CP', sky: '#d26850', ink: '#55201d',
           desc: '本回合一名友军普攻伤害 +3。', prompt: '选择一名友军，本回合普攻伤害 +3' },
-        repair: { name: '修墙', cost: 1, resource: 'AP', sky: '#76a698', ink: '#1d4141', power: 2,
-          get desc() { return `城墙耐久恢复 ${this.power} 点，不超过上限。`; }, prompt: '选择右上角受损的城墙炮台' },
+        repair: { name: '修墙', cost: 1, resource: 'AP', sky: '#76a698', ink: '#1d4141', power: baseRepair,
+          get desc() { return maxFacilityHp > baseWallHp ? `修 ${this.power} 点。未守◆仅修 ${baseRepair}，至多 ${baseWallHp}。` : `城墙耐久恢复 ${this.power} 点，不超过上限。`; },
+          get prompt() { return maxFacilityHp > baseWallHp && !wallSupplied() ? `未守信标 · 应急修墙 +${baseRepair}，最多修至 ${baseWallHp}` : '选择右上角受损的城墙炮台'; } },
         blink: { name: '短距跃迁', cost: 1, resource: 'AP', sky: '#a599d4', ink: '#3b2e62',
           desc: '友军越障跃迁至 3 格内的空地。', prompt: '先选择一名友军，再选择落点' },
         pulse: { name: '脉冲照明', cost: 1, resource: 'AP', sky: '#d6a54c', ink: '#503823',
@@ -2578,7 +2589,7 @@
         prism: { school: 'spell', name: '极寒棱镜', desc: '冰冻和霜星法阵对每名目标的伤害永久 +3。' },
         tome: { school: 'spell', name: '月纹秘典', desc: '每波起手及后续回合开始时，额外抽 1 张牌。' },
         stone: { school: 'wall', name: '灯塔基石', desc: '城墙耐久上限永久 +3，立即恢复 3 点耐久。' },
-        forge: { school: 'wall', name: '余烬熔炉', desc: '每个玩家回合开始时，自动恢复 1 点城墙耐久。' }
+        forge: { school: 'wall', name: '余烬熔炉', desc: '每个玩家回合开始时城墙耐久 +1。信标无人驻守时暂停。' }
       };
       if (trail.includes('fjord')) relicCatalog.compass = { school: 'wall', name: '潮汐罗盘', desc: '每波首回合额外获得 1 AP，可与补给叠加。' };
       const relics = new Set();
@@ -2910,6 +2921,12 @@
         return { index: beacon, held, remaining, due: remaining === 1, impact: tideDamage() };
       };
       const beaconRule = () => `${surge ? '强潮 · ' : ''}每 ${waves[waveIndex].interval} 回合未守 ◆ 则墙 −${tideDamage()}。驻守者受近战伤害 −2，最低 1。`;
+      const wallSupplied = () => beaconState()?.held !== false;
+      const wallAfterCard = (supplied = wallSupplied()) => {
+        const power = supplied ? cardCatalog.repair.power : baseRepair;
+        const limit = supplied ? maxFacilityHp : baseWallHp;
+        return Math.max(facilityHp, Math.min(limit, facilityHp + power));
+      };
       const siegeIntent = () => {
         if (enemyPhase) return null;
         const enemy = enemies.find(actor => actor.type === 'siege' && actor.alive && !actor.frozen);
@@ -2935,12 +2952,20 @@
             : `${unitCatalog[siege.target.type].name}已拦截 · 破城者改为近战，伤害 ${meleeDamage(siege.enemy, siege.target).damage}`;
         }
         beaconInfo.hidden = !beacon;
+        repairLink.hidden = !beacon || (maxFacilityHp === baseWallHp && !relics.has('forge'));
         const danger = beacon?.due && !beacon.held && !enemyPhase;
         const loss = (danger ? beacon.impact : 0) + (firing ? wallDamage : 0);
         endTurn.classList.toggle('at-risk', loss > 0);
         document.querySelector('#turnCaption').textContent = enemyPhase ? '敌军行动' : loss ? `结束 · 墙 −${loss}` : '结束回合';
         if (!beacon) return;
         beaconInfo.title = beaconRule();
+        if (!repairLink.hidden) {
+          const repair = beacon.held ? `加固修墙 +${cardCatalog.repair.power} · 可修至 ${maxFacilityHp}` : `应急修墙 +${baseRepair} · 仅修至 ${baseWallHp}`;
+          const furnace = relics.has('forge') ? (beacon.held ? ' · 熔炉运转' : ' · 熔炉暂停') : '';
+          repairLink.textContent = repair + furnace;
+          repairLink.classList.toggle('linked', beacon.held);
+          beaconInfo.title += ` ${repairLink.textContent}`;
+        }
         beaconInfo.classList.toggle('held', beacon.held);
         beaconInfo.classList.toggle('urgent', !!danger);
         const countdown = enemyPhase && beacon.due ? '已结算' : beacon.due ? '本回合' : `${beacon.remaining} 回合`;
@@ -2948,7 +2973,7 @@
         const risk = !beacon.held && !enemyPhase ? ` −${beacon.impact}` : '';
         beaconInfo.textContent = compact.matches ? `◆ ${beacon.held ? '已守' : surge ? '强潮' : '信标'} ${countdown}` : `◆ 信标${beacon.held ? '已驻守' : '未驻守'} · ${tide}${risk} · ${countdown}`;
       };
-      beaconInfo.addEventListener('click', () => showToast(beaconRule()));
+      beaconInfo.addEventListener('click', () => showToast(beaconInfo.title));
       const runOutcome = (state) => {
         if (!state.facilityHp || !state.units.some(unit => unit.alive)) return 'defeat';
         if (!state.endless && state.waveIndex === waves.length - 1 && !state.enemies.some(enemy => enemy.alive)) return 'victory';
@@ -3077,7 +3102,7 @@
           const enemy = getEnemyAt(col, row);
           return enemy && (type !== 'freeze' || !enemy.frozen) && !isHidden(enemy);
         }
-        if (type === 'repair') return cells[index] === facilityCell && facilityHp < maxFacilityHp;
+        if (type === 'repair') return cells[index] === facilityCell && wallAfterCard() > facilityHp;
         if (type === 'medkit') {
           const ally = getUnitAt(col, row);
           return ally && ally.hp < ally.maxHp;
@@ -3124,7 +3149,8 @@
         if (!canAfford(card)) return showToast(`${card.resource} 不足，${card.name}需要 ${card.cost} ${card.resource}`);
         if (!cells.some((cell, target) => isCardTarget(type, target))) {
           if (type === 'medkit') return showToast('没有需要包扎的伤员');
-          return showToast(type === 'repair' ? '城墙炮台耐久已满' : '当前没有可用目标');
+          if (type === 'repair') return showToast(facilityHp === maxFacilityHp ? '城墙炮台耐久已满' : `应急修墙只能修至 ${baseWallHp} · 请先驻守信标`);
+          return showToast('当前没有可用目标');
         }
         deployMode = false;
         deployBtn.classList.remove('active');
@@ -3184,7 +3210,7 @@
           ally.hp = healedHp(ally, card);
           result = `${unitCatalog[ally.type].name}生命 +${ally.hp - before}（${ally.hp}/${ally.maxHp}）`;
         } else if (type === 'repair') {
-          const restored = Math.min(card.power, maxFacilityHp - facilityHp);
+          const restored = wallAfterCard() - facilityHp;
           facilityHp += restored;
           result = `城墙炮台耐久 +${restored}（${facilityHp}/${maxFacilityHp}）`;
         } else if (type === 'blink') {
@@ -3871,11 +3897,11 @@
         }
         const { upgrade, gain } = schools[school];
         const card = cardCatalog[upgrade];
-        const effect = school === 'wall' ? '修复量' : '伤害';
+        const effect = school === 'wall' ? '完整修复量' : '伤害';
         return {
           kind: '升级', school, type: upgrade, name: `${card.name} +${(card.level || 0) + 1}`,
           rule: `全部同名牌 · ${effect} ${card.power} → ${card.power + gain}`,
-          desc: school === 'wall' ? '每次修复量 +2，同时城墙耐久上限和当前耐久各 +2。' : `每次命中的${effect}提高 ${gain} 点，施放费用不变。`
+          desc: school === 'wall' ? `上限与当前耐久各 +2。未守信标时每张只修 ${baseRepair}，最多修至 ${baseWallHp}。` : `每次命中的${effect}提高 ${gain} 点，施放费用不变。`
         };
       };
       const rollRewards = () => {
@@ -3966,7 +3992,7 @@
       const startTurn = (first) => {
         ap = difficulties[difficulty].ap + Number(first && relics.has('compass'));
         cp = maxCp;
-        if (relics.has('forge')) facilityHp = Math.min(maxFacilityHp, facilityHp + 1);
+        if (relics.has('forge') && wallSupplied()) facilityHp = Math.min(maxFacilityHp, facilityHp + 1);
         if (ranks.wall >= 4) units.filter((unit) => unit.alive).forEach((unit) => { unit.hp = Math.min(unit.hp + 1, unit.maxHp); });
         const drawSummary = drawCards((first ? 5 : 2) + Number(relics.has('tome')));
         if (!first) readout.textContent = `回合 ${turn} · ${drawSummary} · ${ap} AP / ${cp} CP`;
@@ -5018,7 +5044,10 @@
           const remaining = previewHit(enemy, strikePower(type, enemy));
           showForecast(`${card.name} · ${enemyCatalog[enemy.type].name} ${enemy.hp} → ${remaining || '击破'} · ${card.cost} ${card.resource}`);
         } else if (type === 'repair') {
-          showForecast(`城墙耐久 ${facilityHp} → ${Math.min(maxFacilityHp, facilityHp + card.power)} · ${action}修复`);
+          const after = wallAfterCard();
+          const full = wallAfterCard(true);
+          const hint = after < full ? ` · 守标可修至 ${full}` : '';
+          showForecast(`城墙耐久 ${facilityHp} → ${after}${hint} · ${action}修复`);
         } else if (type === 'medkit') {
           const ally = getUnitAt(index % 10, Math.floor(index / 10));
           showForecast(`${unitCatalog[ally.type].name}生命 ${ally.hp} → ${healedHp(ally, card)} · ${action}包扎`);
