@@ -317,6 +317,8 @@
     .cell.rapid, .cell.bridge { background: linear-gradient(120deg, #125470, #153955 40%, #18617b 75%, #123853); }
     .cell.rapid::after, .cell.bridge::after { background: none; }
     .cell.rapid .tile-art, .cell.bridge .tile-art { width: 102%; height: 102%; }
+    .cell.signal { background: radial-gradient(ellipse at 50% 42%, #3c6f72, #173944 72%, #10252f); box-shadow: inset 0 0 18px #72e0cf2e; }
+    .cell.signal::after { opacity: .5; background: repeating-linear-gradient(90deg, #a5ffe51c 0 1px, transparent 1px 8px), repeating-linear-gradient(0deg, #8de3dd13 0 1px, transparent 1px 8px); }
     .cell.vent { background: radial-gradient(ellipse at 50% 60%, #c75930, #5a2930 68%, #321f2a); }
     .cell.vent .tile-art { width: 102%; height: 102%; opacity: .92; }
     .cell.vent.has-actor .tile-art, .cell.vent.beacon .tile-art { opacity: .58; }
@@ -1332,6 +1334,7 @@
     #harborNode { left: 18.3%; top: 69%; }
     #fjordNode { left: 49.5%; top: 42%; }
     #forgeNode { left: 81.7%; top: 69%; }
+    #citadelNode { left: 81.7%; top: 18%; }
     .cargo { gap: 16px; min-height: 55px; padding: 10px 29px; background: #0a1624; border-bottom: 1px solid #324555; font-size: 13px; color: #c7dae4; }
     .cargo b { color: #83e1cc; white-space: nowrap; }
     #mapManifest { margin-left: auto; color: #e5c797; text-align: right; }
@@ -1592,7 +1595,7 @@
     .medal .symbol { flex: none; margin-left: auto; color: #748ca2; }
     .earned .symbol { width: 21px; height: 21px; color: #ffce72; }
     .medal-progress { margin-left: auto; white-space: nowrap; color: #afc8d8; font: 700 13px var(--mono); }
-    #speciesList { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 9px; margin-bottom: 17px; }
+    #speciesList { display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); gap: 9px; margin-bottom: 17px; }
     .species { display: grid; justify-items: center; gap: 5px; padding: 10px 0 8px; color: #d3dfeb; background: radial-gradient(ellipse at 50% 36%, rgba(var(--tone),.16), transparent 78%), #0a1523; border: 1px solid #6a859c58; border-radius: 8px; font-size: 12px; }
     .species .piece-icon { width: 70%; max-width: 56px; height: 40px; color: rgb(var(--tone)); filter: drop-shadow(0 3px 2px #010810b3); }
     .species.unseen { color: #9aafc0; background: #0b1420; }
@@ -2416,11 +2419,13 @@
         <path class="sea-route" id="harbor-fjord" d="M285 268Q350 179 451 158"/>
         <path class="sea-route" id="fjord-forge" d="M661 157Q762 171 828 264"/>
         <path class="sea-route" id="harbor-forge" d="M299 299C455 390 652 400 811 299"/>
+        <path class="sea-route" id="forge-citadel" d="M915 244Q1002 180 934 95"/>
         <use href="#islands"/>
       </svg>
       <button class="port" id="harborNode"><b><i>01</i>旧港外环</b><span id="harborFlag"></span></button>
       <button class="port" id="fjordNode"><b><i>02</i>霜潮峡湾</b><span id="fjordFlag"></span></button>
       <button class="port" id="forgeNode"><b><i>03</i>赤烬熔城</b><span id="forgeFlag"></span></button>
+      <button class="port" id="citadelNode"><b><i>04</i>暮光中继站</b><span id="citadelFlag"></span></button>
     </section>
     <div class="cargo"><b id="mapStatus"></b><span id="mapRoute"></span><span id="mapManifest"></span></div>
     <details id="mapCity"><summary><strong id="mapReading"></strong></summary><div id="mapRules"></div></details>
@@ -2431,7 +2436,7 @@
       <div class="sail-orders"><button class="confirm-reward" id="embark"></button><p id="stageSaveHint"></p></div>
     </section>
     <footer class="chart-foot">
-      单关存档<a id="harborStage" href="index.html">旧港外环</a><a id="fjordStage" href="index.html?stage=fjord">霜潮峡湾</a><a id="forgeStage" href="index.html?stage=forge">赤烬熔城</a>
+      单关存档<a id="harborStage" href="index.html">旧港外环</a><a id="fjordStage" href="index.html?stage=fjord">霜潮峡湾</a><a id="forgeStage" href="index.html?stage=forge">赤烬熔城</a><a id="citadelStage" href="index.html?stage=citadel">暮光中继站</a>
       <span id="routeTerms" hidden>物资全额结转，队员满血重新布阵，临时增援不随行。</span>
       <span id="resumeLink" hidden><a id="resumeCampaign" href="index.html?stage=campaign"></a></span>
     </footer>
@@ -2889,6 +2894,14 @@
         <path fill="#370b2e" d="M0-22 9-1 0 29-9-1Z"/>
         <path fill="#fffce2" d="m-11-11 2 6 7 2-7 2-2 7-2-7-7-2 7-2ZM4 6l4 2-4 3Z"/>
       </g>
+      <g id="piece-jammer" class="piece-art" fill="currentColor">
+        <path class="cut" fill="#248a82" d="M28 4 38 13 50 11 43 22 51 30 38 30 28 39 18 30 5 30 13 22 6 11 18 13Z"/>
+        <path d="M28 4 30 18 38 13 34 22 43 22 34 25 38 30 29 27 28 39 25 27 18 30 22 24 13 22 23 19 18 13 26 17Z"/>
+        <path class="cut" fill="#66e0c3" d="M28 10 36 18 34 28 28 34 22 28 20 18Z"/>
+        <path fill="#153e4b" d="M28 13 34 19 31 25 28 29 25 25 22 19Z"/>
+        <path fill="#fff3a6" d="M24 18 28 15 32 18 28 22ZM27 25h2v4h-2Z"/>
+        <path class="cut" fill="#b9fff0" d="M3 5 14 10 10 14ZM53 5 42 10 46 14ZM3 39 14 34 10 30ZM53 39 42 34 46 30Z"/>
+      </g>
       <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
       <symbol id="fast" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 5l10 7-10 7zm10 0 10 7-10 7z"/></symbol>
       <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h2m3 0h2m3 0h.1M7 18h2"/></symbol>
@@ -3063,6 +3076,19 @@
           <path d="M-118 11h18m21 12h25m37 10h47m41-8h17m22-13h14" stroke="#ff9661" stroke-width="2"/>
           <path fill="#ffce72" d="m-69-115 3 5-4 2zm47-20 3 3-4 5zm104 8 3 6-5-1zm-173 22 4 4-5 4zm189 8 3 4-5 3zM-11-146l3 4-4 2zm35 37 4 4-4 3z"/>
         </g>
+      </g>
+      <g id="citadelView">
+        <path fill="url(#polarSky)" d="M0 0h500v100H0z"/>
+        <circle fill="#d8fff1" opacity=".78" cx="370" cy="27" r="17"/>
+        <path fill="#15384d" d="M0 72 78 45l63 12 43-23 58 21 54-31 79 25 51-30 74 17v64H0z"/>
+        <path fill="#2c6875" d="M0 79 105 58l62 13 48-18 61 17 57-20 72 17 54-18 41 10v41H0z"/>
+        <path fill="#0a1c2f" d="M0 80h500v20H0z"/>
+        <path stroke="#69e4d0" stroke-width="2" opacity=".6" d="M67 77h92m-57 7h154m46-7h88m-41 8h119"/>
+        <path fill="#172c3c" stroke="#7be6d3" stroke-width="1.2" d="M245 87 252 27h13l7 60Z"/>
+        <path stroke="#a7ffea" stroke-width="2" d="M258 27V3m-18 21h36M258 3l-22 19m22-19 22 19"/>
+        <circle fill="#d9fff0" cx="258" cy="25" r="5"/>
+        <path fill="url(#beam)" opacity=".34" d="M258 28 66 4v42l192-20z"/>
+        <g fill="#5f9e9b" opacity=".75"><path d="m92 72 8-25 8 25zm28 4 7-31 8 31zm270-2 9-27 9 27z"/><path d="M53 81h61v5H53zm318-2h75v5h-75z"/></g>
       </g>
       <linearGradient id="polarSky" x2="0" y2="1"><stop stop-color="#101734"/><stop offset=".58" stop-color="#388592"/><stop offset="1" stop-color="#0b2541"/></linearGradient>
       <g id="fjordView">
@@ -3570,20 +3596,22 @@
         fjord: { name: '霜潮峡湾', night: 4, front: '双桥防线', mission: '守住双桥',
           rule: '急流仅飞行体可通行，桥上友军普攻 +2。', threat: '双翼越河突袭。首波可选遗物「潮汐罗盘」。' },
         forge: { name: '赤烬熔城', night: 5, front: '炉心防线', mission: '守住炉心',
-          rule: '熔脉上地面敌军受伤 +3，友军受到的近战伤害 +2。', threat: '重装体穿越熔脉，破城者与母巢夹击炉心。' }
+          rule: '熔脉上地面敌军受伤 +3，友军受到的近战伤害 +2。', threat: '重装体穿越熔脉，破城者与母巢夹击炉心。' },
+        citadel: { name: '暮光中继站', night: 6, front: '天线防线', mission: '守住中继塔',
+          rule: '信号塔格会照亮路线，但干扰体贴身时会夺走 1 CP。', threat: '干扰体会压低指挥点，优先用法术拆掉它。' }
       };
       const campaignKey = 'nightfall-front.campaign.v1';
       const readCampaign = () => {
         try {
           const saved = JSON.parse(localStorage.getItem(campaignKey));
           const path = saved?.trail;
-          if (Array.isArray(path) && path.length && path[0] !== 'forge' && new Set(path).size === path.length &&
-              path.every((id, index) => typeof id === 'string' && Object.hasOwn(stages, id) && (id !== 'forge' || index === path.length - 1))) return saved;
+          if (Array.isArray(path) && path.length && !['forge', 'citadel'].includes(path[0]) && new Set(path).size === path.length &&
+              path.every((id, index) => typeof id === 'string' && Object.hasOwn(stages, id) && (!['forge', 'citadel'].includes(id) || index === path.length - 1))) return saved;
         } catch {}
         return null;
       };
       const validSeed = value => Number.isInteger(value) && value >= 0 && value < 4294967296;
-      const codeStages = { H: 'harbor', J: 'fjord', F: 'forge' };
+      const codeStages = { H: 'harbor', J: 'fjord', F: 'forge', C: 'citadel' };
       const codeLevels = { E: 'easy', N: 'normal', H: 'hard' };
       const dayLength = 86400000;
       const beijingTime = () => Date.now() + 8 * 3600000;
@@ -3612,7 +3640,7 @@
         let mission;
         if (daily) mission = dailyMission(daily[1]);
         else {
-          const parts = /^NF1([HJF])([ENH])([A-Z0-9]{7})\d{2}$/.exec(normalized);
+          const parts = /^NF1([HJFC])([ENH])([A-Z0-9]{7})\d{2}$/.exec(normalized);
           if (!parts) return null;
           const stage = codeStages[parts[1]];
           const difficulty = codeLevels[parts[2]];
@@ -3647,6 +3675,8 @@
       const stage = trail.at(-1);
       const fjord = stage === 'fjord';
       const forge = stage === 'forge';
+      const citadel = stage === 'citadel';
+      const endStage = forge || citadel;
       const saveKey = challenge ? challengeKey(challenge.code) : campaign ? campaignKey : 'nightfall-front.run.v1' + (stage === 'harbor' ? '' : `.${stage}`);
       const { name: stageName, rule: terrainRule } = stages[stage];
       const campaignMap = document.querySelector('#campaignMap');
@@ -3675,9 +3705,17 @@
       const baseRepair = 2;
       let maxFacilityHp = baseWallHp;
       const facilityCell = board.querySelector('.unit.facility').closest('.cell');
-      if (fjord || forge) {
-        const terrainNames = { '.': 'road', '#': 'wall', '~': 'rapid', '=': 'bridge', 'R': 'rift', 'N': 'shadow', 'X': 'ruin', '*': 'vent' };
-        const terrain = (forge ? [
+      if (fjord || forge || citadel) {
+        const terrainNames = { '.': 'road', '#': 'wall', '~': 'rapid', '=': 'bridge', 'R': 'rift', 'N': 'shadow', 'X': 'ruin', '*': 'vent', 'S': 'signal' };
+        const terrain = (citadel ? [
+          'SN..#..S..',
+          'R..S...#..',
+          'X#..S..X..',
+          'S...#...S.',
+          '..N.S..#..',
+          'R..S...S..',
+          'X..#..S...'
+        ] : forge ? [
           'RN.X#*..X.',
           'R..**..*..',
           'X.#..*.#..',
@@ -3696,10 +3734,10 @@
         ]).join('');
         cells.forEach((cell, index) => {
           if (cell === facilityCell) return;
-          cell.classList.remove('road', 'wall', 'rift', 'ruin', 'water', 'shadow');
+          cell.classList.remove('road', 'wall', 'rift', 'ruin', 'water', 'shadow', 'signal');
           cell.classList.add(terrainNames[terrain[index]]);
           cell.innerHTML = '';
-          if ('~=*'.includes(terrain[index])) cell.title = terrainRule;
+          if ('~=*S'.includes(terrain[index])) cell.title = terrainRule;
         });
         document.querySelectorAll('.harbor use, .mission use, #shopView').forEach(art => art.setAttribute('href', `#${stage}View`));
         document.querySelector('#stageTitle').textContent = `${stageName} · ${stages[stage].front}`;
@@ -3885,14 +3923,20 @@
         { id: 'heavy-01', type: 'heavy', col: 7, row: 3, hp: 14, maxHp: 14, alive: true },
         { id: 'cavalry-01', type: 'cavalry', col: 9, row: 5, hp: 11, maxHp: 11, alive: true }
       ];
-      if (fjord || forge) {
-        const formation = forge ? [28, 16, 36, 48, 37, 57] : [28, 26, 46, 48, 36, 57];
+      if (fjord || forge || citadel) {
+        const formation = citadel ? [28, 16, 36, 47, 37, 56] : forge ? [28, 16, 36, 48, 37, 57] : [28, 26, 46, 48, 36, 57];
         units.forEach((unit, index) => {
           unit.col = formation[index] % 10;
           unit.row = Math.floor(formation[index] / 10);
         });
       }
-      const routes = fjord || forge ? (forge ? [
+      const routes = fjord || forge || citadel ? (citadel ? [
+        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        [20, 21, 22, 23, 24, 25, 26, 27, 28, 29],
+        [40, 41, 42, 43, 44, 45, 46, 47, 48, 49],
+        [10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+        [60, 61, 62, 52, 53, 54, 55, 56, 57, 58, 59]
+      ] : forge ? [
         [0, 1, 11, 12, 13, 14, 15, 16, 17, 18, 19],
         [30, 31, 32, 33, 34, 35, 36, 37, 38, 39],
         [50, 51, 52, 53, 54, 55, 56, 57, 58, 59],
@@ -3919,6 +3963,7 @@
         siege: { name: '破城者', glyph: '炮', hp: 32, speed: 1, color: [255, 142, 47], behavior: '攻城', counter: 'gunner',
           range: 3, get wallDamage() { return moduleLevel('turret') >= 3 ? 1 : 2; }, blastRadius: 5, blastDamage: 3, melee: 1 },
         boss: { name: '夜潮母巢', glyph: '王', hp: 80, speed: 1, melee: 4, color: [255, 61, 126], behavior: '集火', counter: 'mage' }
+        ,jammer: { name: '干扰体', glyph: '扰', hp: 14, speed: 1, melee: 2, color: [74, 225, 194], behavior: '干扰', counter: 'mage' }
       };
       const enemyHealth = (type, level, elite = false) => {
         const base = Math.round(enemyCatalog[type].hp * difficulties[level].health / 100);
@@ -3936,10 +3981,24 @@
         parasite: ['地面', '行动缓慢，会向最近的友军靠拢，贴身后发动攻击。', '派逐风绕到侧翼拦截。若它与其他敌军扎堆，可用范围牌一起打击。'],
         get siege() { return ['攻城', `炮台进入 ${enemyCatalog.siege.range} 格射程时，炮击扣墙 ${enemyCatalog.siege.wallDamage} 点，炮台 ${enemyCatalog.siege.blastRadius} 格内友军受 ${enemyCatalog.siege.blastDamage} 点伤害。`, '派人贴身迫使它改为近战，或用冰冻阻止本次炮击。']; },
         boss: ['首领', '优先追击生命最低的友军，直到与目标相邻才发动攻击。', '让伤员后撤，利用冰冻拖住母巢，集中火力逐步削减它的生命。']
+        ,jammer: ['干扰', '贴身攻击友军后会夺走 1 点指挥点，优先追击距离最近的单位。', '用烬语的法术倍率快速处理；没有 CP 时仍要把它挡在中继塔外。']
       };
       const flank = (...options) => ({ options });
       const artillery = flank(['siege', 3, 7], ['siege', 3, 8]);
-      const waves = forge ? [
+      const waves = citadel ? [
+        { name: '断讯前锋', hint: '干扰体会夺走指挥点。先用烬语处理，再让哨火封住北线。',
+          line: [flank(['jammer', 0, 5], ['jammer', 1, 4]), ['raider', 0, 4],
+            flank(['flyer', 4, 5], ['flyer', 4, 6]), ['shade', 2, 4]] },
+        { name: '阵列封锁', hint: '两只干扰体从中继塔两侧推进。保留 CP，别让它们同时贴身。', beacon: 35, interval: 3, impact: 1,
+          line: [flank(['jammer', 1, 5], ['jammer', 2, 4]), ['brute', 0, 5],
+            flank(['flyer', 4, 5], ['flyer', 0, 6]), ['parasite', 2, 4], ['raider', 1, 4]] },
+        { name: '天线围猎', hint: '破城者架炮，干扰体压低 CP。先拦炮，再用法术清理中继塔附近。', beacon: 54, interval: 3, impact: 2,
+          line: [artillery, flank(['jammer', 1, 5], ['jammer', 2, 4]), ['brute', 0, 5],
+            flank(['shade', 2, 3], ['raider', 1, 4]), ['flyer', 4, 5], ['parasite', 0, 4]] },
+        { name: '暮光终端', hint: '母巢牵制前排，干扰体守在后方。击破干扰体后再集火母巢。', beacon: 24, interval: 2, impact: 2,
+          line: [artillery, ['boss', 1, 4], flank(['jammer', 2, 5], ['jammer', 0, 5]),
+            ['brute', 0, 4], flank(['flyer', 4, 6], ['flyer', 0, 6]), ['shade', 2, 3]] }
+      ] : forge ? [
         { name: '熔脉前锋', hint: '趁敌人还在发光的熔脉上集火。飞行体不受熔脉影响。',
           line: [flank(['brute', 0, 5], ['brute', 0, 4]), ['raider', 1, 4], flank(['flyer', 4, 5], ['flyer', 4, 6], ['flyer', 0, 6]),
             flank(['parasite', 2, 3], ['parasite', 2, 5]), flank(['shade', 1, 1], ['raider', 1, 3])] },
@@ -4225,7 +4284,7 @@
         { id: 'scout', name: '洞察夜潮', goal: `遭遇全部 ${species.length} 种敌军`, icon: 'intel', color: '#7356ad', earned: () => seenCount() === species.length, progress: () => `${seenCount()}/${species.length}` },
         { id: 'victory', name: '守至破晓', goal: '首次守住任意关卡', icon: 'trophy', color: '#b5701b', earned: event => event.won },
         { id: 'hunter', name: '夜潮猎手', goal: '累计击破 50 名敌军', icon: 'moon', color: '#395fa4', earned: () => totalKills() >= 50, progress: () => `${totalKills()}/50` },
-        { id: 'campaign', name: '远征终章', goal: '在战役中攻克赤烬熔城', icon: 'peaks', color: '#932350', earned: event => event.won && campaign && forge }
+        { id: 'campaign', name: '远征终章', goal: '在战役中攻克终局防线', icon: 'peaks', color: '#932350', earned: event => event.won && campaign && endStage }
       ];
       let archiveWarning = false;
       const syncArchive = () => {
@@ -5405,7 +5464,7 @@
           document.querySelector('.mission p').textContent = '每四波升一层，词缀叠加。点棋盘上方层数查看本机榜单。';
         }
         document.querySelector('#nightTrack').innerHTML = waves.map((stage, index) => `<span class="${index === waveIndex ? 'current' : index < waveIndex ? 'cleared' : ''}"><b>${index < waveIndex ? '✓' : pad(index + 1)}</b>${stage.name}</span>`).join('');
-        document.querySelector('#battleNote').textContent = fjord || forge ? terrainRule : wave.interval ? beaconRule() : '清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。';
+        document.querySelector('#battleNote').textContent = fjord || forge || citadel ? terrainRule : wave.interval ? beaconRule() : '清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。';
         document.querySelector('#nightText').textContent = `${challenge ? challengeName : campaign ? `战役 · 第 ${trail.length} 站` : 'tactical overlay'} / night ${pad(night)}`;
         document.querySelector('#seedText').textContent = `种子 ${seed}`;
         const warning = surge ? '<strong>强潮</strong>' : '';
@@ -6048,8 +6107,8 @@
         if (!outcome) return false;
         const won = outcome === 'victory';
         if (endless && !won) recordEndlessScore();
-        const title = won ? (campaign && forge ? '战役胜利' : '防守胜利') : '防线失守';
-        const reason = won ? (forge ? '炉心重燃，赤烬熔城迎来黎明。' : fjord ? '双桥仍在，霜潮峡湾迎来黎明。' : '四波夜潮尽退，灯塔迎来黎明。')
+        const title = won ? (campaign && endStage ? '战役胜利' : '防守胜利') : '防线失守';
+        const reason = won ? (citadel ? '中继塔重启，暮光中继站迎来黎明。' : forge ? '炉心重燃，赤烬熔城迎来黎明。' : fjord ? '双桥仍在，霜潮峡湾迎来黎明。' : '四波夜潮尽退，灯塔迎来黎明。')
           : city?.stability === 0 ? '城市稳定度归零，远征终止。' : !facilityHp ? '城墙炮台已被摧毁' : '防线小队全员阵亡';
         const cleared = (night - firstNight + trail.length - 1) * waves.length + waveIndex + Number(won);
         enemyPhase = null;
@@ -6071,7 +6130,7 @@
             <span>小队存活<b>${units.filter(unit => unit.alive).length}/${units.length}</b></span>
             <span>${endless ? '无尽积分' : '获得强化'}<b>${endless ? endlessScore() : acquired.length}</b></span>
           </div>`;
-        continueEndless.hidden = !!challenge || !won || (campaign && !forge);
+        continueEndless.hidden = !!challenge || !won || (campaign && !endStage);
         otherStage.hidden = false;
         resultArchive.hidden = false;
         resultChallenge.hidden = false;
@@ -6083,7 +6142,7 @@
         const summary = challenge ? `${challengeName} · ${stageName}` : campaign ? trail.map(id => stages[id].name).join(' → ') : `夜 ${pad(night)} · 第 ${waveIndex + 1} 波 · 回合 ${turn}`;
         const mode = endless ? `无尽第 ${pad(depthAt())} 层 · 第 ${waveIndex + 1} 波 · 回合 ${turn}` : summary;
         openLayer(`${difficulties[difficulty].name} · ${mode}`, title, reason + (leaderboardWarning && endless ? ' · 榜单保存失败' : ''),
-          challenge ? `种子 ${seed}　·　分享码 ${challenge.code}` : won ? `${stockText(economy.income, '+')}。${forge ? '继续无尽可领取强化，整备后进入下一夜。' : '选择下一站时，末波物资一并带走。'}` : `本局已结束，重新出击将从${stages[trail[0]].name}开始。`);
+          challenge ? `种子 ${seed}　·　分享码 ${challenge.code}` : won ? `${stockText(economy.income, '+')}。${endStage ? '继续无尽可领取强化，整备后进入下一夜。' : '选择下一站时，末波物资一并带走。'}` : `本局已结束，重新出击将从${stages[trail[0]].name}开始。`);
         if (!saveGame()) document.querySelector('#choiceFoot').textContent = saveStatus.textContent;
         return true;
       };
@@ -6102,8 +6161,10 @@
           }
           const { covered, damage } = meleeDamage(enemy, target);
           const loss = addUnitDamage(target, damage);
+          const jammed = enemy.type === 'jammer' && cp > 0;
+          if (jammed) cp -= 1;
           playSound('hurt', !target.alive);
-          return `${enemy.type === 'siege' ? '被拦截 · 反击' : '集火'}${unitCatalog[target.type].name} · ${covered ? '掩护 ' : ''}${onVent(target) ? '熔脉 ' : ''}生命 -${loss}`;
+          return `${enemy.type === 'siege' ? '被拦截 · 反击' : '集火'}${unitCatalog[target.type].name} · ${covered ? '掩护 ' : ''}${onVent(target) ? '熔脉 ' : ''}生命 -${loss}${jammed ? ' · CP −1' : ''}`;
         }
         const path = findEnemyPath(enemy, target).slice(0, enemySpeed(enemy.type));
         if (!path.length) return '受阻 · 等待通路';
@@ -6378,7 +6439,7 @@
           const pending = state.enemyPhase;
           if (![state.units, state.enemies, state.hand, state.drawPile, state.discardPile, state.acquired, state.offers, state.illuminated].every(Array.isArray) ||
               !validInt(state.night) || state.night < firstNight || typeof state.endless !== 'boolean' ||
-              (state.endless && (challenge || (campaign && !forge) || (state.night === firstNight && (state.waveIndex !== waves.length - 1 || state.enemies.some(enemy => enemy.alive))))) ||
+              (state.endless && (challenge || (campaign && !endStage) || (state.night === firstNight && (state.waveIndex !== waves.length - 1 || state.enemies.some(enemy => enemy.alive))))) ||
               (state.rankedAt !== undefined && (!validDate(state.rankedAt) || !state.endless || state.outcome !== 'defeat')) ||
               !validInt(state.waveIndex, waves.length - 1) || !validInt(state.turn) || !state.turn ||
               !validInt(state.ap, difficulties[state.difficulty].ap + 1 + Number(state.turn === 1 && state.acquired.includes('compass'))) || !validInt(state.cp, 2) || !validInt(state.facilityHp) || !validInt(state.reinforcementCount) ||
@@ -6501,9 +6562,9 @@
       const embark = document.querySelector('#embark');
       const stageHint = document.querySelector('#stageSaveHint');
       const resumeCampaign = document.querySelector('#resumeCampaign');
-      const canAdvance = () => !challenge && outcome === 'victory' && !forge;
+      const canAdvance = () => !challenge && outcome === 'victory' && !endStage;
       const onMission = () => campaign && !outcome;
-      const availablePort = id => onMission() ? id === stage : canAdvance() ? !trail.includes(id) : id !== 'forge';
+      const availablePort = id => onMission() ? id === stage : canAdvance() ? !trail.includes(id) : !['forge', 'citadel'].includes(id);
       const hires = () => units.filter(unit => unit.hired).map(unit => unit.type);
       let destination;
       let replaceRoute = false;
@@ -6522,7 +6583,7 @@
           node.classList.toggle('done', cleared.includes(name));
           node.classList.toggle('locked', !availablePort(name) && !cleared.includes(name));
           document.querySelector(`#${name}Flag`).textContent = cleared.includes(name) ? '✓ 已攻克'
-            : active ? (name === stage ? '正在防守' : forge ? '已绕过' : '待解锁') : name === 'forge' ? (sailing ? '终局决战' : '首胜解锁') : sailing ? '绕行补给' : '可作首站';
+            : active ? (name === stage ? '正在防守' : endStage ? '已绕过' : '待解锁') : ['forge', 'citadel'].includes(name) ? (sailing ? '终局决战' : '首胜解锁') : sailing ? '绕行补给' : '可作首站';
         }
         for (const [from, to] of [['harbor', 'fjord'], ['harbor', 'forge'], ['fjord', 'forge']]) {
           const route = document.querySelector(`#${from}-${to}`);
@@ -6538,9 +6599,9 @@
         document.querySelector('#stageIntel').innerHTML = `<strong>地形　</strong>${port.rule}<br><b>敌情　</b>${port.threat}`;
         embark.disabled = !available || (storageWarning && !active);
         embark.textContent = !available ? (cleared.includes(id) ? '已攻克 · 不可回航' : '尚未解锁') : active ? '返回战斗' : `${sailing ? '前往' : '首战'}${port.name}　→`;
-        stageHint.textContent = storageWarning ? '存储不可用，无法保存战役。' : active ? (forge ? '已抵达终点，不能折返。' : '清完本关四波后再选择航线。')
+        stageHint.textContent = storageWarning ? '存储不可用，无法保存战役。' : active ? (endStage ? '已抵达终点，不能折返。' : '清完本关四波后再选择航线。')
           : !available ? '点选其他岛屿查看航线。' : !sailing ? '新战役独立保存，不覆盖单关。'
-          : id === 'forge' ? '熔城是终点，抵达后不能折返。' : '再守一关，积累物资后进军熔城。';
+          : ['forge', 'citadel'].includes(id) ? `${stages[id].name}是终点，抵达后不能折返。` : '再守一关，积累物资后进军终局防线。';
       };
       const chooseStage = event => {
         if (!choiceLayer.hidden && !outcome) return;
