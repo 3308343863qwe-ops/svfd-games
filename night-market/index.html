@@ -127,7 +127,11 @@ nav button+button:before{content:'';position:absolute;left:0;width:2px;height:42
 #inside .twig button{padding:4px 2px;font-size:14px;min-width:0}.twig button:disabled{background:#ffe7af!important}
 #inside .studyLink{background:#237064;color:#fff5cf;border-color:#174c47}
 .academySign{background:linear-gradient(135deg,#fff0bc,#f4cd82);border-color:#b25c36}.academyHero{background:linear-gradient(120deg,#403253,#155b58);color:#fff0c5;border-color:#c47a46}.academyHero h3,.academyHero small{color:#fff0c5}.academyBadge{padding:4px 7px;border:2px solid #ffcf62;border-radius:9px;color:#fff0a8;background:#7e3b39;white-space:nowrap}.academyGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}.academyCourse{background:#fff4cf;border-color:#d89b57;min-width:0}.academyCourse .spread{min-width:0;flex-wrap:wrap}.academyCourse h3{font-size:16px;color:#733222;min-width:0;overflow-wrap:anywhere}.academyCourse .certificate{color:#276c58}.academyCourse.busy{background:#ffe0a4;border-color:#b95732}.academyCourse button{width:100%;white-space:normal;overflow-wrap:anywhere;min-width:0;overflow:hidden}.academyGap{color:#a0382c!important;font-weight:900}.academyHistory{display:grid;gap:4px;font-size:13px}.academyHistory span{display:flex;justify-content:space-between;gap:8px}.academyMeter{height:10px;background:#ead1a5;border-radius:8px;overflow:hidden}.academyMeter i{display:block;height:100%;background:linear-gradient(90deg,#f07b43,#ffd05e)}
+.nightSchoolSign{background:linear-gradient(135deg,#fff1c9,#e0a55d);border-color:#9d4d32;color:#4d2630}.nightSchoolHero{background:linear-gradient(120deg,#39244d,#8a493d);color:#fff1c9;border-color:#f0ae60}.nightSchoolHero h3,.nightSchoolHero small{color:#fff1c9}.nightSchoolCard{background:#fff4d4;border-color:#cb7b43}.nightSchoolCard .spread{flex-wrap:wrap}.nightSchoolCard h3{color:#6d2f2e}.nightSchoolCard.busy{background:#ffe0a4;border-color:#b95732}.nightSchoolChoice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.nightSchoolChoice button{min-width:0;white-space:normal}.nightSchoolOffer{background:#ffe0a4;border-color:#a74737}.nightSchoolOffer b{color:#8b2d2c}.nightSchoolRules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.nightSchoolRules div{padding:8px;border:1px solid #dfb674;border-radius:10px;background:#fff8df}.nightSchoolRules b,.nightSchoolRules small{display:block}
 @media(max-width:560px){.academyGrid{grid-template-columns:1fr 1fr}.academyGrid .academyCourse:first-child{grid-column:span 2}}
+@media(max-width:560px){.nightSchoolChoice,.nightSchoolRules{grid-template-columns:1fr}.nightSchoolCard{padding:10px}}
+.nightDesk{display:grid;gap:10px;min-width:0}.nightDesk .entry{margin:0;min-width:0;overflow-wrap:anywhere}.nightDesk .spread{flex-wrap:wrap;gap:6px}.nightDesk .academyGrid,.nightDesk .nightTerms{grid-template-columns:repeat(2,minmax(0,1fr))}.nightDesk .nightSchoolCard{display:flex;flex-direction:column;grid-column:auto;gap:6px}.nightDesk .nightSchoolCard button{margin-top:auto}.nightDesk .nightSchoolChoice{margin:8px 0}.nightDesk .nightSchoolChoice button{padding:7px 4px}.nightDesk .nightSchoolHero p,.nightDesk .nightSchoolHero small{color:#ffedc1}.nightDesk .nightSchoolHero h3{color:#fff4d4}.nightDesk .nightSchoolHero .academyMeter{margin:8px 0}.nightDesk .nightSchoolHero .academyMeter i{display:block;height:100%;background:#ffd46b}.nightDesk .nightResult{background:#e4efd4;border-color:#4b8064}.nightDesk .nightResult b,.nightDesk .nightSchoolCard b{color:#226154}.nightDesk .nightTerms{grid-template-columns:repeat(4,minmax(0,1fr))}.nightDesk .nightSchoolChoice:not(.nightTerms){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:560px){.nightDesk .nightTerms{grid-template-columns:repeat(2,minmax(0,1fr))}.nightDesk .academyGrid{grid-template-columns:1fr}.nightDesk .nightSchoolChoice button{font-size:14px}.nightDesk .nightSchoolChoice{gap:5px}}
 @media(max-width:359px){.academyGrid{grid-template-columns:1fr}.academyGrid .academyCourse:first-child{grid-column:auto}.academyHero{padding:9px}.academyCourse{padding:9px}}
 .receipt{justify-items:center;gap:7px;text-align:center;background:radial-gradient(ellipse at 50% 70%,#fffdf1,#ffedbf);padding:16px}
 .receipt .cash{font-size:30px;color:#a74420}.receipt .cash .icon{font-size:35px;vertical-align:-6px}
@@ -1230,14 +1234,14 @@ const Market=(()=>{
     const passed=!!trial&&!waiting&&trial.orders>=6;
     const trust=matched+Number(passed)+Number(!!id&&careBoard(game)),minimum=visit?.counter||trust<2?2:trust===2?1:0;
     const wages=offerRates.map(rate=>Math.round(ask*rate/100)),paid=trial?trialPay(ask):0;
-    const block=game.lane.staff[role].deadline?'先答复辞呈':game.lane.care?.visits[role]>game.seconds?'探亲中 · 回岗后再换人':game.lane.academy?.student===role?'外训中 · 结业后再换人':waiting?'试工中':
+    const block=game.lane.staff[role].deadline?'先答复辞呈':game.lane.care?.visits[role]>game.seconds?'探亲中 · 回岗后再换人':game.lane.academy?.student===role?'外训中 · 结业后再换人':game.lane.nightSchool?.student===role?'夜校中 · 结业后再换人':waiting?'试工中':
       game.lane.hiring.visits.some(item=>item.role===role&&item.trial&&!trial)?'请先处理本岗试工':
       id&&visit?.answers.length!==2?'先面试':'';
     return {matched,minimum,passed,waiting,wages,paid,block}
   }
   function propose(game,ticket,bid){
     const candidate=matchCandidate(game,ticket);
-    if(!candidate||!integer(bid,0,2)||game.lane.academy?.student===candidate.role)return false;
+    if(!candidate||!integer(bid,0,2)||game.lane.academy?.student===candidate.role||game.lane.nightSchool?.student===candidate.role)return false;
     const {role,id,visit,batch}=candidate;
     const {minimum,wages,paid,block,passed}=offerTerms(game,candidate);
     const wage=wages[bid],balance=wage-paid;
@@ -1249,6 +1253,9 @@ const Market=(()=>{
       keepHonors(game);
       forgetOverlap(game,role);
       careReset(game,role);
+      const school=game.lane.nightSchool;
+      school.contracts[role]=school.offers[role]=null;
+      school.expectations[role]=school.loyalty[role]=school.poach[role]=0;
       game.lane.staff[role]=feelings();game.roster[role]=roster()[role];
       links.forEach((members,pair)=>{
         if(!members.includes(role))return;
@@ -1395,11 +1402,110 @@ const Market=(()=>{
     return {rest,ease,mood}
   }
   const shifts=['通班','前班','后班','休息'];
-  const roster=()=>workers.map(()=>({mode:0,strain:0,pause:false,practice:0,skill:0,certificate:0,artisan:[0,0,0]}));
+  const roster=()=>workers.map(()=>({mode:0,strain:0,pause:false,practice:0,skill:0,certificate:0,nightCertificates:[0,0,0,0],artisan:[0,0,0]}));
   const crewSteps=[21,16,10],ranks=['学徒','熟手','领班','师傅'];
   const certificates=['未认证','基础证书','进阶证书','领班证书'];
   const academyHours=[0,72,126,180];
   const academyState=()=>({student:-1,course:-1,start:0,end:0,graduates:0,history:[]});
+  const nightSubjects=[
+    {key:'cook',name:'烹饪',icon:'🍳',role:0,base:260,durations:[0,90,150,210],ability:[0,5,8,12],expectation:[0,4,7,11],poach:[0,10,16,24],effect:'火候与备料：帮厨的托管效率提高，证书越高越容易谈到更高薪资。'},
+    {key:'service',name:'服务',icon:'🫖',role:1,base:220,durations:[0,84,140,196],ability:[0,5,8,12],expectation:[0,4,7,11],poach:[0,10,16,24],effect:'迎宾与排队：跑堂的到访效率提高，证书也会抬高同行报价。'},
+    {key:'management',name:'管理',icon:'📒',role:2,base:300,durations:[0,102,168,234],ability:[0,4,7,10],expectation:[0,5,9,13],poach:[0,10,17,25],effect:'排班与账目：账房的收入能力提高，但管理证书最容易引来挖角。'},
+    {key:'craft',name:'手作',icon:'🧵',role:-1,base:240,durations:[0,96,156,216],ability:[0,1,2,3],expectation:[0,3,6,9],poach:[0,8,14,21],effect:'手作工艺：提高工坊品质；任何岗位都能学，证书可随人带走。'}
+  ];
+  const nightSchoolTerms=[0,2,4,6];
+  const nightSchoolShares={
+    full:{name:'店里全额',rate:1,loyalty:12,poach:16,note:'店里承担全部学费，合格后忠诚 +12，三种分担中挖角风险最低。'},
+    half:{name:'店员对半',rate:.5,loyalty:6,poach:23,note:'双方各承担一半，成本与忠诚居中。'},
+    self:{name:'员工自付',rate:0,loyalty:-8,poach:34,note:'店里不付学费，员工会记在心里；忠诚下降，挖角风险更高。'}
+  };
+  const nightSchoolState=()=>({mode:'nightSchool',student:-1,subject:-1,tier:0,start:0,end:0,progress:0,duration:0,share:'full',term:0,fee:0,ownerFee:0,employeeFee:0,exam:null,graduates:0,history:[],contracts:[null,null,null],offers:[null,null,null],expectations:[0,0,0],loyalty:[0,0,0],poach:[0,0,0],poached:0});
+  const nightPenalty=(fee,term)=>term?Math.ceil(fee*(7+term*2)/10):0;
+  const nightCompetitor=subject=>['南风灶台','桂香连锁','石桥小馆'][subject%3];
+  const nightTuition=(subject,tier)=>Math.round(nightSubjects[subject].base*[1,1.6,2.35][tier-1]);
+  function nightSchoolInfo(game){
+    const school=game.lane?.nightSchool,active=school?.student>=0;
+    if(!school)return {enabled:false,active:false,student:-1,subject:-1,tier:0,remaining:0,course:null,exam:null,graduates:0,history:[],contracts:[null,null,null],offers:[null,null,null],expectations:[0,0,0],loyalty:[0,0,0],poach:[0,0,0]};
+    const subject=school.subject>=0?nightSubjects[school.subject]:null;
+    return {enabled:true,active,student:school.student,subject:school.subject,tier:school.tier,remaining:active?Math.max(0,school.end-game.seconds):0,start:school.start,end:school.end,course:subject,exam:school.exam,graduates:school.graduates,history:school.history,contracts:school.contracts,offers:school.offers,expectations:school.expectations,loyalty:school.loyalty,poach:school.poach,share:school.share};
+  }
+  function nightSchoolWage(game,index){return game.lane.nightSchool?.expectations?.[index]??0}
+  function nightSchoolCertificates(worker){
+    const values=Array.isArray(worker?.nightCertificates)?worker.nightCertificates.slice(0,4):[0,0,0,0];
+    while(values.length<4)values.push(0);
+    return values.map(value=>Number.isInteger(value)&&value>=0&&value<=3?value:0)
+  }
+  function nightSchoolCourse(game,index,subjectIndex){
+    if(!integer(index,0,2)||!integer(subjectIndex,0,nightSubjects.length-1)||!game.crew[index])return null;
+    const school=game.lane.nightSchool,subject=nightSubjects[subjectIndex],worker=game.roster[index],certs=nightSchoolCertificates(worker),tier=certs[subjectIndex]+1;
+    if(tier>3)return {index,subject:subjectIndex,tier,done:true,name:subject.name,effect:subject.effect,fee:0,ownerFee:0,employeeFee:0,duration:0,ready:false,reason:'该科已拿到领班证书'};
+    const level=[1,2,4][tier-1],fee=nightTuition(subjectIndex,tier),share=nightSchoolShares[school.share]??nightSchoolShares.full,ownerFee=Math.round(fee*share.rate),employeeFee=fee-ownerFee;
+    const conflict=school.offers[index]?'先答复挖角':school.contracts[index]?.status==='active'&&school.term?'已有服务期 · 选不签可续课':school.student>=0?'夜校名额已满':
+      hubBusy(game,index)||gardenBusyAt(game,index)||workshopBusyAt(game,index)||studyOverlap(game,index,game.seconds,game.seconds+subject.durations[tier])?'与派工冲突':'';
+    const busy=conflict||game.lane.academy?.student===index||game.lane.care?.visits[index]>game.seconds||game.lane.staff[index].deadline;
+    const matched=subject.role<0||subject.role===index,ready=!busy&&game.crew[index]>=level&&game.coins>=ownerFee&&(matched||tier===1);
+    const reason=busy?(school.student===index?'正在上夜校':conflict|| (game.lane.academy?.student===index?'正在外训':game.lane.staff[index].deadline?'先处理辞呈':'当前离岗')):game.crew[index]<level?`需 Lv.${level}`:!matched&&tier>1?'进阶证书需同岗基础':game.coins<ownerFee?'店里学费不足':'';
+    return {index,subject:subjectIndex,tier,level,name:subject.name,icon:subject.icon,effect:subject.effect,fee,ownerFee,employeeFee,duration:subject.durations[tier],matched,ready,reason,share:school.share,expectation:subject.expectation[tier],ability:subject.ability[tier]}
+  }
+  function nightSchoolExam(game,index,subjectIndex,tier,at=game.seconds){
+    const subject=nightSubjects[subjectIndex],worker=game.roster[index],matched=subject.role<0||subject.role===index;
+    const score=Math.min(100,58+game.crew[index]*6+(worker.skill??0)*4+(matched?12:0)+tier*3+(nightSchoolCertificates(worker)[subjectIndex]||0)*4);
+    return {score,passed:score>=70,subject:subjectIndex,tier,at:Math.floor(at)}
+  }
+  function nightSchoolContract(game,index){
+    const school=game.lane.nightSchool,term=school.term??0;
+    if(!term)return null;
+    return {subject:school.subject,tier:school.tier,term,until:nightIndex(game)+term,penalty:nightPenalty(school.ownerFee,term),signedAt:Math.floor(game.seconds),status:'active'}
+  }
+  function nightSchoolFinish(game,at=game.seconds){
+    const school=game.lane.nightSchool;
+    if(school.student<0||school.subject<0||at+1e-7<school.end)return false;
+    const {student,subject,tier}=school,exam=nightSchoolExam(game,student,subject,tier,at),worker=game.roster[student],certs=nightSchoolCertificates(worker);
+    school.exam=exam;school.graduates++;
+    if(exam.passed){
+      certs[subject]=Math.max(certs[subject],tier);worker.nightCertificates=certs;
+      const spec=nightSubjects[subject],share=nightSchoolShares[school.share]??nightSchoolShares.full;
+      school.expectations[student]=Math.max(school.expectations[student]??0,spec.expectation[tier]);
+      school.loyalty[student]=Math.max(-30,Math.min(60,(school.loyalty[student]??0)+share.loyalty));
+      school.poach[student]=Math.min(95,spec.poach[tier]+share.poach+school.expectations[student]);
+      school.history.unshift({at:Math.floor(at),worker:student,subject,tier,passed:true,score:exam.score,share:school.share});
+      school.history.length=Math.min(8,school.history.length);
+      if(school.poach[student]>=55&&!school.offers[student])school.offers[student]={worker:student,subject,tier,competitor:nightCompetitor(subject),wage:Math.ceil(workers[student][2]*Math.max(1,game.crew[student])*(1+school.expectations[student]/100)*1.18),risk:school.poach[student],deadline:Math.floor(at)+210,penalty:school.contracts[student]?.status==='active'?school.contracts[student].penalty:0};
+    }else school.history.unshift({at:Math.floor(at),worker:student,subject,tier,passed:false,score:exam.score,share:school.share});
+    school.history.length=Math.min(8,school.history.length);
+    Object.assign(school,{student:-1,subject:-1,tier:0,start:0,end:0,progress:0,duration:0,fee:0,ownerFee:0,employeeFee:0,term:0});
+    return exam.passed
+  }
+  function nightSchoolSettleContract(game,index,at=game.seconds){
+    const contract=game.lane.nightSchool.contracts[index];
+    if(!contract||contract.status!=='active')return 0;
+    if(Math.floor(at/nightLength)>=contract.until){contract.status='fulfilled';return 0}
+    contract.status='breached';contract.breachedAt=Math.floor(at);receiveCash(game,'rewards',contract.penalty);return contract.penalty
+  }
+  function nightSchoolAct(game,action,index=0,value){
+    const school=game.lane.nightSchool;
+    if(action==='share'&&Object.hasOwn(nightSchoolShares,value)&&school.student<0){school.share=value;return true}
+    if(action==='term'&&nightSchoolTerms.includes(value)&&school.student<0){school.term=value;return true}
+    if(action==='enroll'){
+      const course=nightSchoolCourse(game,index,value);
+      if(!course?.ready)return false;
+      if(course.ownerFee)pay(game,'training',course.ownerFee);
+      Object.assign(school,{student:index,subject:value,tier:course.tier,start:game.seconds,end:game.seconds+course.duration,progress:0,duration:course.duration,fee:course.fee,ownerFee:course.ownerFee,employeeFee:course.employeeFee,exam:null});
+      if(school.term)school.contracts[index]=nightSchoolContract(game,index);return true
+    }
+    if(action==='offer'&&integer(index,0,2)){
+      const offer=school.offers[index];if(!offer||!['accept','reject'].includes(value))return false;
+      if(value==='reject'){school.loyalty[index]=Math.min(60,(school.loyalty[index]??0)+4);school.poach[index]=Math.max(0,(school.poach[index]??0)-18);school.offers[index]=null;return true}
+      school.poached++;resign(game,index);return true
+    }
+    return false
+  }
+  function advanceNightSchool(game,elapsed,start=game.seconds){
+    const school=game.lane.nightSchool,end=start+elapsed;
+    if(school.student>=0){school.progress=Math.max(0,Math.min(school.duration,end-school.start));if(end+1e-7>=school.end)nightSchoolFinish(game,school.end)}
+    school.contracts.forEach((contract,index)=>{if(contract?.status==='active'&&Math.floor(end/nightLength)>=contract.until){contract.status='fulfilled';if(school.offers[index])school.offers[index].penalty=0}});
+    school.offers.forEach((offer,index)=>{if(offer&&end>=offer.deadline){school.poached++;resign(game,index,offer.deadline)}})
+  }
   const paths=[
     [['理灶','托管速度 +5%'],['快刀','速度加成升至 17%'],['守火','疲劳累积 −25%'],['连炉','速度加成升至 35%'],['长明灶','疲劳累积 −40%']],
     [['迎宾','到访频率 +4%'],['沿街喊','频率加成升至 14%'],['递热茶','新客耐心 +3 秒'],['灯下客','频率加成升至 28%'],['留客席','新客耐心 +6 秒']],
@@ -1415,7 +1521,7 @@ const Market=(()=>{
     const cost=Math.round(workers[index][2]*[0,.5,2,6][tier]*(guided?.85:1));
     const learned=skill===worker.skill||worker.skill>1&&skill===1||parents[worker.skill]===skill;
     const barred=worker.skill>=2&&skill>=2&&worker.skill%2!==skill%2;
-    const busy=game.lane.academy?.student===index||game.lane.care?.visits[index]>game.seconds;
+    const busy=game.lane.academy?.student===index||game.lane.nightSchool.student===index||game.lane.care?.visits[index]>game.seconds;
     const ready=worker.skill===parents[skill]&&game.crew[index]>=level&&worker.practice>=practice&&game.coins>=cost&&!busy;
     return {tier,level,practice,cost,learned,barred,ready,guided,busy}
   }
@@ -1432,7 +1538,7 @@ const Market=(()=>{
     const required=Math.max(0,tier-1),credential=worker.certificate??0;
     const fee=Math.round(workers[index][2]*[0,.7,1.25,2.2][tier]);
     const duration=academyHours[tier];
-    const active=academy.student>=0||game.lane.care?.visits[index]>game.seconds||hubBusy(game,index);
+    const active=academy.student>=0||game.lane.nightSchool.student===index||!!game.lane.nightSchool.offers[index]||game.lane.care?.visits[index]>game.seconds||hubBusy(game,index);
     const ready=!active&&!gardenBusyAt(game,index)&&!studyOverlap(game,index,game.seconds,game.seconds+duration)&&!game.lane.staff[index].deadline&&!learned&&!barred&&worker.skill===parents[skill]&&game.crew[index]>=level&&credential>=required&&game.coins>=fee;
     return {index,skill,tier,level,required,credential,fee,duration,ready,active,learned,barred,busy:academy.student===index,name:paths[index][skill-1][0],effect:paths[index][skill-1][1]}
   }
@@ -1479,7 +1585,8 @@ const Market=(()=>{
   function ability(game,index){
     const pair=pairing(game),id=identity(game,index),mode=game.offHours?game.roster[index].assigned:game.roster[index].mode;
     const extra=id===3&&mode===1?5:id===4?(mode===2?9:2):0;
-    return crewSteps[index]*game.crew[index]+skillBonus[index][game.roster[index].skill??0]+extra+(pair?.active&&pair.members.includes(index)?pair.bonus+(id===2?4:0):0)
+    const certs=nightSchoolCertificates(game.roster[index]),nightBonus=certs.slice(0,3).reduce((sum,cert,subject)=>sum+(nightSubjects[subject].role===index?nightSubjects[subject].ability[cert]:0),0);
+    return crewSteps[index]*game.crew[index]+skillBonus[index][game.roster[index].skill??0]+nightBonus+extra+(pair?.active&&pair.members.includes(index)?pair.bonus+(id===2?4:0):0)
   }
   const contribution=(game,index)=>ability(game,index)/100*efficiency(game,index)+(!game.offHours&&runningTrial(game)?.role===index?crewSteps[index]/200:0);
   function specialty(game,index){
@@ -1491,7 +1598,7 @@ const Market=(()=>{
     if(game.lane.study?.rows.some(row=>!row.result&&!row.absent&&row.worker===index&&!studyShift(mode,row.slot)))return false;
     game.roster[index].mode=mode;return true
   }
-  const stayCost=(game,index)=>workers[index][2]*Math.max(1,game.crew[index]);
+  const stayCost=(game,index)=>Math.ceil(workers[index][2]*Math.max(1,game.crew[index])*(1+nightSchoolWage(game,index)/100));
   function retain(game,index,choice){
     const heart=game.lane.staff[index],worker=game.roster[index];
     if(!heart?.deadline||!['bonus','relief'].includes(choice))return false;
@@ -1506,14 +1613,17 @@ const Market=(()=>{
     const {mode,pause}=game.roster[index];
     if(game.commissary&&hubBusy(game,index,time))return false;
     if(game.lane.care&&careAwayUntil(game,index,time))return false;
-    return !!game.crew[index]&&game.lane.academy?.student!==index&&!workshopBusyAt(game,index,time)&&!gardenBusyAt(game,index,time)&&!pause&&(mode===0||mode===1+Math.floor(time/360)%2)&&(!game.lane.study||!studyBusyAt(game,index,time))
+    return !!game.crew[index]&&game.lane.academy?.student!==index&&game.lane.nightSchool?.student!==index&&!workshopBusyAt(game,index,time)&&!gardenBusyAt(game,index,time)&&!pause&&(mode===0||mode===1+Math.floor(time/360)%2)&&(!game.lane.study||!studyBusyAt(game,index,time))
   }
-  function resign(game,index){
+  function resign(game,index,at=game.seconds){
     keepHonors(game);
     forgetOverlap(game,index);
     careReset(game,index);
     const worker=game.roster[index],heart=game.lane.staff[index];
-    heart.alumni={level:game.crew[index],skill:worker.skill,practice:worker.practice,certificate:worker.certificate??0};
+    nightSchoolSettleContract(game,index,at);
+    game.lane.nightSchool.offers[index]=null;
+    if(game.lane.nightSchool.student===index)Object.assign(game.lane.nightSchool,{student:-1,subject:-1,tier:0,start:0,end:0,progress:0,duration:0,fee:0,ownerFee:0,employeeFee:0,term:0});
+    heart.alumni={level:game.crew[index],skill:worker.skill,practice:worker.practice,certificate:worker.certificate??0,nightCertificates:nightSchoolCertificates(worker),nightExpectation:nightSchoolWage(game,index)};
     heart.deadline=0;heart.risk=0;game.crew[index]=0;game.roster[index]=roster()[index];
     for(const row of game.lane.study?.rows??[])if(!row.result&&row.worker===index)row.absent=true;
     const garden=game.lane.garden;
@@ -1578,7 +1688,7 @@ const Market=(()=>{
           }
         }
       });
-      deadlines.forEach((deadline,index)=>{if(next===deadline)resign(game,index)});
+      deadlines.forEach((deadline,index)=>{if(next===deadline)resign(game,index,next)});
       if(academy.student>=0&&next>=academy.end-1e-7)finishAcademy(game,academy.end);
       time=next
     }
@@ -1920,7 +2030,7 @@ const Market=(()=>{
   const guildState=()=>({trust:neighbors.map(()=>0),book:null,last:null});
   const tenancy=()=>({levels:[0,0],bid:null,lease:null,last:null});
   const futureState=()=>({night:-1,orders:[],history:[],next:1});
-  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),contest:contestState(),civic:civicState(),brand:brandState(),activity:activityState(),hiring:hiringDesk(),academy:academyState(),storm:stormRecord(),guild:guildState(),office:tenancy(),walk:walkBook(),futures:futureState(),merch:merchState(),workshop:workshopState()});
+  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),contest:contestState(),civic:civicState(),brand:brandState(),activity:activityState(),hiring:hiringDesk(),academy:academyState(),nightSchool:nightSchoolState(),storm:stormRecord(),guild:guildState(),office:tenancy(),walk:walkBook(),futures:futureState(),merch:merchState(),workshop:workshopState()});
   const collabState=(street,create=false)=>street?.lane?.collab??(create?(street.lane.collab=ipState()):undefined);
   function remember(game,index,kind,stars){
     const guest=game.lane.book[index];
@@ -2068,7 +2178,7 @@ const Market=(()=>{
   }
   function workshopSkill(game,worker,line){
     const person=game.roster[worker],artisan=person?.artisan?.[line]??0;
-    return artisan+Math.min(2,rank(person?.skill??0))
+    return artisan+Math.min(2,rank(person?.skill??0))+(nightSchoolCertificates(person)[3]||0)
   }
   function workshopCustomer(game,line=game.lane.workshop.line){
     const spec=workshopLines[line],night=nightIndex(game),pick=(night+game.district+line)%spec.audience.length,kind=spec.audience[pick];
@@ -2117,7 +2227,7 @@ const Market=(()=>{
     if(state.worker<0)state.worker=game.crew.findIndex(Boolean);
     if(district!==game.district||!state.active||!quote||state.order||!integer(material,0,2)||!integer(hours,1,3)||!['custom','stock'].includes(kind)||token!==quote.token||state.worker<0||!game.crew[state.worker]||gardenBusyAt(game,state.worker)||!state.materials[material])return false;
     const duration=workshopDurations[hours-1],left=game.seconds%nightLength;
-    if(left+duration>nightLength-12||hubBusy(game,state.worker)||careAwayUntil(game,state.worker)||studyOverlap(game,state.worker,game.seconds,game.seconds+duration))return false;
+    if(left+duration>nightLength-12||game.lane.nightSchool.student===state.worker||hubBusy(game,state.worker)||careAwayUntil(game,state.worker)||studyOverlap(game,state.worker,game.seconds,game.seconds+duration))return false;
     const person=game.roster[state.worker],skill=workshopSkill(game,state.worker,line),quality=clamp(workshopMaterials[line][material].quality+skill+hours-1,1,5),target=2+Number(quote.size===2),risk=clamp(44-quality*8-(hours-1)*5+(quality<target?12:0),4,58);
     const base=Math.round(quote.base*quote.premium*(1+quality*.08));
     state.materials[material]--;
@@ -3563,7 +3673,7 @@ const Market=(()=>{
     const budget=studyBudget(row),shift=game.roster[worker].mode,order=bench.order;
     const reason=lane.study?.rows.some(item=>item.start===start)?'本场已排课':start<=now?'已过报名时间':studyClash(game,night,slot)?'主题夜占场':
       !game.crew[worker]?'请先雇用老师':!studyShift(shift,slot)?'不在当班时间':lane.staff[worker].deadline?'先处理离职意向':
-      lane.care?.visits[worker]>start?'探亲冲突':lane.academy.student===worker&&lane.academy.end>start?'进修冲突':hubBusy(game,worker,start)?'后厨冲突':gardenBusyAt(game,worker,start)?'菜园冲突':
+      lane.care?.visits[worker]>start?'探亲冲突':lane.nightSchool.student===worker&&lane.nightSchool.end>start?'夜校冲突':lane.academy.student===worker&&lane.academy.end>start?'进修冲突':hubBusy(game,worker,start)?'后厨冲突':gardenBusyAt(game,worker,start)?'菜园冲突':
       order?.worker===worker&&order.status==='working'&&order.finish>start?'工坊冲突':game.coins<budget.cost?'备课金不足':'';
     const risk=studyRisk(row,lane.hygiene.score);
     return {row,...budget,risk,reason,token:[game.branch,game.district,row.booked,night,slot,course,worker,tier,cap,+insured,row.kits,row.craft,row.warmth,row.echo,brand,+row.logo,risk].join(':')}
@@ -5830,13 +5940,13 @@ const Market=(()=>{
     const hygieneState=game.lane.hygiene,penalty=hygieneState.penaltyUntil>game.seconds&&hygieneState.score<55?.96:1;
     return shops[index][4]*event*ip.pressure/(reach*appeal(game,index)*climate(game,index).rate*seasonFlow(game,index)*wordOfMouth(game.shops[index],game.lane.book[index])*hygieneFlow(hygieneState,game)*penalty*lanterns*retained*relayFlow(game)*landmarkFlow(game)*brandFlow(game)*siteFlow(game,index)*radioFlow(game,index)*watchFlow(game))
   }
-  const hireCost=(game,index)=>Math.round(workers[index][2]*(game.lane.staff[index].alumni?.level*2||2.25**game.crew[index]));
+  const hireCost=(game,index)=>Math.round(workers[index][2]*(game.lane.staff[index].alumni?.level*2||2.25**game.crew[index])*(1+(game.lane.staff[index].alumni?.nightExpectation??nightSchoolWage(game,index))/100));
   function hire(game,index){
-    const bill=hireCost(game,index);if(game.lane.academy?.student===index||game.coins<bill||game.crew[index]>=6)return false;
+    const bill=hireCost(game,index);if(game.lane.academy?.student===index||game.lane.nightSchool?.student===index||game.coins<bill||game.crew[index]>=6)return false;
     const heart=game.lane.staff[index];
     if(heart.alumni){
-      const {level,skill,practice,certificate=0}=heart.alumni;
-      game.crew[index]=level;Object.assign(game.roster[index],{skill,practice,certificate});heart.alumni=null
+      const {level,skill,practice,certificate=0,nightCertificates,nightExpectation=0}=heart.alumni;
+      game.crew[index]=level;Object.assign(game.roster[index],{skill,practice,certificate,nightCertificates:nightSchoolCertificates({nightCertificates})});game.lane.nightSchool.expectations[index]=nightExpectation;heart.alumni=null
     }else game.crew[index]++;
     pay(game,'staff',bill);if(index===0)game.auto=true;return true
   }
@@ -6083,6 +6193,14 @@ const Market=(()=>{
       }
     }
     for(const street of game.streetStates){
+      const school=street.lane.nightSchool;
+      if(school.student>=0||school.offers.some(Boolean)){
+        const next=Math.min(boundary,school.student>=0?school.end:Infinity,...school.offers.map(offer=>offer?.deadline??Infinity));
+        if(next>start&&next<start+elapsed){
+          tick(game,next-start,random,onSale,onLeave,canPresent);
+          return tick(game,start+elapsed-next,random,onSale,onLeave,canPresent)
+        }
+      }
       const until=street.lane.garden?.busy?.until;
       if(until>start&&until<start+elapsed){
         tick(game,until-start,random,onSale,onLeave,canPresent);
@@ -6118,8 +6236,9 @@ const Market=(()=>{
       if(page?.branch===game.branch&&page.night===night)rankNight(game.board,page)
     }
     advanceRoster(game,elapsed);
+    advanceNightSchool(game,elapsed,start);
     const managedCare=game.branch&&game.streetStates[1-game.district].lane.care;
-    if(managedCare)across(game,()=>advanceRoster(game,elapsed,start));
+    if(managedCare)across(game,()=>{advanceRoster(game,elapsed,start);advanceNightSchool(game,elapsed,start)});
     if(game.lane.stream)advanceStream(game,start+elapsed);
     if(game.branch&&game.streetStates[1-game.district].lane.stream)across(game,()=>advanceStream(game,start+elapsed));
     if(game.lane.community)advanceAid(game,start+elapsed);
@@ -6184,7 +6303,7 @@ const Market=(()=>{
     if(game.branch){
       const orders=[];
       across(game,()=>{
-        if(!managedCare)advanceRoster(game,elapsed,start);
+        if(!managedCare){advanceRoster(game,elapsed,start);advanceNightSchool(game,elapsed,start)}
         if(game.lane.activity.plan)settleActivity(game);
         if(closing)closeNight(game);
         advanceContest(game,start);
@@ -7275,6 +7394,37 @@ const Market=(()=>{
     return cash===memberDebt(state)&&gifts===given-state.voided-state.spent&&state.news.every((row,slot)=>row&&actions.includes(row.action)&&
       integer(row.index,0,patrons.length-1)&&integer(row.night,0,slot?state.news[slot-1].night:night)&&count(row.value))
   }
+  function validNightSchool(game,seconds){
+    const school=game.lane.nightSchool,now=Math.floor(seconds);
+    if(!school||!Object.hasOwn(nightSchoolShares,school.share)||!nightSchoolTerms.includes(school.term??0)||!integer(school.student,-1,2)||
+      !integer(school.graduates,0,Number.MAX_SAFE_INTEGER)||!integer(school.poached,0,Number.MAX_SAFE_INTEGER))return false;
+    const triple=values=>Array.isArray(values)&&values.length===3;
+    if(![school.contracts,school.offers,school.expectations,school.loyalty,school.poach].every(triple)||!school.expectations.every(value=>integer(value,0,13))||
+      !school.loyalty.every(value=>integer(value,-30,60))||!school.poach.every(value=>integer(value,0,95)))return false;
+    const credential=item=>item&&integer(item.subject,0,3)&&integer(item.tier,1,3);
+    const result=item=>credential(item)&&integer(item.at,0,now)&&integer(item.score,0,100)&&item.passed===(item.score>=70);
+    if(!Array.isArray(school.history)||school.history.length!==Math.min(8,school.graduates)||!school.history.every(item=>result(item)&&integer(item.worker,0,2)&&Object.hasOwn(nightSchoolShares,item.share))||
+      school.exam!==null&&(!result(school.exam)||!['at','subject','tier','score','passed'].every(key=>school.exam[key]===school.history[0]?.[key])))return false;
+    if(school.student<0){
+      if(school.subject!==-1||[school.tier,school.start,school.end,school.duration,school.progress,school.fee,school.ownerFee,school.employeeFee].some(value=>value!==0))return false
+    }else{
+      const {student,subject,tier,start,duration,fee}=school;
+      if(!credential(school)||!nonnegative(start)||start>seconds||school.exam!==null||school.offers[student]||game.lane.academy.student===student||
+        game.crew[student]<[1,2,4][tier-1]||tier>1&&subject!==3&&subject!==student||nightSchoolCertificates(game.roster[student])[subject]!==tier-1||
+        duration!==nightSubjects[subject].durations[tier]||school.end!==start+duration||school.end<=seconds||!nonnegative(school.progress)||Math.abs(school.progress-(seconds-start))>1e-6||
+        fee!==nightTuition(subject,tier)||school.ownerFee!==Math.round(fee*nightSchoolShares[school.share].rate)||school.employeeFee!==fee-school.ownerFee)return false
+    }
+    if(!school.contracts.every(contract=>{
+      if(contract===null)return true;
+      if(!credential(contract)||!contract.term||!nightSchoolTerms.includes(contract.term)||!integer(contract.signedAt,0,now)||
+        contract.until!==Math.floor(contract.signedAt/nightLength)+contract.term||!['active','fulfilled','breached'].includes(contract.status))return false;
+      const fee=nightTuition(contract.subject,contract.tier);
+      return Object.values(nightSchoolShares).some(share=>nightPenalty(Math.round(fee*share.rate),contract.term)===contract.penalty)
+    }))return false;
+    return school.offers.every((offer,index)=>offer===null||credential(offer)&&offer.worker===index&&!!game.crew[index]&&offer.competitor===nightCompetitor(offer.subject)&&
+      integer(offer.wage,1,Number.MAX_SAFE_INTEGER)&&integer(offer.risk,55,95)&&integer(offer.deadline,now+1,now+210)&&integer(offer.penalty,0,school.contracts[index]?.penalty??0)&&
+      nightSchoolCertificates(game.roster[index])[offer.subject]>=offer.tier)
+  }
   function validStreet(game,seconds=game.seconds){
     const book=game.lane.book;
     if(!validMembers(game,seconds))return false;
@@ -7293,6 +7443,7 @@ const Market=(()=>{
     if(!Array.isArray(staff)||staff.length!==3||!staff.every(({risk,deadline,kept,alumni},index)=>
       nonnegative(risk)&&risk<=100&&nonnegative(deadline)&&!!deadline===(risk===100)&&(!risk||game.crew[index])&&
       integer(kept,0,Number.MAX_SAFE_INTEGER)&&(alumni===null||!game.crew[index]&&integer(alumni.level,1,6)&&integer(alumni.skill,0,5)&&integer(alumni.certificate??0,0,3)&&
+        integer(alumni.nightExpectation??0,0,13)&&(alumni.nightCertificates===undefined||Array.isArray(alumni.nightCertificates)&&alumni.nightCertificates.length===4&&alumni.nightCertificates.every(value=>integer(value,0,3)))&&
         alumni.level>=levels[rank(alumni.skill)]&&nonnegative(alumni.practice)&&alumni.practice<=210&&alumni.practice>=thresholds[rank(alumni.skill)])))return false;
     const academy=game.lane.academy;
     if(!academy||!integer(academy.student,-1,2)||!integer(academy.course,-1,5)||!nonnegative(academy.start)||!nonnegative(academy.end)||!integer(academy.graduates,0,Number.MAX_SAFE_INTEGER)||!Array.isArray(academy.history)||academy.history.length>8||!academy.history.every(item=>item&&integer(item.at,0,Math.floor(seconds))&&integer(item.worker,0,2)&&integer(item.skill,1,5)&&integer(item.certificate,1,3)))return false;
@@ -7303,9 +7454,10 @@ const Market=(()=>{
       if(course<1||start>seconds||end<=seconds||end!==start+academyHours[tier]||game.crew[student]<levels[tier]||
         worker.skill!==parents[course]||(worker.certificate??0)<tier-1)return false
     }
-    if(!Array.isArray(game.roster)||game.roster.length!==3||!game.roster.every(({mode,strain,pause,practice=0,skill=0,certificate=0,artisan=[0,0,0]},index)=>
+    if(!validNightSchool(game,seconds))return false;
+    if(!Array.isArray(game.roster)||game.roster.length!==3||!game.roster.every(({mode,strain,pause,practice=0,skill=0,certificate=0,nightCertificates=[0,0,0,0],artisan=[0,0,0]},index)=>
       integer(mode,0,shifts.length-1)&&typeof pause==='boolean'&&nonnegative(strain)&&strain<=360&&(pause?strain>216:strain<360)&&
-      integer(skill,0,5)&&integer(certificate,0,3)&&game.crew[index]>=levels[rank(skill)]&&nonnegative(practice)&&practice<=thresholds[3]&&practice>=thresholds[rank(skill)]&&Array.isArray(artisan)&&artisan.length===3&&artisan.every(level=>integer(level,0,3))))return false;
+      integer(skill,0,5)&&integer(certificate,0,3)&&game.crew[index]>=levels[rank(skill)]&&nonnegative(practice)&&practice<=thresholds[3]&&practice>=thresholds[rank(skill)]&&Array.isArray(nightCertificates)&&nightCertificates.length===4&&nightCertificates.every(level=>integer(level,0,3))&&Array.isArray(artisan)&&artisan.length===3&&artisan.every(level=>integer(level,0,3))))return false;
     const clean=game.lane.hygiene;
     if(!clean||!nonnegative(clean.score)||clean.score>100||!integer(clean.checks,0,Number.MAX_SAFE_INTEGER)||!integer(clean.violations,0,clean.checks)||!nonnegative(clean.last)||!nonnegative(clean.next)||!integer(clean.fine,0,Number.MAX_SAFE_INTEGER)||!integer(clean.remediated,0,Number.MAX_SAFE_INTEGER)||typeof clean.notice!=='string'||!nonnegative(clean.penaltyUntil))return false;
     if(!Array.isArray(game.shops)||game.shops.length!==5||!integer(game.active,0,4)||!game.shops[game.active]?.level)return false;
@@ -7400,12 +7552,13 @@ const Market=(()=>{
         }
       }
       if(data.game.streetStates){
-        const mirror=game.streetStates[game.district]?.lane?.merch,gardenMirror=game.streetStates[game.district]?.lane?.garden,collabMirror=game.streetStates[game.district]?.lane?.collab;
+        const mirror=game.streetStates[game.district]?.lane?.merch,gardenMirror=game.streetStates[game.district]?.lane?.garden,collabMirror=game.streetStates[game.district]?.lane?.collab,nightSchoolMirror=game.streetStates[game.district]?.lane?.nightSchool;
         if(game.streetStates[game.district]?.shops?.some((shop,index)=>shop.streamUsed!==game.shops[index]?.streamUsed)||
           JSON.stringify(mirror)!==JSON.stringify(data.game.lane?.merch)||
           JSON.stringify(game.streetStates[game.district]?.lane?.community)!==JSON.stringify(data.game.lane?.community)||
           JSON.stringify(game.streetStates[game.district]?.lane?.stream)!==JSON.stringify(data.game.lane?.stream)||
           JSON.stringify(gardenMirror)!==JSON.stringify(data.game.lane?.garden)||
+          JSON.stringify(nightSchoolMirror)!==JSON.stringify(data.game.lane?.nightSchool)||
           JSON.stringify(game.streetStates[game.district]?.lane?.study)!==JSON.stringify(data.game.lane?.study)||
           JSON.stringify(game.streetStates[game.district]?.lane?.care)!==JSON.stringify(data.game.lane?.care)||
           JSON.stringify(game.streetStates[game.district]?.lane?.members)!==JSON.stringify(data.game.lane?.members)||
@@ -7453,9 +7606,11 @@ const Market=(()=>{
         street.lane.book=street.lane.book.map((guest,index)=>({...guestBook()[index],...guest}))
         const lane=street.lane;
         lane.academy??=academyState();
+        lane.nightSchool??=nightSchoolState();
+        for(const worker of street.roster)if(worker.nightCertificates===undefined)worker.nightCertificates=[0,0,0,0];
         if(lane.merch===undefined)lane.merch=merchState();
         if(lane.workshop===undefined)lane.workshop=workshopState();
-        street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),academy:lane.academy,storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy(),walk:data.streetVersion>=22?lane.walk:walkBook(),futures:lane.futures,merch:lane.merch,workshop:lane.workshop};
+        street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),academy:lane.academy,nightSchool:lane.nightSchool,storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy(),walk:data.streetVersion>=22?lane.walk:walkBook(),futures:lane.futures,merch:lane.merch,workshop:lane.workshop};
         if(lane.collab)street.lane.collab=lane.collab;
         for(const key of Object.keys(lane))if(['radio','tide','watch','bazaar','dispatch','community','stream','auction','garden','members','council','study','care'].includes(key))street.lane[key]=lane[key];
         if(street===game.streetStates[game.district])game.lane=street.lane
@@ -7787,7 +7942,7 @@ const Market=(()=>{
     pets,petHearts,petPurses,petInfo,petAct,
     fairs,fairLinks,fairRates,fairBase,fairInfo,fairYear,startFair,sendSoup,
     calendar,seasons,terms,seasonFlow,listDish,dress,sealGoal,termLength,patrons,prepare,links,pairing,partner,affinity,stayCost,retain,milestones,crewSteps,ranks,paths,rank,lesson,train,ability,warmup,statement,relay,relayGoal,relayReward,relayCargo,relayFlow,claimRelay,rivals,rival,competition,specials,festival,feature,specialQuote,festivalGoal,festivalFlow,suppliers,contract,bids,bargain,signDeal,lockedCost,spot,nightIndex,activityTypes,activityChannels,activityCost,activityCurrent,activityFlow,planActivity,
-    districts,move,transfer,fresh,shops,workers,shifts,schedule,onShift,efficiency,rating,wordOfMouth,reviewLimit,guests,mix,chance,climate,periods,period,skies,hour,ingredients,capacity,marketPeriod,reserved,available,wholesale,buy,emergency,fit,fitCost,appeal,openCount,purchase,price,adjust,cost,upgrade,duration,interval,forecast,automatic,timing,perfectTime,tap,tick,boost,credit,hire,hireCost,goals,claim,save,load,offline,branch,branchTarget,stories,eventCost,choose,has,menu,toggleBundle,nightLength,lossRates,spoilage,coldCost,refrigerate,hygiene,hygieneLabel,hygieneFlow,hygieneCost,inspect,remediate,certificates,academyCourses,academyCourse,academyInfo,enrollAcademy,finishAcademy,merchItems,merchAmounts,merchInfo,merchAct,merchDesign,merchRate,merchLinkBonus,validMerch,ipPartners,ipRights,ipState,ipOffer,ipInfo,ipSign,ipPrepare,ipOpen,ipQueue,ipClose,advanceIp,ipBoost,validIp,workshopLines,workshopMaterials,workshopCustomers,workshopDurations,workshopSizes,workshopInfo,workshopUnlock,workshopSetLine,workshopBuy,workshopTrain,workshopAssign,workshopStart,workshopRework,workshopSellStock,workshopSkill,workshopBusyAt,validWorkshop}
+    districts,move,transfer,fresh,shops,workers,shifts,schedule,onShift,efficiency,rating,wordOfMouth,reviewLimit,guests,mix,chance,climate,periods,period,skies,hour,ingredients,capacity,marketPeriod,reserved,available,wholesale,buy,emergency,fit,fitCost,appeal,openCount,purchase,price,adjust,cost,upgrade,duration,interval,forecast,automatic,timing,perfectTime,tap,tick,boost,credit,hire,hireCost,goals,claim,save,load,offline,branch,branchTarget,stories,eventCost,choose,has,menu,toggleBundle,nightLength,lossRates,spoilage,coldCost,refrigerate,hygiene,hygieneLabel,hygieneFlow,hygieneCost,inspect,remediate,certificates,academyCourses,academyCourse,academyInfo,enrollAcademy,finishAcademy,nightSubjects,nightPenalty,nightSchoolShares,nightSchoolTerms,nightSchoolInfo,nightSchoolWage,nightSchoolCertificates,nightSchoolCourse,nightSchoolExam,nightSchoolAct,nightSchoolFinish,nightSchoolSettleContract,advanceNightSchool,merchItems,merchAmounts,merchInfo,merchAct,merchDesign,merchRate,merchLinkBonus,validMerch,ipPartners,ipRights,ipState,ipOffer,ipInfo,ipSign,ipPrepare,ipOpen,ipQueue,ipClose,advanceIp,ipBoost,validIp,workshopLines,workshopMaterials,workshopCustomers,workshopDurations,workshopSizes,workshopInfo,workshopUnlock,workshopSetLine,workshopBuy,workshopTrain,workshopAssign,workshopStart,workshopRework,workshopSellStock,workshopSkill,workshopBusyAt,validWorkshop}
 })();
 </script>
 <script>
@@ -9424,6 +9579,7 @@ function refresh(){
 }
 const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const titles={shops:['摊位管理','shop'],price:['调整售价','coin'],crew:['伙计排班','team'],ledger:['经营账本','book'],goals:['夜市目标','list'],gift:['灯下福利','gift'],settings:['夜市设置','gear']};
+titles.nightSchool=['员工夜校','lamp'];
 titles.merch=['文创周边','gift'];
 titles.collab=['IP 快闪联名','gift'];
 titles.loans=['钱庄 · 扩张融资','coin'];
@@ -12980,6 +13136,56 @@ function academyCourseCard(role,course){
   const status=course.busy?'正在外训':course.active?'学院已有一位学员':game.lane.staff[role].deadline?'先答复辞呈':game.crew[role]<course.level?`需 Lv.${course.level}`:course.credential<course.required?`需${Market.certificates[course.required]}`:course.ready?'可报名':'余额不足';
   return `<section class="entry academyCourse ${course.busy?'busy':''}"><div class="spread"><h3>${Market.ranks[course.tier]} · ${course.name}</h3><b class="academyBadge">${Market.certificates[course.tier]}</b></div><p>${course.effect}</p><small>${course.duration} 秒 · 学费 ${pretty(course.fee)} 金 · ${status}</small>${course.ready?button('报名','academyEnroll',role*10+course.skill,false,'primary'):note(status)}</section>`
 }
+const nightShareKeys=['full','half','self'];
+function nightSchoolLink(){
+  const info=Market.nightSchoolInfo(game),school=game.lane.nightSchool;
+  const label=info.active?`${crewName(info.student)} · 夜校缺岗`:'员工夜校 · 职业证书';
+  return `<button class="talentSign nightSchoolSign" data-do="nightSchool"><span>${icon('lamp')}<strong>${label}</strong><small>${info.active?`结业还有 ${countdown(info.remaining)} · 可签服务期`:school.graduates?`已结业 ${school.graduates} 人次 · 看挖角 offer`:'下班后进修烹饪、服务、管理、手作'}</small></span><b>去夜校 ›</b></button>`
+}
+function nightSchoolKey(){
+  const school=game.lane.nightSchool;
+  return [school.student,school.graduates,...school.offers.map(offer=>offer?.deadline??0),...school.contracts.map(contract=>contract?.status),...game.crew,
+    ...game.crew.map((level,role)=>level&&school.student<0?Market.nightSubjects.map((_,subject)=>Market.nightSchoolCourse(game,role,subject).reason).join(','):'')].join(':')
+}
+function nightSchoolCard(role,subjectIndex){
+  const course=Market.nightSchoolCourse(game,role,subjectIndex),school=game.lane.nightSchool;
+  const title=Market.nightSubjects[subjectIndex],busy=school.student===role&&school.subject===subjectIndex;
+  const gain=subjectIndex===3?'工坊技艺 +'+course.ability:course.matched?'岗位能力 +'+course.ability+'%':'跨岗基础证 · 不加本岗能力';
+  const penalty=school.term?Market.nightPenalty(course.ownerFee,school.term):0;
+  return `<section class="entry nightSchoolCard ${busy?'busy':''}"><div class="spread"><h3>${title.icon} ${title.name} · ${course.done?'领班证书':course.tier+' 级'}</h3><b>${course.done?'已完成':course.duration+' 秒'}</b></div>
+    ${course.done?note('已拿到本科最高证书'):`<small>${gain} · 薪资期望 +${course.expectation}%</small><small>学费 ${course.fee} 金 · 店里 ${course.ownerFee} / 员工 ${course.employeeFee}${school.term?' · 违约金 '+penalty:''}</small>
+    ${course.ready?button('报名进修','nightEnroll',role*10+subjectIndex):note(course.reason)}`}</section>`
+}
+function nightSchoolPage(){
+  const info=Market.nightSchoolInfo(game),school=game.lane.nightSchool,active=info.active,last=school.history[0];
+  const pick=(label,action,index,disabled,pressed)=>`<button class="${pressed?'primary':'soft'}" data-do="${action}" data-index="${index}" aria-pressed="${pressed}" ${disabled?'disabled':''}>${label}</button>`;
+  const shares=nightShareKeys.map((key,index)=>pick(Market.nightSchoolShares[key].name,'nightShare',index,active,school.share===key)).join('');
+  const terms=Market.nightSchoolTerms.map(term=>pick(term?'服务 '+term+' 夜':'不签服务期','nightTerm',term,active,!term?!school.term:school.term===term)).join('');
+  const activeBody=active?`<div class="academyMeter"><i id="nightMeter" style="width:${school.progress/school.duration*100}%"></i></div><small id="nightSchoolClock">还需 ${countdown(info.remaining)} · 上课期间缺岗</small>`:'<small>每街一席 · 70 分合格 · 上课期间缺岗</small>';
+  const offers=school.offers.map((offer,role)=>offer?`<section class="entry nightSchoolOffer"><div class="spread"><h3>${crewName(role)} 收到挖角</h3><b>风险 ${offer.risk}%</b></div><p>${offer.competitor} 报 ${pretty(offer.wage)} 金，证书随人带走。${offer.penalty?'提前离职，店里收违约金 '+pretty(offer.penalty)+' 金。':''}</p><small>剩 <b data-night-offer="${role}">${countdown(offer.deadline-game.seconds)}</b> · 超时自动离职</small><div class="duo">${button('拒绝 · 留下','nightOfferReject',role,false,'soft')}${button('接受 · 离职','nightOfferAccept',role)}</div></section>`:'').join('');
+  const result=last&&!active?`<section class="entry nightResult"><div class="spread"><h3>${Market.nightSubjects[last.subject].name} ${last.tier} 级 · ${last.passed?'获证':'未通过'}</h3><b>${last.score} 分</b></div><small>${Market.workers[last.worker][0]} · ${Market.nightSchoolShares[last.share].name} · ${last.passed?'证书已记入个人履历':'提升岗位等级或技能后再报考'}</small></section>`:'';
+  const workers=Market.workers.map(([job],role)=>{
+    const certs=Market.nightSchoolCertificates(game.roster[role]),contract=school.contracts[role];
+    const badges=certs.map((tier,subject)=>tier?Market.nightSubjects[subject].name+tier+'级':'').filter(Boolean).join(' · ');
+    const agreement=contract?.status==='active'?'服务至第 '+contract.until+' 夜结束 · 提前离职收 '+contract.penalty+' 金':contract?.status==='fulfilled'?'服务期已满':contract?.status==='breached'?'已违约 · 收回 '+contract.penalty+' 金':'';
+    return `<section class="entry"><div class="spread"><h3>${game.crew[role]?crewName(role)+' · ':''}${job}</h3><b>${game.crew[role]?'Lv.'+game.crew[role]:'未招募'}</b></div>${agreement?note(agreement):''}${game.crew[role]?`<small>${badges||'尚无证书'} · 薪资期望 +${school.expectations[role]}% · 忠诚 ${school.loyalty[role]} · 挖角风险 ${school.poach[role]}%</small><div class="academyGrid">${Market.nightSubjects.map((_,subject)=>nightSchoolCard(role,subject)).join('')}</div>`:note('空岗不能报名夜校。')}</section>`
+  }).join('');
+  const history=school.history.map(item=>`<span><b>${Market.workers[item.worker][0]} · ${Market.nightSubjects[item.subject].name} ${item.tier} 级</b><small>${item.passed?'通过':'未通过'} · ${item.score} 分</small></span>`).join('');
+  return `<div class="nightDesk" data-key="${nightSchoolKey()}"><section class="entry nightSchoolHero"><div class="spread"><h3>${active?crewName(info.student)+' · '+info.course.name+' '+info.tier+' 级':'员工夜校 · 职业证书'}</h3><b class="academyBadge">${active?'上课中':'开放报名'}</b></div>${activeBody}<p>${active?'店里已付 '+school.ownerFee+' 金 · 员工承担 '+school.employeeFee+' 金':'选好分担与服务期，再为伙计选课。考证能提升本岗能力，也会抬高薪资期望。'}</p></section>
+    ${offers}${result}<section class="entry"><h3>学费分担</h3><div class="nightSchoolChoice">${shares}</div><small>${Market.nightSchoolShares[school.share].note}</small></section>
+    <section class="entry"><h3>定向培养协议</h3><div class="nightSchoolChoice nightTerms">${terms}</div><small>${school.term?'从报名当夜起算，提前离职收店付学费的 '+(70+school.term*20)+'%。':'不签新协议 · 已签的服务期继续有效。'}</small></section>${workers}
+    ${history?`<section class="entry"><div class="spread"><h3>考试记录</h3><b>${school.graduates} 人次</b></div><div class="academyHistory">${history}</div></section>`:''}${note('本地模拟。成绩由岗位等级、技能和科目匹配等决定；薪资期望取最高值，影响升级、返聘与挽留。风险达到 55% 时收到挖角报价。')}${button('返回伙计排班','crew',0,false,'soft')}</div>`
+}
+function updateNightSchool(){
+  const desk=find('.nightDesk');if(!desk)return;
+  if(desk.dataset.key!==nightSchoolKey())return show('nightSchool');
+  const school=game.lane.nightSchool;
+  if(school.student>=0){
+    find('#nightSchoolClock').textContent='还需 '+countdown(school.end-game.seconds)+' · 上课期间缺岗';
+    find('#nightMeter').style.width=school.progress/school.duration*100+'%'
+  }
+  for(const clock of desk.querySelectorAll('[data-night-offer]'))clock.textContent=countdown(school.offers[clock.dataset.nightOffer].deadline-game.seconds)
+}
 function academyPage(){
   const academy=Market.academyInfo(game),active=academy.active,student=active?game.roster[academy.student]:null;
   const current=active?`${crewName(academy.student)} 正在修习「${academy.course?.name??Market.paths[academy.student][academy.skill-1][0]}」`:'今晚可派一人去外部课程，结业时自动回岗';
@@ -13103,6 +13309,7 @@ function thoughts(index){
   if(heart.deadline)return ['灶火烫，我想辞工了。','腿跑不动了，想回家。','账能清，心里累，想走了。'][index];
   if(heart.risk>=70)return '连着顶班，能排个半班吗？';
   if(Market.academyInfo(game).student===index)return '去外部学院进修，结业就带证书回来。';
+  if(Market.nightSchoolInfo(game).student===index)return '去夜校上课，考完证书再回来。';
   if(worker.pause)return '让我喘口气，待会儿就来。';
   if(!Market.onShift(game,index))return ['去河边吹会儿风。','坐着喝杯桂花水。','收了算盘，听戏去。'][index];
   if(pair?.active&&pair.members.includes(index)){
@@ -13137,13 +13344,13 @@ const visitingRole=()=>{
   return role>=0&&Market.identity(game,role)!==4?role:-1
 };
 const heldVisit=()=>game.lane.hiring.visits.find(item=>item.trial);
-const crewKey=()=>[currentBatch(),heldVisit()?.id,game.lane.academy?.student??-1,game.lane.academy?.end??0,game.lane.care?.visits.map(until=>until>game.seconds),game.lane.staff.map(heart=>heart.deadline?'ask':heart.alumni?'gone':'here')].join();
+const crewKey=()=>[currentBatch(),heldVisit()?.id,game.lane.academy?.student??-1,game.lane.academy?.end??0,game.lane.nightSchool?.student??-1,game.lane.nightSchool?.end??0,game.lane.nightSchool?.offers?.map(Boolean),game.lane.care?.visits.map(until=>until>game.seconds),game.lane.staff.map(heart=>heart.deadline?'ask':heart.alumni?'gone':'here')].join();
 function hiringLink(){
   const guest=heldVisit(),rare=visitingRole(),vacant=game.crew.findIndex(level=>!level);
   const role=guest?.role??(rare>=0?rare:Math.max(0,vacant));
-  const training=Market.academyInfo(game),gap=training.active&&training.student===role;
-  const lead=guest?Market.recruits[guest.id][1][role]+' · 查看试工':rare>=0?`戏班荐书 · 稀有${Market.workers[role][0]}`:gap?'外训缺岗 · 招募市场':'招募市场';
-  return `<button class="talentSign ${rare>=0?'rare':''}" data-do="market" data-index="${role}">${icon('team')}<span><strong>${lead}</strong><small>${gap?'候选人可先看，结业后才能换人':guest?'回到谈薪桌':'看履历 · 面试 · 试工谈薪'}</small></span><b>去招人 ›</b></button>`
+  const training=Market.academyInfo(game),school=Market.nightSchoolInfo(game),academyGap=training.active&&training.student===role,nightGap=school.active&&school.student===role,gap=academyGap||nightGap;
+  const lead=guest?Market.recruits[guest.id][1][role]+' · 查看试工':rare>=0?`戏班荐书 · 稀有${Market.workers[role][0]}`:nightGap?'夜校缺岗 · 招募市场':academyGap?'外训缺岗 · 招募市场':'招募市场';
+  return `<button class="talentSign ${rare>=0?'rare':''}" data-do="market" data-index="${role}">${icon('team')}<span><strong>${lead}</strong><small>${nightGap?'候选人可先看，结业后才能换人':academyGap?'候选人可先看，外训后才能换人':guest?'回到谈薪桌':'看履历 · 面试 · 试工谈薪'}</small></span><b>去招人 ›</b></button>`
 }
 function letters(){
   return game.lane.staff.map(({deadline},index)=>deadline?`<section class="note letter"><div class="spread"><h3>${crewName(index)}的辞呈</h3><strong data-leave="${index}"></strong></div>
@@ -13152,7 +13359,7 @@ function letters(){
 }
 function crewPage(){
   const hours=game.crew.some(Boolean)?note('前班 18:00–22:00 · 后班 22:00–02:00<br>每夜重复。疲劳超过 60% 开始减效，满格基础小休 36 秒，食宿影响恢复。'):'';
-  return `<div hidden id="crewKey" data-key="${crewKey()}"></div>`+letters()+hiringLink()+careLink()+academyLink()+bondBoard()+mailEcho(Market.letterState(game,1))+hours+Market.workers.map(([job],index)=>{
+  return `<div hidden id="crewKey" data-key="${crewKey()}"></div>`+letters()+hiringLink()+careLink()+academyLink()+nightSchoolLink()+bondBoard()+mailEcho(Market.letterState(game,1))+hours+Market.workers.map(([job],index)=>{
     const name=crewName(index),contract=game.lane.hiring.posts[index];
     const alumni=game.lane.staff[index].alumni;
     const level=game.crew[index],benefit=['托管速度','到访频率','每笔收入'][index],step=crewSteps[index];
@@ -13174,8 +13381,8 @@ function updateCrew(){
     card.querySelector('.asideLine').innerHTML=`<b>好感 ${Market.affinity(game,index)} · 离心 ${Math.floor(game.lane.staff[index].risk)}</b> 「${thoughts(index)}」`;
     const fatigue=Math.floor(worker.strain/3.6),remaining=Math.ceil((worker.strain-216)/Market.careBenefit(game,index).rest);
     card.classList.toggle('onDuty',working);card.classList.toggle('tired',worker.strain>216);
-    const academy=Market.academyInfo(game),training=academy.student===index;
-    card.querySelector('.duty').textContent=training?`外训缺岗 · 还需 ${countdown(academy.remaining)}`:worker.pause?`小休 · 还需 ${remaining} 秒`:working?'在岗':worker.mode===3?'休息中':worker.mode===1?'18 点上岗':'22 点上岗';
+    const academy=Market.academyInfo(game),school=Market.nightSchoolInfo(game),training=academy.student===index,nightTraining=school.student===index;
+    card.querySelector('.duty').textContent=nightTraining?`夜校缺岗 · 还需 ${countdown(school.remaining)}`:training?`外训缺岗 · 还需 ${countdown(academy.remaining)}`:worker.pause?`小休 · 还需 ${remaining} 秒`:working?'在岗':worker.mode===3?'休息中':worker.mode===1?'18 点上岗':'22 点上岗';
     if(Market.studyBusyAt(game,index))card.querySelector('.duty').textContent='研学授课中';
     if(game.commissary&&index===0){
       const busy=Market.hubBusy(game,index);
@@ -13183,9 +13390,9 @@ function updateCrew(){
       for(const shift of card.querySelectorAll('.shifts button'))shift.disabled=busy
     }
     if(Market.careAwayUntil(game,index))card.querySelector('.duty').textContent=careDuty(index);
-    card.querySelector('.duty').classList.toggle('academyGap',training);
+    card.querySelector('.duty').classList.toggle('academyGap',training||nightTraining);
     card.querySelector('.bonus').textContent=`当前 +${Math.round(Market.ability(game,index)*Market.efficiency(game,index))}%`;
-    card.querySelector('.potential').textContent=(level===6?'满勤':'下级满勤')+' +'+(Market.ability(game,index)+(level===6?0:crewSteps[index]))+'%';
+    card.querySelector('.potential').textContent=(level===6?'满勤':'下级满勤')+' +'+(Market.ability(game,index)+(level===6?0:crewSteps[index]))+'%'+(Market.nightSchoolWage(game,index)?` · 薪资期望 +${Market.nightSchoolWage(game,index)}%`:'' );
     const canTrain=[1,2,3,4,5].some(skill=>Market.lesson(game,index,skill).ready);
     card.querySelector('.studyLink').textContent=`${Market.ranks[Market.rank(worker.skill)]} · ${canTrain?'可培训晋升':worker.skill>=4?'查看专长':'培训晋升'}`;
     card.querySelector('h3 small').textContent=`Lv.${level} · ${Market.certificates[worker.certificate??0]}`;
@@ -14896,6 +15103,7 @@ function livePanel(){
   if(panel==='crew')updateCrew();
   if(panel==='study')updateStudy();
   if(panel==='academy')updateAcademy();
+  if(panel==='nightSchool')updateNightSchool();
   if(panel==='shops')document.querySelectorAll('[data-rating]').forEach(item=>item.textContent=reputation(game.shops[+item.dataset.rating]));
   if(panel==='shops')document.querySelectorAll('[data-look]').forEach(item=>item.textContent=lookNote(game.shops[+item.dataset.look]));
   if(panel==='recipes')updateRecipes();
@@ -15186,7 +15394,7 @@ function show(name,index=active){
   if(!name){returnFocus?.focus({preventScroll:true});returnFocus=null;return}
   const [title,art]=titles[name];find('#heading').textContent=title;find('#emblem').innerHTML=icon(art);
   if(name==='finance'&&financeTab===3)find('#heading').textContent='数据洞察';
-  const pages={civic:civicPage,calendar:calendarPage,activity:activityPage,study:studyPage,academy:academyPage,supply:supplyPage,outing:outingPage,fair:fairPage,recipes:recipePage,fit:fitPage,traffic:trafficPage,hygiene:hygienePage,stock:stockPage,shops:shopPage,price:pricePage,crew:crewPage,goals:goalsPage,ledger:ledgerPage,settings:settingsPage,offline:offlinePage,branch:branchPage,event:eventPage,gift:giftPage,collab:collabPage};
+  const pages={civic:civicPage,calendar:calendarPage,activity:activityPage,study:studyPage,academy:academyPage,nightSchool:nightSchoolPage,supply:supplyPage,outing:outingPage,fair:fairPage,recipes:recipePage,fit:fitPage,traffic:trafficPage,hygiene:hygienePage,stock:stockPage,shops:shopPage,price:pricePage,crew:crewPage,goals:goalsPage,ledger:ledgerPage,settings:settingsPage,offline:offlinePage,branch:branchPage,event:eventPage,gift:giftPage,collab:collabPage};
   pages.loans=loanPage;
   pages.transfer=transferPage;
   pages.warehouse=warehousePage;
@@ -15827,6 +16035,26 @@ function act(action,index){
   if(action==='partner'&&Market.partner(game,index))toast(game.lane.duo<0?'已解除搭档':'搭档已定 · 同岗生效');
   if(action.startsWith('shift')&&!Market.schedule(game,index,Number(action.slice(5))))return toast('已排研学课，请保留授课班次');
   if(action==='study'&&game.crew[index])return show('study',index);
+  if(action==='nightSchool')return show('nightSchool');
+  if(action==='nightShare'){
+    const key=nightShareKeys[index];
+    if(!key||!Market.nightSchoolAct(game,'share',0,key))return toast('上课中不能更改分担方式');
+    refresh();return show('nightSchool')
+  }
+  if(action==='nightTerm'){
+    if(!Market.nightSchoolAct(game,'term',0,index))return toast('上课中不能更改服务期');
+    refresh();return show('nightSchool')
+  }
+  if(action==='nightEnroll'){
+    const role=Math.floor(index/10),subject=index%10;
+    if(!Market.nightSchoolAct(game,'enroll',role,subject))return toast('请核对岗位等级、学费与夜校状态');
+    sound('open');toast(`${crewName(role)} 已下班进夜校 · ${Market.nightSubjects[subject].name}`);refresh();return show('nightSchool')
+  }
+  if(action==='nightOfferReject'||action==='nightOfferAccept'){
+    const decision=action==='nightOfferAccept'?'accept':'reject';
+    if(!Market.nightSchoolAct(game,'offer',index,decision))return toast('这份挖角 offer 已失效');
+    toast(decision==='accept'?`${crewName(index)} 接受挖角 · 已办理离职`:`${crewName(index)} 拒绝挖角 · 留在夜市`);refresh();return show('nightSchool')
+  }
   if(action==='academyEnroll'){
     const role=Math.floor(index/10),skill=index%10;
     if(!Market.enrollAcademy(game,role,skill))return toast('课程已变化，请核对岗位、证书或余额');
