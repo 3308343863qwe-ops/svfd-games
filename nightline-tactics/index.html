@@ -2212,6 +2212,126 @@
       .city-track { margin: 3px 0; }
       .city-notes { font-size: 10px; }
     }
+    :is(button, a, input, select, summary):focus-visible {
+      outline: 2px solid #fff !important; outline-offset: 2px !important;
+      box-shadow: 0 0 0 5px #071322 !important; scroll-margin-block: 8px;
+    }
+    kbd {
+      display: inline-block; padding: 2px 5px; border: 1px solid #547085; border-bottom-width: 2px; border-radius: 5px;
+      font: 700 12px/1.2 var(--mono); color: #edf6ff; background: #1b3043; white-space: nowrap;
+    }
+    .brief-settings, .access-bar, .access-link, .vision-toggle, .key-tips, #accessDialog header { display: flex; align-items: center; gap: 8px; }
+    .brief-settings { grid-column: 1/-1; flex: 1; }
+    .access-bar { justify-content: space-between; flex: none; margin-top: 9px; container-type: inline-size; white-space: nowrap; }
+    .access-link, .vision-toggle {
+      cursor: pointer; font-size: 13px; font-weight: 700; border: 1px solid #405a70; background: #112236;
+      color: #d9eaf8; border-radius: 8px; padding: 0 11px; min-height: 36px;
+    }
+    .access-link .symbol { width: 22px; height: 22px; color: #90dfff; }
+    .access-link:hover, .vision-toggle:hover { border-color: #7ddaff; }
+    .key-tips { color: #bdcddd; font-size: 12px; gap: clamp(9px, 2cqw, 24px); }
+    .key-tips kbd { margin-right: 2px; }
+    .vision-toggle::after {
+      content: ''; width: 32px; height: 18px; border-radius: 16px; border: 1px solid #8ba0b5;
+      background: radial-gradient(circle at 9px, #e1eefb 6px, transparent 7px), #2e4054;
+    }
+    .vision-toggle[aria-checked=true] { color: #cbefff; background: #103047; border-color: #66c6fc; }
+    .vision-toggle[aria-checked=true]::after { border-color: #a3e5ff; background: radial-gradient(circle at 23px, #062139 6px, transparent 7px), #78d3ff; }
+    @container (max-width: 910px) { .key-tips span:last-child { display: none; } }
+    @container (max-width: 805px) { .key-tips span:nth-child(4) { display: none; } }
+    @container (max-width: 675px) { .key-tips span:nth-child(3), .access-bar button kbd { display: none; } }
+    @media (max-width: 860px), (max-height: 719px) { .access-bar { display: none; } }
+    @media (max-height: 820px) {
+      .battlefield:has(.guide:not([hidden])) .access-bar { display: none; }
+      .access-bar { margin-top: 5px; }
+      .access-bar button { min-height: 31px; }
+    }
+    #briefAccess { min-height: 42px; white-space: nowrap; }
+    .colorblind ~ #commandDialog :is(#briefAccess, #pauseAccess) { border-color: #77d6ff; color: #b4e6ff; }
+    @media (max-width: 690px) { .pause-actions #restartBtn { grid-column: 1/-1; } }
+    @media (max-width: 780px) {
+      .brief-settings small, #briefAccess kbd { display: none; }
+      #briefAccess { padding-inline: 8px; gap: 5px; }
+    }
+    #accessDialog {
+      width: min(604px, 95vw); max-width: none; max-height: 94dvh; padding: clamp(16px, 3vw, 30px);
+      color: #eff8ff; background: linear-gradient(145deg, #19324b, #0d1929 65%); border: 1px solid #7191a9;
+      border-radius: 16px; box-shadow: 0 22px 80px #010714c9; overscroll-behavior: contain;
+    }
+    #accessDialog::backdrop { background: #040918bf; backdrop-filter: blur(3px); }
+    #accessDialog header { gap: 12px; margin-bottom: 18px; }
+    #accessDialog h2 { margin: 0; font-size: 23px; letter-spacing: .06em; }
+    #accessDialog header svg { flex: none; width: 32px; height: 32px; color: #8bdfff; }
+    #closeAccess { margin-left: auto; background: #0a192c; border: 1px solid #54728b; border-radius: 8px; cursor: pointer; font-size: 22px; color: white; width: 40px; height: 40px; }
+    #colorBlindSetting { width: 100%; min-height: 50px; padding: 0 16px; font-size: 16px; }
+    #colorBlindSetting::after { margin-left: auto; }
+    #accessDialog p { margin: 12px 0 0; font-size: 13px; line-height: 1.9; color: #c4d5e6; }
+    #accessDialog h3 { margin: 20px 0 4px; font-size: 15px; color: #ffda94; letter-spacing: .08em; }
+    #accessDialog dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 30px; margin: 0; font-size: 14px; }
+    #accessDialog dl div { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #344659; min-height: 40px; }
+    #accessDialog dd { margin: 0; }
+    @media (max-width: 520px) {
+      #accessDialog dl { grid-template-columns: 1fr; }
+      #accessDialog header { position: sticky; top: 0; background: #172f46; box-shadow: 0 -16px #172f46, 0 5px #172f46; }
+    }
+
+    .tile-cue { position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit; }
+    .board .cell:focus-visible {
+      outline: 2px solid white; outline-offset: 0; transform: none; z-index: auto;
+      transition: none; box-shadow: 0 0 0 4px #020916, 0 0 14px #fff9;
+    }
+    .cell:focus-visible .tile-cue { box-shadow: inset 0 0 0 1px #071220; z-index: 7; }
+    #cursorInfo { display: none; flex: none; padding: 1px 7px; background: #20384b; border-radius: 4px; color: #f1f8ff; font: 700 12px var(--mono); }
+    .board:has(.cell:focus-visible) + .board-footer #cursorInfo { display: inline; }
+    .board-footer { min-width: 0; }
+    .board-footer :is(.board-legend, #siegeAlert) { margin-right: auto; }
+    .shape-legend, .colorblind .board-legend:not(.shape-legend) { display: none; }
+    .ally-mark { color: #77d6ff; }
+    .enemy-mark { color: #ffbc59; }
+    .colorblind { --muted: #a7bbcc; --cyan: #77d6ff; --amber: #ffbc59; --green: #9ae0ff; --coral: #ffb652; }
+    .colorblind .shape-legend { display: flex; align-items: center; color: #d6e5f1; font-size: 12px; }
+    .colorblind .shape-legend b { margin-right: 2px; font-size: 14px; }
+    .colorblind .unit-card.active { border-style: double; box-shadow: inset 3px 0 var(--cyan); }
+    .colorblind .card.selected-card::after { border: 2px dashed #251d0b; }
+    .colorblind .cell-hp { --team: #77d6ff; }
+    .colorblind .cell-hp.hostile { --team: #ffbc59; background-color: #301c08; }
+    .colorblind .cell[data-team] .tile-cue::before {
+      content: ''; position: absolute; top: 5px; left: 5px; width: 10px; height: 10px;
+      background: var(--cyan); border-radius: 50%; box-shadow: 0 0 0 2px #041322;
+    }
+    .colorblind .cell[data-team=enemy] .tile-cue::before {
+      background: var(--amber); width: 13px; height: 12px; border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+    .colorblind .cell[data-team=enemy] { background-color: #402713; border-color: #c68a40; }
+    .colorblind .cell[data-team=ally] { border-color: #5eafdc; }
+    .colorblind .cell.selected-unit-cell { border-color: #aee5ff; box-shadow: inset 0 0 0 2px var(--cyan), inset 0 0 24px #309efb80; }
+    .colorblind .move-range { border-color: #71c8f7; box-shadow: inset 0 0 0 60px #2083cc3b; }
+    .colorblind .move-range:not(.intercept) .tile-cue { background: repeating-linear-gradient(135deg, transparent 0 7px, #7bd7ff40 7px 10px); z-index: 1; }
+    .colorblind .board .attack-range { border-color: #ffd688; box-shadow: inset 0 0 0 2px #241707, inset 0 0 0 4px #ffbc59, inset 0 0 22px #f5a73280; }
+    .colorblind .deploy-range { border-color: #d4afff; box-shadow: inset 0 0 18px #b585ff66; }
+    .colorblind .deploy-range:not(.intercept) .tile-cue::after, .colorblind .card-target .tile-cue::after {
+      content: '+'; position: absolute; left: 5px; top: 3px; color: #f0dcff; font: 900 19px/1 var(--mono); text-shadow: 0 1px 3px black;
+    }
+    .colorblind .board .card-target .tile-cue::after { content: ''; width: 9px; height: 9px; left: 6px; top: 50%; transform: translateY(-50%) rotate(45deg); border: 2px solid #ffeec6; background: #362414; }
+    .colorblind .board .card-preview { border-color: #fffce2; box-shadow: inset 0 0 0 2px #ffcc68, inset 0 0 0 60px #edaa4044; }
+    .colorblind .board .beacon.guarded { --signal: #85d9ff; background: #103459; }
+    .colorblind .board .beacon.incoming { --signal: #ffbe58; background: #59341c; }
+    .colorblind .board .beacon.incoming::after { border-style: double; border-width: 3px; }
+    .colorblind .board .beacon.guarded::after { border-style: solid; }
+    .colorblind .board .cell[data-forecast="击破"]::before { color: #271708; background: #ffbf63; }
+    @media (max-width: 1199px) { .board-footer { gap: 7px; } .colorblind .shape-legend { gap: 7px; font-size: 11px; } }
+    @media (max-width: 860px), (max-height: 540px) {
+      .colorblind .shape-legend { display: none; }
+      #cursorInfo { font-size: 11px; padding-inline: 3px; }
+      .colorblind .board .cell[data-team] .tile-cue::before { width: 7px; height: 7px; top: 2px; left: 2px; }
+      .colorblind .board .card-target .tile-cue::after { width: 5px; height: 5px; border-width: 1px; left: 2px; top: 42%; }
+      .colorblind .board .cell[data-team].card-target .tile-cue::after { top: auto; bottom: 18px; transform: rotate(45deg); }
+      .colorblind .board .attack-range { box-shadow: inset 0 0 0 1px #241707, inset 0 0 0 2px var(--amber); }
+    }
+    @container (max-height: 260px) {
+      .colorblind .board .cell[data-team].card-target .tile-cue::after { display: none; }
+      .colorblind .board .cell.card-target { border: 2px dashed #ffeec6; }
+    }
   </style>
 </head>
 <body>
@@ -2243,7 +2363,7 @@
           </svg>
         </button>
         <button id="speedBtn" title="切换战斗倍速"><svg class="symbol" aria-hidden="true"><use href="#fast"/></svg><b id="speedText">1×</b></button>
-        <button id="pauseBtn" title="暂停 / 离线与存档 / 重开 (P)" aria-label="暂停游戏"><svg class="symbol" aria-hidden="true"><use href="#pause"/></svg><span>暂停</span></button>
+        <button id="pauseBtn" title="暂停 / 离线与存档 / 重开 (P)" aria-keyshortcuts="P" aria-label="暂停游戏"><svg class="symbol" aria-hidden="true"><use href="#pause"/></svg><span>暂停</span></button>
       </div>
     </header>
 
@@ -2273,7 +2393,7 @@
             <button class="unit-card" data-unit="heavy"><span><b class="unit-card-name">铁砧<small>重</small></b><small class="unit-card-meta">射1 · 移1</small></span></button>
             <button class="unit-card" data-unit="cavalry"><span><b class="unit-card-name">逐风<small>骑</small></b><small class="unit-card-meta">射2 · 移4</small></span></button>
           </div>
-          <button class="deploy-btn" id="deployBtn">＋ 部署增援 · 2 AP</button>
+          <button class="deploy-btn" id="deployBtn" aria-keyshortcuts="D">＋ 部署增援 · 2 AP</button>
         </section>
 
         <section class="panel panel-block">
@@ -2281,7 +2401,7 @@
           <div class="block-title"><span>行动规则</span><span>LIVE</span></div>
           <ul class="rule-list">
             <li><i>01</i><span>余 <b id="apText">3 AP</b> · 移动或攻击耗 1</span></li>
-            <li><i>02</i><span>悬停敌军可预览伤害</span></li>
+            <li><i>02</i><span>光标移到敌军可预览伤害</span></li>
             <li><i>03</i><span>驻守信标可抵挡潮击</span></li>
           </ul>
         </section>
@@ -2295,10 +2415,10 @@
             <p id="battleNote">清除本波敌军，选择一项强化。每条流派在 2 阶和 4 阶解锁加成。</p>
           </div>
           <div class="head-actions">
-            <button class="build-button" id="rosterBtn"><svg class="symbol" aria-hidden="true"><use href="#recruit"/></svg><span>增援</span></button>
+            <button class="build-button" id="rosterBtn" aria-keyshortcuts="D"><svg class="symbol" aria-hidden="true"><use href="#recruit"/></svg><span>增援</span></button>
             <button class="build-button" id="viewBuild"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#compass"/></svg>构筑 <span id="buildCount">0</span></button>
             <button class="build-button" id="supplyBtn" title="模拟激励广告 · 行动点 +1"><svg class="symbol" aria-hidden="true"><use href="#video"/></svg>补给<span>+1 AP</span></button>
-            <button class="turn-btn" id="endTurn"><span id="turnCaption">结束回合</span><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></button>
+            <button class="turn-btn" id="endTurn" aria-keyshortcuts="N" title="结束回合 (N)"><span id="turnCaption">结束回合</span><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></button>
             <div id="actionReview" hidden>
               <button class="turn-btn" id="confirmAction"></button>
               <button class="turn-btn" id="cancelAction">取消</button>
@@ -2314,7 +2434,7 @@
             <span id="repairLink" hidden></span>
             <span class="wall-status"><svg class="symbol" aria-hidden="true"><use href="#castle"/></svg><span id="wallStatus"></span></span>
           </div>
-          <div class="board" id="board" aria-label="10列7行战场网格">
+          <div class="board" id="board" role="group" aria-label="10列7行战场。方向键选格，回车或空格执行，K 查看快捷键" aria-keyshortcuts="G">
             <canvas class="unit-canvas" id="unitCanvas" aria-hidden="true"></canvas>
             <div class="cell rift"><span class="spawn-tag">SPAWN</span><span class="terrain-mark">裂</span></div>
             <div class="cell shadow"><span class="terrain-mark">夜</span></div>
@@ -2396,11 +2516,18 @@
           </div>
           <div class="board-footer">
             <div class="board-legend"><span class="legend-item"><i class="legend-dot"></i>移动</span><span class="legend-item"><i class="legend-dot attack"></i>攻击</span><span class="legend-item"><i class="legend-dot rift"></i>裂隙</span></div>
+            <div class="board-legend shape-legend" aria-hidden="true"><span><b class="ally-mark">●</b> 友军</span><span><b class="enemy-mark">▲</b> 敌军</span><span id="actionLegend"></span></div>
             <div id="siegeAlert" role="status" hidden></div>
-            <div class="selected-readout" id="readout" aria-live="polite">弦歌已选 · 蓝格可移动，金框敌军可攻击</div>
+            <span id="cursorInfo" aria-hidden="true"></span>
+            <div class="selected-readout" id="readout" aria-live="polite">弦歌已选 · 选择高亮格移动或攻击</div>
             <div class="selected-readout" id="forecast" aria-live="polite" hidden></div>
           </div>
           <div class="toast" id="toast" role="status"></div>
+        </div>
+        <div class="access-bar">
+          <button class="access-link" id="accessBtn" aria-keyshortcuts="K" aria-haspopup="dialog"><svg class="symbol" aria-hidden="true"><use href="#keyboard"/></svg>快捷键 <kbd>K</kbd></button>
+          <div class="key-tips"><span><kbd>← ↑ ↓ →</kbd> 选格</span><span><kbd>Enter</kbd> 执行</span><span><kbd>X</kbd> 切换目标</span><span><kbd>Q W E R T</kbd> 手牌</span><span><kbd>Esc</kbd> 取消</span><span><kbd>N</kbd> 结束回合</span></div>
+          <button class="vision-toggle" id="colorBlindBtn" role="switch" aria-checked="false" aria-keyshortcuts="C">色盲模式 <kbd>C</kbd></button>
         </div>
         <section class="guide" id="guide" aria-label="新手引导" hidden>
           <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#compass"/></svg>
@@ -2445,11 +2572,11 @@
         <div class="hand-tools">
           <div class="hand-stats"><span>行动点</span><strong id="handAp"></strong><span>指挥点</span><strong id="cpText"></strong></div>
           <div class="hand-pages" id="handPages" hidden>
-            <button class="deck-btn" id="prevCards" aria-label="上一页手牌">‹</button>
+            <button class="deck-btn" id="prevCards" aria-label="上一页手牌" aria-keyshortcuts="[">‹</button>
             <span id="pageCount"></span>
-            <button class="deck-btn" id="nextCards" aria-label="下一页手牌">›</button>
+            <button class="deck-btn" id="nextCards" aria-label="下一页手牌" aria-keyshortcuts="]">›</button>
           </div>
-          <button class="deck-btn" id="discardBtn" aria-pressed="false">弃置</button>
+          <button class="deck-btn" id="discardBtn" aria-keyshortcuts="Z" aria-pressed="false">弃置</button>
           <button class="deck-btn" id="cancelCard" hidden>取消</button>
         </div>
       </div>
@@ -2460,6 +2587,34 @@
       </div>
     </section>
   </main>
+
+  <dialog id="accessDialog" aria-labelledby="accessTitle">
+    <header>
+      <svg class="symbol" aria-hidden="true"><use href="#keyboard"/></svg>
+      <h2 id="accessTitle">键盘与显示</h2>
+      <button id="closeAccess" aria-label="关闭辅助设置">×</button>
+    </header>
+    <button class="vision-toggle" id="colorBlindSetting" role="switch" aria-checked="false" aria-keyshortcuts="C" aria-describedby="visionHelp" autofocus>色盲模式 <kbd>C</kbd></button>
+    <p id="visionHelp"><b class="ally-mark">●</b> 友军　<b class="enemy-mark">▲</b> 敌军　斜纹移动　双框攻击　＋ 部署　◇ 选牌目标</p>
+    <h3>战场快捷键</h3>
+    <dl>
+      <div><dt>返回棋盘</dt><dd><kbd>G</kbd></dd></div>
+      <div><dt>移动光标</dt><dd><kbd>← ↑ ↓ →</kbd></dd></div>
+      <div><dt>定位友军</dt><dd><kbd>F</kbd></dd></div>
+      <div><dt>切换可用目标</dt><dd><kbd>X</kbd></dd></div>
+      <div><dt>选择或执行</dt><dd><kbd>Enter</kbd> / <kbd>空格</kbd></dd></div>
+      <div><dt>取消或返回</dt><dd><kbd>Esc</kbd></dd></div>
+      <div><dt>本页手牌</dt><dd><kbd>Q W E R T</kbd></dd></div>
+      <div><dt>手牌翻页</dt><dd><kbd>[</kbd> / <kbd>]</kbd></dd></div>
+      <div><dt>增援部署</dt><dd><kbd>D</kbd></dd></div>
+      <div><dt>弃置手牌</dt><dd><kbd>Z</kbd></dd></div>
+      <div><dt>结束回合</dt><dd><kbd>N</kbd></dd></div>
+      <div><dt>暂停或继续</dt><dd><kbd>P</kbd></dd></div>
+      <div><dt>成就与图鉴</dt><dd><kbd>B</kbd></dd></div>
+      <div><dt>音效开关</dt><dd><kbd>M</kbd></dd></div>
+    </dl>
+    <p><kbd>Tab</kbd> 切换控件，按住 <kbd>Shift</kbd> 反向切换。光标移到敌军可预览伤害，不消耗行动点。强化和剧情用 <kbd>1–3</kbd> 预选，再按回车确认。</p>
+  </dialog>
 
   <dialog id="commandDialog" aria-labelledby="commandTitle">
     <div class="dialog-hero">
@@ -2480,6 +2635,7 @@
     <div id="pausePanel" hidden>
       <nav class="pause-actions" aria-label="战斗选项">
         <button id="resumeBtn"><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg>继续战斗</button>
+        <button id="pauseAccess" title="键盘快捷键与色盲模式 (K)" aria-keyshortcuts="K" aria-haspopup="dialog"><svg class="symbol" aria-hidden="true"><use href="#keyboard"/></svg>键盘与色盲模式</button>
         <button id="changeStage" title="战役地图 · 选择关卡"><svg class="symbol" aria-hidden="true"><use href="#peaks"/></svg>战役地图</button>
         <button id="pauseChallenge" title="每日挑战 · 分享码"><svg class="symbol" aria-hidden="true"><use href="#calendar"/></svg>每日挑战</button>
         <button id="pauseArchive"><svg class="symbol" aria-hidden="true"><use href="#fieldBook"/></svg>成就与图鉴</button>
@@ -2523,7 +2679,10 @@
       </div>
       <p id="restartNote" role="status"></p>
       <div class="briefing-footer">
-        <label><input type="checkbox" id="enableGuide" checked><span>新手引导<small>6 步实战教学 · 随时点「?」重看</small></span></label>
+          <div class="brief-settings">
+            <label><input type="checkbox" id="enableGuide" checked><span>新手引导<small>6 步实战教学 · 随时点「?」重看</small></span></label>
+            <button class="access-link" id="briefAccess" title="键盘快捷键与色盲模式 (K)" aria-haspopup="dialog" aria-keyshortcuts="K"><svg class="symbol" aria-hidden="true"><use href="#keyboard"/></svg>键盘与色盲模式 <kbd>K</kbd></button>
+          </div>
         <button id="cancelRestart">取消</button>
         <button id="confirmRestart"><span id="startLabel">开始防守</span><svg class="symbol" aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
@@ -3061,6 +3220,7 @@
         <path fill="#fff3a6" d="M24 18 28 15 32 18 28 22ZM27 25h2v4h-2Z"/>
         <path class="cut" fill="#b9fff0" d="M3 5 14 10 10 14ZM53 5 42 10 46 14ZM3 39 14 34 10 30ZM53 39 42 34 46 30Z"/>
       </g>
+      <symbol id="keyboard" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.2M8.5 9h.2M12 9h.2M15.5 9h.2M19 9h.2M5 12h.2M8.5 12h.2M12 12h.2M15.5 12h.2M19 12h.2M8 15.5h8"/></symbol>
       <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
       <symbol id="fast" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 5l10 7-10 7zm10 0 10 7-10 7z"/></symbol>
       <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h2m3 0h2m3 0h.1M7 18h2"/></symbol>
@@ -3821,6 +3981,14 @@
       const speedBtn = document.querySelector('#speedBtn');
       const supplyBtn = document.querySelector('#supplyBtn');
       const commandDialog = document.querySelector('#commandDialog');
+      const accessDialog = document.querySelector('#accessDialog');
+      const colorSwitches = [document.querySelector('#colorBlindBtn'), document.querySelector('#colorBlindSetting')];
+      const colorKey = 'nightfall-front.colorblind';
+      let colorBlind = false;
+      try { colorBlind = localStorage.getItem(colorKey) === 'on'; } catch {}
+      let keyboardMode = false;
+      let cursorIndex = -1;
+      const cursorInfo = document.querySelector('#cursorInfo');
       const challengeDialog = document.querySelector('#challengeDialog');
       const resultChallenge = document.querySelector('#resultChallenge');
       const archiveDialog = document.querySelector('#archiveDialog');
@@ -4582,6 +4750,7 @@
       };
       unitCards.forEach(card => {
         const type = card.dataset.unit;
+        card.setAttribute('aria-pressed', String(type === selectedType));
         card.setAttribute('style', `color:${rgba(unitCatalog[type].color)}`);
         card.insertAdjacentHTML('afterbegin', pieceIcon(type));
       });
@@ -4952,6 +5121,7 @@
         if (discarding) {
           const discard = () => {
             discardCard(index);
+            if (keyboardMode) (handView.querySelector('.card') || cells[cursorIndex]).focus();
             readout.textContent = `已弃置「${card.name}」 · 不消耗点数`;
             saveGame();
           };
@@ -4973,6 +5143,7 @@
         readout.textContent = cardPrompt();
         renderHand();
         syncBoardState();
+        if (keyboardMode) focusCell(cells.indexOf(suggestTarget()[1]));
       };
 
       const strikePower = (type, enemy) => {
@@ -5176,18 +5347,19 @@
         } else {
           ctx.ellipse(28, 36, 20, 4.5, 0, 0, Math.PI * 2);
         }
-        ctx.shadowColor = hostile ? '#ff315b' : '#48d9ff';
+        const teamColor = hostile ? '#ffbc59' : '#77d6ff';
+        ctx.shadowColor = colorBlind ? teamColor : hostile ? '#ff315b' : '#48d9ff';
         ctx.shadowBlur = selected || boss ? 10 : 5;
-        ctx.fillStyle = hostile ? '#561b35' : '#0b4059';
+        ctx.fillStyle = hostile ? (colorBlind ? '#603407' : '#561b35') : '#0b4059';
         ctx.fill();
         ctx.shadowBlur = 0;
         ctx.lineJoin = 'round';
         ctx.lineWidth = selected ? 2.4 : 1.5;
-        ctx.strokeStyle = selected ? '#edffff' : hostile ? '#ff6976' : '#62d9fa';
+        ctx.strokeStyle = selected ? '#edffff' : colorBlind ? teamColor : hostile ? '#ff6976' : '#62d9fa';
         ctx.stroke();
         ctx.strokeStyle = '#070d1a';
         ctx.lineWidth = 2.8;
-        const layers = getPieceLayers(actor.type, catalog.color);
+        const layers = getPieceLayers(actor.type, colorBlind ? (hostile ? [255, 188, 89] : [119, 214, 255]) : catalog.color);
         const hit = impacts.findLast(impact => impact.target === actor && impact.col === actor.col && impact.row === actor.row);
         if (hit && hit.age < flashDuration && !reducedMotion.matches) {
           hit.pose = ctx.getTransform();
@@ -5214,14 +5386,14 @@
         ctx.font = `700 ${small ? 10 : 11}px "Noto Sans CJK SC", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = hostile ? '#2a121df5' : '#061724f5';
+        ctx.fillStyle = hostile ? (colorBlind ? '#281808' : '#2a121df5') : '#061724f5';
         roundRect(ctx, center - width / 2, bottom - 15, width, 14, 3);
         ctx.fill();
-        ctx.fillStyle = hostile ? '#ffc0ae' : rgba(catalog.color, 1);
+        ctx.fillStyle = colorBlind ? (hostile ? '#ffdb9e' : '#c5eeff') : hostile ? '#ffc0ae' : rgba(catalog.color, 1);
         ctx.fillText(label, center, bottom - 9.5, width - 2);
         ctx.fillStyle = '#3b414d';
         ctx.fillRect(center - width / 2, bottom - 3, width, 2.5);
-        ctx.fillStyle = hostile ? '#ff8877' : '#61d9f3';
+        ctx.fillStyle = colorBlind ? (hostile ? '#ffbc59' : '#77d6ff') : hostile ? '#ff8877' : '#61d9f3';
         ctx.fillRect(center - width / 2, bottom - 3, width * actor.hp / actor.maxHp, 2.5);
         ctx.restore();
       };
@@ -5445,8 +5617,35 @@
         label.setAttribute('style', `--health:${100 * hp / maxHp}%`);
       };
 
+      const terrainLabels = { road: '道路', wall: '残墙', rift: '裂隙', shadow: '夜幕', ruin: '废墟', water: '水洼', rapid: '急流', bridge: '栈桥', vent: '熔脉', signal: '信号塔' };
+      const tileNames = cells.map(cell => terrainLabels[Object.keys(terrainLabels).find(name => cell.classList.contains(name))]);
+      const markCell = (cell, index, ally, enemy) => {
+        const labels = [`第${index % 10 + 1}列第${Math.floor(index / 10) + 1}行`, tileNames[index]];
+        if (ally || enemy) {
+          const actor = ally || enemy;
+          cell.dataset.team = enemy ? 'enemy' : 'ally';
+          labels.push(enemy ? `敌军 ${enemyName(enemy)}` : `友军 ${unitCatalog[ally.type].name}`, `生命 ${actor.hp}/${actor.maxHp}`);
+        } else {
+          delete cell.dataset.team;
+          if (cell === facilityCell) labels.push(`城墙炮台，耐久 ${facilityHp}/${maxFacilityHp}`);
+        }
+        if (cell.dataset.status) labels.push(cell.dataset.status);
+        for (const [name, description] of cellStates) {
+          if (cell.classList.contains(name)) labels.push(description);
+        }
+        cell.setAttribute('aria-label', labels.join('，'));
+      };
+      const cellStates = [
+        ['selected-unit-cell', '已选中'], ['move-range', '可移动'], ['attack-range', '可攻击'], ['deploy-range', '可部署'],
+        ['card-source', '跃迁起点'], ['card-target', '战术目标'], ['beacon', '信标'], ['guarded', '已驻守'],
+        ['incoming', '潮击将至'], ['intercept', '可拦截'], ['blast-zone', '炮击范围'], ['illuminated', '已照亮']
+      ];
       const syncBoardState = () => {
         const selectedUnit = getUnit();
+        if (cursorIndex < 0) {
+          cursorIndex = selectedUnit ? getCellIndex(selectedUnit.col, selectedUnit.row) : 0;
+          cells[cursorIndex].tabIndex = 0;
+        }
         const beacon = beaconState();
         const siege = siegeIntent();
         const firing = siege?.target === cannon;
@@ -5454,6 +5653,7 @@
         cancelInput();
         const normalAction = !enemyPhase && !deployMode && selectedCard < 0 && !discarding;
         const canAct = normalAction && ap > 0;
+        document.querySelector('#actionLegend').textContent = selectedCard >= 0 ? '◇ 战术目标' : deployMode ? '＋ 部署' : canAct ? '斜纹移动　双框攻击' : '';
         const moveCells = canAct ? getReachableCells(selectedUnit) : new Set();
         cells.forEach((cell, index) => {
           cell.classList.remove('move-range', 'attack-range', 'deploy-range', 'selected-unit-cell', 'card-target', 'card-preview', 'card-source');
@@ -5490,6 +5690,7 @@
           const canBlock = moveCells.has(index) || cell.classList.contains('deploy-range') || (blinkUnit && cell.classList.contains('card-target'));
           cell.classList.toggle('intercept', firing && canBlock && distance(siege.enemy, { col, row }) === 1);
           if (canAct && inAttackRange(selectedUnit, enemy) && !isHidden(enemy)) cell.classList.add('attack-range');
+          markCell(cell, index, ally, enemy);
         });
         renderGuide();
         requestBoard();
@@ -5550,7 +5751,10 @@
         selectedType = type;
         selectedUnitId = unit?.id ?? null;
         deployMode = false;
-        unitCards.forEach((card) => card.classList.toggle('active', card.dataset.unit === type));
+        unitCards.forEach(card => {
+          card.classList.toggle('active', card.dataset.unit === type);
+          card.setAttribute('aria-pressed', String(card.dataset.unit === type));
+        });
         deployBtn.classList.remove('active');
         const catalog = unitCatalog[type];
         readout.textContent = unit ? `${catalog.name} · 生命 ${unit.hp}/${unit.maxHp} · 移动 ${catalog.move} 格 · 射程 ${catalog.attack} 格` : `${catalog.name}未在场 · 可部署增援`;
@@ -5570,7 +5774,7 @@
         tickTimer = null;
       };
       const clockActive = () => (enemyPhase || impacts.length) && (choiceLayer.hidden || choiceLayer.classList.contains('finishing'))
-        && !commandDialog.open && !campaignMap.open && !archiveDialog.open && !leaderboardDialog.open && !challengeDialog.open && !document.hidden;
+        && !commandDialog.open && !accessDialog.open && !campaignMap.open && !archiveDialog.open && !leaderboardDialog.open && !challengeDialog.open && !document.hidden;
       const runClock = () => {
         if (tickTimer || !clockActive()) return;
         lastTick = performance.now();
@@ -6086,6 +6290,7 @@
         if (!first) readout.textContent = `回合 ${turn} · ${drawSummary} · ${ap} AP / ${cp} CP`;
         renderPhase();
         saveGame();
+        if (!first && keyboardMode && document.activeElement === document.body) focusCell(cursorIndex);
         if (!first) showToast(`回合 ${turn} 开始 · ${drawSummary}`);
       };
       const resetTurnEffects = () => {
@@ -6289,11 +6494,18 @@
       for (const id of shopButtons) document.querySelector(`#${id}`).addEventListener('click', () => {
         if (!economy.shop) return;
         const item = quote(id);
-        if (!item.reason) showTrade(item);
+        if (!item.reason) {
+          showTrade(item);
+          if (keyboardMode) confirmTrade.focus();
+        }
       });
       for (const control of [hireType, removeType, cancelTrade]) {
         control.addEventListener(control === cancelTrade ? 'click' : 'change', () => {
-          if (pendingTrade) showTrade(null);
+          if (pendingTrade) {
+            const previous = pendingTrade.id;
+            showTrade(null);
+            if (keyboardMode && control === cancelTrade) document.querySelector(`#${previous}`).focus();
+          }
         });
       }
       confirmTrade.addEventListener('click', () => {
@@ -6305,6 +6517,7 @@
         economy.shop.sold.push(item.id);
         updateWallet();
         renderShop(`✓ ${item.text}`);
+        if (keyboardMode) leaveShop.focus();
       });
       leaveShop.addEventListener('click', () => {
         if (!economy.shop || pendingTrade || outcome) return;
@@ -6312,6 +6525,7 @@
         advanceGuide(5);
         closeLayer();
         startWave(reward);
+        if (keyboardMode) focusCell(cursorIndex);
         showToast(waves[waveIndex].interval ? beaconRule() : `${reward.name} · ${waves[waveIndex].name}开始`);
       });
       continueEndless.addEventListener('click', () => {
@@ -6377,7 +6591,7 @@
 
         if (deployMode) {
           if (!isOpenForDeploy(col, row)) {
-            showToast('该地块无法部署，请选择绿色高亮地块');
+            showToast('该地块无法部署，请选择高亮空地');
             return;
           }
           if (ap < 2) {
@@ -6645,7 +6859,7 @@
           const site = sites.find(cell => cell.classList.contains('intercept') || cell.classList.contains('beacon')) ||
             sites.find((cell) => cells.indexOf(cell) % 10 >= 6 && !cell.classList.contains('vent')) || sites[0];
           if (!site) return ['没有可部署的空格。取消部署，换个行动吧。', compact.matches ? rosterBtn : deployBtn];
-          return [`点绿色空格${compact.matches ? '并确认' : ''}，部署${unitCatalog[selectedType].name}消耗 2 AP。`, site];
+          return [`选择${colorBlind ? '＋' : '绿色'}空格${compact.matches ? '并确认' : ''}，部署${unitCatalog[selectedType].name}消耗 2 AP。`, site];
         }
         if (guideIndex === 0) {
           if (!ap) return ['行动点已用完。结束回合恢复 AP 后再试。', endTurn];
@@ -6659,16 +6873,17 @@
           if (!target) {
             const move = cells.find(cell => cell.classList.contains('move-range'));
             if (!move) return [`${name}无法移动或攻击，请改选其他友军。`];
-            return [`${name}射程内无敌军。花 1 AP 移到蓝格，或换一名友军。`, move];
+            return [`${name}射程内无敌军。花 1 AP 移到${colorBlind ? '斜纹格' : '蓝格'}，或换一名友军。`, move];
           }
+          if (colorBlind) return [`${name}已选。双框攻击，斜纹格移动，每次 1 AP。${compact.matches ? '底栏确认。' : '选择圆标友军可切换。'}`, target];
           return [compact.matches ? '点金框攻击或蓝格移动，底栏确认消耗 1 AP。' :
             `${name}已选中。点金框敌军攻击，或点蓝格移动，每次消耗 1 AP。点击其他友军可切换。`, target];
         }
         if (guideIndex === 1) return suggestCard();
         if (guideIndex === 2) {
           if (ap < 2) return ['部署需要 2 AP。先结束回合，等行动点恢复再试。', endTurn];
-          return [compact.matches ? '点「增援」选兵种，部署到绿色空格需 2 AP。' :
-            '在左侧选兵种，点「部署」后选绿色空格。增援消耗 2 AP，也可以再派一名相同兵种。', compact.matches ? rosterBtn : deployBtn];
+          return [compact.matches ? '点「增援」选兵种，部署到高亮空格需 2 AP。' :
+            '在左侧选兵种，点「部署」后选高亮空格。增援消耗 2 AP，也可以再派一名相同兵种。', compact.matches ? rosterBtn : deployBtn];
         }
         if (guideIndex === 3) {
           if (endTurn.classList.contains('at-risk')) {
@@ -7160,6 +7375,7 @@
           renderWave();
           renderPhase();
           closeCommand();
+          if (keyboardMode) focusCell(cursorIndex);
           saveGame();
           return;
         }
@@ -7386,7 +7602,7 @@
           silence();
           cancelInput();
           stopClock();
-          if (enemyPhase && !commandDialog.open && !campaignMap.open && !archiveDialog.open && !challengeDialog.open && !leaderboardDialog.open) openPause();
+          if (enemyPhase && !commandDialog.open && !accessDialog.open && !campaignMap.open && !archiveDialog.open && !challengeDialog.open && !leaderboardDialog.open) openPause();
         } else runClock();
       });
 
@@ -7418,12 +7634,17 @@
         confirmAction.textContent = caption;
         actionReview.hidden = false;
         renderGuide();
+        if (keyboardMode) confirmAction.focus();
       };
-      document.querySelector('#cancelAction').addEventListener('click', cancelInput);
+      const cancelReview = () => {
+        if (keyboardMode) cells[cursorIndex].focus();
+        cancelInput();
+      };
+      document.querySelector('#cancelAction').addEventListener('click', cancelReview);
       confirmAction.addEventListener('click', () => {
         if (!pendingAction || enemyPhase || commandDialog.open || !choiceLayer.hidden) return;
         const execute = pendingAction;
-        cancelInput();
+        cancelReview();
         execute();
       });
       const showForecast = (text) => {
@@ -7470,7 +7691,7 @@
           previewCells.add(target);
           target.classList.add('card-preview');
         });
-        const action = compact.matches ? '确认' : touch ? '松手' : '点击';
+        const action = compact.matches ? '确认' : touch ? '松手' : keyboardMode ? '回车' : '点击';
         if (areaStrikes.has(type) || type === 'pulse') {
           const targets = enemiesInArea(type, index);
           let kills = 0;
@@ -7523,10 +7744,57 @@
         reviewAction(caption, execute);
       };
       const cellAtPointer = (event) => cells.indexOf(document.elementFromPoint(event.clientX, event.clientY)?.closest('.cell'));
+      const inspectCell = index => {
+        previewTarget(index);
+        if (!forecast.hidden || enemyPhase || discarding) return;
+        const cell = cells[index];
+        if (cell.classList.contains('deploy-range')) return showForecast(`部署${unitCatalog[selectedType].name} · 2 AP`);
+        if (cell.classList.contains('move-range')) return showForecast(`${unitCatalog[getUnit().type].name} · 可移动 · 1 AP`);
+        if (cell.classList.contains('card-target') && blinkUnit) return showForecast('短距跃迁 · 选择落点 · 1 AP');
+        const ally = getUnitAt(index % 10, Math.floor(index / 10));
+        if (ally && selectedCard < 0) {
+          const unit = unitCatalog[ally.type];
+          showForecast(`${unit.name} ${ally.hp}/${ally.maxHp} · 移动 ${unit.move} · 射程 ${unit.attack}`);
+        }
+      };
+      const focusCell = index => {
+        const cell = cells[index];
+        if (!cell || enemyPhase || commandDialog.open || !choiceLayer.hidden) return;
+        if (document.activeElement === cell) inspectCell(index);
+        else cell.focus();
+      };
+      const cycleCell = predicate => {
+        for (let step = 1; step <= cells.length; step++) {
+          const index = (cursorIndex + step) % cells.length;
+          if (predicate(cells[index])) return focusCell(index);
+        }
+        showToast('没有可用目标');
+      };
+      const moveCursor = key => {
+        const col = cursorIndex % 10;
+        const row = Math.floor(cursorIndex / 10);
+        if (key === 'ArrowLeft' && col > 0) focusCell(cursorIndex - 1);
+        if (key === 'ArrowRight' && col < 9) focusCell(cursorIndex + 1);
+        if (key === 'ArrowUp' && row > 0) focusCell(cursorIndex - 10);
+        if (key === 'ArrowDown' && row < 6) focusCell(cursorIndex + 10);
+      };
       cells.forEach((cell, index) => {
         const terrain = ['wall', 'ruin', 'water', 'shadow', 'rapid', 'bridge', 'vent'].find(name => cell.classList.contains(name));
         const fit = ['rapid', 'bridge', 'vent'].includes(terrain) ? 'none' : 'xMidYMid meet';
         if (terrain) cell.insertAdjacentHTML('afterbegin', `<svg class="tile-art" viewBox="0 0 80 48" preserveAspectRatio="${fit}" aria-hidden="true"><use href="#tile-${terrain}"/></svg>`);
+        cell.insertAdjacentHTML('beforeend', '<span class="tile-cue" aria-hidden="true"></span>');
+        cell.setAttribute('role', 'button');
+        cell.tabIndex = -1;
+        cell.addEventListener('focus', () => {
+          cells[cursorIndex].tabIndex = -1;
+          cursorIndex = index;
+          cell.tabIndex = 0;
+          cursorInfo.textContent = `${'ABCDEFGHIJ'[index % 10]}${Math.floor(index / 10) + 1} · ${tileNames[index]}`;
+          if (keyboardMode && !pendingAction) inspectCell(index);
+        });
+        cell.addEventListener('blur', () => {
+          if (keyboardMode && !pendingAction) clearPreview();
+        });
         cell.addEventListener('click', (event) => {
           if (event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) return;
           cancelInput();
@@ -7591,12 +7859,13 @@
         deployBtn.classList.toggle('active', deployMode);
         renderHand();
         if (deployMode) {
-          readout.textContent = `${unitCatalog[selectedType].name}部署模式 · 绿色地块需要 2 AP`;
-          showToast(compact.matches ? '点绿色地块选址，再确认部署' : '部署模式开启：点击绿色地块召唤增援');
+          readout.textContent = `${unitCatalog[selectedType].name}部署模式 · 选择高亮空地 · 2 AP`;
+          showToast(compact.matches ? '选择高亮空地，再确认部署' : '部署模式开启：选择高亮空地召唤增援');
         } else {
-          readout.textContent = `${unitCatalog[selectedType].name}已选 · 蓝格可移动，金框敌军可攻击`;
+          readout.textContent = `${unitCatalog[selectedType].name}已选 · 选择高亮格移动或攻击`;
         }
         syncBoardState();
+        if (keyboardMode && deployMode) cycleCell(cell => cell.classList.contains('deploy-range'));
       });
 
       let swipeStart = null;
@@ -7641,11 +7910,12 @@
         handPage += step;
         renderHand();
         renderGuide();
+        if (keyboardMode) handView.querySelector('.card')?.focus();
       };
       prevCards.addEventListener('click', () => changePage(-1));
       nextCards.addEventListener('click', () => changePage(1));
       app.addEventListener('click', (event) => {
-        if (archiveDialog.open || commandDialog.open || !choiceLayer.hidden || (enemyPhase && !event.target.closest('.commands'))) event.stopImmediatePropagation();
+        if (archiveDialog.open || commandDialog.open || accessDialog.open || !choiceLayer.hidden || (enemyPhase && !event.target.closest('.commands'))) event.stopImmediatePropagation();
       }, true);
       viewBuild.addEventListener('click', showCollection);
       choiceBody.addEventListener('click', (event) => {
@@ -7655,7 +7925,64 @@
         if (option) pickReward(Number(option.dataset.offer));
       });
       confirmReward.addEventListener('click', confirmChoice);
+      const renderAccess = () => {
+        app.classList.toggle('colorblind', colorBlind);
+        colorSwitches.forEach(button => button.setAttribute('aria-checked', String(colorBlind)));
+      };
+      const toggleColor = () => {
+        colorBlind = !colorBlind;
+        try { localStorage.setItem(colorKey, colorBlind ? 'on' : 'off'); } catch {}
+        renderAccess();
+        pieceLayers.clear();
+        requestBoard();
+        renderGuide();
+        if (!accessDialog.open && !commandDialog.open) showToast(`色盲模式已${colorBlind ? '开启' : '关闭'}`);
+      };
+      const openAccess = () => {
+        stopClock();
+        silence();
+        accessDialog.showModal();
+        accessDialog.scrollTop = 0;
+      };
+      const closeAccess = () => {
+        accessDialog.close();
+        runClock();
+      };
+      colorSwitches.forEach(button => button.addEventListener('click', toggleColor));
+      for (const id of ['briefAccess', 'pauseAccess', 'accessBtn']) document.querySelector(`#${id}`).addEventListener('click', openAccess);
+      document.querySelector('#closeAccess').addEventListener('click', closeAccess);
+      accessDialog.addEventListener('cancel', event => { event.preventDefault(); closeAccess(); });
+      const cycleDialog = (dialog, event) => {
+        const controls = [...dialog.querySelectorAll('button, select, input, a[href], summary, [tabindex="0"]')]
+          .filter(control => !control.disabled && control.getClientRects().length);
+        const first = controls[0];
+        const last = controls.at(-1);
+        if (!first || event.target === dialog || event.target === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      };
+      document.addEventListener('pointerdown', () => { keyboardMode = false; }, true);
       document.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+        keyboardMode = true;
+        const key = event.key.toLowerCase();
+        if (event.key === 'Tab') {
+          const dialog = event.target.closest?.('dialog[open], [role="dialog"]');
+          if (dialog) cycleDialog(dialog, event);
+          return;
+        }
+        if (event.repeat && !event.key.startsWith('Arrow')) {
+          if (event.key === 'Enter' && !event.target.matches?.('input, select')) event.preventDefault();
+          return;
+        }
+        if (accessDialog.open) {
+          if (event.key === 'Escape' || key === 'k') {
+            event.preventDefault();
+            closeAccess();
+          } else if (key === 'c') toggleColor();
+          return;
+        }
         if (leaderboardDialog.open) {
           if (event.key === 'Escape') {
             event.preventDefault();
@@ -7663,7 +7990,7 @@
           }
           return;
         }
-        if (challengeDialog.open || campaignMap.open || event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+        if (challengeDialog.open || campaignMap.open) return;
         if (archiveDialog.open) {
           if (event.key === 'Escape' || event.key.toLowerCase() === 'b') {
             event.preventDefault();
@@ -7671,9 +7998,13 @@
           }
           return;
         }
+        if (choiceLayer.hidden && (!commandDialog.open || commandDialog.classList.contains('paused') || commandDialog.classList.contains('briefing')) && (key === 'k' || key === 'c')) {
+          event.preventDefault();
+          return key === 'k' ? openAccess() : toggleColor();
+        }
         if (commandDialog.open) {
           if (awaitingStart && event.key === 'Escape') event.preventDefault();
-          if (event.key.toLowerCase() === 'p' && !document.querySelector('#pausePanel').hidden) closeCommand();
+          if (key === 'p' && !document.querySelector('#pausePanel').hidden) closeCommand();
           return;
         }
         if (!choiceLayer.hidden) {
@@ -7711,13 +8042,36 @@
           }
           return;
         }
-        if (event.key.toLowerCase() === 'm') return soundBtn.click();
-        if (event.key.toLowerCase() === 'b') return openArchive();
-        if (event.key.toLowerCase() === 'p') return openPause();
+        if (event.target.matches?.('input, select, textarea, [contenteditable]')) return;
+        if (key === 'm') return soundBtn.click();
+        if (key === 'b') return openArchive();
+        if (key === 'p') return openPause();
         if (enemyPhase) return;
-        if (event.key === 'Escape' && pendingAction) return cancelInput();
+        if (event.key === 'Escape' && pendingAction) return cancelReview();
         if (event.key === 'Escape' && (selectedCard >= 0 || discarding)) return cancelSelection();
         if (event.key === 'Escape' && deployMode) return deployBtn.click();
+        if (event.key.startsWith('Arrow')) {
+          event.preventDefault();
+          if (pendingAction) cancelInput();
+          return moveCursor(event.key);
+        }
+        if (pendingAction) return;
+        if (event.target === cells[cursorIndex] && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          cancelInput();
+          return activateCell(cursorIndex);
+        }
+        if (key === 'g') return focusCell(cursorIndex);
+        if (key === 'f') return cycleCell(cell => cell.dataset.team === 'ally');
+        if (key === 'x') {
+          const range = selectedCard >= 0 ? 'card-target' : deployMode ? 'deploy-range' : 'attack-range';
+          return cycleCell(cell => cell.classList.contains(range));
+        }
+        if (key === 'n') return endTurn.click();
+        if (key === 'd') return (compact.matches ? rosterBtn : deployBtn).click();
+        if (key === 'z') return discardBtn.click();
+        if (key === '[') return prevCards.click();
+        if (key === ']') return nextCards.click();
         const offset = cardKeys.indexOf(event.key.toUpperCase());
         if (offset >= 0 && offset < pageSize()) selectCard(handPage * pageSize() + offset);
       });
@@ -7768,6 +8122,7 @@
         const { width, height } = entry.contentRect;
         if (Math.round(width) !== boardMetrics?.width || Math.round(height) !== boardMetrics?.height) requestBoard();
       }).observe(board);
+      renderAccess();
       const saved = readSave();
       difficulty = challenge?.difficulty ?? saved?.difficulty ?? 'normal';
       guideIndex = saved?.guideIndex ?? (challenge ? guideSteps.length : 0);
