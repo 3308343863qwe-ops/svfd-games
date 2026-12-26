@@ -1025,6 +1025,15 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
   .bidDesk:has(.bidBoard button) .bidHead{padding-block:5px}
   .bidDesk .bidCalc{padding:6px 8px}
 }
+.tripDesk,.tripCol,.tripSheet{display:grid;gap:10px;min-width:0;align-content:start}
+.tripDesk{color:#563829}.tripHead{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 16px;border:2px solid #392c45;border-radius:16px;color:#fff1c9;background:radial-gradient(ellipse at 95% 40%,#b65d40,transparent 54%),linear-gradient(115deg,#203e47,#50405a);box-shadow:inset 0 0 0 3px #ffffff17}
+.tripHead h3{font:900 23px/1.35 serif;color:#ffdf8d;margin:3px 0}.tripHead small{color:inherit;font-size:13px;line-height:1.5}.tripArt{width:100px;max-width:36%;flex:none;filter:drop-shadow(0 3px 2px #27142166)}
+.tripPick{display:grid;gap:6px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}#inside .tripPick button{min-width:0;padding:6px 1px;font-size:14px;line-height:1.35;display:block;min-height:44px}
+#inside .tripPick .chosen{background:#23675f;border-color:#144840;color:#fff6ce;box-shadow:inset 0 0 0 2px #f4ce8355,0 2px #144840}#inside .tripPick button small{color:inherit;font-weight:500;font-size:12px}
+.tripDesk .entry{gap:8px;min-width:0}.tripDesk h3{margin:0}.tripDesk .spread{flex-wrap:wrap;gap:4px}.tripDesk .spread b{color:#176553}.tripDesk .tripSheet{background:linear-gradient(135deg,#fff9da,#ffedc2);border:2px solid #be7950;border-radius:15px;padding:13px;line-height:1.5}.tripSheet small,.tripDesk p{line-height:1.5;margin:0}.tripBill{display:flex;flex-wrap:wrap;justify-content:space-between;padding:8px 0;border-block:1px dashed #b47342;font-weight:900;color:#783821}.tripStamp{display:inline-block;transform:rotate(-4deg);padding:2px 7px;border:3px double currentColor;border-radius:6px;color:#ac402f;font-weight:900}.tripDesk .tripBad{color:#a42e20}.tripDesk .tripGood{color:#196554}.tripDesk .tripReceipt{border-left:5px solid #397c6b}.tripDesk .tripAlert{border-left-color:#bc4836}.tripDesk .tripEmpty{padding:15px;text-align:center;line-height:1.6}.tripDesk .tripCopy{font-size:14px}.tripDesk .tripPick .tripArt{display:block;margin:auto;width:64px;max-width:95%;filter:none}
+@media(min-width:780px){#veil #panel:has(.tripDesk){width:min(100%,870px);max-height:min(94dvh,820px)}.tripColumns{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.tripHead{padding:10px 20px}.tripHead .tripArt{width:115px}.tripDesk{gap:12px}}
+@media(max-width:779px){.tripColumns{display:grid;gap:10px}.tripHead{padding:10px 12px}.tripHead h3{font-size:20px}.tripHead .tripArt{width:82px}}
+@media(max-width:359px){#inside .tripPick button{font-size:13px}.tripPick{gap:4px}.tripDesk .entry,.tripDesk .tripSheet{padding:9px}.tripHead .tripArt{width:63px}}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
@@ -1244,7 +1253,7 @@ const Market=(()=>{
     const fee=Math.round(workers[index][2]*[0,.7,1.25,2.2][tier]);
     const duration=academyHours[tier];
     const active=academy.student>=0;
-    const ready=!active&&!gardenBusyAt(game,index)&&!game.lane.staff[index].deadline&&!learned&&!barred&&worker.skill===parents[skill]&&game.crew[index]>=level&&credential>=required&&game.coins>=fee;
+    const ready=!active&&!gardenBusyAt(game,index)&&!studyOverlap(game,index,game.seconds,game.seconds+duration)&&!game.lane.staff[index].deadline&&!learned&&!barred&&worker.skill===parents[skill]&&game.crew[index]>=level&&credential>=required&&game.coins>=fee;
     return {index,skill,tier,level,required,credential,fee,duration,ready,active,learned,barred,busy:academy.student===index,name:paths[index][skill-1][0],effect:paths[index][skill-1][1]}
   }
   function academyCourses(game,index){
@@ -1299,6 +1308,7 @@ const Market=(()=>{
   }
   function schedule(game,index,mode){
     if(!game.crew[index]||!integer(mode,0,shifts.length-1))return false;
+    if(game.lane.study?.rows.some(row=>!row.result&&!row.absent&&row.worker===index&&!studyShift(mode,row.slot)))return false;
     game.roster[index].mode=mode;return true
   }
   const stayCost=(game,index)=>workers[index][2]*Math.max(1,game.crew[index]);
@@ -1308,13 +1318,13 @@ const Market=(()=>{
     if(choice==='bonus'){
       const bill=stayCost(game,index);if(game.coins<bill)return false;
       pay(game,'bonus',bill);worker.strain=0;worker.pause=false
-    }else worker.mode=3;
+    }else if(!schedule(game,index,3))return false;
     heart.deadline=0;heart.risk=choice==='bonus'?0:50;heart.kept++;
     return true
   }
   function onShift(game,index,time=game.seconds){
     const {mode,pause}=game.roster[index];
-    return !!game.crew[index]&&game.lane.academy?.student!==index&&!workshopBusyAt(game,index,time)&&!gardenBusyAt(game,index,time)&&!pause&&(mode===0||mode===1+Math.floor(time/360)%2)
+    return !!game.crew[index]&&game.lane.academy?.student!==index&&!workshopBusyAt(game,index,time)&&!gardenBusyAt(game,index,time)&&!pause&&(mode===0||mode===1+Math.floor(time/360)%2)&&(!game.lane.study||!studyBusyAt(game,index,time))
   }
   function resign(game,index){
     keepHonors(game);
@@ -1322,6 +1332,7 @@ const Market=(()=>{
     const worker=game.roster[index],heart=game.lane.staff[index];
     heart.alumni={level:game.crew[index],skill:worker.skill,practice:worker.practice,certificate:worker.certificate??0};
     heart.deadline=0;heart.risk=0;game.crew[index]=0;game.roster[index]=roster()[index];
+    for(const row of game.lane.study?.rows??[])if(!row.result&&row.worker===index)row.absent=true;
     const garden=game.lane.garden;
     if(garden?.worker===index){garden.worker=-1;garden.busy=null}
     links.forEach((members,pair)=>{
@@ -1345,7 +1356,8 @@ const Market=(()=>{
     let time=start;
     while(time<end){
       const duty=game.roster.map((worker,index)=>onShift(game,index,time));
-      const limits=game.roster.map(({strain,pause},index)=>time+(duty[index]?(360-strain)/rates[index]:pause?(strain-216)/4:Infinity));
+      const teaching=game.lane.study&&game.roster.map((worker,index)=>studyBusyAt(game,index,time));
+      const limits=game.roster.map(({strain,pause},index)=>teaching?.[index]?Infinity:time+(duty[index]?(360-strain)/rates[index]:pause?(strain-216)/4:Infinity));
       const deadlines=game.lane.staff.map(heart=>heart.deadline||Infinity);
       const next=Math.min(end,(Math.floor(time/360)+1)*360,...limits,...deadlines,academy.student>=0?academy.end:Infinity),span=next-time;
       if(guest){
@@ -1359,6 +1371,11 @@ const Market=(()=>{
       game.roster.forEach((worker,index)=>{
         if(!game.crew[index])return;
         const working=duty[index];
+        if(teaching?.[index]){
+          worker.strain=Math.min(360,worker.strain+span*.5);
+          if(worker.strain===360)worker.pause=true;
+          return
+        }
         if(working)worker.practice=Math.min(thresholds[3],(worker.practice??0)+span*(index===pupil?1.5:1)*(identity(game,index)===1?1.5:1));
         worker.strain=clamp(worker.strain+span*(working?rates[index]:-4),0,360);
         const heart=game.lane.staff[index];
@@ -1623,7 +1640,7 @@ const Market=(()=>{
   function gardenTask(game,kind,plot=-1){
     gardenResolve(game);
     const state=gardenEnsure(game),worker=gardenWorker(game),duration=gardenTaskTime[kind];
-    if(worker<0||!onShift(game,worker)||state.busy||!duration)return false;
+    if(worker<0||!onShift(game,worker)||state.busy||!duration||studyOverlap(game,worker,game.seconds,game.seconds+duration))return false;
     state.busy={worker,start:game.seconds,until:game.seconds+duration,kind,plot};return true
   }
   function gardenSetWorker(game,worker){
@@ -1897,7 +1914,7 @@ const Market=(()=>{
     if(state.worker<0)state.worker=game.crew.findIndex(Boolean);
     if(district!==game.district||!state.active||!quote||state.order||!integer(material,0,2)||!integer(hours,1,3)||!['custom','stock'].includes(kind)||token!==quote.token||state.worker<0||!game.crew[state.worker]||gardenBusyAt(game,state.worker)||!state.materials[material])return false;
     const duration=workshopDurations[hours-1],left=game.seconds%nightLength;
-    if(left+duration>nightLength-12)return false;
+    if(left+duration>nightLength-12||studyOverlap(game,state.worker,game.seconds,game.seconds+duration))return false;
     const person=game.roster[state.worker],skill=workshopSkill(game,state.worker,line),quality=clamp(workshopMaterials[line][material].quality+skill+hours-1,1,5),target=2+Number(quote.size===2),risk=clamp(44-quality*8-(hours-1)*5+(quality<target?12:0),4,58);
     const base=Math.round(quote.base*quote.premium*(1+quality*.08));
     state.materials[material]--;
@@ -1923,7 +1940,7 @@ const Market=(()=>{
   }
   function workshopRework(game,token,district=game.district){
     const state=game.lane.workshop,order=state.order;
-    if(district!==game.district||!order||order.status!=='rework'||order.rework>=workshopReworkLimit||token!==order.token||gardenBusyAt(game,order.worker)||!state.materials[order.material])return false;
+    if(district!==game.district||!order||order.status!=='rework'||order.rework>=workshopReworkLimit||token!==order.token||gardenBusyAt(game,order.worker)||studyOverlap(game,order.worker,game.seconds,game.seconds+workshopDurations[0])||!state.materials[order.material])return false;
     state.materials[order.material]--;order.rework++;order.quality=clamp(order.quality+1,1,5);order.risk=Math.max(3,order.risk-16);order.status='working';order.started=game.seconds;order.finish=game.seconds+workshopDurations[0];return true
   }
   function workshopSellStock(game,id,district=game.district){
@@ -1965,7 +1982,7 @@ const Market=(()=>{
   }
   function statement(game,index){
     const street=game.streetStates[index],account=game.accounts[index];
-    const spent=foodSpent(street)+(street.lane.garden?.spent??0)-account.prior;
+    const spent=foodSpent(street)+(street.lane.garden?.spent??0)+(street.lane.study?.spent??0)-account.prior;
     return {...account,spent,net:account.gross-spent,portions:street.shops.reduce((sum,shop)=>sum+shop.sales,0)}
   }
   const reserved=shop=>shop.queue.reduce((sum,amount)=>sum+amount,(shop.linked??0)+(shop.parcels??0));
@@ -2052,7 +2069,7 @@ const Market=(()=>{
   const financeFields=['sales','away','deposit','subsidy','demo','merch','stock','delivery','offlineStock','supplier','interest','lab','merchCost','workshop','workshopCost','workshopTraining','staff','training','bonus','lights','cleaning','fines','theme','tour','promo','event','joining','cuts','coaching','loss','pledged','released','borrowed','repaid','stalls','equipment','decor','building','rewards','grounds','redress','siteWork'];
   function balances(game){
     const streets=game.streetStates,brands=streets.map(brandAccount);
-    const goods=streets.reduce((total,street)=>total+foodSpent(street)+(street.lane.workshop?.spent??0)+(street.lane.garden?.spent??0),game.fees)+(game.merchSpent??0);
+    const goods=streets.reduce((total,street)=>total+foodSpent(street)+(street.lane.workshop?.spent??0)+(street.lane.study?.spent??0)+(street.lane.garden?.spent??0),game.fees)+(game.merchSpent??0);
     const held=brands[0].held+brands[1].held,brand=brands[0].net+brands[1].net;
     let renewal=0,buffer=0;
     streets.forEach((street,district)=>{
@@ -2095,7 +2112,7 @@ const Market=(()=>{
   }
   function post(game,key,amount,noncash=0){
     const book=game.finance;
-    rollFinance(game);book.pages.at(-1)[key]+=amount;
+    rollFinance(game);book.pages.at(-1)[key]=(book.pages.at(-1)[key]??0)+amount;
     if(key!=='sales'&&key!=='delivery')return;
     const slot=Math.floor(game.seconds/20),bins=book.bins;
     if(bins.at(-1)?.slot!==slot){
@@ -2114,8 +2131,8 @@ const Market=(()=>{
   function receiveCash(game,key,amount){post(game,key,amount);game.coins+=amount}
   function profitSheet(page,end=page.closing){
     const start=page.opening;
-    const gross=page.sales+page.away+page.deposit+page.subsidy+page.demo+page.merch+page.workshop;
-    const goods=page.stock+page.delivery+page.offlineStock+page.supplier+page.interest+page.lab+page.merchCost+page.workshopCost+(page.garden??0);
+    const gross=page.sales+page.away+page.deposit+page.subsidy+page.demo+page.merch+(page.study??0)+page.workshop;
+    const goods=page.stock+page.delivery+page.offlineStock+page.supplier+page.interest+page.lab+page.merchCost+(page.studyCost??0)+page.workshopCost+(page.garden??0);
     const labor=page.staff+page.training+page.workshopTraining+page.bonus,maintenance=page.lights+page.cleaning+page.fines+page.grounds-page.redress;
     const activities=page.theme+page.tour+page.promo+page.event+(page.courier??0);
     const franchise=page.joining+page.cuts-page.coaching-page.loss;
@@ -2182,9 +2199,9 @@ const Market=(()=>{
     }).sort((left,right)=>right.profit-left.profit||right.revenue-left.revenue);
     const groups=(sample?.groups??[]).map((row,kind)=>({...row,kind})).sort((left,right)=>right.gross-left.gross);
     const classified=sum(groups,'gross'),orders=sum(groups,'orders');
-    const other=page.deposit+page.subsidy+page.demo+page.merch+page.workshop,unassigned=page.sales+page.away-sum(stalls,'revenue');
+    const other=page.deposit+page.subsidy+page.demo+page.merch+(page.study??0)+page.workshop,unassigned=page.sales+page.away-sum(stalls,'revenue');
     const uncosted=directCost(page)-sum(stalls,'cost'),prior=unassigned-uncosted;
-    const shared=other+franchise+(page.cardFee??0)-page.supplier-page.merchCost-labor-maintenance-(activities-page.tour);
+    const shared=other+franchise+(page.cardFee??0)-page.supplier-page.merchCost-(page.studyCost??0)-labor-maintenance-(activities-page.tour);
     const contribution=sum(stalls,'profit'),unclassified=page.sales-classified;
     const balanced=sheet.balanced&&classified===sum(stalls,'sales')&&classified+unclassified+page.away+other===gross&&
       contribution+prior+shared===profit;
@@ -2230,6 +2247,7 @@ const Market=(()=>{
     const validEnd=end=>end&&['cash','gross','goods','due','held','buffer','renewal'].every(key=>amount(end[key]))&&Number.isSafeInteger(end.brand)&&(end.prepaid===undefined||amount(end.prepaid));
     if(!nonnegative(since)||since>game.seconds||!Array.isArray(bins)||bins.length>6||!Array.isArray(pages)||!pages.length||pages.length>financeLimit)return false;
     if(!bins.every((bin,index)=>integer(bin.slot,Math.floor(since/20),Math.floor(game.seconds/20))&&(!index||bin.slot>bins[index-1].slot)&&amount(bin.sales)&&amount(bin.delivery)))return false;
+    if(!validStudyBooks(game,pages))return false;
     if(!validAidBooks(game,pages)||!validStreamBooks(game,pages)||!validAuctionBooks(game,pages))return false;
     if(!validCouncilBooks(game,pages))return false;
     for(const [key,field] of Object.entries({cardFee:'fees',loadIn:'loaded',loadUse:'used',loadBack:'refunded',giftUse:'spent',cardCut:'saved'})){
@@ -2977,6 +2995,116 @@ const Market=(()=>{
       nextStart:preview.start>game.seconds?preview.start:lot.start+nightLength*2}
   }
   const auctionHosts=[['阿篱','蜜香','抢先',0,1],['石叔','山野','稳跟',2,3],['小汐','海味','守尾',4,1]];
+  const studyCourses=[
+    {name:'亲子糖画课',piece:'小鹿糖画',line:1,price:48,supply:19,risk:5},
+    {name:'灯笼手作课',piece:'月兔提灯',line:0,price:58,supply:23,risk:3},
+    {name:'小吃制作课',piece:'梅花米糕',line:2,price:54,supply:21,risk:7}
+  ];
+  const studySlots=[60,240,510],studyDuration=120,studyCaps=[4,6,8];
+  const studyTotals=()=>({revenue:0,spent:0,completed:0,accidents:0,word:0,pieces:[0,0,0]});
+  const studyState=()=>({rows:[],next:1,...studyTotals(),archive:studyTotals()});
+  const studyShift=(mode,slot)=>!mode||mode===(slot===2?2:1);
+  const pendingStudy=game=>game.streetStates.some(street=>street.lane.study?.rows.some(row=>!row.result));
+  function studyTeacher(street,worker,course){
+    const person=street.roster[worker],skill=person.skill;
+    const craft=workshopSkill(street,worker,studyCourses[course].line)+Number(worker===0);
+    const warmth=Number(worker===1)*2+Number(skill>0)+Number(worker!==0&&(skill===3||skill===5))+Number(person.certificate>=2);
+    return {craft,warmth}
+  }
+  function studyDemand(row){
+    const demand=4+[1,2,-1][row.slot]+Number(row.course===0)+Math.floor(row.family/10)+Math.floor((row.warmth+row.brand)/2)+[4,0,-4][row.tier]+row.echo;
+    return clamp(demand,1,row.cap)
+  }
+  function studyBudget(row){
+    const spec=studyCourses[row.course],count=studyDemand(row),price=spec.price+[-16,0,22][row.tier];
+    const materials=spec.supply*count-row.kits*9,insurance=row.insured?12+count:0;
+    const cost=materials+insurance+48,gross=price*count;
+    return {count,price,materials,insurance,cost,gross,net:gross-cost}
+  }
+  function studyEcho(street,now){
+    if(!street.lane.study||street.offHours)return 0;
+    let points=0;
+    for(const row of street.lane.study.rows){
+      const age=now-row.start-studyDuration;
+      if(row.result&&age>=0&&age<nightLength)points+=row.result.reach
+    }
+    return clamp(points,-4,6)
+  }
+  function studyRisk(row,clean){
+    return clamp(studyCourses[row.course].risk+13+[4,0,-3][row.tier]+Math.ceil(Math.max(0,85-clean)/3)-row.craft*4-row.warmth*2-row.brand,2,50)
+  }
+  function studyResult(row,clean,district){
+    const risk=studyRisk(row,clean),roll=(row.id*31+row.night*17+row.course*13+row.worker*7+district*19)%100;
+    const accident=!row.absent&&roll<risk;
+    const satisfaction=row.absent?0:clamp(58+row.craft*7+row.warmth*6+row.brand*3+row.echo*2+(row.logo?4:0)+[14,5,-9][row.tier]-(accident?38:0),0,100);
+    const reach=row.absent?-3:accident?-2:satisfaction>=86?4:satisfaction>=72?3:satisfaction>=55?1:0;
+    const refund=row.absent?row.gross:accident?Math.ceil(row.gross/2):0,cover=accident&&row.insured?Math.floor(refund*.8):0;
+    return {clean,risk,accident,satisfaction,reach,refund,cover,income:row.gross-refund+cover,at:row.start+studyDuration}
+  }
+  function countStudy(totals,row){
+    totals.spent+=row.cost;
+    if(!row.result)return;
+    totals.revenue+=row.result.income;totals.completed++;totals.accidents+=Number(row.result.accident);totals.word+=row.result.reach;
+    if(!row.absent)totals.pieces[row.course]+=row.enrolled
+  }
+  function studyQuote(game,options){
+    if(!options)return null;
+    const {night,course,worker,slot,tier,cap,insured}=options,now=game.seconds;
+    if(!integer(night,nightIndex(game),nightIndex(game)+1)||![course,worker,slot,tier].every(value=>integer(value,0,2))||!studyCaps.includes(cap)||typeof insured!=='boolean')return null;
+    const spec=studyCourses[course],start=night*nightLength+studySlots[slot],lane=game.lane,bench=lane.workshop;
+    const family=timetable(game)[Math.floor(studySlots[slot]/90)][6],brand=brandRank(game,now).level;
+    const row={night,course,worker,slot,tier,cap,insured,start,booked:nightIndex(game),family,brand,echo:Math.trunc(studyEcho(game,now)/2),
+      ...studyTeacher(game,worker,course),logo:lane.merch.designed,kits:0,absent:false,result:null};
+    if(bench.active&&bench.line===spec.line)row.kits=Math.min(bench.materials[0],studyDemand(row));
+    const budget=studyBudget(row),shift=game.roster[worker].mode,order=bench.order;
+    const reason=lane.study?.rows.some(item=>item.start===start)?'本场已排课':start<=now?'已过报名时间':studyClash(game,night,slot)?'主题夜占场':
+      !game.crew[worker]?'请先雇用老师':!studyShift(shift,slot)?'不在当班时间':lane.staff[worker].deadline?'先处理离职意向':
+      lane.academy.student===worker&&lane.academy.end>start?'进修冲突':gardenBusyAt(game,worker,start)?'菜园冲突':
+      order?.worker===worker&&order.status==='working'&&order.finish>start?'工坊冲突':game.coins<budget.cost?'备课金不足':'';
+    const risk=studyRisk(row,lane.hygiene.score);
+    return {row,...budget,risk,reason,token:[game.branch,game.district,row.booked,night,slot,course,worker,tier,cap,+insured,row.kits,row.craft,row.warmth,row.echo,brand,+row.logo,risk].join(':')}
+  }
+  function studyAct(game,action,options,token){
+    if(action!=='enroll')return false;
+    const quote=studyQuote(game,options);
+    if(!quote||quote.reason||token!==quote.token)return false;
+    const {row,cost,gross}=quote,bench=game.lane.workshop;
+    if(row.kits>bench.materials[0])return false;
+    const state=game.lane.study??=studyState();
+    while(state.rows[0]?.night<=row.booked-financeLimit)countStudy(state.archive,state.rows.shift());
+    bench.materials[0]-=row.kits;
+    row.id=state.next++;row.enrolled=studyDemand(row);row.cost=cost;row.gross=gross;row.net=gross-cost;
+    pay(game,'studyCost',cost);state.spent+=cost;state.rows.push(row);return true
+  }
+  function advanceStudy(game,managed=false){
+    const state=game.lane.study;if(!state)return;
+    for(const row of state.rows){
+      if(row.result||game.seconds<row.start+studyDuration)continue;
+      const clean=game.lane.hygiene;
+      row.result=studyResult(row,clean.score,game.district);
+      if(row.result.income)credit(game,row.result.income,game.district,managed,'study');
+      if(row.result.accident){clean.score=clamp(clean.score-5,20,100);clean.notice='研学课安全处置 · 已记录事故'}
+      state.revenue+=row.result.income;state.completed++;state.accidents+=Number(row.result.accident);state.word+=row.result.reach;
+      if(!row.absent)state.pieces[row.course]+=row.enrolled
+    }
+  }
+  function studyInfo(game){
+    const state=game.lane?.study??studyState(),night=nightIndex(game);
+    return {state,night,courses:studyCourses,slots:studySlots,caps:studyCaps,current:state.rows.filter(row=>row.night===night),upcoming:state.rows.filter(row=>row.night===night+1),echo:studyEcho(game,game.seconds)}
+  }
+  function studyClash(street,night,slot){
+    const plan=street.lane.activity?.plan,start=studySlots[slot];
+    return plan?.night===night&&start<plan.end&&start+studyDuration>plan.start
+  }
+  function studyBlocksTheme(game){
+    return !!game.lane.study?.rows.some(row=>row.night===nightIndex(game)+1&&row.slot===1)
+  }
+  function studyBusyAt(game,worker,time=game.seconds){
+    return !game.offHours&&!!game.lane.study?.rows.some(row=>!row.absent&&row.worker===worker&&time>=row.start&&time<row.start+studyDuration)
+  }
+  function studyOverlap(game,worker,start,end){
+    return !!game.lane.study?.rows.some(row=>!row.absent&&row.worker===worker&&row.start<end&&row.start+studyDuration>start)
+  }
   const councilGap=4,councilTerm=3;
   const motions=[
     {name:'延长营业时间',brief:'末班后开宵夜档，收摊更难打扫。',fee:54,flow:5,late:36,clean:-3,order:-5,votes:[2,-2,1,-1]},
@@ -3713,6 +3841,7 @@ const Market=(()=>{
     return activityTypes[type]?.cost+activityChannels[channel]?.cost||0
   }
   function planActivity(game,type,channel){
+    if(studyBlocksTheme(game))return false;
     if(!integer(type,0,activityTypes.length-1)||!integer(channel,0,activityChannels.length-1)||!game.lane.activity||game.lane.activity.plan||openCount(game)<2)return false;
     const chosen=activityChannels[channel];if(chosen.landmark&&!game.lane.civic.stage)return false;
     const cost=activityCost(type,channel);if(game.coins<cost)return false;
@@ -4555,13 +4684,14 @@ const Market=(()=>{
     const run=!game.offHours&&(preview||game.lane.walk.run);
     const stop=run&&run.stops[run.cursor].index===index?run.stops[run.cursor]:null;
     const wave=game.lane.tide&&tideAt(game,index);
-    if(focus<0&&fan<0&&!bonus&&!stop&&!wave)return {base,weights:base,total:100,fan,focus};
+    const echo=game.lane.study?studyEcho(game,game.seconds):0;
+    if(focus<0&&fan<0&&!bonus&&!stop&&!wave&&!echo)return {base,weights:base,total:100,fan,focus};
     const crowd=stop?guides[run.guide].kinds:null,boost=stop?walkBoost(game,index).reach:0;
     const weights=base.map((weight,kind)=>{
       const reach=focus<0?1:kind===focus?1.7:opposite[focus]===kind?0.5:0.88;
       const extra=bonus&&neighbors[book.id].kinds.includes(kind)?bonus/2:0;
       const guided=kind===crowd?.[0]?boost-4:kind===crowd?.[1]?4:0;
-      const local=!wave||wave.prep?weight:tideWeight(wave,kind,weight);
+      const local=Math.max(0,(!wave||wave.prep?weight:tideWeight(wave,kind,weight))+(kind===6?echo:0));
       return (local*(stop ? .92 : 1)+extra+guided)*(kind===fan?1.35:1)*reach*(wave?.prep ? .8 : 1)
     });
     return {base,weights,total:weights.reduce((sum,weight)=>sum+weight,0),fan,focus,...(stop?{stop,crowd,boost}:{})}
@@ -5107,6 +5237,11 @@ const Market=(()=>{
         tick(game,until-start,random,onSale,onLeave,canPresent);
         return tick(game,start+elapsed-until,random,onSale,onLeave,canPresent)
       }
+      const studyAt=street.lane.study?.rows.filter(row=>!row.result).flatMap(row=>[row.start,row.start+studyDuration]).find(at=>at>start&&at<start+elapsed);
+      if(studyAt!==undefined){
+        tick(game,studyAt-start,random,onSale,onLeave,canPresent);
+        return tick(game,start+elapsed-studyAt,random,onSale,onLeave,canPresent)
+      }
     }
     if(start+elapsed>boundary&&game.streetStates.some(street=>street.lane.council||street.lane.merch?.items.some(item=>item.stock)||street.lane.garden?.plots.some(Boolean)||
       street.lane.futures?.orders.some(order=>order.status==='booked'&&order.due>boundary&&order.due<=start+elapsed))){
@@ -5143,6 +5278,8 @@ const Market=(()=>{
     if(game.branch&&game.streetStates[1-game.district].lane.garden?.busy)across(game,()=>gardenResolve(game));
     advanceWorkshop(game);
     if(game.branch)across(game,()=>advanceWorkshop(game));
+    advanceStudy(game);
+    if(game.branch&&game.streetStates[1-game.district].lane.study)across(game,()=>advanceStudy(game,true));
     if(game.lane.radio)radioCheck(game);
     if(game.branch){
       across(game,()=>{if(game.lane.radio)radioCheck(game)})
@@ -5874,6 +6011,7 @@ const Market=(()=>{
       if(!validStream(street,game.seconds,district)||street.lane.stream&&!game.branch&&district!==game.district)return false;
       if(!validAuction(street,game.seconds,district)||street.lane.auction&&!game.branch&&district!==game.district)return false;
       if(!validCouncil(street,game.seconds,district)||street.lane.council&&!game.branch&&district!==game.district)return false;
+      if(!validStudy(street,game.seconds,district)||street.lane.study&&!game.branch&&district!==game.district)return false;
       const state=street.lane.merch;
       if(state.designed&&(!game.branch&&district!==game.district||state.items.some((record,index)=>
         (record.night>=0||record.price!==merchItems[index].prices[1])&&!merchUnlocked(game,index,district))))return false
@@ -5932,6 +6070,44 @@ const Market=(()=>{
       if(state.history.filter(item=>item.status==='fulfilled'||item.status==='sold').reduce((total,item)=>total+item.price,0)!==state.revenue)return false
     }
     return state.stock.every(item=>item&&integer(item.id,1,state.next-1)&&integer(item.line,0,2)&&state.unlocked[item.line]&&integer(item.night,0,Math.floor(seconds/nightLength))&&integer(item.size,0,2)&&integer(item.quality,1,5)&&integer(item.material,0,2)&&integer(item.price,1,100000)&&integer(item.risk,0,100));
+  }
+  function validStudyBooks(game,pages){
+    const rows=game.streetStates.flatMap(street=>street.lane.study?.rows??[]);
+    return pages.every(page=>{
+      const cost=rows.reduce((sum,row)=>sum+(row?.booked===page.night?row.cost:0),0);
+      const income=rows.reduce((sum,row)=>sum+(row?.night===page.night&&row.result?row.result.income:0),0);
+      return (page.study??0)===income&&(page.studyCost??0)===cost
+    })
+  }
+  function validStudy(street,seconds,district){
+    const state=street.lane.study,now=Math.floor(seconds/nightLength);
+    if(state===undefined)return true;
+    const count=value=>integer(value,0,Number.MAX_SAFE_INTEGER),old=state?.archive;
+    if(!old||!Array.isArray(state.rows)||!state.rows.length||state.rows.length>3*(financeLimit+2)||!count(state.next)||
+      ![old.revenue,old.spent,old.completed,old.accidents].every(count)||old.accidents>old.completed||!integer(old.word,-3*old.completed,4*old.completed)||
+      !Array.isArray(old.pieces)||old.pieces.length!==3||!old.pieces.every(count)||!Array.isArray(state.pieces)||state.pieces.length!==3||
+      state.next!==old.completed+state.rows.length+1||state.next>3*(now+2)+1||old.completed>3*Math.max(0,now-financeLimit+1)||
+      old.spent>old.completed*252||old.revenue>old.completed*640||old.pieces.reduce((sum,value)=>sum+value,0)>8*old.completed)return false;
+    const totals={...old,pieces:old.pieces.slice()},seen=new Set();
+    for(const [index,row] of state.rows.entries()){
+      if(!row||row.id!==old.completed+index+1||!integer(row.booked,index?state.rows[index-1].booked:0,now)||!integer(row.night,row.booked,row.booked+1)||
+        ![row.course,row.worker,row.slot,row.tier].every(value=>integer(value,0,2))||!studyCaps.includes(row.cap)||
+        row.start!==row.night*nightLength+studySlots[row.slot]||seen.has(row.start)||studyClash(street,row.night,row.slot)||
+        ![row.insured,row.absent,row.logo].every(value=>typeof value==='boolean')||row.family!==timetable({district})[Math.floor(studySlots[row.slot]/90)][6]||
+        !integer(row.brand,0,brandGates.length)||!integer(row.echo,-2,3)||!integer(row.craft,0,6)||!integer(row.warmth,0,5)||!integer(row.kits,0,row.enrolled))return false;
+      seen.add(row.start);
+      const budget=studyBudget(row);
+      if(row.enrolled!==budget.count||row.cost!==budget.cost||row.gross!==budget.gross||row.net!==budget.net)return false;
+      if(seconds<row.start+studyDuration){
+        if(row.result!==null||!row.absent&&(!street.crew[row.worker]||!studyShift(street.roster[row.worker].mode,row.slot)))return false
+      }else{
+        const result=row.result;
+        if(!result||!Number.isFinite(result.clean)||result.clean<0||result.clean>100||
+          !Object.entries(studyResult(row,result.clean,district)).every(([key,value])=>result[key]===value))return false
+      }
+      countStudy(totals,row)
+    }
+    return ['spent','revenue','word','completed','accidents'].every(key=>state[key]===totals[key])&&state.pieces.every((value,index)=>value===totals.pieces[index])
   }
   function validGarden(game,seconds){
     const state=game.lane.garden;
@@ -6258,6 +6434,7 @@ const Market=(()=>{
           JSON.stringify(game.streetStates[game.district]?.lane?.community)!==JSON.stringify(data.game.lane?.community)||
           JSON.stringify(game.streetStates[game.district]?.lane?.stream)!==JSON.stringify(data.game.lane?.stream)||
           JSON.stringify(gardenMirror)!==JSON.stringify(data.game.lane?.garden)||
+          JSON.stringify(game.streetStates[game.district]?.lane?.study)!==JSON.stringify(data.game.lane?.study)||
           JSON.stringify(game.streetStates[game.district]?.lane?.members)!==JSON.stringify(data.game.lane?.members)||
           data.game.lane?.auction&&JSON.stringify(game.streetStates[game.district]?.lane?.futures)!==JSON.stringify(data.game.lane.futures)||
           JSON.stringify(game.streetStates[game.district]?.lane?.auction)!==JSON.stringify(data.game.lane?.auction))return empty
@@ -6305,7 +6482,7 @@ const Market=(()=>{
         if(lane.merch===undefined)lane.merch=merchState();
         if(lane.workshop===undefined)lane.workshop=workshopState();
         street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),academy:lane.academy,storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy(),walk:data.streetVersion>=22?lane.walk:walkBook(),futures:lane.futures,merch:lane.merch,workshop:lane.workshop};
-        for(const key of Object.keys(lane))if(['radio','tide','watch','bazaar','dispatch','community','stream','auction','garden','members','council'].includes(key))street.lane[key]=lane[key];
+        for(const key of Object.keys(lane))if(['radio','tide','watch','bazaar','dispatch','community','stream','auction','garden','members','council','study'].includes(key))street.lane[key]=lane[key];
         if(street===game.streetStates[game.district])game.lane=street.lane
       }
       if(data.game.accounts===undefined)game.accounts=accounts(game);
@@ -6582,7 +6759,7 @@ const Market=(()=>{
       integer(stores[index],index?Math.min(branchLimit,stores[index-1]+1):branch,game.branch))
   }
   function branch(game){
-    if(game.branch>=branchLimit||game.invoice||openCount(game)<5||game.earned<branchTarget(game)||totalPrepaid(game))return false;
+    if(game.branch>=branchLimit||game.invoice||openCount(game)<5||game.earned<branchTarget(game)||totalPrepaid(game)||pendingStudy(game))return false;
     keepHonors(game);
     const {journal,legacy,branch:store,district,sold,earned}=game;
     const sales=game.streetStates.flatMap(street=>street.shops.map(shop=>shop.sales));
@@ -6613,6 +6790,7 @@ const Market=(()=>{
     sizes,storeNames,storeSizes,storeCost,room,life,expandStore,creditNames,ceilings,termsDue,rates,grade,quote,settle,debt,futureNames,futureAmounts,futureOffer,futureInfo,reserveFuture,advanceFutures,validFutures,
     airTime,echoTime,visitTime,replyFee,radioInfo,radioAct,radioFlow,
     watchStarts,watchLimit,watchWalk,watchClose,watchEnd,watchCost,watchFee,watchReward,watchInfo,watchAct,watchFlow,
+    studyCourses,studySlots,studyDuration,studyCaps,studyBusyAt,studyOverlap,studyClash,studyBlocksTheme,studyTeacher,studyBudget,studyQuote,studyAct,advanceStudy,studyInfo,studyEcho,studyState,pendingStudy,
     motions,councilGap,councilTerm,councilCalendar,councilInfo,councilAct,councilEffect,councilDebt,councilCost,councilSeats,lobbying,vetoCost,
     memberTiers,memberInfo,memberYear,memberAct,refundDue,totalPrepaid,cardGift,
     aidProjects,volunteers,aidSpan,aidTotals,aidInfo,aidQuote,aidBook,
@@ -9382,7 +9560,7 @@ function activityPage(){
   const live=current?`<section class="entry banner" id="activityLive"><div class="spread"><h3>${Market.activityTypes[current.type].name} · 进行中</h3><b id="activityClock">剩 ${Math.ceil(current.end-game.seconds%Market.nightLength)} 秒</b></div><p id="activityLiveText">客流结构已切换，正在记录成交与评价。</p></section>`:'';
   const planned=plan&&!current?`<section class="entry"><div class="spread"><h3>已排期 · 第 ${plan.night+1} 夜</h3><b>${Market.activityTypes[plan.type].name}</b></div><p>${Market.activityChannels[plan.channel].name} · 营业秒 ${plan.start}–${plan.end} · 筹备 ${pretty(plan.cost)} 金</p><small>目标季节：${targetSeason.name}。活动只能提前排一场，收摊复盘后再选下一场。</small></section>`:'';
   const history=state.history.length?`<section class="entry"><div class="spread"><h3>最近复盘</h3><b>${state.history.at(-1).score} / 100</b></div>${state.history.slice().reverse().slice(0,3).map(record=>`<p><strong>第 ${record.night+1} 夜 · ${Market.activityTypes[record.type].name}</strong><br>${Market.activityChannels[record.channel].name} · ${record.orders} 组 / ${record.portions} 份 · ${record.average.toFixed(2)} ★ · ${record.profit>=0?'+':''}${record.profit} 金</p>`).join('')}</section>`:'';
-  const choices=Market.activityTypes.map((type,typeIndex)=>`<section class="entry activityChoice"><div class="spread"><h3>${type.name}</h3><b>筹备 ${type.cost} 金</b></div><p>${type.tag}。${type.note}<br>客流：${type.mix.map((weight,kind)=>Market.guests[kind].name+' '+weight+'%').join(' · ')}</p><div class="duo">${Market.activityChannels.map((channel,channelIndex)=>button(`${channel.name}<br><small>+${channel.flow}% · ${channel.cost} 金</small>`,'planActivity',typeIndex*Market.activityChannels.length+channelIndex,!unlocked||!!plan||game.coins<Market.activityCost(typeIndex,channelIndex)||(channel.landmark&&!game.lane.civic.stage),'soft')).join('')}</div></section>`).join('');
+  const choices=Market.studyBlocksTheme(game)?note('下一夜黄金场已排研学课，主题夜需另择日期。'):Market.activityTypes.map((type,typeIndex)=>`<section class="entry activityChoice"><div class="spread"><h3>${type.name}</h3><b>筹备 ${type.cost} 金</b></div><p>${type.tag}。${type.note}<br>客流：${type.mix.map((weight,kind)=>Market.guests[kind].name+' '+weight+'%').join(' · ')}</p><div class="duo">${Market.activityChannels.map((channel,channelIndex)=>button(`${channel.name}<br><small>+${channel.flow}% · ${channel.cost} 金</small>`,'planActivity',typeIndex*Market.activityChannels.length+channelIndex,!unlocked||!!plan||game.coins<Market.activityCost(typeIndex,channelIndex)||(channel.landmark&&!game.lane.civic.stage),'soft')).join('')}</div></section>`).join('');
   const booked=plan?`<small>已约名单：${plan.mix.map((weight,kind)=>weight?Market.guests[kind].name+' '+weight+'%':'').filter(Boolean).join(' · ')}</small>`:'';
   const outlook=Market.stormWindow(plan?.night??Market.nightIndex(game)+1);
   const warning=outlook.hazard.at<420?note(stormTime(outlook.start)+' '+outlook.hazard.name+'与活动重叠 30 秒。露天暂停活动引流，搭棚保留加成。'):'';
@@ -9724,6 +9902,7 @@ function streetGroups(){
       ['duel','同行 对手 反击',duelLink]
     ]],
     ['客流','客流与宣传','moon',[
+      ['fieldtrip','研学 体验课 亲子 糖画 灯笼 小吃 保险 排课 结业',tripLink],
       ['stream','电竞 灯轨杯 直播 带货 观众 弹幕 打赏 翻车 模拟',streamLink],
       ['dispatch','外卖 配送 接单 骑手 调度 平台 抽成 堂食 巷灯速递',dispatchLink],
       ['tide','影院 工厂 酒吧 时段 排期',tideLink],['radio','广播 电台 开播 口碑 探店 质疑',radioLink],
@@ -10435,6 +10614,100 @@ function permitCard(offer,lease){
     <section class="entry permit"><div class="spread"><h3>${level?pitch.works[level-1]:'摊位改建'}</h3><strong>${level} / 2 级</strong></div>
     <p>${site?'前半夜 +5%，后半夜 +14%。':'街口 +16%，地标亮灯再加 4 点。'}每级另加 4 点，换摊保留，退租后再租仍有效。</p>
     ${price?officeButton('升级 · '+pitch.works[level]+'　'+price+' 金','work',price,level,blocked,'soft'):'<strong>改建完成 · 额外 +8 点</strong>'}</section>`
+}
+titles.fieldtrip=['研学体验课','book'];
+const tripSlots=['早场','黄金场','晚场'],tripFees=['惠民','标准','精品'];
+let tripDraft,tripTab=0;
+function tripLink(){
+  const rows=game.lane.study?.rows.filter(row=>!row.result)??[];
+  const label=rows.some(row=>row.start<=game.seconds)?'授课中':rows.length?`已排 ${rows.length} 场`:'亲子招募';
+  return button(`研学体验课 · ${label}`,'fieldtrip',0,false,'soft')
+}
+function tripArt(course){
+  const shapes=[
+    '<path d="M53 60L49 88" stroke="#ffe6a8" stroke-width="5"/><path fill="#e88d27" d="M23 41Q18 29 27 29L39 34L52 31L60 14L68 12L77 21L70 28L67 46L58 51L60 69L54 69L48 54H37L29 68L24 65L29 49Z"/><path d="M60 16L53 5M55 10L46 10M66 14L71 5M70 9L78 7M64 17L52 17M28 37L22 29"/><circle cx="69" cy="20" r="2" fill="#683221"/><path d="M37 41L39 43M47 40L49 42M55 33L57 35M35 48H49" stroke="#fff4be"/>',
+    '<path d="M25 27Q50 -10 75 27M50 64V86M45 81V73M55 81V73"/><rect x="31" y="16" width="38" height="52" rx="6" fill="#8f3029"/><rect x="16" y="23" width="68" height="39" rx="19" fill="#cf4534"/><path d="M33 24Q19 43 33 61M67 24Q81 43 67 61"/><path d="M39 47Q34 37 46 36Q36 16 50 33Q56 16 55 37Q68 43 58 51Q46 58 39 47Z" fill="#fff3bd"/><circle cx="55" cy="42" r="2" fill="#663438" stroke="none"/>',
+    '<ellipse cx="50" cy="59" rx="42" ry="19" fill="#34786e"/><ellipse cx="50" cy="53" rx="41" ry="17" fill="#ffe0a6"/><path d="M15 53L55 35L84 53L48 66Z" fill="#56955d"/><path d="M31 47Q15 36 34 32Q28 13 48 22Q63 6 68 29Q91 31 73 45Q73 64 53 54Q33 66 31 47Z" fill="#ffecc5" stroke="#ce6c51"/><path d="M39 32L61 45M58 29L43 46" stroke="#ee9874"/><circle cx="50" cy="38" r="7" fill="#e86452"/>'
+  ];
+  return `<svg class="tripArt" viewBox="0 0 100 90" aria-hidden="true" fill="none" stroke="#ffca61" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"><path d="M9 15v10m-5-5h10M85 65v10m-5-5h10"/>${shapes[course]}</svg>`
+}
+function tripReset(){
+  const info=Market.studyInfo(game),next=info.slots.findIndex((at,slot)=>info.night*Market.nightLength+at>game.seconds&&!info.current.some(row=>row.slot===slot)&&!Market.studyClash(game,info.night,slot));
+  tripDraft={night:info.night+Number(next<0),slot:Math.max(0,next),course:0,worker:Math.max(0,game.crew.findIndex(Boolean)),cap:6,tier:1,insured:true}
+}
+function openTrip(){tripReset();tripTab=0;show('fieldtrip')}
+function tripPick(action,labels,picked){
+  return `<div class="tripPick">${labels.map((label,index)=>`<button data-do="trip${action}" data-index="${index}" aria-pressed="${index===picked}" class="soft ${index===picked?'chosen':''}">${label}</button>`).join('')}</div>`
+}
+function tripQuote(info,quote){
+  const {row,reason,count,price,gross,cost,materials,insurance,net,risk}=quote,spec=info.courses[row.course];
+  const slots=info.slots.map((at,slot)=>{
+    const mark=info.state.rows.some(item=>item.night===row.night&&item.slot===slot)?'已排':row.night*720+at<=game.seconds?'已过':Market.studyClash(game,row.night,slot)?'主题夜':`${at}–${at+120}`;
+    return `${tripSlots[slot]}<br><small>${mark}</small>`
+  });
+  const teachers=Market.workers.map(([role],worker)=>{
+    const skill=Market.studyTeacher(game,worker,row.course);
+    return `${game.crew[worker]?crewName(worker):role}<br><small>${game.crew[worker]?`艺${skill.craft} · 亲${skill.warmth}`:'未招募'}</small>`
+  });
+  return `<div class="tripColumns"><div class="tripCol"><section class="entry"><div class="spread"><h3>选课与排期</h3><b>第 ${row.night+1} 夜</b></div>
+    ${tripPick('Course',info.courses.map((course,index)=>tripArt(index)+course.name.replace('亲子','').replace('手作','').replace('制作','')),row.course)}
+    ${tripPick('Night',['今夜','下一夜'],row.night-info.night)}${tripPick('Slot',slots,row.slot)}
+    <small>营业秒 · 每场占用老师 120 秒，黄金场与主题夜共用场地。</small></section>
+    <section class="entry"><div class="spread"><h3>授课伙计</h3><b>手艺 ${row.craft} · 亲和 ${row.warmth}</b></div>${tripPick('Worker',teachers,row.worker)}
+    <small>上课不守摊，疲劳 +60。手艺降低风险，亲和吸引家庭。离职停课不收学费，备课不退。</small></section></div>
+    <div class="tripCol"><section class="tripSheet"><div class="spread"><h3>招生单 · ${count} / ${row.cap} 人</h3><span class="tripStamp">${price} 金 / 人</span></div>
+    ${tripPick('Tier',tripFees.map((fee,index)=>`${fee} ${spec.price+[-16,0,22][index]}`),row.tier)}${tripPick('Cap',info.caps.map(cap=>`限 ${cap} 人`),info.caps.indexOf(row.cap))}
+    <small>亲子客占 ${row.family}% · 品牌 ${row.brand} 级 · ${row.logo?'文创印标 +4 满意度':'未设计文创印标'}<br>惠民班更易招满、好评多；精品班更挑剔。</small>
+    ${tripPick('Cover',['自担风险',`投保 ${12+count} 金`],Number(row.insured))}
+    <small>当前事故风险 ${risk}% · 按结业卫生重估。事故退一半学费、卫生 −5，投保赔退费的八成。</small>
+    <div class="tripCopy">材料 ${materials} 金${row.kits?`（扣工坊基础料 ${row.kits} 份，省 ${9*row.kits}）`:' · 同类工坊基础料每份省 9'}<br>场地 48 金 · 保费 ${insurance} 金 · 学费 ${gross} 金</div>
+    <div class="tripBill"><span>先付 ${cost} 金</span><span>顺利结业净额 ${signedCash(net)} 金</span></div>
+    ${button(reason||`确认招生 · ${count} 人`,'tripBook',0,!!reason)}${!game.crew[row.worker]?button('去招募伙计','crew',0,false,'soft'):''}
+    <small>确认后锁定班次与用料，不可撤销。结业才收款，每人带走一件${spec.piece}。</small></section></div></div>`
+}
+function tripCard(row){
+  const spec=Market.studyCourses[row.course],result=row.result,live=game.seconds>=row.start;
+  const status=result?row.absent?'停课':result.accident?'事故处置':'结业':row.absent?'待停课':live?'授课中':'已招生';
+  return `<section class="entry tripReceipt ${row.absent||result?.accident?'tripAlert':''}"><div class="spread"><h3>${spec.name}</h3><span class="tripStamp">${status}</span></div>
+    <small>第 ${row.night+1} 夜 · ${tripSlots[row.slot]} · ${Market.workers[row.worker][0]} · ${row.enrolled} 人 · ${row.insured?'已保':'自担'}</small>
+    ${result?`<p>${row.absent?'老师离职 · 不收学费':`${spec.piece} × ${row.enrolled}${row.logo?' · 印标版':''} · 满意度 ${result.satisfaction}`}<br>口碑 ${signedCash(result.reach)} · 实收 ${result.income} 金 · 净额 ${signedCash(result.income-row.cost)} 金</p>${result.accident?`<small class="tripBad">卫生 −5 · 退费 ${result.refund} 金 · 保险赔付 ${result.cover} 金</small>`:''}`:
+    `<p>${row.absent?'老师离职，届时停课':`<b data-trip-time="${row.start}">${tripTime(row.start)}</b>`} · 已付 ${row.cost} 金</p>`}</section>`
+}
+function tripTime(start){return game.seconds<start?`距开课 ${Math.ceil(start-game.seconds)} 秒`:`还需 ${Math.ceil(start+120-game.seconds)} 秒`}
+function tripRecords(info){
+  const state=info.state,book=tripTab===1,rows=state.rows.filter(row=>book?!row.result:row.result).sort((left,right)=>book?left.start-right.start:right.start-left.start).slice(0,12);
+  const summary=book?`<section class="entry"><h3>两夜课表 · ${rows.length} 场待结</h3><p>课时按本街营业秒计算。换街照常授课，离线不推进。</p>${button('再排一场','tripTab',0,false,'soft')}</section>`:
+    `<section class="entry"><div class="spread"><h3>带回家的夜市</h3><b>累计 ${state.completed} 场结算</b></div><div class="tripPick">${info.courses.map((spec,index)=>`<div style="text-align:center">${tripArt(index)}<small>${spec.piece}<br>× ${state.pieces[index]}</small></div>`).join('')}</div><p>学费含赔付 ${state.revenue} · 已付 ${state.spent} 金<br>事故 ${state.accidents} 次 · 累计口碑 ${signedCash(state.word)}</p><small>展示最近 12 场。口碑影响亲子客权重与后续招生，持续 720 营业秒，叠加范围 −4 至 +6。</small></section>`;
+  return `<div class="tripColumns"><div class="tripCol">${summary}<div class="duo">${button('手作工坊','workshop',0,false,'soft')}${button('文创周边','merch',0,false,'soft')}</div></div><div class="tripCol">${rows.map(tripCard).join('')||`<section class="entry tripEmpty">${book?'暂无待上课程':'第一件作品还在路上'}<br>去招生，点亮夜市手艺。</section>`}</div></div>`
+}
+function tripKey(info,quote){
+  return [info.night,info.echo,info.state.next,info.state.completed,quote?.token,quote?.reason,game.crew.join(','),info.slots.filter(at=>at<=game.seconds%720).length,info.state.rows.some(row=>row.absent&&!row.result)].join('/')
+}
+function tripPage(){
+  const info=Market.studyInfo(game);
+  if(!tripDraft||tripDraft.night<info.night)tripReset();
+  const quote=Market.studyQuote(game,tripDraft),last=info.state.rows.filter(row=>row.result).sort((left,right)=>right.start-left.start)[0];
+  const course=tripTab===2&&last?last.course:tripDraft.course;
+  return `<div class="tripDesk" data-key="${tripKey(info,quote)}" data-token="${quote.token}"><section class="tripHead"><div><small>巷口小师傅 · 第 ${info.night+1} 夜</small><h3>${tripTab?tripTab===1?'今晚，跟谁学？':'结业作品册':info.courses[course].name}</h3><small>亲子口碑 ${signedCash(info.echo)} · 卫生 ${Math.floor(game.lane.hygiene.score)}</small></div>${tripArt(course)}</section>
+    ${tripPick('Tab',['排班招生',`课表 ${info.state.rows.filter(row=>!row.result).length}`,'结业作品'],tripTab)}${tripTab?tripRecords(info):tripQuote(info,quote)}</div>`
+}
+function updateTrip(){
+  const info=Market.studyInfo(game),quote=Market.studyQuote(game,tripDraft);
+  if(!quote||find('.tripDesk')?.dataset.key!==tripKey(info,quote))return show('fieldtrip');
+  for(const clock of document.querySelectorAll('[data-trip-time]'))clock.textContent=tripTime(Number(clock.dataset.tripTime))
+}
+function tripCommand(action,index){
+  if(action==='tripTab'){
+    if(!index&&tripTab)tripReset();tripTab=index
+  }else if(action==='tripBook'){
+    if(!Market.studyAct(game,'enroll',tripDraft,find('.tripDesk').dataset.token)){toast('排期或报价变化，请重新核对');return show('fieldtrip')}
+    tripTab=1;refresh();toast('已锁定老师与材料 · 结业收款')
+  }else{
+    const fields={tripCourse:'course',tripSlot:'slot',tripWorker:'worker',tripTier:'tier',tripCap:'cap',tripNight:'night',tripCover:'insured'};
+    if(!fields[action])return;
+    tripDraft[fields[action]]=action==='tripCap'?Market.studyCaps[index]:action==='tripNight'?Market.nightIndex(game)+index:action==='tripCover'?!!index:index
+  }
+  show('fieldtrip');if(action==='tripBook'||action==='tripTab')find('#inside').scrollTop=0
 }
 titles.council=['街区议会','book'];
 let motionPick=0,councilShop=0,councilSeat=-1;
@@ -11662,6 +11935,7 @@ function updateCrew(){
     card.classList.toggle('onDuty',working);card.classList.toggle('tired',worker.strain>216);
     const academy=Market.academyInfo(game),training=academy.student===index;
     card.querySelector('.duty').textContent=training?`外训缺岗 · 还需 ${countdown(academy.remaining)}`:worker.pause?`小休 · 还需 ${remaining} 秒`:working?'在岗':worker.mode===3?'休息中':worker.mode===1?'18 点上岗':'22 点上岗';
+    if(Market.studyBusyAt(game,index))card.querySelector('.duty').textContent='研学授课中';
     card.querySelector('.duty').classList.toggle('academyGap',training);
     card.querySelector('.bonus').textContent=`当前 +${Math.round(Market.ability(game,index)*Market.efficiency(game,index))}%`;
     card.querySelector('.potential').textContent=(level===6?'满勤':'下级满勤')+' +'+(Market.ability(game,index)+(level===6?0:crewSteps[index]))+'%';
@@ -12792,8 +13066,8 @@ function incomeView(sheet){
   const last=Market.financeReport(game,page.night-1);
   const comparison=last&&!last.page.partial&&!page.partial?`较前夜${page.closing?'':'整夜'} ${signedCash(profit-last.profit)}`:'按发生夜记账';
   return `<section class="finPaper"><div class="finHeadline"><h3>本夜收支</h3><span>${comparison}</span></div>`+
-    financeRow('营业收入',gross,[['出餐',page.sales-(page.auctionExtra??0)],['限定菜拍品溢价',page.auctionExtra??0],['手作工坊',page.workshop],['离线',page.away],['文创周边',page.merch],['定金',page.deposit],['托管补贴',page.subsidy],['翻倍演示',page.demo]])+
-    financeRow('进货',-goods,[['自采含赊购',-page.stock+(page.auctionCost??0)],['拍卖食材',-(page.auctionCost??0)],['菜园自种',-(page.garden??0)],['工坊材料',-page.workshopCost],['配送',-page.delivery],['文创铸造',-page.merchCost],['离线补货',-page.offlineStock],['签约',-page.supplier],['账费与滞纳',-page.interest],['试菜',-page.lab]])+
+    financeRow('营业收入',gross,[['出餐',page.sales-(page.auctionExtra??0)],['限定菜拍品溢价',page.auctionExtra??0],['手作工坊',page.workshop],['研学实收含赔付',page.study??0],['离线',page.away],['文创周边',page.merch],['定金',page.deposit],['托管补贴',page.subsidy],['翻倍演示',page.demo]])+
+    financeRow('进货',-goods,[['自采含赊购',-page.stock+(page.auctionCost??0)],['拍卖食材',-(page.auctionCost??0)],['菜园自种',-(page.garden??0)],['工坊材料',-page.workshopCost],['研学备课含保险',-(page.studyCost??0)],['配送',-page.delivery],['文创铸造',-page.merchCost],['离线补货',-page.offlineStock],['签约',-page.supplier],['账费与滞纳',-page.interest],['试菜',-page.lab]])+
     financeRow('人工',-labor-page.workshopTraining,[['试工签约与升级',-page.staff],['进修',-page.training],['手艺树',-page.workshopTraining],['挽留',-page.bonus]])+
     financeRow('维护',-maintenance,[['续灯',-page.lights],['整改、防灾与召回',-page.cleaning],['摊租与管理费',-page.grounds],['罚款',-page.fines],['摊位申诉退回',page.redress]])+
     financeRow('活动',-activities,[['主题夜',-page.theme],['巡演',-page.tour],['争客、联盟与广播',-page.promo+(page.aidCost??0)+(page.streamCost??0)+(page.councilCost??0)],['社区公益',-(page.aidCost??0)],['电竞直播',-(page.streamCost??0)],...(page.councilCost?[['议会与政策',-page.councilCost]]:[]),['街头事件',-page.event],['外卖抽成与骑手',-(page.courier??0)]])+
@@ -12959,6 +13233,7 @@ function ledgerPage(){
     game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button(game.branch===Market.branchLimit?'分店已达上限':'开分店 · 下家总加成 +'+Market.branchBonus(game.branch+1)+'%','branch',0,false,'soft')
 }
 function livePanel(){
+  if(panel==='fieldtrip')return updateTrip();
   if(panel==='council')return updateCouncil();
   const hall=find('.councilLink');
   if(hall){
@@ -13063,7 +13338,7 @@ function livePanel(){
     if(game.branch===Market.branchLimit)return;
     find('#branchEarned').textContent=pretty(game.earned);
     const restart=find('[data-do="restart"]');
-    if(restart.disabled&&!game.invoice&&!Market.totalPrepaid(game)&&game.earned>=Market.branchTarget(game)&&Market.openCount(game)===5)show('branch')
+    if(restart.disabled&&!game.invoice&&!Market.totalPrepaid(game)&&!Market.pendingStudy(game)&&game.earned>=Market.branchTarget(game)&&Market.openCount(game)===5)show('branch')
   }
   if(panel==='museum'){
     const {choice,progress}=game.legacy,tabs=find('.museumTabs');
@@ -13353,7 +13628,7 @@ function branchPage(){
   return debtCard()+`<section class="entry"><h3>第 ${game.branch+2} 家店 · 永久加成</h3><p>本店 +${Market.branchBonus(game.branch)}% → 下店 +${Market.branchBonus(game.branch+1)}%<br>营业额 <b id="branchEarned">${pretty(game.earned)}</b> / ${pretty(target)} 金币<br>已开张 ${Market.openCount(game)} / 5 个摊位</p><small>以上为总加成，第 9 店起封顶 +100%。第 13 店起交棒门槛固定为 ${pretty(Market.branchTarget({branch:12}))} 金。</small></section>`+
     note('<b>确认即交棒，不可撤销</b>新店从星渡码头起步，80 金、一辆烤串车。两街摊位、库存、伙计、合同与押金、灯印、地标、目标等经营进度重置。保留年鉴、称号、传习印与演示礼包。开张后另选一件信物，本代加成不带走。')+
     (Market.totalPrepaid(game)?button('先退清两街储值本金 · '+Market.totalPrepaid(game)+' 金','members',0,false,'soft'):'')+
-    button(game.invoice?'先结清赊账':ready?'确认开分店':'营业额或摊位数未达标','restart',game.branch,!ready||!!game.invoice||!!Market.totalPrepaid(game))+legacyLink()+button('返回账本','ledger',0,false,'soft')
+    button(game.invoice?'先结清赊账':Market.pendingStudy(game)?'先等两街研学课结业':ready?'确认开分店':'营业额或摊位数未达标','restart',game.branch,!ready||!!game.invoice||!!Market.totalPrepaid(game)||Market.pendingStudy(game))+legacyLink()+button('返回账本','ledger',0,false,'soft')
 }
 function offlinePage(){
   const label=adRemaining?`演示播放中 · ${Math.ceil(adRemaining)} 秒`:game.adFree?'直接翻倍 · 演示':'看 5 秒视频翻倍 · 演示';
@@ -13439,6 +13714,7 @@ function show(name,index=active){
   pages.guild=guildPage;
   pages.office=officePage;
   pages.council=councilPage;
+  pages.fieldtrip=tripPage;
   pages.dispatch=dispatchPage;
   pages.bazaar=bazaarPage;
   pages.origin=originPage;
@@ -13494,6 +13770,7 @@ function show(name,index=active){
   if(name==='ledger'&&game.lane.members)find('#inside').insertAdjacentHTML('afterbegin',clubLink());
   if(['brand','order','guild'].includes(name))find('#inside').insertAdjacentHTML('beforeend',aidLink());
   if(['order','guild','duel','brand'].includes(name))find('#inside').insertAdjacentHTML('beforeend',councilLink());
+  if(['activity','workshop','merch'].includes(name))find('#inside').insertAdjacentHTML('afterbegin',tripLink());
   if(['radio','brand','merch'].includes(name))find('#inside').insertAdjacentHTML('beforeend',streamLink());
   if(['fair','supply','brand','origin'].includes(name))find('#inside').insertAdjacentHTML('beforeend',auctionLink());
   if(['traffic','tour','guild','audience'].includes(name))find('#inside').insertAdjacentHTML('beforeend',tideLink());
@@ -13564,6 +13841,8 @@ function show(name,index=active){
   (replacement||find('#panel')).focus({preventScroll:true})
 }
 function act(action,index){
+  if(action==='fieldtrip')return openTrip();
+  if(panel==='fieldtrip'&&action.startsWith('trip'))return tripCommand(action,index);
   if(action==='council')return show('council');
   if(panel==='council'&&action.startsWith('motion'))return councilCommand(action,index);
   if(action==='members')return show('members',index);
@@ -13983,7 +14262,7 @@ function act(action,index){
     profits=[];lastMinute=-1;selectShop(0);show('inherit');return
   }
   if(action==='relief'||action==='bonus'){
-    if(!Market.retain(game,index,action))return toast('余额不足或已离职');
+    if(!Market.retain(game,index,action))return toast(action==='relief'?'研学课已锁班，请用奖金挽留':'余额不足或已离职');
     toast(crewName(index)+'留下了 · '+(action==='relief'?'已安排休息':'疲劳已清零'))
   }
   if(action==='prepare'){
@@ -13995,7 +14274,7 @@ function act(action,index){
     sound('open');toast('卫生整改完成 · 评级牌更新');return show('hygiene')
   }
   if(action==='partner'&&Market.partner(game,index))toast(game.lane.duo<0?'已解除搭档':'搭档已定 · 同岗生效');
-  if(action.startsWith('shift'))Market.schedule(game,index,Number(action.slice(5)));
+  if(action.startsWith('shift')&&!Market.schedule(game,index,Number(action.slice(5))))return toast('已排研学课，请保留授课班次');
   if(action==='study'&&game.crew[index])return show('study',index);
   if(action==='academyEnroll'){
     const role=Math.floor(index/10),skill=index%10;
