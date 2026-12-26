@@ -2611,6 +2611,84 @@
       .result-links { gap: 7px; }
       .result-links button { font-size: 11px; }
     }
+    #bossPanel {
+      --danger: #ff8896; --glow: #b82a5e; position: relative; isolation: isolate; overflow: hidden;
+      display: grid; grid-template-columns: 13% 34% 1fr auto; align-items: center; gap: 14px;
+      flex: none; width: 100%; min-height: 70px; margin: 0 0 9px; padding: 0 16px 0 0;
+      border: 1px solid #964765; border-radius: 9px; text-align: left; cursor: pointer; color: #fff4e6;
+      background: radial-gradient(ellipse 36% 195% at 6% 55%, #8c254e88, transparent), linear-gradient(105deg,#321a32,#25172a 58%,#341925);
+      box-shadow: inset 0 0 22px #b732521c; font-size: 13px; line-height: 1.3;
+    }
+    #bossPanel[hidden] { display: none; }
+    #bossPanel.enraged { --danger: #ffbc75; --glow: #f34645; border-color: #cc6652; background: radial-gradient(ellipse 42% 200% at 10% 70%,#912941,transparent),linear-gradient(115deg,#361626,#291625 55%,#421e24); }
+    #bossPanel.stopped { --danger: #8ee9ff; --glow: #2676a6; border-color: #478797; background: linear-gradient(105deg,#162438,#172738,#142130); }
+    #bossPanel::before { content: ''; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(115deg,transparent 0 12px,#ffc0940b 12px 14px); mask-image: linear-gradient(90deg,black,transparent 35% 75%,black); }
+    #bossPanel:is(:hover,:focus-visible) { border-color: var(--danger); }
+    .boss-portrait { width: 100%; height: 100%; position: relative; }
+    .boss-portrait svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .boss-identity, .boss-cast, .boss-skill { display: flex; gap: 9px; align-items: center; }
+    .boss-identity strong, #bossSkill { letter-spacing: .07em; font-size: 16px; font-weight: 900; }
+    #bossPhase { padding: 2px 6px; font: 800 11px/1.3 var(--sans); background: var(--danger); color: #211421; border-radius: 3px; }
+    #bossHp { margin-left: auto; font: 800 14px var(--mono); color: #fff1d4; }
+    .boss-meter { display: block; position: relative; margin-top: 8px; height: 9px; border-radius: 3px; background: #100f1a; box-shadow: 0 0 0 1px #ffd9ce35; }
+    #bossFill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,var(--glow),var(--danger)); box-shadow: 0 0 12px var(--glow); }
+    .boss-meter::before, .boss-meter::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px),#1f0d2180 calc(10% - 2px) 10%); }
+    .boss-meter::after { inset: -2px auto -2px 50%; width: 2px; background: #fff0ce; }
+    .boss-cast { border-left: 1px solid #ffc0b238; padding-left: 16px; margin-left: 6px; }
+    .boss-cast svg { width: 34px; height: 34px; color: var(--danger); flex: none; }
+    #bossSkill { color: var(--danger); }
+    #bossTiming { font-weight: 700; font-size: 12px; }
+    #bossRule { display: block; margin-top: 4px; color: #f3d4d0; font-size: 12px; }
+    .boss-impact { text-align: right; color: #f3d4d0; font-size: 11px; }
+    #bossRisk { display: block; color: var(--danger); font-size: 14px; margin-bottom: 4px; }
+    .board .boss-zone .tile-cue { border: 1px solid #ff7888; background: repeating-linear-gradient(130deg,#ff476622 0 5px,transparent 5px 10px); box-shadow: inset 0 0 16px #fa355a70; }
+    .board .boss-zone.has-actor .tile-cue { background: none; border-style: dashed; box-shadow: inset 0 0 11px #ff355a99; }
+    .board .boss-lock .tile-cue { border: 2px solid #ffc3a0; outline: 1px solid #fa445e; outline-offset: -4px; }
+    .board .boss-source { background: radial-gradient(ellipse,#932247,#450f2d 72%); }
+    .board .boss-source .tile-cue { border: 1px solid #ff6389; box-shadow: inset 0 0 13px #fd327368; }
+    .colorblind .board .boss-zone .tile-cue { border-color: #ffc56c; border-style: dashed; box-shadow: inset 0 0 10px #ffbe5677; }
+    .board .boss-zone:is(.card-preview,.move-range,.attack-range) .tile-cue { background: none; box-shadow: none; }
+    .board .boss-zone:focus-visible .tile-cue { border-color: white; }
+    @media (max-width: 1360px), (max-height: 999px) {
+      #bossPanel { gap: 9px; min-height: 56px; grid-template-columns: 11% 34% 1fr auto; margin-bottom: 6px; padding-right: 10px; }
+      .boss-cast { padding-left: 10px; margin-left: 0; }
+      .boss-identity strong, #bossSkill, #bossRisk { font-size: 14px; }
+      .boss-cast svg { display: none; }
+    }
+    @media (min-width: 861px) and (min-height: 541px) {
+      .board-wrap:has(#bossPanel:not([hidden])) .board { min-height: 185px; }
+      .board-wrap:has(#bossPanel:not([hidden])) { container-type: inline-size; }
+      @container (max-width: 770px) {
+        #bossPanel { grid-template-columns: 10% 37% 1fr; gap: 7px; }
+        .boss-impact { display: none; }
+        .boss-identity { gap: 5px; }
+        #bossHp { font-size: 12px; }
+      }
+    }
+    @media (max-height: 900px) {
+      .battlefield:has(#bossPanel:not([hidden])) .access-bar { display: none; }
+    }
+    @media (max-width: 860px), (max-height: 540px) {
+      #bossPanel { grid-template-columns: 49px 1fr; gap: 3px 6px; margin: 4px 0 0; min-height: 0; padding: 5px 7px 5px 0; border-radius: 6px; }
+      .boss-portrait { grid-row: 1 / 3; }
+      .boss-vitals { display: flex; gap: 6px; align-items: center; }
+      .boss-identity { display: contents; }
+      #bossHp { order: 1; font-size: 11px; }
+      .boss-meter { flex: 1; height: 5px; margin: 0; }
+      .boss-identity strong, #bossSkill { font-size: 12px; letter-spacing: 0; }
+      #bossPhase { font-size: 10px; padding: 1px 4px; }
+      .boss-cast, .boss-cast > span, .boss-skill { display: flex; border: 0; padding: 0; gap: 5px; align-items: center; }
+      #bossRule, #bossTiming { font-size: 10px; margin: 0; }
+      .boss-impact { display: none; }
+      .board .boss-lock .tile-cue { border-width: 1px; outline-offset: -3px; }
+    }
+    @media (max-width: 365px), (max-height: 660px) {
+      #bossPanel { grid-template-columns: 1fr; padding: 3px 5px; gap: 2px; }
+      .boss-portrait { display: none; }
+    }
+    @media (min-width: 560px) and (max-height: 540px) {
+      .board-wrap:has(#bossPanel:not([hidden])) .board { flex-basis: 0; }
+    }
   </style>
 </head>
 <body>
@@ -2706,6 +2784,18 @@
         </div>
 
         <div class="board-wrap">
+          <button id="bossPanel" hidden aria-haspopup="dialog" aria-controls="archiveDialog" title="查看夜潮母巢图鉴">
+            <span class="boss-portrait" aria-hidden="true"><svg viewBox="-185 -107 370 214"><use href="#scanOrbit"/><use href="#hivePortrait"/></svg></span>
+            <span class="boss-vitals">
+              <span class="boss-identity"><strong>夜潮母巢</strong><span id="bossPhase"></span><b id="bossHp"></b></span>
+              <span class="boss-meter" aria-hidden="true"><i id="bossFill"></i></span>
+            </span>
+            <span class="boss-cast">
+              <svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="15"/><path d="M20 0v11m0 18v11M0 20h11m18 0h11"/><path fill="currentColor" d="m20 14 5 6-5 6-5-6Z"/></svg>
+              <span><span class="boss-skill"><b id="bossSkill"></b><span id="bossTiming"></span></span><span id="bossRule"></span></span>
+            </span>
+            <span class="boss-impact"><b id="bossRisk"></b>查看图鉴 ›</span>
+          </button>
           <div class="board-meta">
             <button id="stageBtn" aria-haspopup="dialog" aria-label="战役地图 · 选择关卡" title="战役地图 · 选择关卡"><span class="map-name" id="stageName">战役 · 旧港外环</span></button>
             <button id="beaconInfo" hidden></button>
