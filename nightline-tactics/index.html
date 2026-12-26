@@ -2341,6 +2341,149 @@
       .colorblind .board .cell[data-team].card-target .tile-cue::after { display: none; }
       .colorblind .board .cell.card-target { border: 2px dashed #ffeec6; }
     }
+    .board .cell[data-forecast^="+"]::before { color: #063531; background: #85f1c4; }
+    .pack-link, .pack-footer, #packPrice, #packOffer, .pack h3, .pack-copy { display: flex; align-items: center; }
+    .pack-link, #closePack {
+      justify-content: center; gap: 9px; cursor: pointer; color: #ffdf9a; border: 1px solid #937550; border-radius: 9px;
+      background: linear-gradient(110deg,#294459,#192b41 58%,#242a46); font-size: 14px; font-weight: 700; padding: 0 18px;
+    }
+    .pack-link:enabled:hover, #closePack:hover { border-color: #ffd78d; color: #fff1d3; }
+    .pack-link svg { width: 38px; height: 38px; flex: none; }
+    #openPack { width: 100%; gap: 15px; margin: 13px 0; padding: 0 16px; justify-content: flex-start; }
+    #openPack > svg { width: 60px; height: 56px; }
+    #openPack b { font: 900 19px 'Noto Serif CJK SC',serif; letter-spacing: .1em; }
+    #openPack > span { font-size: 13px; color: #deebfa; font-weight: 500; }
+    #openPack:disabled { opacity: .58; }
+    #packOffer { margin-left: auto; gap: 16px; white-space: nowrap; }
+    .pack {
+      --gutter: 34px; --gap: 20px; width: min(1100px,100%); max-height: 100%; margin: auto; display: flex; flex-direction: column;
+      overflow: hidden; border-radius: 17px; border: 1px solid #ba965f; outline: none; color: #f7e9cd;
+      background: radial-gradient(ellipse at 50% 23%,#203858,transparent 69%),linear-gradient(152deg,#152b41,#0c1729 76%);
+      box-shadow: 0 28px 100px #000c, 0 0 0 4px #0b1927;
+    }
+    #packBody { overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #536484 #122237; }
+    .pack-hero {
+      position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+      padding: 18px var(--gutter); min-height: 180px; border-bottom: 1px solid #aa9163; background: #0a182e;
+    }
+    .pack-hero svg, .pack-hero::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+    .pack-hero::after { content: ''; z-index: -1; background: linear-gradient(90deg,#091a30 0%,#0b1a32e6 16%,#0a17319c 32%,transparent 60%); }
+    #packLocation { color: #f7cd86; font-size: 13px; font-weight: 700; letter-spacing: .15em; }
+    #packLocation::before { content: '✦'; margin-right: 10px; }
+    .pack h2 { font: 900 45px/1.35 'Noto Serif CJK SC','Songti SC',serif; color: #fff0c9; text-shadow: 0 2px 20px #efbc6e44; letter-spacing: .13em; margin: 6px 0 8px; }
+    #packRule { font-size: 15px; color: #d0e2f1; margin: 0; text-shadow: 0 1px 4px #051320; }
+    .pack-content { padding: 0 var(--gutter) 26px; }
+    .pack h3 { gap: 12px; font-size: 18px; letter-spacing: .1em; margin: 22px 0 15px; }
+    .pack h3 i { font: 700 14px/1 var(--mono); color: #efc683; border-right: 1px solid #987c54; padding-right: 12px; }
+    .pack h3 small, .pack h3 span { font: 500 13px/1.5 var(--sans); color: #b0c7dc; letter-spacing: .02em; }
+    .pack h3 span { order: 2; color: #f5d8a0; font: 700 14px var(--mono); }
+    .pack h3::after { content: ''; height: 1px; flex: 1; background: linear-gradient(90deg,#7996ae55,#7996ae19); }
+    .pack-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--gap); }
+    .pack-grid button {
+      position: relative; isolation: isolate; display: flex; min-width: 0; padding: 0; overflow: hidden; text-align: left; cursor: pointer;
+      border: 1px solid #b9a379; border-radius: 12px; box-shadow: 0 7px 14px #03091852; transition: border-color .15s,box-shadow .15s;
+    }
+    .pack-grid button:disabled:not([aria-pressed="true"]) { opacity: .6; cursor: default; }
+    .pack-grid button:enabled:hover { border-color: #fff1ad; box-shadow: 0 3px 19px #f3c27f33; }
+    .pack-grid button[aria-pressed="true"] { border-color: #fff2bc; box-shadow: 0 0 0 2px #f8c564,0 0 25px #ffcd6859; }
+    .pack-grid button:focus-visible { outline: 2px solid #84f2ff; outline-offset: 4px; }
+    .pack-key {
+      position: absolute; top: 11px; right: 12px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 5px;
+      color: #f9eddc; font: 700 13px var(--mono); background: #0d1729c9; border: 1px solid #eed5a977;
+    }
+    [aria-pressed="true"] .pack-key { font-size: 0; border-color: #fff1c4; background: #ffd47d; color: #2c1d0f; box-shadow: 0 0 16px #ffbb5580; }
+    [aria-pressed="true"] .pack-key::before { content: '✓'; position: absolute; font: 900 15px/1 var(--sans); }
+    .pack-card { flex-direction: column; background: radial-gradient(ellipse at 45% 66%,#fff5d5,#ead2a1 85%); color: #3c281e; }
+    .pack-card svg { width: 100%; aspect-ratio: 320 / 154; border-bottom: 2px solid #ae8048; display: block; }
+    .pack-card .cost { left: 12px; top: 11px; line-height: 22px; }
+    .pack-copy { flex-wrap: wrap; gap: 5px 10px; padding: 13px 16px 17px; }
+    .pack-copy b { font: 900 22px/1.45 'Noto Serif CJK SC','Songti SC',serif; letter-spacing: .06em; }
+    .pack-copy em { border: 1px solid #80532c66; color: #754819; font: 600 11px/1.6 var(--sans); border-radius: 4px; padding-inline: 6px; }
+    .pack-copy > span { width: 100%; font-size: 14px; line-height: 1.65; }
+    .pack-grid .pack-relic {
+      --glint: #ff8154; align-items: center; gap: 9px; padding: 16px 14px 16px 10px; color: #d2dfed; border-color: #4e657b;
+      background: radial-gradient(circle at 12% 48%,color-mix(in srgb,var(--glint) 21%,transparent),transparent 44%),linear-gradient(120deg,#17263c,#101e32);
+    }
+    .pack-relic:nth-child(2) { --glint: #b693ff; }
+    .pack-relic:nth-child(3) { --glint: #60e5c9; }
+    .pack-relic svg { width: 27%; flex: none; aspect-ratio: 1; color: var(--glint); filter: drop-shadow(0 2px 9px #030c2185); }
+    .pack-relic .pack-copy { padding: 0; flex: 1; }
+    .pack-relic b { color: #ffe4ab; font-size: 19px; }
+    .pack-relic em { color: #aad6cc; border-color: #6cb4b277; }
+    .pack-relic .pack-copy > span { font-size: 13px; }
+    .pack-footer { flex: none; gap: 14px; padding: 18px var(--gutter); background: #091525; border-top: 1px solid #977e505e; }
+    .pack-bill { margin-right: auto; }
+    #packPrice { gap: 16px; font-size: 14px; font-weight: 600; }
+    #packPrice .symbol { width: 22px; height: 22px; }
+    #packPrice small { color: #afc4da; font-size: 12px; font-weight: 500; border-left: 1px solid #415065; padding-left: 16px; }
+    #packStatus { display: block; color: #c5d9e9; font-size: 13px; margin-top: 6px; }
+    #closePack { min-height: 48px; background: #132339; color: #d2e2ee; border-color: #49627b; }
+    #buyPack { min-height: 48px; min-width: 178px; }
+    @media (min-width: 761px) and (max-height: 845px), (min-width: 761px) and (max-width: 1030px) {
+      .pack { --gutter: 22px; --gap: 13px; }
+      .pack-hero { min-height: 135px; padding-block: 12px; }
+      .pack-hero svg { width: 90%; left: auto; }
+      .pack h2 { font-size: 34px; margin: 4px 0; }
+      .pack-content { padding-bottom: 17px; }
+      .pack h3 { margin: 13px 0 10px; }
+      .pack-card svg { max-height: 130px; }
+      .pack-card .pack-copy { padding: 9px 12px 12px; }
+      .pack-copy b { font-size: 18px; }
+      .pack-copy > span, .pack-relic .pack-copy > span { font-size: 12px; }
+      .pack-grid .pack-relic { gap: 5px; padding: 10px 9px; }
+      .pack-relic .pack-key { top: 6px; right: 6px; width: 20px; height: 20px; }
+      .pack-footer { padding-block: 12px; gap: 8px; }
+      #buyPack { min-width: 125px; padding-inline: 14px; }
+      #packPrice { gap: 9px; font-size: 12px; }
+    }
+    @media (max-width: 760px) {
+      .pack { --gutter: 12px; --gap: 8px; border-radius: 12px; }
+      #viewPack { font-size: 12px; padding-inline: 9px; gap: 5px; }
+      #viewPack svg { width: 30px; height: 30px; }
+      #viewPack:not([hidden]) ~ #confirmReward { min-width: 0; padding-inline: 16px; }
+      #openPack { gap: 6px; padding: 0 8px; margin: 9px 0; }
+      #openPack b { font-size: 15px; }
+      #openPack > svg { width: 42px; height: 44px; }
+      #openPack > span, #packOffer .stock-label { display: none; }
+      #packOffer { gap: 7px; font-size: 12px; }
+      #packOffer strong { font-size: 14px; }
+      .pack-hero { padding-block: 10px; min-height: 96px; }
+      .pack-hero::after { background: linear-gradient(90deg,#07162eee,transparent 88%),linear-gradient(0deg,#081428,transparent 45%); }
+      #packLocation { font-size: 10px; letter-spacing: .08em; }
+      .pack h2 { font-size: 27px; margin: 1px 0 6px; }
+      #packRule { font-size: 11px; }
+      .pack-content { padding-bottom: 12px; }
+      .pack h3 { margin: 11px 0 8px; font-size: 15px; gap: 7px; }
+      .pack h3 small, .pack h3 span, .pack h3 i { font-size: 11px; }
+      .pack h3 i { padding-right: 6px; }
+      .pack-grid { grid-template-columns: 1fr; }
+      .pack-grid button { border-radius: 8px; min-height: 78px; }
+      .pack-grid .pack-card { display: grid; grid-template-columns: 31% 1fr; }
+      .pack-card svg { height: 100%; width: 31%; aspect-ratio: auto; position: absolute; inset: 0 auto 0 0; border: 0; }
+      .pack-card .cost { top: 4px; left: 4px; font-size: 10px; padding-inline: 4px; line-height: 15px; }
+      .pack-card .pack-copy { grid-column: 2; padding: 8px 9px; }
+      .pack-copy { gap: 3px 7px; }
+      .pack-copy b, .pack-relic b { font-size: 16px; }
+      .pack-copy em { font-size: 10px; padding: 0 4px; }
+      .pack-copy > span, .pack-relic .pack-copy > span { font-size: 12px; line-height: 1.5; }
+      .pack-grid .pack-relic { padding: 7px 10px; gap: 12px; min-height: 75px; }
+      .pack-relic svg { width: 58px; }
+      .pack-key { top: 6px; right: 7px; width: 19px; height: 19px; font-size: 11px; }
+      [aria-pressed="false"] .pack-key { visibility: hidden; }
+      .pack-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-block: 10px; }
+      .pack-bill { grid-column: 1/-1; width: 100%; }
+      #packPrice { gap: 8px; font-size: 12px; }
+      #packPrice small { margin-left: auto; border: 0; padding: 0; font-size: 11px; }
+      #packPrice .stock-label { display: none; }
+      #packPrice .stock { gap: 3px; }
+      #packPrice strong { font-size: 14px; }
+      #packPrice .symbol { width: 17px; height: 17px; }
+      #packStatus { font-size: 12px; margin-top: 3px; }
+      #buyPack, #closePack { min-width: 0; min-height: 42px; padding: 6px 8px; font-size: 13px; }
+      .pack-footer:has(#buyPack[hidden]) #closePack { grid-column: 1/-1; }
+    }
+    @media (max-width: 355px) { .pack-card em { display: none; } .pack { --gutter: 9px; } }
+    @media (max-height: 460px) { .pack-footer { padding-block: 6px; } }
   </style>
 </head>
 <body>
@@ -2849,6 +2992,7 @@
       </div>
       <button id="otherStage" hidden>战役地图 · 选择关卡</button>
       <div class="choice-actions">
+        <button class="pack-link" id="viewPack" hidden><svg aria-hidden="true" viewBox="0 0 120 110"><use href="#packFan"/></svg>星潮卡包</button>
         <button class="confirm-reward" id="continueEndless" hidden>继续无尽 →</button>
         <button class="confirm-reward" id="confirmReward"></button>
       </div>
@@ -2888,6 +3032,10 @@
       <div id="shopFunds" aria-label="当前余额与本波收入"></div>
       <div class="shop-body" id="shopBody">
         <div id="storyReceipt" hidden></div>
+        <button id="openPack" class="pack-link">
+          <svg aria-hidden="true" viewBox="0 0 120 110"><use href="#packFan"/></svg>
+          <b>星潮秘藏</b><span>扩展卡包 · 自选战术牌与遗物</span><strong id="packOffer"></strong>
+        </button>
         <h3>设施升级<small>每波每项限升 1 级 · 本局持续生效</small></h3>
         <div class="facility-grid">
           <button class="facility-upgrade" id="upgradeTurret" data-module="turret"></button>
@@ -2925,6 +3073,35 @@
         <button id="cancelTrade" hidden>取消</button>
         <button class="confirm-reward" id="confirmTrade" hidden>确认交易</button>
         <button class="confirm-reward" id="leaveShop"></button>
+      </footer>
+    </section>
+    <section class="pack" id="packDialog" role="dialog" aria-modal="true" aria-labelledby="packTitle" aria-describedby="packRule" tabindex="-1" hidden>
+      <div id="packBody">
+        <header class="pack-hero">
+          <svg viewBox="0 0 1100 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#starCoast"/></svg>
+          <div id="packLocation"></div>
+          <h2 id="packTitle">星潮秘藏</h2>
+          <p id="packRule">任选 1 张战术牌与 1 件遗物，每波限购 1 包。</p>
+        </header>
+        <div class="pack-content">
+          <h3 id="packTactics"><i>01</i>战术牌<small>下波优先起手</small><span id="packCardCount"></span></h3>
+          <div class="pack-grid" role="group" aria-labelledby="packTactics">
+            <button id="packCard0" class="pack-card" aria-keyshortcuts="1"></button>
+            <button id="packCard1" class="pack-card" aria-keyshortcuts="2"></button>
+            <button id="packCard2" class="pack-card" aria-keyshortcuts="3"></button>
+          </div>
+          <h3 id="packTreasures"><i>02</i>遗物<small>本局持续生效 · 不可重复</small><span id="packRelicCount"></span></h3>
+          <div class="pack-grid" role="group" aria-labelledby="packTreasures">
+            <button id="packRelic0" class="pack-relic" aria-keyshortcuts="4"></button>
+            <button id="packRelic1" class="pack-relic" aria-keyshortcuts="5"></button>
+            <button id="packRelic2" class="pack-relic" aria-keyshortcuts="6"></button>
+          </div>
+        </div>
+      </div>
+      <footer class="pack-footer">
+        <div class="pack-bill"><div id="packPrice"></div><span id="packStatus" role="status"></span></div>
+        <button id="closePack"></button>
+        <button class="confirm-reward" id="buyPack" disabled>确认购买</button>
       </footer>
     </section>
   </div>
@@ -3848,6 +4025,142 @@
         <stop stop-color="#fff7cd"/><stop offset=".32" stop-color="#e7a44b"/><stop offset=".54" stop-color="#fff1a5"/><stop offset="1" stop-color="#b76329"/>
       </linearGradient>
       <path id="spark" fill="#fffde7" d="M0-10 1.5-2 7 0 1.5 2 0 10-1.5 2-7 0-1.5-2Z"/>
+      <linearGradient id="packSky" x2=".15" y2="1">
+        <stop stop-color="#0b153e"/><stop offset=".44" stop-color="#244978"/><stop offset=".7" stop-color="#64aaae"/><stop offset="1" stop-color="#f9d598"/>
+      </linearGradient>
+      <linearGradient id="packBlue" x2=".75" y2="1"><stop stop-color="#29577d"/><stop offset=".52" stop-color="#102c4d"/><stop offset="1" stop-color="#061c31"/></linearGradient>
+      <linearGradient id="packFire" x2=".26" y2="1"><stop stop-color="#251635"/><stop offset=".37" stop-color="#8e2c43"/><stop offset=".68" stop-color="#e86032"/><stop offset="1" stop-color="#ffc261"/></linearGradient>
+      <linearGradient id="packMoon" x2="0" y2="1"><stop stop-color="#151739"/><stop offset=".4" stop-color="#4c3b93"/><stop offset=".74" stop-color="#a783de"/><stop offset="1" stop-color="#fbd2c0"/></linearGradient>
+      <linearGradient id="packWave" x2=".14" y2="1"><stop stop-color="#09254c"/><stop offset=".42" stop-color="#137888"/><stop offset=".82" stop-color="#71dec3"/><stop offset="1" stop-color="#f7efbb"/></linearGradient>
+      <radialGradient id="packGlow"><stop stop-color="#fffacd"/><stop offset=".18" stop-color="#ffdf98" stop-opacity=".93"/><stop offset="1" stop-color="#ff9154" stop-opacity="0"/></radialGradient>
+      <g id="astralDial" fill="none" stroke="currentColor">
+        <circle r="68" opacity=".5"/><circle r="62" stroke-width="3.5" stroke-dasharray=".8 4.07" opacity=".62"/><circle r="57" opacity=".6"/>
+        <path d="M0-76 54-54 76 0 54 54 0 76-54 54-76 0-54-54Z M0-76 76 0 0 76-76 0Z" opacity=".4"/>
+        <path fill="currentColor" stroke="none" d="M0-76 3-68 0-59-3-68ZM76 0 68 3 59 0 68-3ZM0 76 3 68 0 59-3 68ZM-76 0-68 3-59 0-68-3Z"/>
+      </g>
+      <g id="starBack">
+        <rect x="-28" y="-43" width="56" height="86" rx="4" fill="#050d1c" stroke="#654528" stroke-width="2"/>
+        <rect x="-28" y="-45" width="56" height="86" rx="4" fill="currentColor" stroke="url(#goldEdge)" stroke-width="2"/>
+        <path fill="url(#watchStars)" d="M-25-42h50v80h-50Z" opacity=".6"/>
+        <g fill="none" stroke="#f5d497" stroke-width=".7"><path d="M-18-41h36l6 6v66l-6 6h-36l-6-6v-66ZM0-36 22-2 0 32-22-2Z"/><circle cy="-2" r="17"/><circle cy="-2" r="20" stroke-dasharray=".6 2"/></g>
+        <path fill="url(#goldEdge)" d="M0-31 5-8 19-2 5 3 0 27-5 3-19-2-5-8ZM-20-36l7 1-7 6ZM20-36l-7 1 7 6ZM20 32l-7-1 7-6ZM-20 32l7-1-7-6Z"/>
+        <path fill="#235172" d="M0-21 3-5 12-2 3 1 0 16-3 1-12-2-3-5Z"/><use href="#spark" transform="translate(0 -2) scale(.76)"/>
+      </g>
+      <g id="packFan">
+        <use href="#starBack" transform="translate(37 61) rotate(-24) scale(.87)" color="#255c62"/>
+        <use href="#starBack" transform="translate(83 61) rotate(24) scale(.87)" color="#52386c"/>
+        <use href="#starBack" transform="translate(60 51)" color="#112f55"/>
+        <use href="#spark" transform="translate(89 15) scale(.86)"/><use href="#spark" transform="translate(24 80) scale(.65)"/>
+      </g>
+      <g id="starCoast">
+        <path fill="url(#packSky)" d="M0 0h1100v180H0Z"/>
+        <path fill="url(#watchAurora)" d="M143 0h576Q557 155 143 0M329 0q168 124 424 14Q457 148 329 0Zm340 0h431v55Q862 14 701 93 930-9 669 0Z"/>
+        <path fill="url(#watchStars)" d="M0 0h1100v129H0Z"/>
+        <path stroke="#a5d8f6" fill="none" opacity=".5" d="m436 56 55 13 32-27 52 15 32-27 61 18m208-12 43 14 19-20 36 5 60-21"/>
+        <path d="M436 56h.1M491 69h.1M523 42h.1M575 57h.1M607 30h.1M668 48h.1M876 36h.1M919 50h.1M938 30h.1M974 35h.1" stroke="#ecfff9" stroke-width="3" stroke-linecap="round"/>
+        <path fill="#fff3d7" d="m432 46 121-42-108 42Zm133 34 93-33-87 34zm318-1 93-32-86 32Z"/>
+        <circle fill="url(#watchGlow)" cx="781" cy="89" r="217"/>
+        <path fill="#6393a9" d="M159 129 428 72 480 91 542 66 586 100 619 76 721 129 854 95 923 63 970 96 992 85 1056 44 1100 57V149H159Z"/>
+        <path fill="#b4d8d6" d="M488 91 542 66 586 100 558 88 540 73 521 94 525 82ZM862 93 923 63 970 96 923 73 904 91 909 80ZM985 89 1056 44 1100 57 1053 52 1023 82 1032 68Z"/>
+        <path fill="#244964" d="M270 129 445 81 545 115 586 98 603 104 640 99 740 139 828 129 942 88 1001 110 1065 72 1100 78V149H270Z"/>
+        <path fill="url(#watchWater)" d="M0 133h1100v47H0Z"/>
+        <path fill="#fcf2c5" opacity=".72" d="M559 133h389l-207 4Zm73 8 129-1-41 5zm124 9 149-5-121 7zm-37 9 102-3-77 6zm26 8 128-3-99 6zm-68 8 148-3-37 5zm175-20 47-2-23 4Z"/>
+        <path fill="#132d47" d="m411 101 29-14 36 15 37-3 47 16 44 3 39 12 53 5-117 9H332Zm467 38 55-20 38-10 31-28 98-23v88l-164 7 45-12Z"/>
+        <use href="#watchKeep" transform="translate(999 96) scale(.81)"/><use href="#watchTurret" transform="translate(939 123) scale(.53)"/>
+        <path fill="#08172f" d="M190 77 380 56l53 63 111 12 50 26 41 4 33 19H190Zm910 3-68 25-29 42-78 8-46 25h221Z"/>
+        <g fill="#0a1930"><use href="#watchFir" transform="translate(477 145) scale(1.56)"/><use href="#watchFir" transform="translate(512 141) scale(1.14)"/><use href="#watchFir" transform="translate(550 150) scale(.84)"/><use href="#watchFir" transform="translate(578 164) scale(.72)"/><use href="#watchFir" transform="translate(1062 122) scale(1.66)"/><use href="#watchFir" transform="translate(1020 153) scale(1.25)"/><use href="#watchFir" transform="translate(979 163) scale(.65)"/></g>
+        <g transform="translate(773 87)" color="#ffdfa2"><use href="#astralDial" transform="scale(1.47)"/><ellipse rx="185" ry="39" fill="none" stroke="currentColor" transform="rotate(-15)" opacity=".74"/><ellipse rx="164" ry="34" fill="none" stroke="currentColor" transform="rotate(18)" opacity=".6"/></g>
+        <use href="#packFan" transform="translate(689 14) scale(1.39)"/>
+        <use href="#spark" transform="translate(640 62) scale(1.4)"/><use href="#spark" transform="translate(902 46)"/><use href="#spark" transform="translate(670 141) scale(.8)"/>
+      </g>
+      <g id="packRocks">
+        <path d="M0 73 23 86 42 82 86 119 113 125 137 139 170 141 198 131 211 118 226 120 274 79 289 83 320 56V154H0Z" fill="currentColor" opacity=".58"/>
+        <path d="M0 103 31 99 80 130 96 134 107 149 143 154H0ZM320 84 292 108 275 103 233 141 218 143 197 154H320Z" fill="currentColor"/>
+        <path d="M0 125 22 120 39 128 54 127 71 143 111 154H0ZM320 115 298 129 294 125 259 145 217 154H320Z" fill="#0a1426"/>
+      </g>
+      <g id="comet">
+        <path fill="#ff7332" d="M-17 19Q-34 4-8-21L165-78 47-17l38-6L7 23Z"/>
+        <path fill="#ffd564" d="M-16 13Q-23-13 5-19L122-57 13-4 56-14 6 17Z"/>
+        <path fill="#fff6ca" d="M-14 10Q-21-9 5-14L86-41 20-8 5 13Z"/>
+        <circle r="37" fill="url(#packGlow)"/>
+        <path fill="#742232" stroke="#fff4a4" stroke-width="1.6" d="m-19 2 7-13 11-4 12 3 6 11-5 12-13 8-15-5Z"/>
+        <path fill="#330f27" d="m-17 2 13-12 6 8-9 6 2 11-10-4ZM7-5l7 3-8 13-8 3 4-12Z"/>
+        <path fill="#ff9844" d="m-17 1 13-11 6 8-7-5ZM-6 4l9-5 1-7 3 7-9 5-3 10Z"/>
+      </g>
+      <g id="meteor">
+        <path fill="url(#packFire)" d="M0 0h320v154H0Z"/><path fill="url(#watchStars)" d="M0 0h320v132H0Z"/>
+        <path fill="#ff8e4a" opacity=".58" d="M0 74 91 50 63 62l39-4-85 27-17 1zm213 26L320 53v20l-55 14 18-8Z"/>
+        <circle cx="138" cy="102" r="85" fill="url(#packGlow)"/>
+        <g transform="rotate(-11 148 80)"><use href="#comet" transform="translate(74 53) scale(.28)"/><use href="#comet" transform="translate(237 100) scale(.39)"/><use href="#comet" transform="translate(143 81) scale(1.4)"/></g>
+        <path fill="#ffdda0" d="M14 71 132 1 26 71Zm84 24 31-25-20 22zm80 16 114-73-87 64zm52-38 77-49-70 48ZM40 110l49-38-33 33Zm140-81 46-29-28 23Z"/>
+        <path fill="#fff0ac" d="M50 154 134 136 67 103 126 125 98 93 143 121 185 87 168 120 229 90 176 131 241 154Z"/>
+        <use href="#packRocks" color="#461931"/>
+        <path fill="#ff9250" d="m23 86 19-4 47 39-45-32-5 2Zm36 34 37 14 11 15-24-15Zm172-4 43-37 15 4-17 2Zm39-6 6-7 16 6-13-1-22 23Z"/>
+        <path d="M45 93h1m39-56h1m77 75h1m-86 0h1m171-62h1m23 37h1m-191 49h1m26-61h1m137 62h1m-118-30h1" stroke="#ffdf74" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g id="halo">
+        <path fill="url(#packMoon)" d="M0 0h320v154H0Z"/><path fill="url(#watchStars)" d="M0 0h320v137H0Z"/>
+        <path fill="#e0bbff" opacity=".48" d="M0 67 37 56 64 60 87 55 117 67Zm195 20 51-14 17 2 22-11 35 1v9ZM0 29l114 22L0 36Z"/>
+        <g transform="translate(160 69)">
+          <use href="#astralDial" color="#ffe5ad"/><circle r="57" fill="url(#watchGlow)"/>
+          <circle r="43" fill="#e5bffe"/><circle r="40" fill="#fffad4"/><circle cy="-4" r="38" fill="#1b163c"/>
+          <path fill="#503975" d="M-30-9Q-8-44 27-25L15-13l-12-1-5 10-11 1-9 17Z" opacity=".48"/>
+          <path fill="#fffad4" d="M-93 0-5-2 0-35 4-3 93 0 5 2 0 78-5 2Z"/>
+          <path stroke="#ead9ff" fill="none" stroke-width="1.4" d="M-40-8C-154-24-62 34 44 10S41-14 38-14M-42-23C-122-3 42 54 93 22 120 4 78-10 42-6"/>
+          <use href="#spark" transform="scale(1.9)"/><use href="#spark" transform="translate(69 6)"/><use href="#spark" transform="translate(-83 -12) scale(.84)"/>
+        </g>
+        <path fill="#8566b3" d="M0 115 44 89 81 116 100 101 145 129 171 127 212 93 239 110 265 91 320 118V154H0Z"/>
+        <path fill="#463977" d="M0 126h320v28H0Z"/><path fill="#f3cffa" d="M112 127h96l-54 3Zm22 6 43-2-10 4Zm-24 6 65-2-23 5zm32 7 61-5-44 7zm-9 7 42-4-18 5Z"/>
+        <use href="#packRocks" color="#211c44"/>
+        <g fill="#151735"><use href="#watchFir" transform="translate(52 136) scale(.85)"/><use href="#watchFir" transform="translate(77 139) scale(.5)"/><use href="#watchFir" transform="translate(293 125) scale(1.2)"/><use href="#watchFir" transform="translate(270 133) scale(.7)"/><use href="#watchFir" transform="translate(248 145) scale(.62)"/></g>
+        <use href="#spark" transform="translate(105 32) scale(.63)"/><use href="#spark" transform="translate(248 26) scale(.5)"/>
+      </g>
+      <g id="hymn">
+        <path fill="url(#packWave)" d="M0 0h320v154H0Z"/><path fill="url(#watchStars)" d="M0 0h320v128H0Z"/>
+        <path fill="url(#watchAurora)" d="M42 0q75 130 198 0h80v43Q165 106 42 0ZM0 0h116q16 44 81 52Q99 70 0 0Z"/>
+        <circle cx="160" cy="78" r="100" fill="url(#watchGlow)"/><use href="#astralDial" color="#dbffbd" transform="translate(160 75) scale(.93)"/>
+        <g fill="#1a6271"><path d="M0 28 40 46 54 67 85 75 113 109 69 146H0ZM320 39 298 62 266 69 240 93 209 104 200 135H320Z"/>
+          <use href="#watchFir" transform="translate(69 87) scale(.72)"/><use href="#watchFir" transform="translate(280 80) scale(.9)"/></g>
+        <path fill="#91f9ee" d="M27 54h18l37 87-42-6Zm42 19 14 4 27 53-22-5Zm194 0 21-9-17 63-28 2Z"/>
+        <g transform="translate(160 74)" stroke-linejoin="round">
+          <path d="M-27-24H27M-19-24v42m10-42v50M0-24v55m9-55v50m10-50v42" stroke="#ffefb2" stroke-width="2"/>
+          <path d="M-20-32Q-5-51 0-28 6-50 20-32L0-12Z" fill="#ffea9f"/>
+          <path d="M-28-12Q-53-31-32-40c12-4 21 3 12 17-4-21-26-6-10 6Q-6-10-21 5q-12 15 21 23Q34 19 21 5 7-9 30-17c15-12-6-27-10-6-8-14 1-21 12-17q21 9-4 28Q19-8 30 3 44 24 9 35l7 9h-32l7-9Q-44 24-30 3q11-11 2-15Z" fill="url(#goldEdge)" stroke="#815124" stroke-width="1.4"/>
+          <path fill="#195662" stroke="#fff0b6" stroke-width="1.3" d="M0 13 8 28 0 39-8 28Z"/><use href="#spark" transform="translate(0 27) scale(.56)"/>
+        </g>
+        <path fill="#126481" d="M0 103q75 7 124 24t98-12q57-32 98-25v64H0Z"/>
+        <path fill="#52cfc7" d="M0 107Q75 81 128 134 65 105 0 141Zm320-13q-66-1-107 32t-123 8q122 47 230-20Z"/>
+        <path fill="none" stroke="#d8ffed" stroke-width="2" d="M31 112q51-27 103 21t143-25M36 147q28-38 100-23t133-30M74 82q80 77 172-4"/>
+        <use href="#packRocks" color="#103a50"/><use href="#spark" transform="translate(98 77)"/><use href="#spark" transform="translate(211 48) scale(.86)"/><use href="#spark" transform="translate(180 126) scale(.7)"/>
+      </g>
+      <g id="relicOrbit" fill="none" stroke="currentColor">
+        <circle cx="44" cy="44" r="40" stroke-dasharray="1 4" stroke-width="2" opacity=".6"/>
+        <circle cx="44" cy="44" r="36" opacity=".6"/><path d="M44 2 86 44 44 86 2 44Z" opacity=".38"/>
+        <use href="#spark" transform="translate(15 21) scale(.65)"/><use href="#spark" transform="translate(71 68) scale(.48)"/>
+      </g>
+      <g id="fang">
+        <use href="#relicOrbit"/>
+        <path fill="#a32a24" stroke="#ffe0a1" stroke-linejoin="round" stroke-width="2" d="M29 21q8-7 30 2l6 22Q57 70 18 78q23-20 21-37Z"/>
+        <path fill="#ff773d" d="m41 31 17 6-10 23-25 15 23-26Z"/><path fill="#ffc35f" d="m58 37-1 11-8 12-26 15 24-19Z"/>
+        <path fill="url(#goldEdge)" stroke="#fbd67b" d="m28 10 26 1 15 17-6 13-33-9-3-12Z"/><path fill="#542334" d="M31 14h21l12 15-2 7-29-8Z"/>
+        <path fill="#fc6641" stroke="#ffd985" stroke-width="1.5" d="m42 23 9-9 6 13-9 8Z"/><use href="#spark" transform="translate(50 23) scale(.62)"/>
+      </g>
+      <g id="astrolabe">
+        <use href="#relicOrbit"/>
+        <g transform="translate(44 44) rotate(22)" fill="none" stroke="url(#goldEdge)" stroke-width="3.2">
+          <circle r="29"/><circle r="23" stroke-width="2" stroke-dasharray="1.6 3.2"/><ellipse rx="39" ry="14" transform="rotate(-52)" stroke-width="2.5"/>
+          <path fill="#805aba" stroke-width="1.7" d="M0-40 6-6 29 0 6 6 0 38-6 6-29 0-6-6Z"/>
+          <circle r="9" fill="#361d65" stroke="#ffde83" stroke-width="2"/><use href="#spark" stroke="none" transform="scale(.92)"/>
+        </g>
+      </g>
+      <g id="conch">
+        <use href="#relicOrbit"/>
+        <path fill="#207782" stroke="#ffe59a" stroke-width="2" d="M14 72 26 49q-8-12 2-21 5-9 15-6l8-8 11 6 11-3-3 13q12 16-2 27-7 10-23 6Z"/>
+        <path fill="#80e6c6" d="m18 69 19-24 5-18 21 11-8 10-15 4-3 9Z"/>
+        <path fill="#114354" stroke="url(#goldEdge)" stroke-width="3" d="M38 22Q59 35 48 54q24 7 25-11Q69 67 49 63L30 67q27-15 8-45Z"/>
+        <path d="M25 46q13-1 15 16M33 29q8 6 10 20M53 24l8 11m-11 6q15 11 22-8" stroke="#fff2b1" fill="none" stroke-width="2"/>
+        <circle cx="58" cy="50" r="7" fill="#defff1"/><circle cx="58" cy="50" r="18" fill="url(#watchGlow)"/>
+      </g>
       <g id="rewardSky">
         <g fill="none" stroke="currentColor" stroke-width=".8">
           <circle cx="150" cy="103" r="82" opacity=".42"/>
@@ -3999,6 +4312,11 @@
       const endlessDepthPanel = document.querySelector('#endlessDepth');
       const waveDetails = document.querySelector('#waveDetails');
       const shop = document.querySelector('#shop');
+      const packDialog = document.querySelector('#packDialog');
+      const openPack = document.querySelector('#openPack');
+      const viewPack = document.querySelector('#viewPack');
+      const closePack = document.querySelector('#closePack');
+      const buyPack = document.querySelector('#buyPack');
       const hireType = document.querySelector('#recruitType');
       const removeType = document.querySelector('#removeType');
       const tradeStatus = document.querySelector('#tradeStatus');
@@ -4231,7 +4549,19 @@
           get desc() { return `十字范围各受 ${this.power} 点伤害，冻结 1 回合。`; }, prompt: '选择目标格，同时冻结上下左右的敌军' },
         cannon: { name: '壁垒重炮', cost: 1, resource: 'AP', sky: '#d09351', ink: '#563224',
           get power() { return moduleLevel('turret') >= 2 ? 6 : 4; },
-          get desc() { return `单体伤害为 ${this.power} + 当前城墙耐久。`; }, prompt: '选择一名可见敌军' }
+          get desc() { return `单体伤害为 ${this.power} + 当前城墙耐久。`; }, prompt: '选择一名可见敌军' },
+        meteor: { name: '陨星轰击', cost: 2, resource: 'AP', power: 6, tag: '斜角爆破',
+          desc: '中心伤害 12，四个斜角各 6。', prompt: '选择落点 · 中心 12 伤，斜向相邻四格各 6 伤' },
+        halo: { name: '月蚀光环', cost: 1, resource: 'CP', power: 4, tag: '环形破隐',
+          desc: '周围 8 格各伤 4，再照亮至回合末。', prompt: '环击周围八格，伤后照亮至回合结束 · 不命中中心' },
+        hymn: { name: '潮汐祷歌', cost: 1, resource: 'AP', power: 4, tag: '群体治疗',
+          desc: '3×3 格内友军各恢复 4 点生命。', prompt: '选择覆盖伤员的 3×3 区域 · 不复活阵亡友军' }
+      };
+      const packCards = ['meteor', 'halo', 'hymn'];
+      const packRelics = {
+        fang: { name: '赤焰獠牙', desc: '对生命不高于一半的敌军，普攻与战术牌伤害 +2。' },
+        astrolabe: { name: '观星仪', desc: '照明增伤额外 +2，可与裂隙流加成叠加。' },
+        conch: { name: '潮音海螺', desc: '回合开始时，若有友军驻守信标，全队恢复 1 点生命。' }
       };
       const schools = {
         bow: { name: '弓箭流', card: 'snipe', upgrade: 'arrows', gain: 3, bonuses: ['弓手普攻伤害 +2', '弓手射程 +1'] },
@@ -4254,7 +4584,7 @@
       const relics = new Set();
       const schoolIds = Object.keys(schools);
       const ranks = Object.fromEntries(schoolIds.map(school => [school, 0]));
-      const lightBonus = () => ranks.rift >= 2 ? 4 : 2;
+      const lightBonus = () => (ranks.rift >= 2 ? 4 : 2) + (relics.has('astrolabe') ? 2 : 0);
       let preferredSchool;
       const acquired = [];
       let offers = [];
@@ -4346,7 +4676,7 @@
       };
       const moduleDefaults = Object.fromEntries(Object.keys(facilityModules).map(type => [type, 0]));
       const economy = {
-        wallet: { battery: 0, parts: 0, intel: 0 }, bought: [], removed: [],
+        wallet: { battery: 0, parts: 0, intel: 0 }, bought: [], removed: [], packs: [],
         wallHit: false, income: null, shop: null, modules: { ...moduleDefaults }
       };
       const moduleLevel = type => economy.modules[type];
@@ -5076,8 +5406,9 @@
         const markup = hand.slice(first, first + slots).map((type, offset) => {
           const card = cardCatalog[type];
           const index = first + offset;
-          return `<button class="card" data-card="${card.name}" data-index="${index}" aria-keyshortcuts="${cardKeys[offset]}" style="--sky:${card.sky};--ink:${card.ink}">
-            <svg class="card-art" viewBox="0 0 240 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#ridge"/><use href="#${type}"/></svg>
+          const packed = packCards.includes(type);
+          return `<button class="card" data-card="${card.name}" data-index="${index}" aria-keyshortcuts="${cardKeys[offset]}"${packed ? '' : ` style="--sky:${card.sky};--ink:${card.ink}"`}>
+            <svg class="card-art" viewBox="${packed ? '0 0 320 154' : '0 0 240 80'}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${packed ? '' : '<use href="#ridge"/>'}<use href="#${type}"/></svg>
             <span class="cost ${card.resource.toLowerCase()}">${card.cost} ${card.resource}</span><span class="card-key" aria-hidden="true">${cardKeys[offset]}</span>
             ${card.level ? `<span class="card-level">+${card.level}</span>` : ''}
             <span class="card-name">${card.name}</span><span class="card-desc">${card.desc}</span>
@@ -5090,13 +5421,15 @@
         updateResources();
       };
 
-      const areaStrikes = new Set(['arrows', 'frost', 'pierce', 'thunder', 'seal']);
+      const areaStrikes = new Set(['arrows', 'frost', 'pierce', 'thunder', 'seal', 'meteor', 'halo']);
       const inArea = (type, center, index) => {
         const across = Math.abs(index % 10 - center % 10);
         const down = Math.abs(Math.floor(index / 10) - Math.floor(center / 10));
         if (type === 'pierce') return down === 0;
         if (type === 'thunder') return across === 0;
-        if (type === 'arrows') return Math.max(across, down) <= 1;
+        if (type === 'arrows' || type === 'hymn') return Math.max(across, down) <= 1;
+        if (type === 'meteor') return across === down && across <= 1;
+        if (type === 'halo') return Math.max(across, down) === 1;
         if (type === 'frost') return across + down <= 1;
         if (type === 'pulse') return across + down <= cardCatalog.pulse.power;
         return center === index;
@@ -5110,10 +5443,12 @@
         return enemies.filter(enemy => enemy.alive && inArea(type, center, getCellIndex(enemy.col, enemy.row)));
       };
       const echoWall = ally => Math.min(maxFacilityHp, facilityHp + Number(ally === beaconGuard()));
+      const patientsInArea = center => units.filter(ally => ally.alive && ally.hp < ally.maxHp && inArea('hymn', center, getCellIndex(ally.col, ally.row)));
       const isCardTarget = (type, index) => {
         const col = index % 10;
         const row = Math.floor(index / 10);
         if (type === 'seal') return rifts.includes(index);
+        if (type === 'hymn') return patientsInArea(index).length > 0;
         if (areaStrikes.has(type)) return enemiesInArea(type, index).length > 0;
         if (type === 'freeze' || type === 'snipe' || type === 'cannon') {
           const enemy = getEnemyAt(col, row);
@@ -5171,6 +5506,7 @@
         if (!canAfford(card)) return showToast(`${card.resource} 不足，${card.name}需要 ${card.cost} ${card.resource}`);
         if (!cells.some((cell, target) => isCardTarget(type, target))) {
           if (type === 'medkit') return showToast('没有需要包扎的伤员');
+          if (type === 'hymn') return showToast('没有需要治疗的伤员');
           if (type === 'repair') return showToast(facilityHp === maxFacilityHp ? '城墙炮台耐久已满' : `应急修墙只能修至 ${baseWallHp} · 请先驻守信标`);
           return showToast('当前没有可用目标');
         }
@@ -5184,8 +5520,9 @@
         if (keyboardMode) focusCell(cells.indexOf(suggestTarget()[1]));
       };
 
-      const strikePower = (type, enemy) => {
+      const strikePower = (type, enemy, center) => {
         if (type === 'cannon') return cardCatalog.cannon.power + facilityHp;
+        if (type === 'meteor' && getCellIndex(enemy.col, enemy.row) === center) return cardCatalog.meteor.power * 2;
         return cardCatalog[type].power + (['snipe', 'thunder'].includes(type) && enemy.type === 'flyer' ? 4 : 0);
       };
       const healedHp = (ally, card) => Math.min(ally.maxHp, ally.hp + card.power);
@@ -5204,14 +5541,17 @@
           targets = enemiesInArea(type, index);
           const color = card.resource === 'CP' ? [185, 163, 255] : [255, 196, 95];
           targets.forEach((enemy) => {
-            damageEnemy(enemy, strikePower(type, enemy), color, type === 'arrows');
+            damageEnemy(enemy, strikePower(type, enemy, index), color, type === 'arrows' || type === 'meteor');
             if (type === 'frost' && enemy.alive) enemy.frozen = true;
             if (type === 'seal') illuminated.add(getCellIndex(enemy.col, enemy.row));
+          });
+          if (type === 'halo') cells.forEach((cell, target) => {
+            if (inArea(type, index, target)) illuminated.add(target);
           });
           const kills = targets.filter(enemy => !enemy.alive).length;
           cue = card.resource === 'CP' ? 'magic' : 'volley';
           broken = kills > 0;
-          result = `命中 ${targets.length} 名敌军 · 击破 ${kills}` + (type === 'seal' ? ' · 已照亮' : '');
+          result = `命中 ${targets.length} 名敌军 · 击破 ${kills}` + (type === 'seal' || type === 'halo' ? ' · 已照亮' : '');
         } else if (type === 'snipe' || type === 'cannon') {
           const enemy = getEnemyAt(col, row);
           targets.push(enemy);
@@ -5239,6 +5579,15 @@
             ally.hp = health;
             facilityHp = wall;
           }
+        } else if (type === 'hymn') {
+          const patients = patientsInArea(index);
+          let restored = 0;
+          for (const ally of patients) {
+            const after = healedHp(ally, card);
+            restored += after - ally.hp;
+            ally.hp = after;
+          }
+          result = `${patients.length} 名友军 · 共恢复 ${restored} 点生命`;
         } else if (type === 'medkit') {
           const ally = getUnitAt(col, row);
           const before = ally.hp;
@@ -5860,7 +6209,8 @@
         if (unit.type === 'mage' && ranks.spell >= 2) bonus += 2;
         return { multiplier, power: base + bonus };
       };
-      const damageAmount = (enemy, base) => base + (illuminated.has(getCellIndex(enemy.col, enemy.row)) ? lightBonus() : 0) + (onVent(enemy) ? 3 : 0);
+      const damageAmount = (enemy, base) => base + (illuminated.has(getCellIndex(enemy.col, enemy.row)) ? lightBonus() : 0) +
+        (onVent(enemy) ? 3 : 0) + (relics.has('fang') && enemy.hp * 2 <= enemy.maxHp ? 2 : 0);
       const damageEnemy = (enemy, base, color, volley = false) => {
         const amount = Math.min(enemy.hp, damageAmount(enemy, base));
         enemy.hp -= amount;
@@ -5996,6 +6346,8 @@
         choiceDialog.hidden = dialog !== choiceDialog;
         storyDialog.hidden = dialog !== storyDialog;
         shop.hidden = dialog !== shop;
+        packDialog.hidden = dialog !== packDialog;
+        viewPack.hidden = choiceDialog.hidden || choiceBody.className !== 'collection';
         if (!finishing) dialog.focus({ preventScroll: true });
       };
       const openLayer = (kicker, title, sub, foot) => {
@@ -6047,7 +6399,8 @@
           <b>牌组 ${deckCards().length} 张　·　强化 ${acquired.length} 项　·　遗物 ${relics.size} 件</b>
           <small>当前牌组：${deckCounts().map(([type, count]) => `${cardCatalog[type].name} ×${count}`).join('、')}</small>
           <small>清场获得 4 电池、2 零件、1 情报。守标多得 1 电池，击破破城者多得 1 零件，整波无墙损多得 1 情报。</small>${installed}</div>
-          <div class="reward-history">${acquired.map(item => `<div class="owned" data-school="${item.school}"><b>${schools[item.school].name} · ${item.kind} · ${item.name}</b>${item.desc}</div>`).join('')}</div>`;
+          <div class="reward-history">${economy.packs.map(({ relic }) => `<div class="owned" data-school="beacon"><b>星潮秘藏 · 遗物 · ${packRelics[relic].name}</b>${packRelics[relic].desc}</div>`).join('')}
+          ${acquired.map(item => `<div class="owned" data-school="${item.school}"><b>${schools[item.school].name} · ${item.kind} · ${item.name}</b>${item.desc}</div>`).join('')}</div>`;
         confirmReward.disabled = false;
         confirmReward.textContent = '返回战场';
         openLayer(`夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波`, '本局构筑', preferenceText(), '按 1 – 5 定向流派　 · 　每项强化累积 1 阶，2 阶与 4 阶加成可叠加');
@@ -6314,9 +6667,9 @@
           const patient = units.filter(unit => unit.alive && unit.hp < unit.maxHp).sort((first, second) => first.hp - second.hp)[0];
           if (patient) patient.hp += 1;
         }
-        const teamHeal = Number(medbay >= 3) + Number(ranks.wall >= 4);
-        if (teamHeal) units.filter(unit => unit.alive).forEach(unit => { unit.hp = Math.min(unit.hp + teamHeal, unit.maxHp); });
         const guard = beaconGuard();
+        const teamHeal = Number(medbay >= 3) + Number(ranks.wall >= 4) + Number(relics.has('conch') && !!guard);
+        if (teamHeal) units.filter(unit => unit.alive).forEach(unit => { unit.hp = Math.min(unit.hp + teamHeal, unit.maxHp); });
         if (guard && relics.has('lighthouse')) guard.hp = Math.min(guard.hp + 3, guard.maxHp);
         if (bonus === 'rally') units.filter(unit => unit.alive).forEach(unit => { unit.inspired = true; });
         const lit = bonus === 'flare' ? enemies.length : (ranks.rift >= 4 ? 2 : 0) + Number(bonus === 'scout');
@@ -6352,8 +6705,10 @@
           if (waveIndex === 0) night += 1;
           drawPile.push(...hand.splice(0), ...discardPile.splice(0));
           shuffle(drawPile.sort(), randomFor('deck'));
-          const priority = drawPile.indexOf(reward.type);
-          if (priority >= 0) drawPile.push(...drawPile.splice(priority, 1));
+          for (const type of [currentPack()?.card, reward.type]) {
+            const priority = drawPile.indexOf(type);
+            if (priority >= 0) drawPile.push(...drawPile.splice(priority, 1));
+          }
           readout.textContent = `获得「${reward.name}」 · ${schools[reward.school].name} ${ranks[reward.school]} 阶`;
           if (decision?.bonus) readout.textContent += ` · ${decision.name}：${storyEffect(decision)}`;
         }
@@ -6434,17 +6789,90 @@
           economy.bought.push(type);
         } };
       };
+      const shopPrice = price => {
+        if (moduleLevel('intel') >= 2 && price.intel) {
+          price.intel -= 1;
+          if (!price.intel) delete price.intel;
+        }
+        const missing = Object.keys(price).find(type => economy.wallet[type] < price[type]);
+        return { price, shortage: missing && `${stockNames[missing]}不足` };
+      };
       const quote = (id) => {
         const item = shopItem(id);
-        if (moduleLevel('intel') >= 2 && item.price.intel) {
-          item.price.intel -= 1;
-          if (!item.price.intel) delete item.price.intel;
-        }
-        const missing = Object.keys(item.price).find(type => economy.wallet[type] < item.price[type]);
+        const { shortage } = shopPrice(item.price);
         const sold = economy.shop.sold.includes(id);
-        const reason = sold ? (moduleButtonTypes[id] ? item.blocked || '✓ 本波已升级' : '✓ 已购') : item.blocked || (missing && `${stockNames[missing]}不足`);
+        const reason = sold ? (moduleButtonTypes[id] ? item.blocked || '✓ 本波已升级' : '✓ 已购') : item.blocked || shortage;
         return { ...item, id, reason, text: `${item.summary}　${stockText(item.price, '−')}` };
       };
+      const currentPack = () => economy.packs.find(pack => pack.visit === acquired.length);
+      const packTypes = [...packCards, ...Object.keys(packRelics)];
+      const packButtons = packTypes.map((type, index) => document.querySelector(index < 3 ? `#packCard${index}` : `#packRelic${index - 3}`));
+      let packCard, packRelic;
+      const packQuote = () => {
+        const { price, shortage } = shopPrice({ battery: 4, intel: 1 });
+        const sold = currentPack() ? '本波已购' : economy.packs.length === Object.keys(packRelics).length ? '遗物已集齐' : '';
+        return { price, sold, shortage };
+      };
+      const renderPackSelection = () => {
+        const { sold, shortage } = packQuote();
+        packButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(packTypes[index] === (index < 3 ? packCard : packRelic))));
+        document.querySelector('#packCardCount').textContent = `${Number(!!packCard)} / 1`;
+        document.querySelector('#packRelicCount').textContent = `${Number(!!packRelic)} / 1`;
+        const selected = `${cardCatalog[packCard]?.name || '未选战术牌'} ＋ ${packRelics[packRelic]?.name || '未选遗物'}`;
+        document.querySelector('#packStatus').textContent = !economy.shop ? '清场后在安全屋购买，不提升流派阶数' : sold || (shortage ? `${shortage} · ` : '') + selected;
+        buyPack.disabled = !economy.shop || !!sold || !!shortage || !packCard || !packRelic || relics.has(packRelic);
+      };
+      const showPack = () => {
+        if (choiceLayer.hidden || (shop.hidden && viewPack.hidden) || pendingTrade) return;
+        const { price, sold } = packQuote();
+        packCard = currentPack()?.card;
+        packRelic = currentPack()?.relic;
+        document.querySelector('#packLocation').textContent = `${economy.shop ? '安全屋' : '构筑预览'}　/　扩展卡包  01`;
+        document.querySelector('#packPrice').innerHTML = `卡包价格 ${stockIcons(price)}<small>持有 ${stockText({ battery: economy.wallet.battery, intel: economy.wallet.intel }, '')}</small>`;
+        closePack.textContent = economy.shop ? '返回安全屋' : '返回构筑';
+        buyPack.hidden = !economy.shop;
+        packButtons.forEach((button, index) => {
+          const type = packTypes[index];
+          const card = index < 3;
+          const info = card ? cardCatalog[type] : packRelics[type];
+          const owned = !card && relics.has(type);
+          button.disabled = !!sold || owned;
+          const cost = card ? `<span class="cost ${info.resource.toLowerCase()}">${info.cost} ${info.resource}</span>` : '';
+          const label = card ? `<em>${info.tag}</em>` : owned ? '<em>已拥有</em>' : '';
+          button.innerHTML = `<svg viewBox="${card ? '0 0 320 154' : '0 0 88 88'}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#${type}"/></svg>
+            ${cost}<span class="pack-key" aria-hidden="true">${index + 1}</span>
+            <span class="pack-copy"><b>${info.name}</b>${label}<span>${info.desc}</span></span>`;
+        });
+        document.querySelector('#packBody').scrollTop = 0;
+        renderPackSelection();
+        showDialog(packDialog);
+      };
+      const returnFromPack = () => {
+        showDialog(economy.shop ? shop : choiceDialog);
+        (economy.shop ? openPack : viewPack).focus({ preventScroll: true });
+      };
+      openPack.addEventListener('click', showPack);
+      viewPack.addEventListener('click', showPack);
+      closePack.addEventListener('click', returnFromPack);
+      packButtons.forEach((button, index) => button.addEventListener('click', () => {
+        if (packDialog.hidden || button.disabled) return;
+        if (index < 3) packCard = packTypes[index];
+        else packRelic = packTypes[index];
+        renderPackSelection();
+        if (keyboardMode && !buyPack.disabled) buyPack.focus();
+      }));
+      buyPack.addEventListener('click', () => {
+        const { price, sold, shortage } = packQuote();
+        if (packDialog.hidden || !economy.shop || pendingTrade || sold || shortage || !packCard || !packRelic || relics.has(packRelic)) return;
+        for (const [type, cost] of Object.entries(price)) economy.wallet[type] -= cost;
+        economy.packs.push({ visit: acquired.length, card: packCard, relic: packRelic });
+        drawPile.push(packCard);
+        relics.add(packRelic);
+        updateWallet();
+        updateBuild();
+        returnFromPack();
+        renderShop(`✓ 星潮秘藏 · ${cardCatalog[packCard].name} ＋ ${packRelics[packRelic].name}　${stockText(price, '−')}`);
+      });
       const shopCard = (type) => {
         const card = cardCatalog[type];
         const school = schoolIds.find(key => schools[key].card === type);
@@ -6468,6 +6896,7 @@
       };
       const showTrade = (item, receipt) => {
         pendingTrade = item;
+        openPack.disabled = !!item;
         confirmTrade.textContent = moduleButtonTypes[item?.id] ? '确认升级' : '确认交易';
         cancelTrade.hidden = confirmTrade.hidden = !item;
         leaveShop.hidden = !!item;
@@ -6484,6 +6913,8 @@
       };
       const renderShop = (receipt) => {
         document.querySelector('#shopFunds').innerHTML = stockIcons(economy.wallet, economy.income);
+        const { price, sold } = packQuote();
+        document.querySelector('#packOffer').innerHTML = (sold || stockIcons(price)) + '　›';
         document.querySelector('#shopWall').textContent = `耐久 ${facilityHp} / ${maxFacilityHp}`;
         document.querySelector('#wallPreview').innerHTML = `<span style="--now:${100 * facilityHp / maxFacilityHp}%;--after:${100 * wallAfterRepair() / maxFacilityHp}%"></span>耐久 +${wallAfterRepair() - facilityHp}`;
         document.querySelector('#shopSquad').textContent = `在阵 ${units.filter(unit => unit.alive).length} 人`;
@@ -6558,7 +6989,7 @@
         if (keyboardMode) leaveShop.focus();
       });
       leaveShop.addEventListener('click', () => {
-        if (!economy.shop || pendingTrade || outcome) return;
+        if (!economy.shop || shop.hidden || pendingTrade || outcome) return;
         const reward = acquired.at(-1);
         advanceGuide(5);
         closeLayer();
@@ -6859,17 +7290,17 @@
         const unit = getUnit();
         let target = cells.find(cell => cell.classList.contains('card-target'));
         let message = cardPrompt();
-        if (areaStrikes.has(type) || type === 'pulse') {
+        if (areaStrikes.has(type) || type === 'pulse' || type === 'hymn') {
           let hits = 0;
           for (const [index, cell] of cells.entries()) {
             if (!cell.classList.contains('card-target')) continue;
-            const count = enemiesInArea(type, index).length;
+            const count = type === 'hymn' ? patientsInArea(index).length : enemiesInArea(type, index).length;
             if (count > hits) {
               target = cell;
               hits = count;
             }
           }
-          message = `${cardCatalog[type].name} · 标记格可${type === 'pulse' ? '照亮' : '命中'} ${hits} 敌`;
+          message = `${cardCatalog[type].name} · 标记格可` + (type === 'hymn' ? `治疗 ${hits} 名友军` : `${type === 'pulse' ? '照亮' : '命中'} ${hits} 敌`);
         } else if (type === 'resonate' && beaconGuard() && isCardTarget(type, waves[waveIndex].beacon)) {
           target = cells[waves[waveIndex].beacon];
         } else if (unit && (type === 'rally' || (type === 'blink' && !blinkUnit))) {
@@ -7014,7 +7445,8 @@
       };
       const hasCompleteDeck = (state) => {
         const newCards = Object.values(schools).map((school) => school.card);
-        const expected = [...baseDeck, ...state.acquired.filter((type) => newCards.includes(type)), ...state.economy.bought].sort();
+        const packed = (state.economy.packs || []).map(pack => pack.card);
+        const expected = [...baseDeck, ...state.acquired.filter((type) => newCards.includes(type)), ...state.economy.bought, ...packed].sort();
         const actual = [...state.hand, ...state.drawPile, ...state.discardPile];
         if (actual.length < minimumDeck) return false;
         actual.push(...state.economy.removed);
@@ -7022,7 +7454,11 @@
         return actual.length === expected.length && actual.every((type, index) => type === expected[index]);
       };
       const validEconomy = (state) => {
-        const { wallet, bought, removed, wallHit, income, shop: visit } = state.economy;
+        const { wallet, bought, removed, wallHit, income, shop: visit, packs = [] } = state.economy;
+        if (!Array.isArray(packs) || packs.length > Object.keys(packRelics).length ||
+            !packs.every((pack, index) => pack && packCards.includes(pack.card) && typeof pack.relic === 'string' && Object.hasOwn(packRelics, pack.relic) &&
+              Number.isInteger(pack.visit) && pack.visit > (packs[index - 1]?.visit || 0) && pack.visit <= state.acquired.length) ||
+            new Set(packs.map(pack => pack.relic)).size !== packs.length) return false;
         const validStock = amounts => amounts && Object.keys(amounts).length === 3 && Object.keys(stockNames).every(type =>
           Number.isSafeInteger(amounts[type]) && amounts[type] >= 0);
         const { modules = moduleDefaults } = state.economy;
@@ -7127,6 +7563,7 @@
         }
         Object.assign(economy, state.economy);
         economy.modules = { ...moduleDefaults, ...state.economy.modules };
+        economy.packs.forEach(pack => relics.add(pack.relic));
         updateWallet();
         state.acquired.forEach((type) => applyReward(rewardInfo(type)));
         if (moduleLevel('turret') >= 1) {
@@ -7742,11 +8179,20 @@
           const targets = enemiesInArea(type, index);
           let kills = 0;
           if (type !== 'pulse') targets.forEach(target => {
-            if (!previewHit(target, strikePower(type, target))) kills += 1;
+            if (!previewHit(target, strikePower(type, target, index))) kills += 1;
             if (type === 'seal') getCell(target.col, target.row).classList.add('card-preview');
           });
           const effect = sealsRift(type, index) ? `封锁裂隙 · 清场压力 −${sealReduction()}` : type === 'pulse' ? `受伤 +${lightBonus()}` : `击破 ${kills}`;
-          showForecast(`${card.name} · ${targets.length} 名敌军 · ${effect} · ${action}施放`);
+          showForecast(`${card.name} · ${targets.length} 名敌军 · ${effect}${type === 'halo' ? ' · 环区照明' : ''} · ${action}施放`);
+        } else if (type === 'hymn') {
+          const patients = patientsInArea(index);
+          let restored = 0;
+          for (const ally of patients) {
+            const gain = healedHp(ally, card) - ally.hp;
+            getCell(ally.col, ally.row).dataset.forecast = `+${gain}`;
+            restored += gain;
+          }
+          showForecast(`${card.name} · ${patients.length} 名友军 · 共恢复 ${restored} 点生命`);
         } else if (type === 'resonate' || type === 'rally') {
           const ally = getUnitAt(index % 10, Math.floor(index / 10));
           const heal = type === 'resonate' && ally.hp < ally.maxHp ? ` · 生命 ${ally.hp} → ${healedHp(ally, card)}` : '';
@@ -8056,6 +8502,17 @@
         if (!choiceLayer.hidden) {
           if (choiceLayer.classList.contains('finishing')) return;
           if (outcome) return;
+          if (!packDialog.hidden) {
+            if (key === 'escape') closePack.click();
+            else if (/^[1-6]$/.test(key)) {
+              const button = packButtons[Number(key) - 1];
+              if (!button.disabled) {
+                button.focus();
+                button.click();
+              }
+            }
+            return;
+          }
           if (pendingStory()) {
             if (['1', '2', '3'].includes(event.key)) {
               const index = Number(event.key) - 1;
@@ -8076,7 +8533,7 @@
           if (event.key === 'Escape' && !offers.length) closeLayer();
           if (!offers.length && choiceBody.className === 'collection') {
             if (/^[1-5]$/.test(event.key)) preferSchool(schoolIds[Number(event.key) - 1]);
-            if (event.target.closest?.('[data-prefer]')) return;
+            if (event.target === viewPack || event.target.closest?.('[data-prefer]')) return;
           }
           if (offers.length && ['1', '2', '3'].includes(event.key)) {
             pickReward(Number(event.key) - 1);
