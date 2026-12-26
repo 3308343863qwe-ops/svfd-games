@@ -1450,9 +1450,12 @@
     .sea-chart { position: relative; isolation: isolate; width: 100%; aspect-ratio: 1120 / 430; border-block: 1px solid #887955; background: #0a2435; }
     .sea-chart > svg { width: 100%; height: 100%; position: absolute; inset: 0; z-index: -1; }
     .sea-chart::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 42px #041323a8; }
-    .sea-route { fill: none; stroke: #97d7e6c4; stroke-dasharray: 4 9; stroke-width: 3; stroke-linecap: round; }
-    .sea-route.sailed { stroke: #84e5c6; stroke-dasharray: none; }
-    .sea-route.bound { stroke: #ffda8c; stroke-width: 3.5; stroke-dasharray: 7 9; filter: drop-shadow(0 0 4px #ffc55b8a); }
+    .sea-route { fill: none; stroke: #97d7e68c; stroke-dasharray: 4 9; stroke-width: 2.5; stroke-linecap: round; }
+    .sea-route.sailed { stroke: #84e5c6; stroke-width: 3.5; stroke-dasharray: none; }
+    .sea-route.bound { stroke: #ffda8c; stroke-width: 4; stroke-dasharray: 8 9; filter: drop-shadow(0 0 4px #ffc55b8a); }
+    .chart-key { display: flex; align-items: center; gap: 9px; font-size: 12px; color: #bed6dc; margin-left: 14px; }
+    .chart-key::before, .chart-key i { content: ''; width: 29px; border-top: 2px solid #84e5c6; }
+    .chart-key i { margin-left: 9px; border-top: 2px dashed #ffda8c; }
     .port { --flag: #a2e2fa; position: absolute; width: max-content; padding: 0; border: 0; background: none; transform: translateX(-50%); color: var(--flag); text-align: center; }
     .port::before { content: ''; position: absolute; inset: -125px -12px 0; }
     .port b { display: flex; align-items: center; gap: 11px; position: relative; padding: 8px 18px; border-radius: 6px; border: 1px solid var(--flag); background: #0a1a2cf5; box-shadow: 0 5px 15px #03101fad; font: 900 18px/1.5 var(--serif); letter-spacing: .07em; }
@@ -1465,10 +1468,12 @@
     .port[aria-pressed="true"] b::before, .port[aria-pressed="true"] b::after { content: ''; position: absolute; left: -5px; width: 8px; height: 8px; transform: rotate(45deg); background: #ffe4a7; }
     .port[aria-pressed="true"] b::after { left: auto; right: -5px; }
     .port:hover b, #closeMap:hover { filter: brightness(1.35); }
-    #harborNode { left: 18.3%; top: 69%; }
-    #fjordNode { left: 49.5%; top: 42%; }
-    #forgeNode { left: 81.7%; top: 69%; }
-    #citadelNode { left: 81.7%; top: 18%; }
+    #harborNode { left: 16.5%; top: 69%; }
+    #fjordNode { left: 45.5%; top: 46%; }
+    #forgeNode { left: 73%; top: 71%; }
+    #citadelNode { left: 82%; top: 24%; }
+    #citadelNode::before { top: -68px; }
+    #forgeNode::before { top: -86px; }
     .cargo { gap: 16px; min-height: 55px; padding: 10px 29px; background: #0a1624; border-bottom: 1px solid #324555; font-size: 13px; color: #c7dae4; }
     .cargo b { color: #83e1cc; white-space: nowrap; }
     #mapManifest { margin-left: auto; color: #e5c797; text-align: right; }
@@ -1493,6 +1498,7 @@
     @media (max-height: 790px), (max-width: 1050px) {
       #campaignMap { width: min(96vw, 1040px); }
       .chart-head { padding: 10px 18px; }
+      .chart-key { display: none; }
       .chart-head h2 { font-size: 23px; }
       .sailing { padding: 14px 20px; gap: 16px; min-height: 100px; }
       .sailing-title { min-width: 19%; }
@@ -1515,7 +1521,8 @@
       #mapFunds strong { font-size: 15px; }
       #closeMap { width: 34px; height: 34px; margin: 0; }
       .sea-chart { aspect-ratio: 2.15; min-height: 188px; }
-      .port::before { inset: -48px 0 0; }
+      .port::before { inset: -36px 0 0; }
+      #citadelNode::before, #forgeNode::before { top: -24px; }
       .port b { font: 700 13px/1.5 var(--sans); gap: 5px; padding: 5px 8px; letter-spacing: 0; }
       .port i { font-size: 11px; padding-right: 5px; }
       .port span { font-size: 11px; margin-top: 3px; }
@@ -1523,6 +1530,8 @@
       #mapManifest { grid-column: 1/-1; margin: 0; text-align: left; }
       .sailing { display: grid; gap: 9px; padding: 13px; }
       .sailing-title { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 12px; }
+      .sailing-title h3 { flex: none; }
+      .sailing-title small { letter-spacing: 0; }
       .sailing-title h3 { font-size: 20px; }
       .sailing-title small { font-size: 11px; }
       #stageIntel { line-height: 1.7; }
@@ -2703,16 +2712,19 @@
     <header class="chart-head">
       <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#compass"/></svg>
       <div><small>NIGHTFALL　/　CAMPAIGN</small><h2 id="mapTitle">战役地图</h2></div>
+      <div class="chart-key">已航行<i></i>预选航线</div>
       <div id="mapFunds" aria-label="远征物资"></div>
       <button id="closeMap" aria-label="关闭战役地图">×</button>
     </header>
     <section class="sea-chart" aria-label="点选岛屿侦察防线">
       <svg viewBox="0 0 1120 430" preserveAspectRatio="none" aria-hidden="true">
         <use href="#coastChart"/>
-        <path class="sea-route" id="harbor-fjord" d="M285 268Q350 179 451 158"/>
-        <path class="sea-route" id="fjord-forge" d="M661 157Q762 171 828 264"/>
-        <path class="sea-route" id="harbor-forge" d="M299 299C455 390 652 400 811 299"/>
-        <path class="sea-route" id="forge-citadel" d="M915 244Q1002 180 934 95"/>
+        <path class="sea-route" id="harbor-fjord" d="M248 248Q297 173 420 160"/>
+        <path class="sea-route" id="fjord-forge" d="M585 173Q690 201 739 270"/>
+        <path class="sea-route" id="harbor-forge" d="M283 272C410 398 610 407 750 277"/>
+        <path class="sea-route" id="harbor-citadel" d="M214 202C296 -45 700 4 851 78"/>
+        <path class="sea-route" id="fjord-citadel" d="M590 156Q695 124 836 83"/>
+        <path class="sea-route" id="forge-citadel" d="M914 272C1080 270 1106 150 1012 88"/>
         <use href="#islands"/>
       </svg>
       <button class="port" id="harborNode"><b><i>01</i>旧港外环</b><span id="harborFlag"></span></button>
@@ -3324,7 +3336,7 @@
           <path fill="#f4a952" d="M-5-59l22 4-22 4Z"/><path stroke="#b1e4d5" d="M-35 3h58m-35 4h27m-22 5H5"/>
         </g>
         <path d="M18 40V15h29M1073 15h29v25M18 390v25h29m1026 0h29v-25" stroke="#d6c394" fill="none" opacity=".7"/>
-        <g fill="#b1ccd0" font-family="monospace" letter-spacing="3" font-size="11" opacity=".76"><text x="42" y="397">WESTERN INLET</text><text x="935" y="36">N 42° 18′</text><text x="935" y="54">E 126° 05′</text></g>
+        <g fill="#b1ccd0" font-family="monospace" letter-spacing="3" font-size="11" opacity=".76"><text x="42" y="397">WESTERN INLET</text><text x="172" y="42">N 42° 18′</text><text x="172" y="60">E 126° 05′</text></g>
       </g>
       <g id="cabin">
         <path fill="#172537" d="M-14 0v-18L-5-29h13l9 13V0Z"/><path fill="#6a4439" d="M-14 0v-18L-5-29 4-18V0Z"/>
@@ -3339,7 +3351,7 @@
         <path fill="#4f849e" d="M2-45 5-53 19-18 36 0H24Z"/>
       </g>
       <g id="islands">
-        <g transform="translate(205 258)">
+        <g transform="translate(185 258)">
           <ellipse rx="209" ry="72" fill="url(#shoal)"/><use href="#soundings" opacity=".63"/>
           <path fill="url(#coastRock)" stroke="#8fc4bd" d="M-150 0-132-17-104-21-94-42-79-46-55-85-36-74-21-80 29-71 48-53 94-41 100-17 132-12 151 4 116 14 93 13 71 27 15 30-11 22-57 31-80 18-126 17Z"/>
           <path fill="#142d40" d="m-148 2 32-12 28 12 17-26 30 11 22-20 18 3 29-12 25 11 16 25 23-6 17 10 25-4 14 10-33 9-23-1-20 11-57 4-26-8-48 9-22-15-45 1z"/>
@@ -3365,7 +3377,7 @@
           <path stroke="#ffdb83" stroke-width="1.7" d="M-56-10h3m43 3h4m9 21h4M-68 12h16M22 1h18m-7 5h15"/>
           <path stroke="#bdeddf" fill="none" stroke-width="1.6" d="M-128 19h45m-4 6h25m93 4h38m34-13h22m-171-142q6-4 11 2 3-7 9-6m61 13q5-3 9 2 5-5 9-3m12-19q5-3 8 3 4-7 11-4"/>
         </g>
-        <g transform="translate(555 147)">
+        <g transform="translate(510 167) scale(.93 .86)">
           <ellipse rx="209" ry="75" fill="url(#shoal)"/><use href="#soundings" opacity=".62" transform="scale(1 .83)"/>
           <use href="#peak" transform="translate(21 -21) scale(.94 .73)"/><use href="#peak" transform="translate(-47 -12) scale(1.09 .98)"/>
           <use href="#peak" transform="translate(70 -11) scale(.91 .88)"/><use href="#peak" transform="translate(-106 -3) scale(.63 .53)"/>
@@ -3382,7 +3394,7 @@
           <g fill="url(#lamp)"><circle cx="-46" cy="-42" r="10"/><circle cx="48" cy="-42" r="10"/></g>
           <path fill="#aceaff" d="m-92 20 12 4-6-9Zm-55-8 6 5 9-4-9-6Zm248 13 10 4 11-7-8-6Zm34-12 14 3-6-9Zm-261-30 2 15 5-17zm193 9 5 16 3-17Z"/>
         </g>
-        <g transform="translate(915 258)">
+        <g transform="translate(818 275) scale(.9 .76)">
           <ellipse rx="195" ry="78" fill="url(#fireLight)" opacity=".57"/><use href="#soundings" opacity=".45"/>
           <path fill="#472e42" stroke="#cf7760" d="M-147-3-128-40-115-34-89-80-82-66-53-95-41-84-13-100 17-87 37-91 53-72 82-105 112-45 125-56 147-5 125 8 112 9 76 25 50 21 26 31-44 28-107 15-112 6Z"/>
           <path fill="#211c32" d="M-140-9-112-22-91-62-86-46-58-73 25-57 81-101 71-64 99-42 113-16 132-22 142-5 112 6 88 7 66 18 14 23-53 24-116 4z"/>
@@ -3395,6 +3407,25 @@
           <path fill="#ffca58" d="M-10-15H9L-1-4l31 8-14 8 20 10-18 5-27-4 31-12-8-3 10-4-36-6zM-115-10l51 4-33 7 42 7-47-6 23-8zM78 1l29 4-14 6 6-5Z"/>
           <path d="M-118 11h18m21 12h25m37 10h47m41-8h17m22-13h14" stroke="#ff9661" stroke-width="2"/>
           <path fill="#ffce72" d="m-69-115 3 5-4 2zm47-20 3 3-4 5zm104 8 3 6-5-1zm-173 22 4 4-5 4zm189 8 3 4-5 3zM-11-146l3 4-4 2zm35 37 4 4-4 3z"/>
+        </g>
+        <g transform="translate(918 84)">
+          <ellipse rx="171" ry="55" fill="url(#shoal)" opacity=".7"/>
+          <use href="#soundings" transform="scale(.85 .62)" opacity=".65"/>
+          <path fill="#163344" stroke="#6fc8bc" d="M-133 0-99-14-78-11-57-30-37-23-8-34 34-28 57-17 88-20 112-8 133 2 84 13 33 10 9 19-28 12-65 17-103 9Z"/>
+          <path fill="#346870" d="M-126 0-96-10-80-6-54-26-30-21-10-27 51-16 75-7 89-16 127 2 87 3 52-1 3 8-42-2-84 6Z"/>
+          <path fill="#8ae0cd" d="m-118 6 36 2 16-4 22 2-22 2-9 3zM54 6l20-4 44 2-33 2-12 3zM-13 10h35l-16 4z"/>
+          <path fill="#122a3a" stroke="#5ea6aa" d="M-73-3v-13l17-6 31 4V-7L7-18l31 1 9-9 21 8v13L7 3Z"/>
+          <path stroke="#ffd796" stroke-width="3" stroke-dasharray="5 4" d="M-66-10h32m70-1h28"/>
+          <ellipse cy="-56" rx="51" ry="43" fill="url(#shoal)"/>
+          <g stroke="#a3ede1" fill="none" stroke-linejoin="round">
+            <path stroke="#497c85" d="M-69-4-1-60 68-4M-38-2-1-49 37-4"/>
+            <path stroke-width="2" fill="#153749" d="M-17-5-4-58H4L17-5ZM-11-21 8-38H-8L11-21ZM-12-46h24M-20-9h40M0-58v-14"/>
+            <path stroke-width="2.5" d="M-12-63q-7 7 0 14m24-14q7 7 0 14m-32-20q-13 13 0 26m40-26q13 13 0 26"/>
+            <path opacity=".6" stroke-width="2" d="M-30-75q-19 19 0 38m60-38q19 19 0 38M-104 14h34m131-2h27m-16 4h44"/>
+          </g>
+          <circle cy="-56" r="5" fill="#c9fff4"/><circle cy="-72" r="2.5" fill="#ffd593"/>
+          <path fill="#0e2636" stroke="#70b5b7" d="M-26-5h52v7h-52zm-49-21q17 9 30-6-6 22-30 6zm121-7q11 12 29 5-21 17-29-5z"/>
+          <path stroke="#b4ddd4" d="m-60-22 1 8m-4-17 4 7m115 1 3-7m-2 5 3 9"/>
         </g>
       </g>
       <g id="citadelView">
@@ -4016,12 +4047,19 @@
           rule: '信号塔格会照亮路线，但干扰体贴身时会夺走 1 CP。', threat: '干扰体会压低指挥点，优先用法术拆掉它。' }
       };
       const campaignKey = 'nightfall-front.campaign.v1';
+      const firstPorts = ['harbor', 'fjord'];
+      const seaLanes = [
+        ['harbor', 'fjord', true], ['harbor', 'forge'], ['fjord', 'forge'],
+        ['harbor', 'citadel'], ['fjord', 'citadel'], ['forge', 'citadel']
+      ];
+      const connects = (from, to) => seaLanes.some(([start, end, bothWays]) =>
+        (start === from && end === to) || (bothWays && start === to && end === from));
       const readCampaign = () => {
         try {
           const saved = JSON.parse(localStorage.getItem(campaignKey));
           const path = saved?.trail;
-          if (Array.isArray(path) && path.length && !['forge', 'citadel'].includes(path[0]) && new Set(path).size === path.length &&
-              path.every((id, index) => typeof id === 'string' && Object.hasOwn(stages, id) && (!['forge', 'citadel'].includes(id) || index === path.length - 1))) return saved;
+          if (Array.isArray(path) && firstPorts.includes(path[0]) && new Set(path).size === path.length &&
+              path.every((id, index) => index === 0 || connects(path[index - 1], id))) return saved;
         } catch {}
         return null;
       };
@@ -4091,7 +4129,7 @@
       const fjord = stage === 'fjord';
       const forge = stage === 'forge';
       const citadel = stage === 'citadel';
-      const endStage = forge || citadel;
+      const endStage = !firstPorts.includes(stage);
       const saveKey = challenge ? challengeKey(challenge.code) : campaign ? campaignKey : 'nightfall-front.run.v1' + (stage === 'harbor' ? '' : `.${stage}`);
       const { name: stageName, rule: terrainRule } = stages[stage];
       const campaignMap = document.querySelector('#campaignMap');
@@ -4127,7 +4165,7 @@
           'R..S...#..',
           'X#..S..X..',
           'S...#...S.',
-          '..N.S..#..',
+          '..N.S.....',
           'R..S...S..',
           'X..#..S...'
         ] : forge ? [
@@ -6740,13 +6778,15 @@
         resultChallenge.hidden = false;
         resultLeaderboard.hidden = !endless && continueEndless.hidden;
         otherStage.classList.toggle('advance', canAdvance());
-        otherStage.textContent = canAdvance() ? '携带构筑与物资 · 选择下一站 →' : '战役地图 · 选择关卡';
+        otherStage.textContent = canAdvance() ? (forge ? '继续远征 · 暮光中继站 →' : '携带构筑与物资 · 选择下一站 →') : '战役地图 · 选择关卡';
         confirmReward.disabled = false;
         confirmReward.textContent = challenge ? '重试挑战' : campaign ? '重开战役' : won ? '重新出击' : '重新出击 · 开始新局';
         const summary = challenge ? `${challengeName} · ${stageName}` : campaign ? trail.map(id => stages[id].name).join(' → ') : `夜 ${pad(night)} · 第 ${waveIndex + 1} 波 · 回合 ${turn}`;
         const mode = endless ? `无尽第 ${pad(depthAt())} 层 · 第 ${waveIndex + 1} 波 · 回合 ${turn}` : summary;
+        const nextStep = campaign && forge ? '可携物资续航中继站，或留在熔城进入无尽。'
+          : endStage ? '继续无尽可领取强化，整备后进入下一夜。' : '选择下一站时，末波物资一并带走。';
         openLayer(`${difficulties[difficulty].name} · ${mode}`, title, reason + (leaderboardWarning && endless ? ' · 榜单保存失败' : ''),
-          challenge ? `种子 ${seed}　·　分享码 ${challenge.code}` : won ? `${stockText(economy.income, '+')}。${endStage ? '继续无尽可领取强化，整备后进入下一夜。' : '选择下一站时，末波物资一并带走。'}` : `本局已结束，重新出击将从${stages[trail[0]].name}开始。`);
+          challenge ? `种子 ${seed}　·　分享码 ${challenge.code}` : won ? `${stockText(economy.income, '+')}。${nextStep}` : `本局已结束，重新出击将从${stages[trail[0]].name}开始。`);
         if (!saveGame()) document.querySelector('#choiceFoot').textContent = saveStatus.textContent;
         return true;
       };
@@ -7177,9 +7217,9 @@
       const embark = document.querySelector('#embark');
       const stageHint = document.querySelector('#stageSaveHint');
       const resumeCampaign = document.querySelector('#resumeCampaign');
-      const canAdvance = () => !challenge && outcome === 'victory' && !endStage;
+      const canAdvance = () => !challenge && outcome === 'victory' && (!endStage || (campaign && forge));
       const onMission = () => campaign && !outcome;
-      const availablePort = id => onMission() ? id === stage : canAdvance() ? !trail.includes(id) : !['forge', 'citadel'].includes(id);
+      const availablePort = id => onMission() ? id === stage : canAdvance() ? !trail.includes(id) && connects(stage, id) : firstPorts.includes(id);
       const hires = () => units.filter(unit => unit.hired).map(unit => unit.type);
       let destination;
       let replaceRoute = false;
@@ -7191,32 +7231,38 @@
         const active = onMission();
         const cleared = sailing ? trail : active ? trail.slice(0, -1) : [];
         const available = availablePort(id);
-        const path = [...cleared, ...(available ? [id] : [])];
+        const path = active ? trail : sailing && available ? [...trail, id] : cleared;
         for (const name of Object.keys(stages)) {
           const node = document.querySelector(`#${name}Node`);
           node.setAttribute('aria-pressed', String(id === name));
           node.classList.toggle('done', cleared.includes(name));
           node.classList.toggle('locked', !availablePort(name) && !cleared.includes(name));
           document.querySelector(`#${name}Flag`).textContent = cleared.includes(name) ? '✓ 已攻克'
-            : active ? (name === stage ? '正在防守' : endStage ? '已绕过' : '待解锁') : ['forge', 'citadel'].includes(name) ? (sailing ? '终局决战' : '首胜解锁') : sailing ? '绕行补给' : '可作首站';
+            : active && name === stage ? '正在防守'
+            : (sailing || active) && !connects(stage, name) ? '已绕过'
+            : active ? '待解锁' : !sailing ? (firstPorts.includes(name) ? '可作首站' : '首胜解锁')
+            : name === 'citadel' ? '最终防线' : name === 'forge' ? '决战 · 可续航' : '绕行补给';
         }
-        for (const [from, to] of [['harbor', 'fjord'], ['harbor', 'forge'], ['fjord', 'forge']]) {
+        for (const [from, to] of seaLanes) {
           const route = document.querySelector(`#${from}-${to}`);
           const connected = path.includes(from) && path.includes(to) && Math.abs(path.indexOf(from) - path.indexOf(to)) === 1;
-          route.classList.toggle('bound', connected && sailing && [from, to].includes(id));
-          route.classList.toggle('sailed', connected && (!sailing || ![from, to].includes(id)));
+          const pending = connected && sailing && available && [from, to].includes(id);
+          route.classList.toggle('bound', pending);
+          route.classList.toggle('sailed', connected && !pending);
         }
-        document.querySelector('#mapRoute').textContent = active ? trail.map(name => stages[name].name).join(' → ')
-          : sailing ? path.map(name => stages[name].name).join(' → ') : '首战任选旧港或峡湾，获胜后可直抵熔城。';
+        document.querySelector('#mapRoute').textContent = path.length ? path.map(name => stages[name].name).join(' → ')
+          : '首战任选旧港或峡湾，首胜可直达熔城或中继站。熔城获胜后还可续航中继站。';
         document.querySelector('#mapView').setAttribute('href', `#${id}View`);
-        document.querySelector('#mapFront').textContent = `${port.front}　/　${sailing || active ? difficulties[difficulty].name + ' · ' : ''}4 波`;
+        const leg = sailing && available ? `第 ${path.length} 站 · 共 ${path.length * waves.length} 波` : `${waves.length} 波`;
+        document.querySelector('#mapFront').textContent = `${port.front}　/　${sailing || active ? difficulties[difficulty].name + ' · ' : ''}${leg}`;
         document.querySelector('#mapTarget').textContent = port.name;
         document.querySelector('#stageIntel').innerHTML = `<strong>地形　</strong>${port.rule}<br><b>敌情　</b>${port.threat}`;
         embark.disabled = !available || (storageWarning && !active);
         embark.textContent = !available ? (cleared.includes(id) ? '已攻克 · 不可回航' : '尚未解锁') : active ? '返回战斗' : `${sailing ? '前往' : '首战'}${port.name}　→`;
-        stageHint.textContent = storageWarning ? '存储不可用，无法保存战役。' : active ? (endStage ? '已抵达终点，不能折返。' : '清完本关四波后再选择航线。')
+        stageHint.textContent = storageWarning ? '存储不可用，无法保存战役。' : active ? (citadel || endless ? '已抵达终点，不能折返。' : '清完本关四波后再选择航线。')
           : !available ? '点选其他岛屿查看航线。' : !sailing ? '新战役独立保存，不覆盖单关。'
-          : ['forge', 'citadel'].includes(id) ? `${stages[id].name}是终点，抵达后不能折返。` : '再守一关，积累物资后进军终局防线。';
+          : id === 'citadel' ? '中继站是最终防线，出发后不能折返。'
+          : id === 'forge' ? '熔城获胜后可选无尽或续航中继站。' : '再守一关，积累物资后进军终局防线。';
       };
       const chooseStage = event => {
         if (!choiceLayer.hidden && !outcome) return;
