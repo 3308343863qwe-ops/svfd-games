@@ -352,6 +352,12 @@ nav [data-open="crew"]{position:relative}
 .craftTrack{display:flex;gap:5px}.craftTrack i{height:8px;flex:1;background:#e9bc7d;border-radius:8px}.craftTrack .hit{background:#267166}
 @media(max-width:359px){.craftHead,.entry.craftLesson,.entry.craftEvent{padding:8px}.craftRail svg{width:34px;height:34px}#inside .craftEvent button{padding-inline:3px}.craftPins{gap:4px}.craftPins i{width:12px;height:12px}}
 .large #inside .craftRail button{font-size:16px}.large .craftRail small,.large .craftHead small,.large .craftPins b{font-size:15px}.large .craftEvent blockquote,.large .craftConfirm{font-size:17px}
+.workshopLink{justify-content:space-between;background:linear-gradient(115deg,#6d3d4e,#3f5264);color:#fff4cc;border-color:#3c3044;box-shadow:inset 0 2px #c98b6d,0 2px #813e39}
+.workshopLink span,.workshopPins b{color:#ffe18c}.workshopDesk{display:grid;gap:10px}.workshopHero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border:2px solid #3d2c46;border-radius:17px;color:#fff6d5;background:radial-gradient(circle at 92% 18%,#ffd27844 0 34px,transparent 35px),linear-gradient(135deg,#332c51,#6e4056);box-shadow:inset 0 0 0 3px #a46c68,0 3px #8e4d3e}
+.workshopHero h3{margin:0;color:#fff1b6;font:900 23px/1.3 serif}.workshopHero small{display:block;color:#ffe8bf;line-height:1.55}.workshopArt{width:94px;height:82px;filter:drop-shadow(0 3px #291d3766)}
+.workshopLines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.workshopLines button{min-width:0;min-height:82px;padding:7px 4px;flex-direction:column;line-height:1.25;background:linear-gradient(#fff7d9,#ffe4aa);border-color:#cb905a;border-radius:13px}.workshopLines button[aria-pressed=true]{background:linear-gradient(#367b70,#185250);color:#fff4c8;border-color:#173b43;box-shadow:inset 0 0 0 2px #f1c66e}.workshopLines button:disabled{filter:grayscale(.3);opacity:.62}.workshopLines b{font-size:17px}.workshopLines small{font-size:12px}.workshopMaterials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.workshopMaterials button{min-width:0;min-height:62px;padding:5px 3px;display:grid;gap:1px;background:#fff4d1;border-color:#d19a60;border-radius:11px}.workshopMaterials button[aria-pressed=true]{background:#d8f0d1;border-color:#3c7a65;box-shadow:inset 0 0 0 2px #74bc87}.workshopMaterials small{font-size:12px}.workshopMaterials b{color:#9a3e27}.workshopBrief{display:grid;gap:7px;padding:10px;border:2px dashed #c48751;border-radius:13px;background:#fff8df;color:#673932}.workshopBrief strong{color:#1b665a}.workshopBrief .spread{flex-wrap:wrap}.workshopStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.workshopStats div{padding:7px 2px;text-align:center;background:#ffedc0;border-radius:9px;color:#77412f;font-size:12px}.workshopStats b{display:block;font:900 18px/1.2 Arial,sans-serif;color:#9a3b2d}.workshopSkill{display:grid;gap:7px}.workshopSkill .duo{grid-template-columns:repeat(3,minmax(0,1fr))}.workshopSkill button{min-width:0;min-height:54px;padding:5px 3px;line-height:1.2}.workshopRisk{padding:8px 10px;border-radius:10px;background:#ffe0bc;border:1px solid #cf7e55;color:#8d352b}.workshopRisk.safe{background:#dff1d7;border-color:#6da276;color:#236451}.workshopHistory{display:grid;gap:5px}.workshopHistory div{padding:7px 8px;border-radius:9px;background:#fff1c9;font-size:13px}.workshopHistory b{color:#1b675a}.large #inside .workshopDesk :is(button,small,p,.workshopBrief,.workshopStats,.workshopHistory){font-size:16px}.large .workshopLines small,.large .workshopMaterials small{font-size:14px}
+@media(max-width:520px){.workshopHero{grid-template-columns:minmax(0,1fr) 72px}.workshopArt{width:72px;height:66px}.workshopHero h3{font-size:20px}.workshopStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:359px){.workshopLines{gap:4px}.workshopLines button{min-height:72px;font-size:13px}.workshopLines b{font-size:15px}.workshopMaterials button{font-size:13px;padding:4px 1px}.workshopDesk{gap:7px}.workshopHero{padding:8px}.workshopStats b{font-size:16px}}
 @media(max-width:359px){.labHead{gap:4px}.labHead svg{width:19%}.labHead p,.labHead small{font-size:12px}#inside .labTools button{padding-inline:2px;font-size:13px}.labTree{column-gap:10px}.labPick{gap:5px}}
 #inside .brandLink{background:linear-gradient(110deg,#913337,#bb5036);border-color:#65273a;box-shadow:inset 0 0 0 2px #ffc87680,0 2px #6e3332;color:#fff1c1}
 .brandHead{border:2px solid #392738;border-radius:16px;overflow:hidden;background:linear-gradient(122deg,#173545,#21736a);color:#ffe8ab;position:relative;padding:12px 13px;box-shadow:inset 0 0 0 3px #ffffff1c}
@@ -1163,7 +1169,7 @@ const Market=(()=>{
     return 'signed'
   }
   const shifts=['通班','前班','后班','休息'];
-  const roster=()=>workers.map(()=>({mode:0,strain:0,pause:false,practice:0,skill:0,certificate:0}));
+  const roster=()=>workers.map(()=>({mode:0,strain:0,pause:false,practice:0,skill:0,certificate:0,artisan:[0,0,0]}));
   const crewSteps=[21,16,10],ranks=['学徒','熟手','领班','师傅'];
   const certificates=['未认证','基础证书','进阶证书','领班证书'];
   const academyHours=[0,72,126,180];
@@ -1271,7 +1277,7 @@ const Market=(()=>{
   }
   function onShift(game,index,time=game.seconds){
     const {mode,pause}=game.roster[index];
-    return !!game.crew[index]&&game.lane.academy?.student!==index&&!pause&&(mode===0||mode===1+Math.floor(time/360)%2)
+    return !!game.crew[index]&&game.lane.academy?.student!==index&&!workshopBusyAt(game,index,time)&&!pause&&(mode===0||mode===1+Math.floor(time/360)%2)
   }
   function resign(game,index){
     keepHonors(game);
@@ -1513,6 +1519,23 @@ const Market=(()=>{
   ];
   const merchAmounts=[6,12,18,24],merchLimit=60;
   const merchState=()=>({designed:false,designAt:-1,style:0,night:-1,edition:0,items:merchItems.map(item=>({night:-1,stock:0,price:item.prices[1],sold:0,fans:0,pace:0})),fans:0,collection:0,spent:0,revenue:0,history:[],archive:merchItems.map(item=>item.prices.map(()=>0))});
+  const workshopLines=[
+    {name:'灯笼',icon:'🏮',unlock:220,base:[34,48,68],themes:['团圆花灯','海风灯塔','巷口灯谜'],audience:[2,5,3],note:'游客爱带走，灯会时可做节日主题款。'},
+    {name:'糖画',icon:'🍬',unlock:320,base:[28,42,60],themes:['小熊亲子','生肖糖画','星星糖牌'],audience:[6,0,2],note:'亲子客最愿意等，颜色材料影响脆亮与造型。'},
+    {name:'面塑',icon:'🪅',unlock:430,base:[38,54,76],themes:['小戏台','海边小兽','守夜门神'],audience:[5,2,6],note:'游客和追光客偏爱收藏，尺寸越大占工时越多。'}
+  ];
+  const workshopMaterials=[
+    [{name:'竹篾',cost:8,quality:1,color:'暖黄'},{name:'绢纸',cost:15,quality:2,color:'朱红'},{name:'薄绸',cost:24,quality:3,color:'海蓝'}],
+    [{name:'麦芽糖',cost:7,quality:1,color:'琥珀'},{name:'果味糖',cost:13,quality:2,color:'桃粉'},{name:'彩糖浆',cost:21,quality:3,color:'五彩'}],
+    [{name:'糯米粉',cost:6,quality:1,color:'米白'},{name:'彩泥',cost:12,quality:2,color:'青绿'},{name:'金粉泥',cost:20,quality:3,color:'鎏金'}]
+  ];
+  const workshopCustomers=[
+    {name:'亲子客',kind:6,note:'愿意看慢一点，重视颜色和可爱造型'},
+    {name:'游客',kind:2,note:'愿意为节日主题和大尺寸多付钱'},
+    {name:'街坊',kind:0,note:'看重耐用、准时和不浪费材料'}
+  ];
+  const workshopDurations=[42,78,120],workshopSizes=['小件','标准','大件'],workshopReworkLimit=3;
+  const workshopState=()=>({active:false,line:-1,unlocked:[false,false,false],worker:-1,materials:[0,0,0],order:null,stock:[],next:1,totalOrders:0,totalMade:0,totalSold:0,totalReturned:0,totalRework:0,revenue:0,spent:0,last:null,history:[]});
   const vendor=owner=>({owner,capital:180,booths:1,tier:0,dish:0,age:0,move:0,profit:0});
   const contestState=()=>({vendors:shops.map(()=>vendor(0)),turn:-1,mode:0,elapsed:0,lost:0,saved:0,totalLost:0,totalSaved:0,history:[]});
   const brandState=()=>({reviewed:-1,declined:0,live:[],archive:[],books:partners.map(()=>({signed:0,lost:0,trained:0,cuts:[0,0,0]}))});
@@ -1524,7 +1547,7 @@ const Market=(()=>{
   const guildState=()=>({trust:neighbors.map(()=>0),book:null,last:null});
   const tenancy=()=>({levels:[0,0],bid:null,lease:null,last:null});
   const futureState=()=>({night:-1,orders:[],history:[],next:1});
-  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),contest:contestState(),civic:civicState(),brand:brandState(),activity:activityState(),hiring:hiringDesk(),academy:academyState(),storm:stormRecord(),guild:guildState(),office:tenancy(),walk:walkBook(),futures:futureState(),merch:merchState()});
+  const neighborhood=()=>({bonds:links.map(()=>0),duo:-1,staff:workers.map(feelings),book:guestBook(),hygiene:hygieneState(),calendar:almanac(),contest:contestState(),civic:civicState(),brand:brandState(),activity:activityState(),hiring:hiringDesk(),academy:academyState(),storm:stormRecord(),guild:guildState(),office:tenancy(),walk:walkBook(),futures:futureState(),merch:merchState(),workshop:workshopState()});
   function remember(game,index,kind,stars){
     const guest=game.lane.book[index];
     if(kind!==patrons[index][1])return;
@@ -1551,6 +1574,102 @@ const Market=(()=>{
     order.regular=index;order.custom=guest.prepared;
     if(order.custom)order.quote=Math.round(order.quote*1.25);
     guest.next=game.seconds+45
+  }
+  function workshopBusyAt(game,index,time=game.seconds){
+    const state=game.lane?.workshop,order=state?.order;
+    return !!(state?.active&&state.worker===index&&order&&order.status==='working'&&time>=order.started&&time<order.finish)
+  }
+  function workshopSkill(game,worker,line){
+    const person=game.roster[worker],artisan=person?.artisan?.[line]??0;
+    return artisan+Math.min(2,rank(person?.skill??0))
+  }
+  function workshopCustomer(game,line=game.lane.workshop.line){
+    const spec=workshopLines[line],night=nightIndex(game),pick=(night+game.district+line)%spec.audience.length,kind=spec.audience[pick];
+    return {...workshopCustomers[(line+night+game.district)%workshopCustomers.length],kind}
+  }
+  function workshopQuote(game,line=game.lane.workshop.line){
+    if(!integer(line,0,workshopLines.length-1))return null;
+    const spec=workshopLines[line],customer=workshopCustomer(game,line),night=nightIndex(game),size=(night+game.district+line)%3,theme=spec.themes[(night+line*2+game.district)%spec.themes.length];
+    const festival=fairOpen(game),brand=brandRank(game,game.seconds).level,merch=game.lane.merch?.designed?1.04:1;
+    const base=spec.base[size],premium=(festival?1.28:1)*(1+brand*.04)*merch*(customer.kind===spec.audience[0]?1.08:1);
+    return {line,night,customer,size,theme,color:workshopMaterials[line][(night+size)%3].color,base,festival,brand,premium,token:[game.branch,game.district,night,line,theme,size].join(':')}
+  }
+  function workshopUnlock(game,line,district=game.district){
+    const state=game.lane.workshop;
+    if(district!==game.district||!integer(line,0,workshopLines.length-1)||state.unlocked[line]||openCount(game)<2||line>0&&!state.unlocked[line-1])return false;
+    const bill=workshopLines[line].unlock;if(game.coins<bill)return false;
+    pay(game,'workshopCost',bill);state.spent+=bill;state.unlocked[line]=true;state.active=true;state.line=line;
+    if(state.worker<0)state.worker=game.crew.findIndex(Boolean);
+    return true
+  }
+  function workshopSetLine(game,line,district=game.district){
+    const state=game.lane.workshop;
+    if(district!==game.district||!integer(line,0,workshopLines.length-1)||!state.unlocked[line]||state.order)return false;
+    state.active=true;state.line=line;return true
+  }
+  function workshopBuy(game,material,amount=1,district=game.district){
+    const state=game.lane.workshop,line=state.line;
+    if(district!==game.district||!state.active||!integer(material,0,2)||!integer(amount,1,12)||state.materials[material]+amount>60)return false;
+    const bill=workshopMaterials[line][material].cost*amount;if(game.coins<bill)return false;
+    pay(game,'workshopCost',bill);state.spent+=bill;state.materials[material]+=amount;return true
+  }
+  function workshopTrain(game,worker,line,level,district=game.district){
+    const state=game.lane.workshop,person=game.roster[worker];
+    if(district!==game.district||!state.active||!integer(worker,0,2)||!game.crew[worker]||!person||!integer(line,0,2)||!state.unlocked[line]||!integer(level,1,3)||!person.artisan||person.artisan[line]!==level-1)return false;
+    const bill=Math.round(workers[worker][2]*(.7+level*.65));if(game.coins<bill)return false;
+    pay(game,'workshopTraining',bill);person.artisan[line]=level;return true
+  }
+  function workshopAssign(game,worker,district=game.district){
+    const state=game.lane.workshop;
+    if(district!==game.district||!state.active||state.order||!integer(worker,-1,2)||(worker>=0&&!game.crew[worker]))return false;
+    state.worker=worker;return true
+  }
+  function workshopStart(game,material,hours=2,kind='custom',token='',district=game.district){
+    const state=game.lane.workshop,line=state.line,quote=workshopQuote(game,line);
+    if(state.worker<0)state.worker=game.crew.findIndex(Boolean);
+    if(district!==game.district||!state.active||!quote||state.order||!integer(material,0,2)||!integer(hours,1,3)||!['custom','stock'].includes(kind)||token!==quote.token||state.worker<0||!game.crew[state.worker]||!state.materials[material])return false;
+    const duration=workshopDurations[hours-1],left=game.seconds%nightLength;
+    if(left+duration>nightLength-12)return false;
+    const person=game.roster[state.worker],skill=workshopSkill(game,state.worker,line),quality=clamp(workshopMaterials[line][material].quality+skill+hours-1,1,5),target=2+Number(quote.size===2),risk=clamp(44-quality*8-(hours-1)*5+(quality<target?12:0),4,58);
+    const base=Math.round(quote.base*quote.premium*(1+quality*.08));
+    state.materials[material]--;
+    state.order={id:state.next++,kind,line,night:quote.night,customer:quote.customer.name,customerKind:quote.customer.kind,theme:quote.theme,color:quote.color,size:quote.size,material,hours,worker:state.worker,started:game.seconds,finish:game.seconds+duration,quality,target,risk,price:base,status:'working',rework:0,token:quote.token};
+    return true
+  }
+  function workshopSettle(game,order,success=true){
+    const state=game.lane.workshop,record={night:order.night,line:order.line,kind:order.kind,customer:order.customer,theme:order.theme,size:order.size,quality:order.quality,material:order.material,price:order.price,status:success?'fulfilled':'returned',at:Math.floor(game.seconds)};
+    if(success){receiveCash(game,'workshop',order.price);game.earned+=order.price;game.accounts[game.district].gross+=order.price;state.revenue+=order.price;state.totalOrders++;state.totalSold++}else state.totalReturned++;
+    state.history.unshift(record);state.history.length=Math.min(12,state.history.length);state.last=record;state.order=null
+  }
+  function advanceWorkshop(game){
+    const state=game.lane.workshop,order=state.order;
+    if(!state.active||!order)return;
+    if(order.status==='rework'&&order.rework===workshopReworkLimit)return workshopSettle(game,order,false);
+    if(order.status!=='working'||game.seconds<order.finish)return;
+    const roll=(order.id*37+order.night*17+order.line*11+game.district*29)%100;
+    if(order.kind==='stock'){
+      state.stock.push({id:order.id,line:order.line,night:order.night,theme:order.theme,size:order.size,quality:order.quality,material:order.material,price:Math.round(order.price*.86),risk:Math.max(4,order.risk-8)});state.totalMade++;state.history.unshift({night:order.night,line:order.line,kind:'stock',theme:order.theme,size:order.size,quality:order.quality,material:order.material,price:order.price,status:'made',at:Math.floor(game.seconds)});state.history.length=Math.min(12,state.history.length);state.last=state.history[0];state.order=null;return
+    }
+    if(roll<order.risk&&order.rework<workshopReworkLimit){order.status='rework';order.finish=0;state.totalRework++;state.last={status:'rework',theme:order.theme,risk:order.risk,quality:order.quality};return}
+    workshopSettle(game,order,roll>=order.risk)
+  }
+  function workshopRework(game,token,district=game.district){
+    const state=game.lane.workshop,order=state.order;
+    if(district!==game.district||!order||order.status!=='rework'||order.rework>=workshopReworkLimit||token!==order.token||!state.materials[order.material])return false;
+    state.materials[order.material]--;order.rework++;order.quality=clamp(order.quality+1,1,5);order.risk=Math.max(3,order.risk-16);order.status='working';order.started=game.seconds;order.finish=game.seconds+workshopDurations[0];return true
+  }
+  function workshopSellStock(game,id,district=game.district){
+    const state=game.lane.workshop,item=state.stock.find(record=>record.id===id);
+    if(district!==game.district||!state.active||!item)return false;
+    const roll=(item.id*41+item.night*19+item.quality*7+game.district*13)%100,returned=roll<item.risk;
+    state.stock=state.stock.filter(record=>record!==item);
+    if(returned){state.totalReturned++;state.history.unshift({...item,status:'returned',at:Math.floor(game.seconds)})}
+    else{receiveCash(game,'workshop',item.price);game.earned+=item.price;game.accounts[game.district].gross+=item.price;state.revenue+=item.price;state.totalSold++;state.history.unshift({...item,status:'sold',at:Math.floor(game.seconds)})}
+    state.history.length=Math.min(12,state.history.length);state.last=state.history[0];return !returned
+  }
+  function workshopInfo(game){
+    const state=game.lane.workshop,quote=state.active?workshopQuote(game,state.line):null;
+    return {state,quote,lines:workshopLines,materials:state.line<0?[]:workshopMaterials[state.line],worker:state.worker,skill:state.worker<0?0:workshopSkill(game,state.worker,state.line),festival:!!quote?.festival,foodPenalty:state.order&&state.order.status==='working'&&state.worker===0?45:state.order&&state.order.status==='working'?20:0}
   }
   const currentStreet=game=>({shops:game.shops,crew:game.crew,roster:game.roster,lane:game.lane});
   const newStreet=()=>({shops:shops.map((_,index)=>stall(index)),crew:[0,0,0],roster:roster(),lane:neighborhood(),active:0,featured:-1});
@@ -1662,10 +1781,10 @@ const Market=(()=>{
     })
   }
   const financeLimit=14;
-  const financeFields=['sales','away','deposit','subsidy','demo','merch','stock','delivery','offlineStock','supplier','interest','lab','merchCost','staff','training','bonus','lights','cleaning','fines','theme','tour','promo','event','joining','cuts','coaching','loss','pledged','released','borrowed','repaid','stalls','equipment','decor','building','rewards','grounds','redress','siteWork'];
+  const financeFields=['sales','away','deposit','subsidy','demo','merch','stock','delivery','offlineStock','supplier','interest','lab','merchCost','workshop','workshopCost','workshopTraining','staff','training','bonus','lights','cleaning','fines','theme','tour','promo','event','joining','cuts','coaching','loss','pledged','released','borrowed','repaid','stalls','equipment','decor','building','rewards','grounds','redress','siteWork'];
   function balances(game){
     const streets=game.streetStates,brands=streets.map(brandAccount);
-    const goods=streets.reduce((total,street)=>total+foodSpent(street),game.fees)+(game.merchSpent??0);
+    const goods=streets.reduce((total,street)=>total+foodSpent(street)+(street.lane.workshop?.spent??0),game.fees)+(game.merchSpent??0);
     const held=brands[0].held+brands[1].held,brand=brands[0].net+brands[1].net;
     let renewal=0,buffer=0;
     streets.forEach((street,district)=>{
@@ -1720,9 +1839,9 @@ const Market=(()=>{
   function receiveCash(game,key,amount){post(game,key,amount);game.coins+=amount}
   function profitSheet(page,end=page.closing){
     const start=page.opening;
-    const gross=page.sales+page.away+page.deposit+page.subsidy+page.demo+page.merch;
-    const goods=page.stock+page.delivery+page.offlineStock+page.supplier+page.interest+page.lab+page.merchCost;
-    const labor=page.staff+page.training+page.bonus,maintenance=page.lights+page.cleaning+page.fines+page.grounds-page.redress;
+    const gross=page.sales+page.away+page.deposit+page.subsidy+page.demo+page.merch+page.workshop;
+    const goods=page.stock+page.delivery+page.offlineStock+page.supplier+page.interest+page.lab+page.merchCost+page.workshopCost;
+    const labor=page.staff+page.training+page.workshopTraining+page.bonus,maintenance=page.lights+page.cleaning+page.fines+page.grounds-page.redress;
     const activities=page.theme+page.tour+page.promo+page.event+(page.courier??0);
     const franchise=page.joining+page.cuts-page.coaching-page.loss;
     const capital=page.stalls+page.equipment+page.decor+page.building+page.siteWork;
@@ -1765,7 +1884,7 @@ const Market=(()=>{
     const score=income||sheet.expenses?earnings+control+liquidity:null;
     return {...sheet,page,costs,reserve,margin,earnings,control,liquidity,score}
   }
-  const directCost=page=>page.stock+page.delivery+page.offlineStock+page.interest+page.lab+page.tour;
+  const directCost=page=>page.stock+page.delivery+page.offlineStock+page.interest+page.lab+page.workshopCost+page.tour;
   function insightReport(game,night=nightIndex(game)){
     const sheet=financeReport(game,night);
     if(!sheet)return null;
@@ -1786,7 +1905,7 @@ const Market=(()=>{
     }).sort((left,right)=>right.profit-left.profit||right.revenue-left.revenue);
     const groups=(sample?.groups??[]).map((row,kind)=>({...row,kind})).sort((left,right)=>right.gross-left.gross);
     const classified=sum(groups,'gross'),orders=sum(groups,'orders');
-    const other=page.deposit+page.subsidy+page.demo+page.merch,unassigned=page.sales+page.away-sum(stalls,'revenue');
+    const other=page.deposit+page.subsidy+page.demo+page.merch+page.workshop,unassigned=page.sales+page.away-sum(stalls,'revenue');
     const uncosted=directCost(page)-sum(stalls,'cost'),prior=unassigned-uncosted;
     const shared=other+franchise-page.supplier-page.merchCost-labor-maintenance-(activities-page.tour);
     const contribution=sum(stalls,'profit'),unclassified=page.sales-classified;
@@ -4518,6 +4637,8 @@ const Market=(()=>{
     advanceMerch(game,elapsed);
     if(game.branch&&game.streetStates[1-game.district].lane.merch?.designed)across(game,()=>advanceMerch(game,elapsed));
     game.seconds+=elapsed;
+    advanceWorkshop(game);
+    if(game.branch)across(game,()=>advanceWorkshop(game));
     if(game.lane.radio)radioCheck(game);
     if(game.branch){
       across(game,()=>{if(game.lane.radio)radioCheck(game)})
@@ -5261,6 +5382,32 @@ const Market=(()=>{
       integer(last.stage,0,street.lane.civic.stage)&&integer(last.rank,0,last.stage)&&
       Number.isFinite(last.score)&&last.score>=4&&last.score<=5
   }
+  function validWorkshop(street,seconds){
+    const state=street.lane.workshop;
+    if(!state||typeof state.active!=='boolean'||!integer(state.line,-1,2)||!Array.isArray(state.unlocked)||state.unlocked.length!==3||!state.unlocked.every(flag=>typeof flag==='boolean')||!state.unlocked.every((flag,index)=>!flag||index===0||state.unlocked[index-1])||!integer(state.worker,-1,2)||state.worker>=0&&!street.crew[state.worker]||!Array.isArray(state.materials)||state.materials.length!==3||!state.materials.every(value=>integer(value,0,60))||!Array.isArray(state.stock)||state.stock.length>24||!integer(state.next,1,Number.MAX_SAFE_INTEGER)||![state.totalOrders,state.totalMade,state.totalSold,state.totalReturned,state.totalRework,state.revenue,state.spent??0].every(value=>integer(value,0,Number.MAX_SAFE_INTEGER))||!Array.isArray(state.history)||state.history.length>12)return false;
+    const events=state.totalMade+state.totalSold+state.totalReturned;
+    if(state.totalOrders>state.totalSold||state.history.length!==Math.min(12,events))return false;
+    if(!state.active&&!state.order&&!state.stock.length&&!state.totalOrders&&!state.totalMade&&!state.totalSold&&!state.totalReturned&&!state.totalRework&&state.revenue!==0&&state.line!==-1)return false;
+    if(state.line>=0&&!state.unlocked[state.line])return false;
+    if(state.order){
+      const order=state.order;
+      if(!order||!integer(order.id,1,state.next-1)||!['custom','stock'].includes(order.kind)||!integer(order.line,0,2)||!state.unlocked[order.line]||order.night!==Math.floor(order.started/nightLength)||!integer(order.customerKind,0,guests.length-1)||!integer(order.size,0,2)||!integer(order.material,0,2)||!integer(order.hours,1,3)||!integer(order.worker,0,2)||!street.crew[order.worker]||!nonnegative(order.started)||!nonnegative(order.finish)||order.finish&&order.finish<order.started||!integer(order.quality,1,5)||!integer(order.target,2,4)||!integer(order.risk,0,100)||!integer(order.price,1,100000)||!['working','rework'].includes(order.status)||!integer(order.rework,0,workshopReworkLimit)||typeof order.token!=='string')return false;
+      if(order.status==='working'&&order.finish>seconds+nightLength)return false
+    }
+    const validHistory=state.history.every(item=>{
+      if(!item||!integer(item.night,0,Math.floor(seconds/nightLength))||!integer(item.line,0,2)||!state.unlocked[item.line]||!integer(item.size,0,2)||!integer(item.quality,1,5)||!integer(item.material,0,2)||!integer(item.price,1,100000)||!integer(item.at,0,Math.floor(seconds))||!['fulfilled','made','sold','returned'].includes(item.status))return false;
+      if(item.status==='fulfilled'||item.status==='returned'&&item.kind==='custom')return item.kind==='custom'&&!Object.hasOwn(item,'id')&&typeof item.customer==='string'&&typeof item.theme==='string';
+      if(item.status==='made')return item.kind==='stock'&&!Object.hasOwn(item,'id');
+      return !Object.hasOwn(item,'kind')&&integer(item.id,1,state.next-1)&&integer(item.risk,0,100);
+    });
+    if(!validHistory)return false;
+    if(events<=12){
+      const counts=state.history.reduce((result,item)=>{result[item.status]++;return result},{fulfilled:0,made:0,sold:0,returned:0});
+      if(counts.fulfilled!==state.totalOrders||counts.made!==state.totalMade||counts.sold!==state.totalSold-state.totalOrders||counts.returned!==state.totalReturned)return false;
+      if(state.history.filter(item=>item.status==='fulfilled'||item.status==='sold').reduce((total,item)=>total+item.price,0)!==state.revenue)return false
+    }
+    return state.stock.every(item=>item&&integer(item.id,1,state.next-1)&&integer(item.line,0,2)&&state.unlocked[item.line]&&integer(item.night,0,Math.floor(seconds/nightLength))&&integer(item.size,0,2)&&integer(item.quality,1,5)&&integer(item.material,0,2)&&integer(item.price,1,100000)&&integer(item.risk,0,100));
+  }
   function validCraft(shop,index){
     if(shop.craft===undefined)return true;
     if(!shop.level||!shop.craft||!Array.isArray(shop.craft.ranks))return false;
@@ -5415,6 +5562,7 @@ const Market=(()=>{
   }
   function validStreet(game,seconds=game.seconds){
     const book=game.lane.book;
+    if(!validWorkshop(game,seconds))return false;
     if(book.filter(guest=>guest.prepared).length>1)return false;
     if(!Array.isArray(book)||book.length!==patrons.length||!book.every(({met,visits,stars,prepared,next,shares,buzz},index)=>
       integer(met,0,game.shops[index].level?2:0)&&integer(visits,0,Number.MAX_SAFE_INTEGER)&&integer(stars,met||visits?1:0,met?5:visits?3:0)&&
@@ -5438,9 +5586,9 @@ const Market=(()=>{
       if(course<1||start>seconds||end<=seconds||end!==start+academyHours[tier]||game.crew[student]<levels[tier]||
         worker.skill!==parents[course]||(worker.certificate??0)<tier-1)return false
     }
-    if(!Array.isArray(game.roster)||game.roster.length!==3||!game.roster.every(({mode,strain,pause,practice=0,skill=0,certificate=0},index)=>
+    if(!Array.isArray(game.roster)||game.roster.length!==3||!game.roster.every(({mode,strain,pause,practice=0,skill=0,certificate=0,artisan=[0,0,0]},index)=>
       integer(mode,0,shifts.length-1)&&typeof pause==='boolean'&&nonnegative(strain)&&strain<=360&&(pause?strain>216:strain<360)&&
-      integer(skill,0,5)&&integer(certificate,0,3)&&game.crew[index]>=levels[rank(skill)]&&nonnegative(practice)&&practice<=thresholds[3]&&practice>=thresholds[rank(skill)]))return false;
+      integer(skill,0,5)&&integer(certificate,0,3)&&game.crew[index]>=levels[rank(skill)]&&nonnegative(practice)&&practice<=thresholds[3]&&practice>=thresholds[rank(skill)]&&Array.isArray(artisan)&&artisan.length===3&&artisan.every(level=>integer(level,0,3))))return false;
     const clean=game.lane.hygiene;
     if(!clean||!nonnegative(clean.score)||clean.score>100||!integer(clean.checks,0,Number.MAX_SAFE_INTEGER)||!integer(clean.violations,0,clean.checks)||!nonnegative(clean.last)||!nonnegative(clean.next)||!integer(clean.fine,0,Number.MAX_SAFE_INTEGER)||!integer(clean.remediated,0,Number.MAX_SAFE_INTEGER)||typeof clean.notice!=='string'||!nonnegative(clean.penaltyUntil))return false;
     if(!Array.isArray(game.shops)||game.shops.length!==5||!integer(game.active,0,4)||!game.shops[game.active]?.level)return false;
@@ -5583,7 +5731,8 @@ const Market=(()=>{
         const lane=street.lane;
         lane.academy??=academyState();
         if(lane.merch===undefined)lane.merch=merchState();
-        street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),academy:lane.academy,storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy(),walk:data.streetVersion>=22?lane.walk:walkBook(),futures:lane.futures,merch:lane.merch};
+        if(lane.workshop===undefined)lane.workshop=workshopState();
+        street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),academy:lane.academy,storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy(),walk:data.streetVersion>=22?lane.walk:walkBook(),futures:lane.futures,merch:lane.merch,workshop:lane.workshop};
         for(const key of Object.keys(lane))if(['radio','tide','watch','bazaar','dispatch','community','stream','auction'].includes(key))street.lane[key]=lane[key];
         if(street===game.streetStates[game.district])game.lane=street.lane
       }
@@ -5599,7 +5748,7 @@ const Market=(()=>{
       if((data.streetVersion??0)<25)for(const page of game.journal.pages){
         if(completedPage(game,page))rankNight(game.board,page)
       }
-      for(const street of game.streetStates)for(const worker of street.roster){worker.practice??=0;worker.skill??=0;worker.certificate??=0}
+      for(const street of game.streetStates)for(const worker of street.roster){worker.practice??=0;worker.skill??=0;worker.certificate??=0;worker.artisan=Array.isArray(worker.artisan)&&worker.artisan.length===3?worker.artisan.map(value=>Number.isInteger(value)&&value>=0&&value<=3?value:0):[0,0,0]}
       for(const street of game.streetStates)street.shops.forEach((shop,index)=>{
         for(const [key,value] of Object.entries(supplies(shop.level)))shop[key]??=value;
         shop.lost??=0;shop.turned??=0;shop.full??=0;
@@ -5620,7 +5769,10 @@ const Market=(()=>{
       else if(!data.game.finance)return empty;
       for(const page of game.finance.pages){
         if(page.merch===undefined)page.merch=0;
-        if(page.merchCost===undefined)page.merchCost=0
+        if(page.merchCost===undefined)page.merchCost=0;
+        if(page.workshop===undefined)page.workshop=0;
+        if(page.workshopCost===undefined)page.workshopCost=0;
+        if(page.workshopTraining===undefined)page.workshopTraining=0
       }
       if(!validFinance(game)||!validOfficeBooks(game))return empty;
       if(!validCourse(game))return empty;
@@ -5663,9 +5815,11 @@ const Market=(()=>{
       const normalized=serialize(saved.game,saved.stamp);
       if(normalized!==raw){
         const legacy=JSON.parse(normalized).game;
+        const source=JSON.parse(raw).game,preserveArtisan=source.roster?.some(worker=>Object.hasOwn(worker,'artisan'))||source.streetStates?.some(street=>street?.roster?.some(worker=>Object.hasOwn(worker,'artisan'))),preserveWorkshop=!!source.lane?.workshop||source.streetStates?.some(street=>!!street?.lane?.workshop),preserveWorkshopBooks=source.finance?.pages?.some(page=>Object.hasOwn(page,'workshop')||Object.hasOwn(page,'workshopCost')||Object.hasOwn(page,'workshopTraining'));
         delete legacy.merchRevenue;delete legacy.merchSpent;
-        for(const street of [legacy,...legacy.streetStates])delete street.lane.merch;
-        for(const page of legacy.finance.pages){delete page.merch;delete page.merchCost}
+        for(const street of [legacy,...legacy.streetStates]){delete street.lane.merch;if(!preserveWorkshop)delete street.lane.workshop;if(!preserveArtisan)for(const worker of street.roster)delete worker.artisan}
+        for(const page of legacy.finance.pages){delete page.merch;delete page.merchCost;if(!preserveWorkshopBooks){delete page.workshop;delete page.workshopCost;delete page.workshopTraining}}
+        if(source.streetStates?.[legacy.district]===null)legacy.streetStates[legacy.district]=null;
         if(serialize(legacy,saved.stamp)!==raw)return null
       }
       return saved
@@ -5895,7 +6049,7 @@ const Market=(()=>{
     pets,petHearts,petPurses,petInfo,petAct,
     fairs,fairLinks,fairRates,fairBase,fairInfo,fairYear,startFair,sendSoup,
     calendar,seasons,terms,seasonFlow,listDish,dress,sealGoal,termLength,patrons,prepare,links,pairing,partner,affinity,stayCost,retain,milestones,crewSteps,ranks,paths,rank,lesson,train,ability,warmup,statement,relay,relayGoal,relayReward,relayCargo,relayFlow,claimRelay,rivals,rival,competition,specials,festival,feature,specialQuote,festivalGoal,festivalFlow,suppliers,contract,bids,bargain,signDeal,lockedCost,spot,nightIndex,activityTypes,activityChannels,activityCost,activityCurrent,activityFlow,planActivity,
-    districts,move,transfer,fresh,shops,workers,shifts,schedule,onShift,efficiency,rating,wordOfMouth,reviewLimit,guests,mix,chance,climate,periods,period,skies,hour,ingredients,capacity,marketPeriod,reserved,available,wholesale,buy,emergency,fit,fitCost,appeal,openCount,purchase,price,adjust,cost,upgrade,duration,interval,forecast,automatic,timing,perfectTime,tap,tick,boost,credit,hire,hireCost,goals,claim,save,load,offline,branch,branchTarget,stories,eventCost,choose,has,menu,toggleBundle,nightLength,lossRates,spoilage,coldCost,refrigerate,hygiene,hygieneLabel,hygieneFlow,hygieneCost,inspect,remediate,certificates,academyCourses,academyCourse,academyInfo,enrollAcademy,finishAcademy,merchItems,merchAmounts,merchInfo,merchAct,merchDesign,merchRate,merchLinkBonus,validMerch}
+    districts,move,transfer,fresh,shops,workers,shifts,schedule,onShift,efficiency,rating,wordOfMouth,reviewLimit,guests,mix,chance,climate,periods,period,skies,hour,ingredients,capacity,marketPeriod,reserved,available,wholesale,buy,emergency,fit,fitCost,appeal,openCount,purchase,price,adjust,cost,upgrade,duration,interval,forecast,automatic,timing,perfectTime,tap,tick,boost,credit,hire,hireCost,goals,claim,save,load,offline,branch,branchTarget,stories,eventCost,choose,has,menu,toggleBundle,nightLength,lossRates,spoilage,coldCost,refrigerate,hygiene,hygieneLabel,hygieneFlow,hygieneCost,inspect,remediate,certificates,academyCourses,academyCourse,academyInfo,enrollAcademy,finishAcademy,merchItems,merchAmounts,merchInfo,merchAct,merchDesign,merchRate,merchLinkBonus,validMerch,workshopLines,workshopMaterials,workshopCustomers,workshopDurations,workshopSizes,workshopInfo,workshopUnlock,workshopSetLine,workshopBuy,workshopTrain,workshopAssign,workshopStart,workshopRework,workshopSellStock,workshopSkill,workshopBusyAt,validWorkshop}
 })();
 </script>
 <script>
@@ -9000,7 +9154,7 @@ function streetGroups(){
     ['摊位','摊位与进货','shop',[
       ['shops','开摊 解锁 升级 切换'],['price','调价 定价 价格 涨价'],['fit','装饰 换装 招牌 晒照'],['recipes','搭配 联卖'],
       ['lab','菜谱 研究 实验 菜单'],['craft','专精 师傅 评委'],['stock','库存 补货 调拨 冷藏 缺料'],['warehouse','仓库 囤货 批发'],
-      ['supply','合同 签约 议价 赊账 期货 预订 特供 锁价'] ,['origin','产地 品质 特供 召回 批次'],
+      ['supply','合同 签约 议价 赊账 期货 预订 特供 锁价'] ,['origin','产地 品质 特供 召回 批次'],['workshop','手作 工坊 灯笼 糖画 面塑 定制 现货 返工 退货 手艺'],
       ['auction','街尾 槌市 稀有 食材 竞价 一口价 保底 回购 限定菜 期货 溯源',auctionLink]
     ]],
     ['伙计','伙计与成长','team',[
@@ -10273,6 +10427,70 @@ function craftKey(){
   const shop=game.shops[focusIndex],state=Market.craftState(shop,focusIndex);
   const profile=Market.audience(game,focusIndex);
   return [state.earned,state.hits,shop.lab.menu.length,...Market.craftBooks[focusIndex][1].slice(0,2).map(kind=>guestShare(profile,kind))].join(':')
+}
+titles.workshop=['手作工坊','lamp'];
+let workshopMaterial=0,workshopHours=2,workshopWorker=0;
+const workshopDurations=Market.workshopDurations,workshopSizes=Market.workshopSizes,workshopMaterials=Market.workshopMaterials,workshopCustomers=Market.workshopCustomers;
+function workshopArt(line=0){
+  const colors=[['#ffdb70','#ed714c'],['#fff1b2','#e8914b'],['#bfe7d3','#ec7652']][line]??['#ffdb70','#ed714c'];
+  return `<svg class="workshopArt" viewBox="0 0 120 96" aria-hidden="true"><circle cx="94" cy="23" r="18" fill="#ffe7a1" opacity=".6"/><path d="M18 82h82" stroke="#2b2440" stroke-width="5" stroke-linecap="round"/><path d="M30 78V39l26-15 26 15v39" fill="${colors[0]}" stroke="#3c2941" stroke-width="4"/><path d="M30 39h52L56 24Z" fill="${colors[1]}" stroke="#3c2941" stroke-width="4"/><path d="M56 24v54M30 58h52" stroke="#9d583b" stroke-width="3"/><circle cx="56" cy="47" r="8" fill="#fff0af" stroke="#bc573d" stroke-width="3"/><path d="M92 75q8-16 16 0M98 75V57" stroke="#67b79b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M12 24q10-9 20 0M10 31q10-9 20 0" stroke="#ffd77b" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
+}
+function workshopWorkerName(index){return index<0?'未分配':`${Market.workers[index][1]} · ${Market.workers[index][0]}`}
+function workshopKey(){
+  const info=Market.workshopInfo(game),state=info.state,order=state.order;
+  return [state.active,state.line,state.unlocked.join(''),state.worker,state.materials.join(','),order?.id,order?.status,order?.finish,state.stock.length,state.totalSold,state.totalReturned,game.seconds>0?Math.floor(game.seconds):0].join(':')
+}
+function workshopStatus(info){
+  const {state,quote}=info,order=state.order;
+  if(!state.active)return '先开一条手作线';
+  if(order?.status==='working')return `制作中 · ${order.kind==='custom'?'定制单':'现货'} · 还剩 ${Math.max(0,Math.ceil(order.finish-game.seconds))} 秒`;
+  if(order?.status==='rework')return `返工提醒 · ${order.theme} · 风险 ${order.risk}%`;
+  return quote?`下一单：${quote.customer.name} · ${quote.theme} · ${workshopSizes[quote.size]}`:'今晚工坊已收档';
+}
+function workshopPage(){
+  const info=Market.workshopInfo(game),{state,quote,lines}=info,activeLine=state.line;
+  const unlocked=lines.map((line,index)=>button(`${line.icon} ${line.name}<small>${state.unlocked[index]?'已解锁':'开线 '+cash(line.unlock)}</small>`,'workshopLine',index,false,state.unlocked[index]?'soft':'primary')).join('');
+  const head=`<section class="workshopHero"><div><h3>手作工坊 · 非餐饮副线</h3><small>${state.active?`${lines[activeLine].name}线 · ${workshopWorkerName(state.worker)} · ${workshopStatus(info)}`:'灯笼、糖画、面塑，先选一条做出街坊记得住的手艺。'}</small><small>本地模拟 · 定制单锁主题/颜色/尺寸，品质由材料与手艺决定。</small></div>${workshopArt(Math.max(0,activeLine))}</section>`;
+  if(!state.active)return `<div class="workshopDesk" data-key="${workshopKey()}">${head}<div class="workshopLines">${unlocked}</div>${note('开线需先开两摊；后续按灯笼 → 糖画 → 面塑逐步解锁。开工会占用一名伙计的工时，餐饮出餐会变慢。')}</div>`;
+  const line=lines[activeLine],materials=info.materials,worker=state.worker;
+  const materialsView=materials.map((item,index)=>`<button data-do="workshopMaterial" data-index="${index}" aria-pressed="${workshopMaterial===index}"><b>${item.name}</b><small>${item.color} · 品质 ${item.quality}</small><strong>${state.materials[index]} 份</strong></button>`).join('');
+  const workerView=game.crew.map((level,index)=>level?`<button class="soft" data-do="workshopWorker" data-index="${index}" aria-pressed="${worker===index}">${Market.workers[index][1]}<small>手艺 ${game.roster[index].artisan[activeLine]}/3</small></button>`:'').join('');
+  const skillView=game.crew.map((level,index)=>level?`<div><b>${Market.workers[index][1]}</b><small>当前 ${game.roster[index].artisan[activeLine]}/3</small>${button(game.roster[index].artisan[activeLine]>=3?'已满阶':`学 ${lines[activeLine].name}手艺 · ${cash(Math.round(Market.workers[index][2]*(.7+(game.roster[index].artisan[activeLine]+1)*.65)))}`,'workshopTrain',index,!state.active||game.roster[index].artisan[activeLine]>=3||game.coins<Math.round(Market.workers[index][2]*(.7+(game.roster[index].artisan[activeLine]+1)*.65)),'soft')}</div>`:'').join('');
+  const order=state.order,quoteText=quote?`<div class="workshopBrief"><div class="spread"><strong>定制要求 · ${quote.customer.name}</strong><b>${quote.theme}</b></div><div class="spread"><span>颜色：${quote.color}</span><span>尺寸：${workshopSizes[quote.size]}</span><span>节日溢价：${quote.festival?'+'+Math.round((quote.premium-1)*100)+'%':'无'}</span></div><small>${workshopCustomers.find(customer=>customer.name===quote.customer.name)?.note??'顾客会按主题与尺寸验收。'} · 品牌 ${Market.brandRanks[quote.brand]}${game.lane.merch.designed?' · 文创 IP +4%':''}</small></div>`:'';
+  const stock=state.stock.length?`<div class="workshopHistory">${state.stock.map(item=>`<div class="spread"><span><b>${item.theme}</b> · ${workshopSizes[item.size]} · ${workshopMaterials[item.line][item.material].name}<small>品质 ${item.quality}/5 · 退货风险 ${item.risk}%</small></span>${button('现货售卖 · '+cash(item.price),'workshopSell',item.id,false,'soft')}</div>`).join('')}</div>`:'<small>暂无现货，先做一件标准款陈列。</small>';
+  return `<div class="workshopDesk" data-key="${workshopKey()}">${head}<div class="workshopLines">${lines.map((item,index)=>button(`${item.icon} ${item.name}<small>${index===activeLine?'经营中':'切换'}</small>`,'workshopLine',index,false,index===activeLine?'soft':'soft')).join('')}</div>${quoteText}<section class="entry"><div class="spread"><h3>材料与工时</h3><b id="workshopStatus">${workshopStatus(info)}</b></div><div class="workshopMaterials">${materialsView}</div><div class="spread"><span>工时档位</span><div class="duo">${workshopDurations.map((seconds,index)=>button(`${index+1} 档 · ${seconds}秒`,'workshopHours',index+1,false,workshopHours===index+1?'primary':'soft')).join('')}</div></div><div class="spread"><span>工坊伙计</span><div class="duo">${workerView||'<small>先招一名伙计</small>'}</div></div><div class="duo">${button('采买 3 份','workshopBuy',workshopMaterial,false,'soft')}${button('做定制单','workshopStart',0,!!order||!state.materials[workshopMaterial],'primary')}${button('做现货','workshopStart',1,!!order||!state.materials[workshopMaterial],'soft')}</div>${order?.status==='rework'?`<div class="workshopRisk">验收未过：${order.theme} 需要返工，补同种材料后再占 ${workshopDurations[0]} 秒。</div>${button('补料返工','workshopRework',0,!state.materials[order.material],'primary')}`:order?`<div class="workshopRisk safe">${order.kind==='custom'?'顾客在等定制交付':'成品会进入现货陈列'} · 品质 ${order.quality}/5 · 完成后风险 ${order.risk}%</div>`:''}</section><section class="entry"><h3>手艺树 · ${line.name}分支</h3><div class="workshopSkill"><div class="duo">${skillView||'<small>先招人，再点手艺节点。</small>'}</div></div><small>手艺每级提高品质；工坊开工时所选伙计离开餐饮岗位，真实牺牲出餐速度与客流承接。</small></section><section class="entry"><div class="workshopStats"><div>定制完成<b>${state.totalSold}</b></div><div>现货库存<b>${state.stock.length}</b></div><div>返工/退货<b>${state.totalRework+state.totalReturned}</b></div><div>工坊收入<b>${short(state.revenue)}</b></div></div>${stock}</section><div class="duo">${button('去文创周边','merch',0,false,'soft')}${button('看品牌评级','brand',0,false,'soft')}${button('去伙计排班','crew',0,false,'soft')}</div></div>`
+}
+function updateWorkshop(){
+  const info=Market.workshopInfo(game),status=find('#workshopStatus');
+  if(status)status.textContent=workshopStatus(info)
+}
+function workshopAct(action,value){
+  if(action==='workshop'){
+    workshopMaterial=0;workshopHours=2;workshopWorker=game.lane.workshop.worker>=0?game.lane.workshop.worker:game.crew.findIndex(Boolean);return show('workshop')
+  }
+  if(panel!=='workshop')return;
+  const state=game.lane.workshop;
+  if(action==='workshopLine'){
+    const ok=state.unlocked[value]?Market.workshopSetLine(game,value):Market.workshopUnlock(game,value);
+    if(!ok)toast(state.unlocked[value]?'工坊正在制作或条件不足':'先开两摊、按顺序准备余额');
+  }else if(action==='workshopMaterial')workshopMaterial=value;
+  else if(action==='workshopHours')workshopHours=value;
+  else if(action==='workshopWorker'){
+    workshopWorker=value;if(!Market.workshopAssign(game,value))toast('制作中不能换人');
+  }else if(action==='workshopBuy'){
+    const ok=Market.workshopBuy(game,value,3);if(!ok)toast('材料仓位或余额不足');
+  }else if(action==='workshopTrain'){
+    const line=state.line,level=game.roster[value].artisan[line]+1,ok=Market.workshopTrain(game,value,line,level);
+    if(!ok)toast('手艺树条件或余额不足');
+  }else if(action==='workshopStart'){
+    const info=Market.workshopInfo(game),ok=Market.workshopStart(game,workshopMaterial,workshopHours,value?'stock':'custom',info.quote?.token);
+    if(!ok)toast('定制单、材料或工时条件已变化');else toast(value?'现货制作开始 · 完成后上架':'定制单已接 · 顾客要求已锁定');
+  }else if(action==='workshopRework'){
+    const ok=Market.workshopRework(game,state.order?.token);if(!ok)toast('返工材料不足或订单已变化');else toast('返工开始 · 手艺补救中');
+  }else if(action==='workshopSell'){
+    const ok=Market.workshopSellStock(game,value);toast(ok?'现货售出 · 收入已入账':'现货退货 · 记录风险');
+  }
+  refresh();persist();show('workshop');find('#inside').scrollTop=0
 }
 titles.lab=['菜品研发','stick'];
 function testKitchen(){
@@ -11759,9 +11977,9 @@ function incomeView(sheet){
   const last=Market.financeReport(game,page.night-1);
   const comparison=last&&!last.page.partial&&!page.partial?`较前夜${page.closing?'':'整夜'} ${signedCash(profit-last.profit)}`:'按发生夜记账';
   return `<section class="finPaper"><div class="finHeadline"><h3>本夜收支</h3><span>${comparison}</span></div>`+
-    financeRow('营业收入',gross,[['出餐',page.sales-(page.auctionExtra??0)],['限定菜拍品溢价',page.auctionExtra??0],['离线',page.away],['文创周边',page.merch],['定金',page.deposit],['托管补贴',page.subsidy],['翻倍演示',page.demo]])+
-    financeRow('进货',-goods,[['自采含赊购',-page.stock+(page.auctionCost??0)],['拍卖食材',-(page.auctionCost??0)],['配送',-page.delivery],['文创铸造',-page.merchCost],['离线补货',-page.offlineStock],['签约',-page.supplier],['账费与滞纳',-page.interest],['试菜',-page.lab]])+
-    financeRow('人工',-labor,[['试工签约与升级',-page.staff],['进修',-page.training],['挽留',-page.bonus]])+
+    financeRow('营业收入',gross,[['出餐',page.sales-(page.auctionExtra??0)],['限定菜拍品溢价',page.auctionExtra??0],['手作工坊',page.workshop],['离线',page.away],['文创周边',page.merch],['定金',page.deposit],['托管补贴',page.subsidy],['翻倍演示',page.demo]])+
+    financeRow('进货',-goods,[['自采含赊购',-page.stock+(page.auctionCost??0)],['拍卖食材',-(page.auctionCost??0)],['工坊材料',-page.workshopCost],['配送',-page.delivery],['文创铸造',-page.merchCost],['离线补货',-page.offlineStock],['签约',-page.supplier],['账费与滞纳',-page.interest],['试菜',-page.lab]])+
+    financeRow('人工',-labor-page.workshopTraining,[['试工签约与升级',-page.staff],['进修',-page.training],['手艺树',-page.workshopTraining],['挽留',-page.bonus]])+
     financeRow('维护',-maintenance,[['续灯',-page.lights],['整改、防灾与召回',-page.cleaning],['摊租与管理费',-page.grounds],['罚款',-page.fines],['摊位申诉退回',page.redress]])+
     financeRow('活动',-activities,[['主题夜',-page.theme],['巡演',-page.tour],['争客、联盟与广播',-page.promo+(page.aidCost??0)+(page.streamCost??0)],['社区公益',-(page.aidCost??0)],['电竞直播',-(page.streamCost??0)],['街头事件',-page.event],['外卖抽成与骑手',-(page.courier??0)]])+
     financeRow('加盟净损益',franchise,[['加盟费',page.joining],['分成',page.cuts],['督导',-page.coaching],['失押',-page.loss]])+
@@ -11923,6 +12141,10 @@ function livePanel(){
   const auctionLabel=find('.bidLink small');
   if(auctionLabel){const value=auctionEntry();if(auctionLabel.textContent!==value)auctionLabel.textContent=value}
   if(panel==='stream')return updateStream();
+  if(panel==='workshop'){
+    if(find('.workshopDesk')?.dataset.key!==workshopKey())return show('workshop',focusIndex);
+    return updateWorkshop()
+  }
   const streamEntry=find('.castLink');
   if(streamEntry){
     const {text,index}=streamEntryInfo(),label=streamEntry.querySelector('small');
@@ -12392,6 +12614,7 @@ function show(name,index=active){
   pages.community=aidPage;
   pages.stream=streamPage;
   pages.auction=auctionPage;
+  pages.workshop=workshopPage;
   pages.market=marketPage;
   pages.meeting=meetingPage;
   pages.order=orderPage;
@@ -12485,6 +12708,7 @@ function show(name,index=active){
 }
 function act(action,index){
   if(action==='auction')return show('auction');
+  if(action==='workshop'||action.startsWith('workshop'))return workshopAct(action,index);
   if(panel==='auction'&&action.startsWith('hammer')){
     const state=Market.auctionInfo(game),desk=find('.bidDesk'),command=action.slice(6).toLowerCase();
     const ok=desk.dataset.key===auctionKey(state)&&(command==='serve'?
