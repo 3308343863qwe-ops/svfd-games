@@ -1034,6 +1034,20 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
 @media(min-width:780px){#veil #panel:has(.tripDesk){width:min(100%,870px);max-height:min(94dvh,820px)}.tripColumns{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.tripHead{padding:10px 20px}.tripHead .tripArt{width:115px}.tripDesk{gap:12px}}
 @media(max-width:779px){.tripColumns{display:grid;gap:10px}.tripHead{padding:10px 12px}.tripHead h3{font-size:20px}.tripHead .tripArt{width:82px}}
 @media(max-width:359px){#inside .tripPick button{font-size:13px}.tripPick{gap:4px}.tripDesk .entry,.tripDesk .tripSheet{padding:9px}.tripHead .tripArt{width:63px}}
+.careDesk,.careStack,.careGrid{display:grid;gap:11px;align-content:start;min-width:0;color:#58342c}
+.careGrid{align-items:start}.careDesk .entry{min-width:0;gap:9px}.careDesk .spread{gap:6px;flex-wrap:wrap}.careDesk small,.careLink small{font-size:13px;line-height:1.5;display:block}
+.careLamp,#inside .careLink{display:flex;align-items:center;justify-content:space-between;gap:8px;background:radial-gradient(ellipse at 86% 75%,#367671,transparent 54%),linear-gradient(112deg,#232d4c,#16474e);color:#fff1cb;border:2px solid #37283c;box-shadow:inset 0 2px #98d7b54a,0 2px #502f33;border-radius:16px;padding:9px 15px}
+.careLamp h3{font:900 23px/1.35 serif;letter-spacing:1px;color:#ffdd8b;margin:3px 0}.careLamp small,.careLink small{color:#fff0cc}.careLamp svg{width:151px;max-width:40%;flex:none}.careLink svg{width:63px;flex:none}.careLink span{text-align:left;flex:1}.careLink b{color:#ffd680}
+.careTabs,.careOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.careOptions{grid-template-columns:repeat(2,minmax(0,1fr))}
+#inside .careDesk button{padding:6px 5px;min-height:44px;white-space:normal;line-height:1.35;font-size:14px;min-width:0}
+#inside .careDesk [aria-pressed=true]{background:#23645b;border-color:#173e40;color:#fff5d7;box-shadow:inset 0 2px #5dba94,0 2px #273b3f}
+#inside .careOptions button{display:grid;text-align:left;gap:2px;padding:9px 10px;background-image:linear-gradient(130deg,#fff8da,#ffe2af);border-color:#bc7750;box-shadow:0 2px #ac6549}
+#inside .careOptions [aria-pressed=true]{background:#23645b;border-color:#194a43;box-shadow:0 2px #173e40}
+.careOptions b{font-size:16px}.careOptions small{color:inherit}.careDesk .careSlip{background:repeating-linear-gradient(0deg,#fff4ce 0 24px,#ebd5aa 25px);border:2px solid #c18957;border-radius:14px;padding:13px;display:grid;gap:8px}.careSlip strong{color:#156254;font-size:20px}.careDesk .careWarn{color:#9d3f2e}.careDesk .careGood{color:#156254}
+.careDesk .careLine{display:grid;gap:5px;border-top:1px dashed #c8905f;padding-top:9px}.careDesk .careLine:first-child{border:0;padding-top:0}.careDesk .strain{height:9px}.careDesk .strain i{background:#378474}.careDesk .careWarn .strain i{background:#c65336}
+@media(min-width:780px){#veil #panel:has(.careDesk){width:min(100%,854px);max-height:min(94dvh,820px)}.careGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.careLamp{padding:6px 20px}.careLamp svg{width:146px}}
+@media(max-width:500px){.careLamp{padding:10px 12px}.careLamp h3{font-size:20px}.careLamp svg{width:110px}.careDesk .entry{padding:10px}.careDesk,.careStack,.careGrid{gap:9px}#inside .careLink{padding:7px 9px}}
+@media(max-width:359px){.careLamp svg{width:80px}.careLink svg{width:40px}#inside .careDesk button{padding:5px 2px;font-size:13px}#inside .careOptions button{padding:6px 5px}.careOptions b{font-size:14px}}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
@@ -1100,11 +1114,14 @@ const Market=(()=>{
     const offset=(batch+role+district)%3;
     return [0,1+offset,referral(batch,district)===role?4:1+(offset+1)%3]
   }
+  const careScout=ids=>[1,2,3].find(id=>!ids.includes(id));
+  const careBoard=game=>!!(game.lane.care?.room&&game.lane.care.meal);
   const identity=(game,role)=>game.lane.hiring.posts[role]?.id??0;
   const staffName=(game,role)=>recruits[identity(game,role)][1][role];
   function vacancies(game,role){
     const batch=batchAt(game.seconds),district=game.district;
     const ids=shortlist(role,batch,district),desk=game.lane.hiring;
+    if(careBoard(game))ids.push(careScout(ids));
     const held=desk.visits.find(visit=>visit.role===role&&visit.trial);
     if(held&&!ids.includes(held.id))ids.push(held.id);
     return ids.filter(id=>!(game.crew[role]||game.lane.staff[role].alumni)||id!==identity(game,role)).map(id=>{
@@ -1177,9 +1194,9 @@ const Market=(()=>{
     const matched=visit?.answers.filter((answer,step)=>caseCard(candidate,step).best===answer).length??0;
     const waiting=!!trial&&game.seconds<trial.start+trialLength;
     const passed=!!trial&&!waiting&&trial.orders>=6;
-    const trust=matched+Number(passed),minimum=visit?.counter||trust<2?2:trust===2?1:0;
+    const trust=matched+Number(passed)+Number(!!id&&careBoard(game)),minimum=visit?.counter||trust<2?2:trust===2?1:0;
     const wages=offerRates.map(rate=>Math.round(ask*rate/100)),paid=trial?trialPay(ask):0;
-    const block=game.lane.staff[role].deadline?'先答复辞呈':game.lane.academy?.student===role?'外训中 · 结业后再换人':waiting?'试工中':
+    const block=game.lane.staff[role].deadline?'先答复辞呈':game.lane.care?.visits[role]>game.seconds?'探亲中 · 回岗后再换人':game.lane.academy?.student===role?'外训中 · 结业后再换人':waiting?'试工中':
       game.lane.hiring.visits.some(item=>item.role===role&&item.trial&&!trial)?'请先处理本岗试工':
       id&&visit?.answers.length!==2?'先面试':'';
     return {matched,minimum,passed,waiting,wages,paid,block}
@@ -1197,6 +1214,7 @@ const Market=(()=>{
     if(replacing){
       keepHonors(game);
       forgetOverlap(game,role);
+      careReset(game,role);
       game.lane.staff[role]=feelings();game.roster[role]=roster()[role];
       links.forEach((members,pair)=>{
         if(!members.includes(role))return;
@@ -1213,6 +1231,134 @@ const Market=(()=>{
     desk.visits=desk.visits.filter(item=>item.role!==role);
     pay(game,'staff',balance);if(!role)game.auto=true;
     return 'signed'
+  }
+  const careRooms=[
+    {name:'自行安排',address:'原班到岗',rent:0,meters:0,rest:0,ease:0},
+    {name:'通铺',address:'河堤大院',rent:96,meters:3000,rest:0.6,ease:3},
+    {name:'双人间',address:'石桥里',rent:192,meters:1250,rest:1.2,ease:5},
+    {name:'单间',address:'巷口楼上',rent:336,meters:250,rest:1.8,ease:7}
+  ];
+  const careTools=[['空调',320,'休息恢复 +1 / 秒'],['热水',180,'每次累倒离心 −2'],['洗衣',240,'减少室友摩擦']];
+  const careMeal=48,careMediation=36,careGift=88,careVisit=180;
+  const careState=()=>({night:-1,room:0,meal:false,renew:false,tools:[false,false,false],
+    ties:[50,50,50],settled:[false,false,false],visits:[0,0,0],gifts:[false,false,false],
+    spent:0,missed:false,book:[]});
+  function carePay(game,key,amount){
+    const state=game.lane.care;
+    let record=state.book.at(-1);
+    if(record?.night!==state.night){
+      record={night:state.night,rent:0,food:0,tools:0,aid:0,gift:0};
+      state.book.push(record);
+      if(state.book.length>financeLimit)state.book.shift()
+    }
+    record[key]+=amount;state.spent+=amount;pay(game,'care',amount)
+  }
+  function careInstall(game,index){
+    const state=game.lane.care;
+    if(!state?.room||!integer(index,0,2)||state.tools[index]||game.coins<careTools[index][1])return false;
+    carePay(game,'tools',careTools[index][1]);state.tools[index]=true;return true
+  }
+  function carePairs(game){
+    const state=game.lane.care;
+    if(!state?.room||state.room===3)return [];
+    const pairs=[];
+    links.forEach(([first,second],pair)=>{
+      if(!game.crew[first]||!game.crew[second]||state.room===2&&pairs.length)return;
+      const score=state.ties[pair],conflict=score<36;
+      const issue=['夜归撞响门闩','有人怕热，有人怕风','晾衣挤在一根绳上'][pair];
+      pairs.push({pair,first,second,score,conflict,issue,settled:state.settled[pair]})
+    });
+    return pairs
+  }
+  function careMoveIn(game){
+    const state=game.lane.care;
+    for(const {first,second,pair,score} of carePairs(game)){
+      const mismatch=game.roster[first].mode!==game.roster[second].mode;
+      const friction=(state.night+pair+game.district)%3===0||mismatch;
+      const change=(friction?-22:7)+(state.room===2?5:0)+(state.meal?3:0)+(state.tools[2]?10:0);
+      state.ties[pair]=clamp(score+change,0,100)
+    }
+  }
+  function careMediate(game,pair){
+    const friends=carePairs(game).find(item=>item.pair===pair);
+    if(!friends?.conflict||friends.settled||game.coins<careMediation)return false;
+    const state=game.lane.care;
+    carePay(game,'aid',careMediation);state.settled[pair]=true;state.ties[pair]=Math.max(55,friends.score+40);
+    game.lane.bonds[pair]=Math.min(100,game.lane.bonds[pair]+6);return true
+  }
+  function careReset(game,role){
+    const state=game.lane.care;
+    if(!state)return;
+    links.forEach((members,pair)=>{if(members.includes(role))state.ties[pair]=50});
+    if(state.visits[role])state.visits[role]=Math.min(state.visits[role],game.seconds)
+  }
+  function careBreak(game,index,gift=false){
+    if(!integer(index,0,2)||!game.crew[index])return '空岗';
+    const {state,winter}=careInfo(game),now=game.seconds,until=now+careVisit;
+    if(state.visits[index])return state.visits[index]>now?'探亲中':'已探亲';
+    if(state.gifts[index])return '已领补贴';
+    if(game.lane.staff[index].deadline)return '先答复辞呈';
+    if(gift&&!winter)return '冬夜开放';
+    if(gift&&game.coins<careGift)return '余额不足';
+    if(!onShift(game,index))return '等到岗';
+    const shiftEnd=nightIndex(game)*nightLength+(game.roster[index].mode===1?360:nightLength);
+    if(until>shiftEnd)return '余班不足';
+    if(!gift&&studyOverlap(game,index,now,until))return '授课冲突';
+    return ''
+  }
+  function careFamily(game,index,gift=false){
+    if(typeof gift!=='boolean'||careBreak(game,index,gift))return false;
+    const state=game.lane.care??=careState(),heart=game.lane.staff[index];
+    state.night=nightIndex(game);
+    if(gift){state.gifts[index]=true;carePay(game,'gift',careGift)}
+    else state.visits[index]=game.seconds+careVisit;
+    heart.risk=Math.max(0,heart.risk-(gift?30:25));return true
+  }
+  function careSign(game,room,meal){
+    if(!integer(room,0,3)||typeof meal!=='boolean'||!room&&!meal)return false;
+    const bill=careRooms[room].rent+(meal?careMeal:0),prior=game.lane.care;
+    if(game.coins<bill||prior?.room||prior?.meal)return false;
+    const state=game.lane.care??=careState();
+    state.night=nightIndex(game);state.room=room;state.meal=meal;state.missed=false;
+    if(room)carePay(game,'rent',careRooms[room].rent);
+    if(meal)carePay(game,'food',careMeal);
+    careMoveIn(game);
+    return true
+  }
+  function careRenew(game,enabled){
+    const state=game.lane.care;
+    if(!state||!state.room&&!state.meal||typeof enabled!=='boolean'||state.renew===enabled)return false;
+    state.renew=enabled;return true
+  }
+  function nextCareNight(game){
+    const state=game.lane.care;
+    if(!state||state.night===nightIndex(game))return;
+    const {room,meal,renew}=state;
+    state.night=nightIndex(game);state.room=0;state.meal=false;state.missed=false;
+    state.settled.fill(false);state.gifts.fill(false);state.visits.fill(0);
+    if(renew&&!careSign(game,room,meal)){state.renew=false;state.missed=true}
+  }
+  function careInfo(game){
+    const state=game.lane.care??careState(),night=nightIndex(game),active=state.night===night&&!!(state.room||state.meal);
+    const room=active?state.room:0,meal=active&&state.meal,plan=careRooms[room];
+    return {state,night,active,room,meal,plan,board:!!room&&meal,winter:night%4===3,
+      delay:plan.meters/125,price:plan.rent+(meal?careMeal:0)}
+  }
+  function careAwayUntil(game,index,time=game.seconds){
+    const state=game.lane.care;
+    if(!state||game.offHours)return 0;
+    const mode=game.roster[index].mode,begin=state.night*nightLength+(mode===2?360:0);
+    const arrival=mode!==3&&time>=begin?begin+careRooms[state.room].meters/125:0;
+    const until=Math.max(arrival,state.visits[index]);
+    return until>time?until:0
+  }
+  function careBenefit(game,index){
+    const state=game.lane.care,room=state?.room??0,plan=careRooms[room];
+    const ties=room&&room!==3?carePairs(game).filter(pair=>pair.first===index||pair.second===index):[];
+    const mood=ties.some(pair=>pair.conflict)?-1:ties.some(pair=>pair.score>=70)?1:0;
+    const rest=4+plan.rest+(state?.meal?0.6:0)+(room&&state.tools[0]?1:0)+mood*0.5;
+    const ease=plan.ease+(state?.meal?2:0)+(room&&state.tools[1]?2:0)+(mood<0?-5:mood)+(state?.gifts[index]?3:0);
+    return {rest,ease,mood}
   }
   const shifts=['通班','前班','后班','休息'];
   const roster=()=>workers.map(()=>({mode:0,strain:0,pause:false,practice:0,skill:0,certificate:0,artisan:[0,0,0]}));
@@ -1235,7 +1381,7 @@ const Market=(()=>{
     const cost=Math.round(workers[index][2]*[0,.5,2,6][tier]*(guided?.85:1));
     const learned=skill===worker.skill||worker.skill>1&&skill===1||parents[worker.skill]===skill;
     const barred=worker.skill>=2&&skill>=2&&worker.skill%2!==skill%2;
-    const busy=game.lane.academy?.student===index;
+    const busy=game.lane.academy?.student===index||game.lane.care?.visits[index]>game.seconds;
     const ready=worker.skill===parents[skill]&&game.crew[index]>=level&&worker.practice>=practice&&game.coins>=cost&&!busy;
     return {tier,level,practice,cost,learned,barred,ready,guided,busy}
   }
@@ -1252,7 +1398,7 @@ const Market=(()=>{
     const required=Math.max(0,tier-1),credential=worker.certificate??0;
     const fee=Math.round(workers[index][2]*[0,.7,1.25,2.2][tier]);
     const duration=academyHours[tier];
-    const active=academy.student>=0;
+    const active=academy.student>=0||game.lane.care?.visits[index]>game.seconds;
     const ready=!active&&!gardenBusyAt(game,index)&&!studyOverlap(game,index,game.seconds,game.seconds+duration)&&!game.lane.staff[index].deadline&&!learned&&!barred&&worker.skill===parents[skill]&&game.crew[index]>=level&&credential>=required&&game.coins>=fee;
     return {index,skill,tier,level,required,credential,fee,duration,ready,active,learned,barred,busy:academy.student===index,name:paths[index][skill-1][0],effect:paths[index][skill-1][1]}
   }
@@ -1324,11 +1470,13 @@ const Market=(()=>{
   }
   function onShift(game,index,time=game.seconds){
     const {mode,pause}=game.roster[index];
+    if(game.lane.care&&careAwayUntil(game,index,time))return false;
     return !!game.crew[index]&&game.lane.academy?.student!==index&&!workshopBusyAt(game,index,time)&&!gardenBusyAt(game,index,time)&&!pause&&(mode===0||mode===1+Math.floor(time/360)%2)&&(!game.lane.study||!studyBusyAt(game,index,time))
   }
   function resign(game,index){
     keepHonors(game);
     forgetOverlap(game,index);
+    careReset(game,index);
     const worker=game.roster[index],heart=game.lane.staff[index];
     heart.alumni={level:game.crew[index],skill:worker.skill,practice:worker.practice,certificate:worker.certificate??0};
     heart.deadline=0;heart.risk=0;game.crew[index]=0;game.roster[index]=roster()[index];
@@ -1357,9 +1505,13 @@ const Market=(()=>{
     while(time<end){
       const duty=game.roster.map((worker,index)=>onShift(game,index,time));
       const teaching=game.lane.study&&game.roster.map((worker,index)=>studyBusyAt(game,index,time));
-      const limits=game.roster.map(({strain,pause},index)=>teaching?.[index]?Infinity:time+(duty[index]?(360-strain)/rates[index]:pause?(strain-216)/4:Infinity));
+      const care=game.lane.care&&game.roster.map((worker,index)=>careBenefit(game,index));
+      const away=care&&game.roster.map((worker,index)=>careAwayUntil(game,index,time));
+      const commute=away&&away.map((until,index)=>until>time&&game.lane.care.visits[index]<=time);
+      const recovery=care&&care.map(({rest},index)=>commute[index]?1:rest);
+      const limits=game.roster.map(({strain,pause},index)=>teaching?.[index]?Infinity:time+(duty[index]?(360-strain)/rates[index]:pause?(strain-216)/(recovery?.[index]??4):Infinity));
       const deadlines=game.lane.staff.map(heart=>heart.deadline||Infinity);
-      const next=Math.min(end,(Math.floor(time/360)+1)*360,...limits,...deadlines,academy.student>=0?academy.end:Infinity),span=next-time;
+      const next=Math.min(end,(Math.floor(time/360)+1)*360,...limits,...deadlines,academy.student>=0?academy.end:Infinity,away?Math.min(...away.map(until=>until||Infinity)):Infinity),span=next-time;
       if(guest){
         const shared=Math.max(0,Math.min(next,guest.trial.start+trialLength)-time);
         duty.forEach((working,index)=>{if(working&&guest.role!==index)guest.trial.overlap[index]+=shared})
@@ -1377,15 +1529,15 @@ const Market=(()=>{
           return
         }
         if(working)worker.practice=Math.min(thresholds[3],(worker.practice??0)+span*(index===pupil?1.5:1)*(identity(game,index)===1?1.5:1));
-        worker.strain=clamp(worker.strain+span*(working?rates[index]:-4),0,360);
+        worker.strain=clamp(worker.strain+span*(working?rates[index]:-(recovery?.[index]??4)),0,360);
         const heart=game.lane.staff[index];
-        if(!working&&!worker.pause&&!heart.deadline)heart.risk=Math.max(0,heart.risk-span/3);
+        if(!working&&!worker.pause&&!heart.deadline&&!commute?.[index])heart.risk=Math.max(0,heart.risk-span/3);
         if(next===limits[index]){
           worker.strain=working?360:216;worker.pause=working;
           if(working&&!heart.deadline){
             const support=pair?.members.includes(index)&&pair.members.every(member=>duty[member]);
             const penalty=wageRisk[game.lane.hiring.posts[index]?.bid??2];
-            heart.risk=Math.min(100,heart.risk+12.5+penalty+(worker.skill>=2?5:0)-(support?4:0));
+            heart.risk=clamp(heart.risk+12.5+penalty+(worker.skill>=2?5:0)-(support?4:0)-(care?.[index].ease??0),0,100);
             if(heart.risk===100)heart.deadline=next+210
           }
         }
@@ -1899,6 +2051,7 @@ const Market=(()=>{
     pay(game,'workshopCost',bill);state.spent+=bill;state.materials[material]+=amount;return true
   }
   function workshopTrain(game,worker,line,level,district=game.district){
+    if(game.lane.care?.visits[worker]>game.seconds)return false;
     const state=game.lane.workshop,person=game.roster[worker];
     if(district!==game.district||!state.active||!integer(worker,0,2)||!game.crew[worker]||!person||!integer(line,0,2)||!state.unlocked[line]||!integer(level,1,3)||!person.artisan||person.artisan[line]!==level-1)return false;
     const bill=Math.round(workers[worker][2]*(.7+level*.65));if(game.coins<bill)return false;
@@ -1914,7 +2067,7 @@ const Market=(()=>{
     if(state.worker<0)state.worker=game.crew.findIndex(Boolean);
     if(district!==game.district||!state.active||!quote||state.order||!integer(material,0,2)||!integer(hours,1,3)||!['custom','stock'].includes(kind)||token!==quote.token||state.worker<0||!game.crew[state.worker]||gardenBusyAt(game,state.worker)||!state.materials[material])return false;
     const duration=workshopDurations[hours-1],left=game.seconds%nightLength;
-    if(left+duration>nightLength-12||studyOverlap(game,state.worker,game.seconds,game.seconds+duration))return false;
+    if(left+duration>nightLength-12||careAwayUntil(game,state.worker)||studyOverlap(game,state.worker,game.seconds,game.seconds+duration))return false;
     const person=game.roster[state.worker],skill=workshopSkill(game,state.worker,line),quality=clamp(workshopMaterials[line][material].quality+skill+hours-1,1,5),target=2+Number(quote.size===2),risk=clamp(44-quality*8-(hours-1)*5+(quality<target?12:0),4,58);
     const base=Math.round(quote.base*quote.premium*(1+quality*.08));
     state.materials[material]--;
@@ -1940,6 +2093,7 @@ const Market=(()=>{
   }
   function workshopRework(game,token,district=game.district){
     const state=game.lane.workshop,order=state.order;
+    if(order&&careAwayUntil(game,order.worker))return false;
     if(district!==game.district||!order||order.status!=='rework'||order.rework>=workshopReworkLimit||token!==order.token||gardenBusyAt(game,order.worker)||studyOverlap(game,order.worker,game.seconds,game.seconds+workshopDurations[0])||!state.materials[order.material])return false;
     state.materials[order.material]--;order.rework++;order.quality=clamp(order.quality+1,1,5);order.risk=Math.max(3,order.risk-16);order.status='working';order.started=game.seconds;order.finish=game.seconds+workshopDurations[0];return true
   }
@@ -2133,7 +2287,7 @@ const Market=(()=>{
     const start=page.opening;
     const gross=page.sales+page.away+page.deposit+page.subsidy+page.demo+page.merch+(page.study??0)+page.workshop;
     const goods=page.stock+page.delivery+page.offlineStock+page.supplier+page.interest+page.lab+page.merchCost+(page.studyCost??0)+page.workshopCost+(page.garden??0);
-    const labor=page.staff+page.training+page.workshopTraining+page.bonus,maintenance=page.lights+page.cleaning+page.fines+page.grounds-page.redress;
+    const labor=page.staff+page.training+page.workshopTraining+page.bonus+(page.care??0),maintenance=page.lights+page.cleaning+page.fines+page.grounds-page.redress;
     const activities=page.theme+page.tour+page.promo+page.event+(page.courier??0);
     const franchise=page.joining+page.cuts-page.coaching-page.loss;
     const capital=page.stalls+page.equipment+page.decor+page.building+page.siteWork;
@@ -2247,7 +2401,7 @@ const Market=(()=>{
     const validEnd=end=>end&&['cash','gross','goods','due','held','buffer','renewal'].every(key=>amount(end[key]))&&Number.isSafeInteger(end.brand)&&(end.prepaid===undefined||amount(end.prepaid));
     if(!nonnegative(since)||since>game.seconds||!Array.isArray(bins)||bins.length>6||!Array.isArray(pages)||!pages.length||pages.length>financeLimit)return false;
     if(!bins.every((bin,index)=>integer(bin.slot,Math.floor(since/20),Math.floor(game.seconds/20))&&(!index||bin.slot>bins[index-1].slot)&&amount(bin.sales)&&amount(bin.delivery)))return false;
-    if(!validStudyBooks(game,pages))return false;
+    if(!validStudyBooks(game,pages)||!validCareBooks(game,pages))return false;
     if(!validAidBooks(game,pages)||!validStreamBooks(game,pages)||!validAuctionBooks(game,pages))return false;
     if(!validCouncilBooks(game,pages))return false;
     for(const [key,field] of Object.entries({cardFee:'fees',loadIn:'loaded',loadUse:'used',loadBack:'refunded',giftUse:'spent',cardCut:'saved'})){
@@ -3059,7 +3213,7 @@ const Market=(()=>{
     const budget=studyBudget(row),shift=game.roster[worker].mode,order=bench.order;
     const reason=lane.study?.rows.some(item=>item.start===start)?'本场已排课':start<=now?'已过报名时间':studyClash(game,night,slot)?'主题夜占场':
       !game.crew[worker]?'请先雇用老师':!studyShift(shift,slot)?'不在当班时间':lane.staff[worker].deadline?'先处理离职意向':
-      lane.academy.student===worker&&lane.academy.end>start?'进修冲突':gardenBusyAt(game,worker,start)?'菜园冲突':
+      lane.care?.visits[worker]>start?'探亲冲突':lane.academy.student===worker&&lane.academy.end>start?'进修冲突':gardenBusyAt(game,worker,start)?'菜园冲突':
       order?.worker===worker&&order.status==='working'&&order.finish>start?'工坊冲突':game.coins<budget.cost?'备课金不足':'';
     const risk=studyRisk(row,lane.hygiene.score);
     return {row,...budget,risk,reason,token:[game.branch,game.district,row.booked,night,slot,course,worker,tier,cap,+insured,row.kits,row.craft,row.warmth,row.echo,brand,+row.logo,risk].join(':')}
@@ -5243,7 +5397,7 @@ const Market=(()=>{
         return tick(game,start+elapsed-studyAt,random,onSale,onLeave,canPresent)
       }
     }
-    if(start+elapsed>boundary&&game.streetStates.some(street=>street.lane.council||street.lane.merch?.items.some(item=>item.stock)||street.lane.garden?.plots.some(Boolean)||
+    if(start+elapsed>boundary&&game.streetStates.some(street=>street.lane.care||street.lane.council||street.lane.merch?.items.some(item=>item.stock)||street.lane.garden?.plots.some(Boolean)||
       street.lane.futures?.orders.some(order=>order.status==='booked'&&order.due>boundary&&order.due<=start+elapsed))){
       tick(game,boundary-start,random,onSale,onLeave,canPresent);
       return tick(game,start+elapsed-boundary,random,onSale,onLeave,canPresent)
@@ -5267,6 +5421,8 @@ const Market=(()=>{
       if(page?.branch===game.branch&&page.night===night)rankNight(game.board,page)
     }
     advanceRoster(game,elapsed);
+    const managedCare=game.branch&&game.streetStates[1-game.district].lane.care;
+    if(managedCare)across(game,()=>advanceRoster(game,elapsed,start));
     if(game.lane.stream)advanceStream(game,start+elapsed);
     if(game.branch&&game.streetStates[1-game.district].lane.stream)across(game,()=>advanceStream(game,start+elapsed));
     if(game.lane.community)advanceAid(game,start+elapsed);
@@ -5291,6 +5447,10 @@ const Market=(()=>{
     if(game.branch&&game.streetStates[1-game.district].lane.walk.run)across(game,()=>advanceWalk(game));
     if(game.lane.activity.plan)settleActivity(game);
     const closing=nightIndex(game)>night;
+    if(closing){
+      if(game.lane.care)nextCareNight(game);
+      if(managedCare)across(game,()=>nextCareNight(game))
+    }
     if(closing){advanceOffice(game);if(game.branch)across(game,()=>advanceOffice(game))}
     if(closing)for(let back=Math.min(pageLimit-1,nightIndex(game)-night);back>=0;back--)nightPage(game,nightIndex(game)-back);
     collect(game);
@@ -5322,7 +5482,7 @@ const Market=(()=>{
     if(game.branch){
       const orders=[];
       across(game,()=>{
-        advanceRoster(game,elapsed,start);
+        if(!managedCare)advanceRoster(game,elapsed,start);
         if(game.lane.activity.plan)settleActivity(game);
         if(closing)closeNight(game);
         advanceContest(game,start);
@@ -5862,8 +6022,14 @@ const Market=(()=>{
   }
   function validHiring(street,district,seconds){
     const desk=street.lane.hiring,batch=batchAt(seconds);
-    if(!Array.isArray(desk?.posts)||desk.posts.length!==3||!Array.isArray(desk.visits)||desk.visits.length>7)return false;
-    const listed=(role,id,round)=>integer(round,0,batch)&&shortlist(role,round,district).includes(id);
+    if(!Array.isArray(desk?.posts)||desk.posts.length!==3||!Array.isArray(desk.visits)||desk.visits.length>(street.lane.care?10:7))return false;
+    const listed=(role,id,round)=>{
+      if(!integer(round,0,batch))return false;
+      const ids=shortlist(role,round,district);
+      if(ids.includes(id))return true;
+      const book=street.lane.care?.book,night=Math.floor(round*hiringPeriod/nightLength);
+      return id===careScout(ids)&&!!book&&(book.some(row=>row.night===night&&row.rent&&row.food)||book.length===financeLimit&&night<book[0].night)
+    };
     const levelsForHire=[1,2,3,4,5,6];
     const salaries=(role,id)=>levelsForHire.map(level=>Math.round(workers[role][2]*level*recruits[id][2]/100));
     if(!desk.posts.every((post,role)=>post===null||((street.crew[role]||street.lane.staff[role].alumni)&&listed(role,post.id,post.batch)&&
@@ -6012,6 +6178,7 @@ const Market=(()=>{
       if(!validAuction(street,game.seconds,district)||street.lane.auction&&!game.branch&&district!==game.district)return false;
       if(!validCouncil(street,game.seconds,district)||street.lane.council&&!game.branch&&district!==game.district)return false;
       if(!validStudy(street,game.seconds,district)||street.lane.study&&!game.branch&&district!==game.district)return false;
+      if(!validCare(street,game.seconds)||street.lane.care&&!game.branch&&district!==game.district)return false;
       const state=street.lane.merch;
       if(state.designed&&(!game.branch&&district!==game.district||state.items.some((record,index)=>
         (record.night>=0||record.price!==merchItems[index].prices[1])&&!merchUnlocked(game,index,district))))return false
@@ -6070,6 +6237,37 @@ const Market=(()=>{
       if(state.history.filter(item=>item.status==='fulfilled'||item.status==='sold').reduce((total,item)=>total+item.price,0)!==state.revenue)return false
     }
     return state.stock.every(item=>item&&integer(item.id,1,state.next-1)&&integer(item.line,0,2)&&state.unlocked[item.line]&&integer(item.night,0,Math.floor(seconds/nightLength))&&integer(item.size,0,2)&&integer(item.quality,1,5)&&integer(item.material,0,2)&&integer(item.price,1,100000)&&integer(item.risk,0,100));
+  }
+  const careCost=record=>record.rent+record.food+record.tools+record.aid+record.gift;
+  function careLedger(game,night=nightIndex(game)){
+    const rows=game.streetStates.flatMap(street=>street.lane.care?.book.filter(row=>row.night===night)??[]);
+    return [['宿舍租金','rent'],['员工餐','food'],['宿舍设施','tools'],['室友调解','aid'],['留守补贴','gift']].map(([label,key])=>
+      [label,-rows.reduce((sum,row)=>sum+row[key],0)])
+  }
+  function validCareBooks(game,pages){
+    const records=game.streetStates.flatMap(street=>street.lane.care?.book??[]);
+    return pages.every(page=>(page.care??0)===records.reduce((sum,row)=>sum+(row.night===page.night?careCost(row):0),0))
+  }
+  function validCare(street,seconds){
+    const state=street.lane.care,night=Math.floor(seconds/nightLength);
+    if(state===undefined)return true;
+    const three=(items,test)=>Array.isArray(items)&&items.length===3&&items.every(test),flag=value=>typeof value==='boolean';
+    if(!state||state.night!==night||!integer(state.room,0,3)||![state.meal,state.renew,state.missed].every(flag)||
+      state.renew&&!state.room&&!state.meal||!three(state.tools,flag)||!three(state.gifts,flag)||!three(state.settled,flag)||
+      !three(state.ties,value=>integer(value,0,100))||!three(state.visits,value=>nonnegative(value)&&value<=(night+1)*nightLength)||
+      !integer(state.spent,0,Number.MAX_SAFE_INTEGER)||!Array.isArray(state.book)||state.book.length>financeLimit)return false;
+    if(state.missed&&(state.renew||state.room||state.meal)||state.visits.some((until,index)=>until&&
+      (state.gifts[index]||until<night*nightLength+careVisit||until>seconds+careVisit||until>seconds&&(!street.crew[index]||
+        street.lane.academy.student===index||studyOverlap(street,index,seconds,until)))))return false;
+    const allowedTools=careTools.reduce((sums,[label,cost],index)=>state.tools[index]?[...sums,...sums.map(sum=>sum+cost)]:sums,[0]);
+    if(!state.book.every((row,index)=>row&&integer(row.night,index?state.book[index-1].night+1:0,night)&&
+      careRooms.some(plan=>plan.rent===row.rent)&&[0,careMeal].includes(row.food)&&allowedTools.includes(row.tools)&&(!row.tools&&!row.aid||row.rent)&&
+      integer(row.aid/careMediation,0,3)&&integer(row.gift/careGift,0,3)&&(!row.gift||row.night%4===3)&&careCost(row)>0))return false;
+    const total=state.book.reduce((sum,row)=>sum+careCost(row),0),last=state.book.find(row=>row.night===night);
+    const tools=state.book.reduce((sum,row)=>sum+row.tools,0),complete=state.book.length<financeLimit;
+    return total<=state.spent&&(!complete||total===state.spent)&&tools<=allowedTools.at(-1)&&(!complete||tools===allowedTools.at(-1))&&
+      (last?.aid??0)===state.settled.filter(Boolean).length*careMediation&&(last?.gift??0)===state.gifts.filter(Boolean).length*careGift&&
+      (last?.rent??0)===careRooms[state.room].rent&&(last?.food??0)===(state.meal?careMeal:0)
   }
   function validStudyBooks(game,pages){
     const rows=game.streetStates.flatMap(street=>street.lane.study?.rows??[]);
@@ -6435,6 +6633,7 @@ const Market=(()=>{
           JSON.stringify(game.streetStates[game.district]?.lane?.stream)!==JSON.stringify(data.game.lane?.stream)||
           JSON.stringify(gardenMirror)!==JSON.stringify(data.game.lane?.garden)||
           JSON.stringify(game.streetStates[game.district]?.lane?.study)!==JSON.stringify(data.game.lane?.study)||
+          JSON.stringify(game.streetStates[game.district]?.lane?.care)!==JSON.stringify(data.game.lane?.care)||
           JSON.stringify(game.streetStates[game.district]?.lane?.members)!==JSON.stringify(data.game.lane?.members)||
           data.game.lane?.auction&&JSON.stringify(game.streetStates[game.district]?.lane?.futures)!==JSON.stringify(data.game.lane.futures)||
           JSON.stringify(game.streetStates[game.district]?.lane?.auction)!==JSON.stringify(data.game.lane?.auction))return empty
@@ -6482,7 +6681,7 @@ const Market=(()=>{
         if(lane.merch===undefined)lane.merch=merchState();
         if(lane.workshop===undefined)lane.workshop=workshopState();
         street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),academy:lane.academy,storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy(),walk:data.streetVersion>=22?lane.walk:walkBook(),futures:lane.futures,merch:lane.merch,workshop:lane.workshop};
-        for(const key of Object.keys(lane))if(['radio','tide','watch','bazaar','dispatch','community','stream','auction','garden','members','council','study'].includes(key))street.lane[key]=lane[key];
+        for(const key of Object.keys(lane))if(['radio','tide','watch','bazaar','dispatch','community','stream','auction','garden','members','council','study','care'].includes(key))street.lane[key]=lane[key];
         if(street===game.streetStates[game.district])game.lane=street.lane
       }
       if(data.game.accounts===undefined)game.accounts=accounts(game);
@@ -6790,6 +6989,7 @@ const Market=(()=>{
     sizes,storeNames,storeSizes,storeCost,room,life,expandStore,creditNames,ceilings,termsDue,rates,grade,quote,settle,debt,futureNames,futureAmounts,futureOffer,futureInfo,reserveFuture,advanceFutures,validFutures,
     airTime,echoTime,visitTime,replyFee,radioInfo,radioAct,radioFlow,
     watchStarts,watchLimit,watchWalk,watchClose,watchEnd,watchCost,watchFee,watchReward,watchInfo,watchAct,watchFlow,
+    careRooms,careTools,careMeal,careMediation,careGift,careVisit,careInfo,careSign,careRenew,careBenefit,careAwayUntil,careInstall,carePairs,careMediate,careBreak,careFamily,careLedger,
     studyCourses,studySlots,studyDuration,studyCaps,studyBusyAt,studyOverlap,studyClash,studyBlocksTheme,studyTeacher,studyBudget,studyQuote,studyAct,advanceStudy,studyInfo,studyEcho,studyState,pendingStudy,
     motions,councilGap,councilTerm,councilCalendar,councilInfo,councilAct,councilEffect,councilDebt,councilCost,councilSeats,lobbying,vetoCost,
     memberTiers,memberInfo,memberYear,memberAct,refundDue,totalPrepaid,cardGift,
@@ -9926,6 +10126,7 @@ function streetGroups(){
     ]],
     ['伙计','伙计与成长','team',[
       ['crew','员工 班次 雇佣 小休 搭班 留任 排班'],['market','招聘 面谈 雇员 人才',()=>button('招募市场','market',0,false,'soft')],
+      ['care','宿舍 关怀 包吃住 员工餐 通勤 室友 探亲 留守 补贴',()=>button('员工宿舍 · 生活关怀','care',0,false,'soft')],
       ['study','技能树 内训 历练 晋升',()=>worker<0?'<button class="soft" data-open="crew">灯下学堂 · 先雇人</button>':button('灯下学堂 · 技能树','study',worker,false,'soft')],
       ['academy','外训 外部培训课程 学院 证书 结业'],['goals','任务 奖励 进度'],['course','教学 教程 章节 指引']
     ]],
@@ -10614,6 +10815,113 @@ function permitCard(offer,lease){
     <section class="entry permit"><div class="spread"><h3>${level?pitch.works[level-1]:'摊位改建'}</h3><strong>${level} / 2 级</strong></div>
     <p>${site?'前半夜 +5%，后半夜 +14%。':'街口 +16%，地标亮灯再加 4 点。'}每级另加 4 点，换摊保留，退租后再租仍有效。</p>
     ${price?officeButton('升级 · '+pitch.works[level]+'　'+price+' 金','work',price,level,blocked,'soft'):'<strong>改建完成 · 额外 +8 点</strong>'}</section>`
+}
+titles.care=['员工宿舍','team'];
+let careTab=0,carePick=1,careFood=true;
+function careArt(lit){
+  const windows=[0,1,2].map(index=>`<g transform="translate(${44+index*30} 40)"><rect width="20" height="23" rx="2" fill="${lit?'#ffda7d':'#829ca1'}"/><path d="M10 0v23M0 11h20" stroke="#904b38" stroke-width="2"/></g>`).join('');
+  return `<svg viewBox="0 0 160 94" aria-hidden="true"><circle cx="125" cy="21" r="16" fill="#ffe7ac"/><path d="M10 82H150" stroke="#101d35" stroke-width="6" stroke-linecap="round"/><g stroke="#29253a" stroke-width="3" stroke-linejoin="round"><path d="M35 30h98v51H35z" fill="#ce7951"/><path d="M18 34q16-5 23-21h83q7 16 24 21z" fill="#478781"/><path d="M24 34h118M40 15h85" stroke="#ffc473"/><path d="M29 68h110v7H29z" fill="#ffe0a0"/></g>${windows}<path d="M22 35v33m113-33v31" stroke="#ffd57c" stroke-width="2"/><g fill="#f05e3b" stroke="#642c35" stroke-width="2"><rect x="14" y="40" width="16" height="20" rx="7"/><rect x="127" y="40" width="16" height="20" rx="7"/></g><path d="M17 49h10m103 0h10" stroke="#ffe59c" stroke-width="3"/><path d="M4 19h8m-4-4v8m69-19h6m-3-3v6" stroke="#ffd387" stroke-width="2" stroke-linecap="round"/></svg>`
+}
+function careLink(){
+  const {state,active,board,room,meal,plan}=Market.careInfo(game);
+  const status=state.missed?'余额不足 · 续约已停':active?`${room?plan.name:''}${board?' · 包吃住':meal?'员工餐':''} · ${state.renew?'自动续约':'仅今晚'}`:'租房 · 员工餐 · 探亲假';
+  return button(`${careArt(room)}<span>员工宿舍<small>${status}</small></span><b>关怀 ›</b>`,'care',0,false,'soft careLink')
+}
+function carePlans(info){
+  const {state,active,price,room,meal,plan}=info;
+  const pick=active?room:carePick,food=active?meal:careFood,chosen=Market.careRooms[pick];
+  const amount=active?price:chosen.rent+(food?Market.careMeal:0),short=amount-game.coins;
+  const options=Market.careRooms.map(({name,rent,meters},index)=>`<button class="soft" data-do="carePick" data-index="${index}" aria-pressed="${index===pick}"><b>${name} · ${rent}</b><small>${meters?`${meters} 米 / ${meters/125} 秒`:'不租房 · 原排班'}</small></button>`).join('');
+  const effects=pick?`步行 ${chosen.meters} 米 · 班初晚到 ${chosen.meters/125} 秒`:'不租房 · 原班到岗';
+  const rest=4+chosen.rest+(food?0.6:0)+(pick&&state.tools[0]?1:0),ease=chosen.ease+(food?2:0)+(pick&&state.tools[1]?2:0);
+  const rules=pick&&food?'包吃住招牌：各岗多一位候选人，外来客谈薪默契 +1。':'同时租房和供餐，才能挂出「包吃住」招牌。';
+  const left=active?`<section class="entry"><div class="spread"><h3>${room?plan.address:'自理住宿'}</h3><b class="careGood">已付 ${price} 金</b></div><p>${plan.name} · ${meal?'供应员工餐':'餐食自理'}<br>${effects}</p>${button(state.renew?'关闭自动续约':`开启续约 · 每夜 ${price} 金`,'careRenew',+!state.renew,false,'soft')}<small>已付到收摊，不退不换。${state.renew?'下夜自动预付；余额不够则停。':'下夜自动结束，届时可改档。'}</small></section>`:
+    `<section class="entry"><div class="spread"><h3>今晚住哪儿？</h3><small>全街包租 / 金</small></div>${state.missed?'<b class="careWarn">上次续约余额不足，已停付。</b>':''}<div class="careOptions">${options}</div><button class="soft" data-do="careFood" data-index="0" aria-pressed="${food}">${food?'✓ 已选':'加上'} 员工餐 · 全员 ${Market.careMeal} 金</button></section>`;
+  return `<div class="careGrid"><div class="careStack">${left}${active?careEquipment(info):''}</div><div class="careStack"><section class="careSlip"><div class="spread"><h3>${chosen.name}${food?' + 员工餐':''}</h3><strong>${amount} 金</strong></div><small>${effects}<br>基础恢复 ${rest.toFixed(1)} / 秒 · 每次小休离心少加 ${ease}</small><b class="careGood">${rules}</b>
+    ${active?button('看室友和睦度 ›','careTab',1,false,'soft'):button(!amount?'请选择食宿':short>0?`还差 ${pretty(short)} 金`:`预付 ${amount} 金 · 仅今晚`,'careSign',0,!amount||short>0)}</section>
+    <section class="note">${active?'按距离通勤，路上每秒只恢复 1 点，通班只走一次。室友不和会拖慢恢复。':'中途签约也收整夜费用，到收摊结束。只包餐也能减疲劳。'}<small>无人也可挂牌招工。离职换新人需重练技能，返聘老伙计保留培训但身价更高。</small></section></div></div>`
+}
+function careEquipment({state,room}){
+  if(!room)return '';
+  return `<section class="entry"><h3>添置设施 · 本街买断</h3>${Market.careTools.map(([label,amount,detail],index)=>`<div class="careLine"><div class="spread"><div><b>${label}</b><small>${detail}</small></div>${state.tools[index]?'<b class="careGood">已装好</b>':button(`${amount} 金`,'careInstall',index,game.coins<amount,'soft')}</div></div>`).join('')}<small>换房可带走，停租不生效。洗衣机从下次入住起减摩擦。</small></section>`
+}
+function carePeople(info){
+  const pairs=Market.carePairs(game),rows=pairs.map(({pair,first,second,score,conflict,issue,settled})=>`<div class="careLine ${conflict?'careWarn':''}">
+    <div class="spread"><b>${crewName(first)} × ${crewName(second)}</b><b>${score} / 100</b></div><div class="strain"><i style="width:${score}%"></i></div>
+    <small>${conflict?issue:settled?'聊开了 · 好感 +6':score>=70?'合拍 · 一起收拾屋子':'相安无事'}</small>
+    ${conflict?button(`围桌谈谈 · ${Market.careMediation} 金`,'careMediate',pair,game.coins<Market.careMediation||settled):''}</div>`).join('');
+  const hint=!info.room?'还没租宿舍。':info.room===3?'每人一间，关门就能好好睡。':'再招一位伙计，才有室友。';
+  const staff=game.crew.map((level,index)=>{
+    if(!level)return '';
+    const {rest,ease,mood}=Market.careBenefit(game,index);
+    return `<div class="careLine"><div class="spread"><b>${crewName(index)} · ${Market.workers[index][0]}</b><small data-care-duty="${index}">${careDuty(index)}</small></div><small>恢复 ${rest.toFixed(1)} / 秒 · 小休离心${ease>=0?'少加':'多加'} ${Math.abs(ease)}${mood<0?' · 没睡好':mood?' · 合拍':''}</small></div>`
+  }).join('');
+  return `<div class="careGrid"><section class="entry"><h3>室友和睦度</h3>${rows||`<p>${hint}</p>`}<small>入住时按班次、琐事和食宿调整。低于 36 闹矛盾：每秒少恢复 0.5，小休离心多加 5。调解至少恢复至 55，工作好感 +6。</small></section>
+    <div class="careStack"><section class="entry"><h3>今晚的休息账</h3>${staff||'<p>还没有伙计入住。</p>'}${button('去招募市场','market',0,false,'soft')}</section><section class="note">通铺全员同住，双人间按岗位顺序前两人同住，第三人独住。和睦度达 70，恢复 +0.5，小休离心少加 1；有矛盾时先解决矛盾。</section></div></div>`
+}
+function careDuty(index){
+  const until=Market.careAwayUntil(game,index);
+  if(until)return `${game.lane.care.visits[index]>game.seconds?'探亲':'通勤'} · ${countdown(until-game.seconds)}`;
+  if(Market.onShift(game,index))return '在岗';
+  if(game.roster[index].pause)return '小休中';
+  return '未在岗'
+}
+function careHome({winter,night,state}){
+  const workers=game.crew.map((level,index)=>{
+    if(!level)return '';
+    const why=Market.careBreak(game,index),stay=Market.careBreak(game,index,true),heart=game.lane.staff[index];
+    const status=state.gifts[index]?'已领留守补贴':state.visits[index]&&state.visits[index]<=game.seconds?'已探亲回岗':careDuty(index);
+    return `<section class="entry"><div class="spread"><h3>${crewName(index)} · ${Market.workers[index][0]}</h3><b class="careGood" data-care-duty="${index}">${status}</b></div>
+      <small data-care-heart="${index}">离心 ${Math.floor(heart.risk)} / 100 · 疲劳 ${Math.floor(game.roster[index].strain/3.6)}%</small>
+      <div class="duo">${button(why?`探亲 · ${why}`:'准假 180 秒','careVisit',index,!!why,'soft')}${button(stay?`留守 · ${stay}`:`留守 ${Market.careGift} 金`,'careGift',index,!!stay)}</div></section>`
+  }).filter(Boolean);
+  return `<div class="careGrid"><div class="careStack"><section class="careSlip"><h3>${winter?'年节留守 · 今晚可领':`第 ${night-night%4+4} 夜 · 冬夜团圆`}</h3><small>每人每夜二选一。到岗后还剩 180 秒班次才可安排，休班和辞呈待处理时不可选。</small></section>
+    <section class="entry"><h3>回家，还是留下？</h3><p>探亲假不花钱，离心立减 25，整整 180 秒缺岗休息，结束自动回班。不能和研学课撞期。</p><p>每四夜逢冬，可发 ${Market.careGift} 金留守补贴。离心立减 30，照常当班，本夜每次小休离心再少加 3。</p></section></div><div class="careStack">${workers.join('')||button('先去招人','market',0,false,'soft')}</div></div>`
+}
+function careKey(){
+  const budget=Market.careRooms[carePick].rent+(careFood?Market.careMeal:0);
+  return [game.district,Market.nightIndex(game),...game.crew,game.coins>=budget,
+    ...Market.careTools.map(([,cost])=>game.coins>=cost),game.coins>=Market.careMediation,
+    ...game.crew.map((level,index)=>level&&[Market.careBreak(game,index),Market.careBreak(game,index,true)])].join(':')
+}
+function updateCare(){
+  if(find('.careDesk')?.dataset.key!==careKey())return show('care');
+  document.querySelectorAll('[data-care-duty]').forEach(node=>{
+    const index=+node.dataset.careDuty,state=game.lane.care;
+    if(careTab!==2||!state?.gifts[index]&&!(state?.visits[index]&&state.visits[index]<=game.seconds))node.textContent=careDuty(index)
+  });
+  document.querySelectorAll('[data-care-heart]').forEach(node=>{
+    const index=+node.dataset.careHeart;
+    node.textContent=`离心 ${Math.floor(game.lane.staff[index].risk)} / 100 · 疲劳 ${Math.floor(game.roster[index].strain/3.6)}%`
+  });
+  const sign=find('[data-do="careSign"]');
+  if(sign?.disabled){
+    const due=Market.careRooms[carePick].rent+(careFood?Market.careMeal:0);
+    if(due>game.coins)sign.textContent=`还差 ${pretty(due-game.coins)} 金`
+  }
+}
+function careCommand(action,index){
+  if(find('.careDesk')?.dataset.key!==careKey())return show('care');
+  if(action==='careBooks'){financeTab=0;return show('finance')}
+  if(action==='careTab')careTab=index;
+  else if(action==='carePick')carePick=index;
+  else if(action==='careFood')careFood=!careFood;
+  else{
+    const commands={careSign:()=>Market.careSign(game,carePick,careFood),careRenew:()=>Market.careRenew(game,!!index),
+      careInstall:()=>Market.careInstall(game,index),careMediate:()=>Market.careMediate(game,index),
+      careVisit:()=>Market.careFamily(game,index),careGift:()=>Market.careFamily(game,index,true)};
+    const ok=commands[action]?.();
+    if(ok){refresh();persist();sound('open')}
+    toast(!ok?'状态变化，请再核对':({careSign:'本夜已预付',careRenew:index?'续约已开启':'到期不续',careInstall:'设施已装好',careMediate:'聊开了，工作好感 +6',careVisit:'已出发 · 180 秒后回班',careGift:'补贴已领 · 离心 −30'})[action])
+  }
+  show('care');if(action==='careTab'||action==='careSign')find('#inside').scrollTop=0
+}
+function carePage(){
+  const info=Market.careInfo(game),conflicts=Market.carePairs(game).filter(pair=>pair.conflict).length;
+  const heading=info.board?'包吃包住，巷口有家':info.room?info.plan.address:info.meal?'收工，趁热吃饭':'收摊后，有盏灯';
+  const tabs=['食宿方案',`室友${conflicts?' · '+conflicts:'关系'}`,'探亲留守'].map((label,index)=>`<button class="soft" data-do="careTab" data-index="${index}" aria-pressed="${careTab===index}">${label}</button>`).join('');
+  return `<div class="careDesk" data-key="${careKey()}"><div class="careLamp"><div><small>${Market.districts[game.district]} · 第 ${info.night+1} 夜</small><h3>${heading}</h3><small>本街累计关怀 ${pretty(info.state.spent)} 金</small></div>${careArt(info.room)}</div>
+    <div class="careTabs">${tabs}</div>${[carePlans,carePeople,careHome][careTab](info)}<div class="duo">${button('返回伙计排班','crew',0,false,'soft')}${button('查看人力成本','careBooks',0,false,'soft')}</div></div>`
 }
 titles.fieldtrip=['研学体验课','book'];
 const tripSlots=['早场','黄金场','晚场'],tripFees=['惠民','标准','精品'];
@@ -11778,6 +12086,7 @@ function marketPage(){
   const opener=rare===role?'戏班荐书 · 夜鹰到访':`${Market.districts[game.district]} · 第 ${batch+1} 批`;
   const position=game.crew[role]?`${crewName(role)} Lv.${game.crew[role]} · 换人保等级，按级计薪`:game.lane.staff[role].alumni?'离职老伙计可回排班返聘':'空岗 · '+['帮厨签约即开托管','每级到访频率 +16%','每级收入 +10%'][role];
   return `<div class="talentSign ${rare===role?'rare':''}" id="jobBoard" data-key="${crewKey()}"><span><strong>${opener}</strong><small>${position}</small></span><b id="nextList"></b></div>
+    ${button(Market.careInfo(game).board?'包吃住招牌 · 多荐 1 人 / 谈薪 +1':'宿舍关怀 · 挂出包吃住招牌 ›','care',0,false,'soft studyLink')}
     <div class="jobTabs">${tabs}</div>${list.map(item=>applicantCard(item)).join('')}
     <div class="offerNote">一次结薪，不按夜扣。街坊免面试，外来客可试工压价。每 3 分钟换批，22 点戏班推荐一人。</div>`+button('返回伙计排班','crew',role,false,'soft')
 }
@@ -11822,8 +12131,8 @@ function trialSlip(candidate,terms){
 function negotiationPage(candidate){
   const {id,role,visit}=candidate,terms=Market.offerTerms(game,candidate);
   const {matched,wages,paid,waiting,passed,block}=terms;
-  const trust=matched+Number(passed),name=crewName(role);
-  const interview=id?`${answerNote(candidate,1)}<small>面试 ${matched} / 2 · 试工 ${passed?'+1':'未加分'} · 默契 ${trust} / 3</small>${trialSlip(candidate,terms)}`:'';
+  const board=Market.careInfo(game).board,trust=Math.min(3,matched+Number(passed)+Number(board)),name=crewName(role);
+  const interview=id?`${answerNote(candidate,1)}<small>面试 ${matched} / 2 · 试工 ${passed?'+1':'未加分'}${board?' · 包吃住 +1':''} · 默契 ${trust} / 3</small>${trialSlip(candidate,terms)}`:'';
   const bids=id&&!visit.counter?`<div class="bidStrip">${wages.map((wage,bid)=>`<button class="soft" data-do="wage" data-index="${bid}" aria-pressed="${selectedBid===bid}"><span>${['八五折','九五折','照价'][bid]}</span><b>${pretty(wage)}</b></button>`).join('')}</div>
     <small>默契 2 点可谈九五折，3 点可谈八五折。压过头只肯照价，不再试工。${selectedBid===2?'照价无额外离心。':`折薪后每次累到小休，离心额外 +${Market.wageRisk[selectedBid]}。`}</small>`:'';
   const counter=visit?.counter?`<div class="reply miss">「这价我不接。${candidate.ask} 金，咱就成交。」</div>`:'';
@@ -11896,7 +12205,7 @@ const visitingRole=()=>{
   return role>=0&&Market.identity(game,role)!==4?role:-1
 };
 const heldVisit=()=>game.lane.hiring.visits.find(item=>item.trial);
-const crewKey=()=>[currentBatch(),heldVisit()?.id,game.lane.academy?.student??-1,game.lane.academy?.end??0,game.lane.staff.map(heart=>heart.deadline?'ask':heart.alumni?'gone':'here')].join();
+const crewKey=()=>[currentBatch(),heldVisit()?.id,game.lane.academy?.student??-1,game.lane.academy?.end??0,game.lane.care?.visits.map(until=>until>game.seconds),game.lane.staff.map(heart=>heart.deadline?'ask':heart.alumni?'gone':'here')].join();
 function hiringLink(){
   const guest=heldVisit(),rare=visitingRole(),vacant=game.crew.findIndex(level=>!level);
   const role=guest?.role??(rare>=0?rare:Math.max(0,vacant));
@@ -11910,8 +12219,8 @@ function letters(){
     <small>放假改休息班，离心降至 50；发奖金清空疲劳和离心。逾期离职，好感减半，可返聘。</small></section>`:'').join('')
 }
 function crewPage(){
-  const hours=game.crew.some(Boolean)?note('前班 18:00–22:00 · 后班 22:00–02:00<br>每夜重复。疲劳超过 60% 开始减效，满格小休 36 秒。'):'';
-  return `<div hidden id="crewKey" data-key="${crewKey()}"></div>`+letters()+hiringLink()+academyLink()+bondBoard()+mailEcho(Market.letterState(game,1))+hours+Market.workers.map(([job],index)=>{
+  const hours=game.crew.some(Boolean)?note('前班 18:00–22:00 · 后班 22:00–02:00<br>每夜重复。疲劳超过 60% 开始减效，满格基础小休 36 秒，食宿影响恢复。'):'';
+  return `<div hidden id="crewKey" data-key="${crewKey()}"></div>`+letters()+hiringLink()+careLink()+academyLink()+bondBoard()+mailEcho(Market.letterState(game,1))+hours+Market.workers.map(([job],index)=>{
     const name=crewName(index),contract=game.lane.hiring.posts[index];
     const alumni=game.lane.staff[index].alumni;
     const level=game.crew[index],benefit=['托管速度','到访频率','每笔收入'][index],step=crewSteps[index];
@@ -11921,7 +12230,7 @@ function crewPage(){
       ${contract?`<small>${Market.recruits[contract.id][0]} · 签约 ${contract.wage} 金${contract.bid===2?'':` · 小休离心另 +${Market.wageRisk[contract.bid]}`}<br>${Market.recruits[contract.id][4]}</small>`:''}
       <div class="spread"><small class="potential">${alumni?`已离职 · 返聘恢复 Lv.${alumni.level} 和培训`:level?'每级 +'+step+'%':'街坊价 '+Market.hireCost(game,index)+' 金'}</small>${level||alumni?button(level===6?'满级':(alumni?'返聘 ':'升级 ')+cash(Market.hireCost(game,index)),'hire',index,level===6):button('挑选'+job,'market',index)}</div>
       ${level?button('培训晋升','study',index,false,'soft studyLink'):''}</section>`
-  }).join('')+note('各街独立排班。休息时加成暂停，疲劳恢复速度为上工的 4 倍。帮厨开启托管，休班仍可基础托管。上岗 20 秒后可培训。每次累到小休，离心 +12.5，领班及以上再 +5，同岗搭档少加 4。主动轮休每 3 秒减 1；满 100 后有 210 秒挽留。')
+  }).join('')+note('各街独立排班。休息时加成暂停，每秒基础恢复 4 点。帮厨开启托管，休班仍可基础托管。上岗 20 秒后可培训。每次累到小休，基础离心 +12.5，领班及以上再 +5，同岗搭档少加 4。主动轮休每 3 秒减 1；满 100 后有 210 秒挽留。')
 }
 function updateCrew(){
   if(find('#crewKey').dataset.key!==crewKey())return show('crew');
@@ -11931,11 +12240,12 @@ function updateCrew(){
     if(!level)return;
     const card=find(`[data-worker="${index}"]`),worker=game.roster[index],working=Market.onShift(game,index);
     card.querySelector('.asideLine').innerHTML=`<b>好感 ${Market.affinity(game,index)} · 离心 ${Math.floor(game.lane.staff[index].risk)}</b> 「${thoughts(index)}」`;
-    const fatigue=Math.floor(worker.strain/3.6),remaining=Math.ceil((worker.strain-216)/4);
+    const fatigue=Math.floor(worker.strain/3.6),remaining=Math.ceil((worker.strain-216)/Market.careBenefit(game,index).rest);
     card.classList.toggle('onDuty',working);card.classList.toggle('tired',worker.strain>216);
     const academy=Market.academyInfo(game),training=academy.student===index;
     card.querySelector('.duty').textContent=training?`外训缺岗 · 还需 ${countdown(academy.remaining)}`:worker.pause?`小休 · 还需 ${remaining} 秒`:working?'在岗':worker.mode===3?'休息中':worker.mode===1?'18 点上岗':'22 点上岗';
     if(Market.studyBusyAt(game,index))card.querySelector('.duty').textContent='研学授课中';
+    if(Market.careAwayUntil(game,index))card.querySelector('.duty').textContent=careDuty(index);
     card.querySelector('.duty').classList.toggle('academyGap',training);
     card.querySelector('.bonus').textContent=`当前 +${Math.round(Market.ability(game,index)*Market.efficiency(game,index))}%`;
     card.querySelector('.potential').textContent=(level===6?'满勤':'下级满勤')+' +'+(Market.ability(game,index)+(level===6?0:crewSteps[index]))+'%';
@@ -13068,7 +13378,7 @@ function incomeView(sheet){
   return `<section class="finPaper"><div class="finHeadline"><h3>本夜收支</h3><span>${comparison}</span></div>`+
     financeRow('营业收入',gross,[['出餐',page.sales-(page.auctionExtra??0)],['限定菜拍品溢价',page.auctionExtra??0],['手作工坊',page.workshop],['研学实收含赔付',page.study??0],['离线',page.away],['文创周边',page.merch],['定金',page.deposit],['托管补贴',page.subsidy],['翻倍演示',page.demo]])+
     financeRow('进货',-goods,[['自采含赊购',-page.stock+(page.auctionCost??0)],['拍卖食材',-(page.auctionCost??0)],['菜园自种',-(page.garden??0)],['工坊材料',-page.workshopCost],['研学备课含保险',-(page.studyCost??0)],['配送',-page.delivery],['文创铸造',-page.merchCost],['离线补货',-page.offlineStock],['签约',-page.supplier],['账费与滞纳',-page.interest],['试菜',-page.lab]])+
-    financeRow('人工',-labor-page.workshopTraining,[['试工签约与升级',-page.staff],['进修',-page.training],['手艺树',-page.workshopTraining],['挽留',-page.bonus]])+
+    financeRow('人工',-labor,[['试工签约与升级',-page.staff],['进修',-page.training],['手艺树',-page.workshopTraining],['挽留',-page.bonus],...Market.careLedger(game,page.night)])+
     financeRow('维护',-maintenance,[['续灯',-page.lights],['整改、防灾与召回',-page.cleaning],['摊租与管理费',-page.grounds],['罚款',-page.fines],['摊位申诉退回',page.redress]])+
     financeRow('活动',-activities,[['主题夜',-page.theme],['巡演',-page.tour],['争客、联盟与广播',-page.promo+(page.aidCost??0)+(page.streamCost??0)+(page.councilCost??0)],['社区公益',-(page.aidCost??0)],['电竞直播',-(page.streamCost??0)],...(page.councilCost?[['议会与政策',-page.councilCost]]:[]),['街头事件',-page.event],['外卖抽成与骑手',-(page.courier??0)]])+
     financeRow('加盟净损益',franchise,[['加盟费',page.joining],['分成',page.cuts],['督导',-page.coaching],['失押',-page.loss]])+
@@ -13233,6 +13543,7 @@ function ledgerPage(){
     game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button(game.branch===Market.branchLimit?'分店已达上限':'开分店 · 下家总加成 +'+Market.branchBonus(game.branch+1)+'%','branch',0,false,'soft')
 }
 function livePanel(){
+  if(panel==='care')return updateCare();
   if(panel==='fieldtrip')return updateTrip();
   if(panel==='council')return updateCouncil();
   const hall=find('.councilLink');
@@ -13715,6 +14026,7 @@ function show(name,index=active){
   pages.office=officePage;
   pages.council=councilPage;
   pages.fieldtrip=tripPage;
+  pages.care=carePage;
   pages.dispatch=dispatchPage;
   pages.bazaar=bazaarPage;
   pages.origin=originPage;
@@ -13841,6 +14153,8 @@ function show(name,index=active){
   (replacement||find('#panel')).focus({preventScroll:true})
 }
 function act(action,index){
+  if(action==='care'){careTab=0;carePick=1;careFood=true;return show('care')}
+  if(panel==='care'&&action.startsWith('care'))return careCommand(action,index);
   if(action==='fieldtrip')return openTrip();
   if(panel==='fieldtrip'&&action.startsWith('trip'))return tripCommand(action,index);
   if(action==='council')return show('council');
