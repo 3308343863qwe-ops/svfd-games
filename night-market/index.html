@@ -399,6 +399,7 @@ nav [data-open="crew"]{position:relative}
 #inside .brandLink{background:linear-gradient(110deg,#913337,#bb5036);border-color:#65273a;box-shadow:inset 0 0 0 2px #ffc87680,0 2px #6e3332;color:#fff1c1}
 .brandHead{border:2px solid #392738;border-radius:16px;overflow:hidden;background:linear-gradient(122deg,#173545,#21736a);color:#ffe8ab;position:relative;padding:12px 13px;box-shadow:inset 0 0 0 3px #ffffff1c}
 .brandHead svg{position:absolute;right:0;bottom:0;width:39%;max-height:100%}.brandHead h3{color:#fff5ce;font-size:23px;letter-spacing:2px;margin:3px 0}.brandHead b,.brandHead small{font-size:13px;display:block}.brandHead b{color:#ffda79}
+.transferHero{display:grid;grid-template-columns:minmax(0,1fr) 34%;align-items:center;gap:7px;position:relative;overflow:hidden;background:linear-gradient(120deg,#35284a,#1d5b60 64%,#bd623d);border:2px solid #482536;border-radius:17px;padding:12px 14px;color:#fff0c5;box-shadow:inset 0 0 0 3px #fff2a31c,0 3px #be7d53}.transferHero h3{margin:4px 0;color:#ffdc7c;font-size:22px}.transferHero b,.transferHero small{display:block;color:#ffe8bf}.transferHero svg{width:100%;max-height:118px}.transferCard{background:linear-gradient(135deg,#fff2c5,#ffe0a0);border-color:#c77842}.transferOffer{display:grid;gap:5px;padding:10px;border:2px solid #dda05c;border-radius:12px;background:#fff8dc}.transferOffer h3{margin:0;color:#71322d}.transferOffer p,.transferOffer small{margin:0;line-height:1.45}.transferOffer .warning{color:#a33327;font-weight:800}.transferRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center;padding:8px 0;border-top:1px dashed #d19a60}.transferRow:first-of-type{border-top:0}.transferRow small{grid-column:1 / -1;color:#795143}.transferRow button{grid-column:2;grid-row:1 / span 2;white-space:nowrap}
 .brandLine{display:grid;gap:6px;font-size:13px;color:#79462f}.brandLine strong{color:#226450}.brandLine .spread{flex-wrap:wrap}.brandLine h3{color:#62342a}.brandLine .warning,.brandBooks .warning{color:#a43021}
 .pitches{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.pitch{border:2px solid #438179;border-radius:13px;padding:9px;background:linear-gradient(#e2f4d6,#fff8e4 39%);display:grid;gap:6px;font-size:14px;align-content:start;line-height:1.45;color:#643c2d;box-shadow:0 2px #78523a25}.pitch+.pitch{border-color:#c96b49;background:linear-gradient(#ffdab2,#fff8e4 39%)}
 .pitch h3{font-size:16px;display:flex;gap:5px;align-items:center;color:#214f49}.pitch svg{width:34px;flex:none}.pitch+.pitch h3{color:#913626}.pitch small{font-size:13px;line-height:1.5;color:#80523d}.pitch b{color:#176955}.pitch .warning{color:#a72e21}.pitch .terms{padding:6px 0;border-block:1px dashed #c69964;font-variant-numeric:tabular-nums}#inside .pitch button{padding:6px 1px;background:linear-gradient(#368572,#15645a);color:#fffcd5;border-color:#254c48;line-height:1.3}#inside .pitch+.pitch button{background:linear-gradient(#ce6040,#a8392b);border-color:#843127}
@@ -2269,7 +2270,7 @@ const Market=(()=>{
     })
   }
   const financeLimit=14;
-  const financeFields=['sales','away','deposit','subsidy','demo','merch','stock','delivery','offlineStock','supplier','interest','lab','merchCost','workshop','workshopCost','workshopTraining','staff','training','bonus','lights','cleaning','fines','theme','tour','promo','event','joining','cuts','coaching','loss','pledged','released','borrowed','repaid','stalls','equipment','decor','building','rewards','grounds','redress','siteWork'];
+  const financeFields=['sales','away','deposit','subsidy','demo','merch','stock','delivery','offlineStock','supplier','interest','lab','merchCost','workshop','workshopCost','workshopTraining','staff','training','bonus','lights','cleaning','fines','theme','tour','promo','event','joining','cuts','coaching','loss','pledged','released','borrowed','repaid','stalls','equipment','decor','building','rewards','grounds','redress','siteWork','transferIn','transferOut'];
   const lenders=[{name:'街区钱庄',term:3,rate:6,cap:6000},{name:'夜市银行',term:6,rate:3,cap:30000}];
   function loanProfile(game){
     const {level,rank,crisis}=brandRank(game,game.seconds);
@@ -2444,7 +2445,7 @@ const Market=(()=>{
     const income=gross+page.joining+page.cuts+(page.cardFee??0),expenses=goods+labor+maintenance+activities+page.coaching+page.loss+financing;
     const profit=income-expenses,payable=page.borrowed-page.repaid,pledge=page.pledged-page.released-page.loss;
     const prepaid=(page.loadIn??0)-(page.loadUse??0)-(page.loadBack??0);
-    const change=profit+page.rewards-capital+payable-pledge+prepaid+principal+unpaid;
+    const change=profit+page.rewards-capital+payable-pledge+prepaid+principal+unpaid+page.transferIn-page.transferOut;
     const checks={cash:start.cash+change-end.cash,gross:start.gross+gross-end.gross,goods:start.goods+goods+page.tour-end.goods,
       due:start.due+payable-end.due,held:start.held+pledge-end.held,brand:start.brand+franchise-pledge-end.brand};
     if(prepaid||start.prepaid||end.prepaid||page.loadIn||page.cardCut)checks.prepaid=(start.prepaid??0)+prepaid-(end.prepaid??0);
@@ -2478,6 +2479,126 @@ const Market=(()=>{
     if(left<=120&&view.ready&&view.cautious<0)return `客流减三成，缺 ${-view.cautious} 金`;
     if(view.free<0)return `还款安全垫缺 ${-view.free} 金`;
     return left<=120?`${left} 秒后还款 ${bill.due} 金`:''
+  }
+  const transferBuyers=[
+    {name:'桂香连锁',tag:'要稳定流水',premium:.12,patience:2},
+    {name:'南风糖画',tag:'看重招牌位置',premium:.04,patience:1},
+    {name:'石桥馄饨',tag:'现金谨慎',premium:-.06,patience:0}
+  ];
+  const transferAi=[
+    {id:'ai-noodle',name:'南风炒面',kind:2,level:2,rep:4.1,equipment:2,lease:420,price:2860,liability:160,hygiene:74,brand:'巷口招牌'},
+    {id:'ai-tofu',name:'满记煎饼',kind:3,level:1,rep:3.7,equipment:1,lease:180,price:1720,liability:290,hygiene:61,brand:'满记老摊'},
+    {id:'ai-dessert',name:'桂花冰铺',kind:1,level:2,rep:4.4,equipment:3,lease:600,price:3480,liability:90,hygiene:88,brand:'桂花冰铺'}
+  ];
+  const transferState=()=>({listing:null,deal:null,inspect:null,history:[],next:1});
+  const transferBook=game=>game.transferMarket??(game.transferMarket=transferState());
+  function transferStreet(game,district=game.district){return district===game.district?game:game.streetStates[district]}
+  function transferLease(game,index,street=game){
+    const lease=street.lane.office?.lease;
+    return lease?.index===index?Math.max(0,(lease.night+1)*nightLength-game.seconds):0
+  }
+  function transferValuation(game,index,district=game.district){
+    const street=transferStreet(game,district),shop=street?.shops?.[index];
+    if(!shop?.level)return null;
+    const flow=Math.round(shop.sales*price(street,index)/Math.max(1,nightIndex(game)+1));
+    const reputation=Math.round(rating(shop)*100);
+    const competition=Math.round(((street.lane.contest?.totalSaved??0)-(street.lane.contest?.totalLost??0))*2);
+    const location=Math.round((district===game.district?12:8)+(street.lane.office?.lease?.index===index?siteBoost(street,index)*11:0)+(street.lane.civic?.stage??0)*28+competition);
+    const equipment=(shop.level-1)*420+shop.cold*380+shop.store*220+shop.decor*70+shop.sign*90;
+    const lease=Math.round(transferLease(game,index,street)/nightLength*110);
+    const total=Math.max(320,Math.round(260+flow*.12+(reputation-350)*1.7+location+equipment+lease));
+    return {flow,reputation,location,competition,equipment,lease,total,rating:rating(shop),remaining:transferLease(game,index,street)}
+  }
+  function transferRisk(game,index,source='player',id=''){
+    const street=source==='player'?transferStreet(game,game.district):null,clean=street?.lane.hygiene?.score??80;
+    const seed=[...String(id||index)].reduce((sum,char)=>sum+char.charCodeAt(0),game.branch*17+game.seconds+index*31);
+    const sanitation=Math.max(0,Math.round((78-clean)*2));
+    const debt=source==='ai'?transferAi.find(item=>item.id===id)?.liability??0:0;
+    const lease=source==='ai'?Math.max(0,100-(transferAi.find(item=>item.id===id)?.lease??0)/6):0;
+    return {score:clamp(18+sanitation+seed%13+(source==='ai'?lease*.25:0),8,78),hidden:debt+Math.max(0,Math.round((clean<70?clean<60?180:90:0))),sanitation:clean<70}
+  }
+  function transferAiListings(game){
+    const target=openCount(game);
+    if(target>=shops.length)return [];
+    return transferAi.map(item=>{const risk=transferRisk(game,target,'ai',item.id);return {...item,target,ask:item.price,risk,token:[game.branch,game.district,target,item.id,item.price].join(':')}})
+  }
+  function transferOffers(game){
+    const listing=transferBook(game).listing;if(!listing)return [];
+    const risk=transferRisk(game,listing.index),inspection=listing.inspected?Math.max(0,risk.score-12):risk.score;
+    return transferBuyers.map((buyer,index)=>({index,...buyer,amount:Math.max(240,Math.round(listing.valuation.total*(1+buyer.premium-(listing.brand==='split'?.04:0)+(listing.staff==='keep'?.025:0)-inspection/1000))),risk:inspection,token:[listing.id,index,listing.inspected,listing.brand,listing.staff].join(':')}))
+  }
+  function transferInfo(game){
+    const book=transferBook(game),listing=book.listing,deal=book.deal;
+    return {book,listing,deal,offers:transferOffers(game),valuation:listing?transferValuation(game,listing.index,listing.district):null,ai:transferAiListings(game),target:openCount(game),block:!game.branch&&game.district!==0?'':'',buyers:transferBuyers}
+  }
+  function transferList(game,index,brand='split',staff='handoff'){
+    const book=transferBook(game),shop=game.shops[index],valuation=transferValuation(game,index);
+    if(book.listing||book.deal||!integer(index,0,4)||index!==openCount(game)-1||openCount(game)<2||!shop?.level||pledgedShop(game,index)||!['split','whole'].includes(brand)||!['handoff','keep'].includes(staff))return false;
+    if(brand==='whole'&&game.lane.brand?.live?.length)return false;
+    book.listing={id:book.next++,district:game.district,index,valuation,brand,staff,at:game.seconds,inspected:false,status:'listed',buyer:-1,offer:0,token:[game.branch,game.district,index,shop.sales,valuation.total].join(':')};return true
+  }
+  function transferInspect(game,id=null){
+    const book=transferBook(game),listing=book.listing;
+    if(listing){if(id!==null&&id!==listing.id)return false;listing.inspected=true;book.inspect=listing.id;return true}
+    if(typeof id!=='string'||!transferAi.some(item=>item.id===id))return false;
+    book.inspect=id;return true
+  }
+  function transferTalk(game,buyer){
+    const book=transferBook(game),listing=book.listing,offer=transferOffers(game)[buyer];
+    if(!listing||listing.status==='closing'||!offer)return false;
+    listing.status='offer';listing.buyer=buyer;listing.offer=offer.amount;return true
+  }
+  function transferAccept(game,buyer){
+    const book=transferBook(game),listing=book.listing,offer=transferOffers(game)[buyer];
+    if(!listing||listing.status!=='offer'||listing.buyer!==buyer||!offer||offer.amount!==listing.offer||listing.staff==='keep'&&game.coins<120)return false;
+    book.deal={kind:'sell',id:listing.id,district:listing.district,index:listing.index,amount:listing.offer,brand:listing.brand,staff:listing.staff,buyer,at:game.seconds,due:game.seconds+90,inspected:listing.inspected};listing.status='closing';return true
+  }
+  function transferCancel(game){
+    const book=transferBook(game);if(!book.listing||book.deal||book.listing.status==='closing')return false;
+    book.listing=null;book.inspect=null;return true
+  }
+  function transferAcquire(game,id){
+    const book=transferBook(game),item=transferAiListings(game).find(row=>row.id===id),priceToPay=item?.ask;
+    if(!item||book.listing||book.deal||game.coins<priceToPay||openCount(game)>=5)return false;
+    pay(game,'transferOut',priceToPay);book.deal={kind:'buy',id:item.id,district:game.district,index:item.target,amount:priceToPay,at:game.seconds,due:game.seconds+90,inspected:book.inspect===item.id,hidden:item.risk.hidden,brand:item.brand};return true
+  }
+  function transferFinish(game,deal){
+    const book=transferBook(game),district=deal.district,here=game.district;
+    const finish=()=>{
+      const street=game;
+      if(deal.kind==='sell'){
+        const regularBefore=recordValue(game,1);
+        const shop=street.shops[deal.index],replacement=stall(deal.index);
+        if(!shop?.level)return false;
+        if(deal.staff==='keep'&&game.coins<120)return false;
+        street.shops[deal.index]=replacement;street.active=Math.min(street.active,Math.max(0,deal.index-1));
+        street.lane.book[deal.index]=guestBook()[deal.index];
+        const regularNow=game.streetStates.reduce((sum,state)=>sum+state.lane.book.filter(guest=>guest.met===2).length,0);
+        game.journal.transferCarry??=collections.map(()=>0);
+        game.journal.transferCarry[1]=Math.max(game.journal.transferCarry[1],regularBefore-(game.journal.carry[1]??0)-regularNow,0);
+        if(street.lane.members){street.lane.members.cards[deal.index]=null;street.lane.members.until[deal.index]=0}
+        if(street.featured===deal.index)street.featured=-1;
+        if(street.lane.office?.lease?.index===deal.index)street.lane.office.lease=null;
+        book.guestLossUntil=game.seconds+360;book.guestLoss=deal.staff==='keep'?.03:.08;book.brandShare=deal.brand==='whole'?1:.55;
+        if(deal.staff==='keep'){pay(game,'staff',120);book.staffKept=(book.staffKept??0)+1}else book.staffLost=(book.staffLost??0)+1;
+        receiveCash(game,'transferIn',deal.amount);
+        book.history.unshift({kind:'sell',at:Math.floor(game.seconds),index:deal.index,amount:deal.amount,brand:deal.brand,staff:deal.staff,buyer:deal.buyer});
+      }else{
+        const target=deal.index,shop=stall(target);shop.level=1;receive(shop,openingStock,shelf[target]);shop.queue=[2,1,1,2];shop.tickets=shop.queue.map((_,position)=>ticket(price(game,target),position));
+        const item=transferAi.find(row=>row.id===deal.id),hidden=deal.inspected?Math.ceil(deal.hidden*.35):deal.hidden,charged=Math.min(game.coins,hidden);
+        if(charged)pay(game,'transferOut',charged);
+        if(hidden>charged){game.lane.hygiene.score=Math.max(20,game.lane.hygiene.score-8);game.lane.hygiene.notice='收购后发现未披露卫生欠账'}
+        if(item){shop.level=item.level;shop.cold=Math.min(3,item.equipment);shop.store=Math.min(2,Math.max(0,item.equipment-1));shop.reviews=Array(Math.min(reviewLimit,4)).fill(Math.round(item.rep));}
+        game.shops[target]=shop;book.history.unshift({kind:'buy',at:Math.floor(game.seconds),index:target,amount:deal.amount+charged,hidden:charged,source:deal.id,inspected:deal.inspected});
+      }
+      game.streetStates[game.district]=currentStreet(game);return true
+    };
+    if(district!==here)activateStreet(game,district);
+    try{return finish()}finally{if(game.district!==here)activateStreet(game,here)}
+  }
+  function advanceTransfers(game){
+    const deal=transferBook(game).deal;if(!deal||deal.due>game.seconds)return;
+    if(transferFinish(game,deal)){const book=transferBook(game);book.deal=null;book.listing=null;book.inspect=null;book.history=book.history.slice(0,8)}
   }
   function financeReport(game,night=nightIndex(game)){
     const page=game.finance.pages.find(item=>item.night===night);
@@ -2632,6 +2753,16 @@ const Market=(()=>{
       if(index&&!['cash','gross','goods','due','held','brand','buffer','renewal','prepaid'].every(key=>page.opening[key]===pages[index-1].closing[key]))return false;
       return validInsight(page,last?game.seconds%nightLength:nightLength,amount)&&profitSheet(page,last?balances(game):page.closing).balanced
     })
+  }
+  function validTransfer(game){
+    const book=game.transferMarket;
+    if(book===undefined)return true;
+    if(!book||!Array.isArray(book.history)||book.history.length>8||!integer(book.next,1,Number.MAX_SAFE_INTEGER))return false;
+    if(book.inspect!==null&&!integer(book.inspect,1,Number.MAX_SAFE_INTEGER)&&!transferAi.some(item=>item.id===book.inspect))return false;
+    if(book.history.some(row=>!row||!['sell','buy'].includes(row.kind)||!integer(row.at,0,Math.floor(game.seconds))||!integer(row.index,0,4)||!integer(row.amount,0,Number.MAX_SAFE_INTEGER)))return false;
+    if(book.listing){const row=book.listing;if(!integer(row.id,1,Number.MAX_SAFE_INTEGER)||!integer(row.district,0,1)||!integer(row.index,1,4)||row.index!==transferStreet(game,row.district).shops.filter(shop=>shop.level).length-1||!['split','whole'].includes(row.brand)||!['handoff','keep'].includes(row.staff)||!['listed','offer','closing'].includes(row.status)||!integer(row.buyer,-1,2)||!integer(row.offer,0,Number.MAX_SAFE_INTEGER)||typeof row.inspected!=='boolean')return false}
+    if(book.deal){const row=book.deal;if(!['sell','buy'].includes(row.kind)||row.kind==='sell'&&!integer(row.id,1,Number.MAX_SAFE_INTEGER)||!integer(row.district,0,1)||!integer(row.index,1,4)||!integer(row.amount,1,Number.MAX_SAFE_INTEGER)||!nonnegative(row.at)||!nonnegative(row.due)||row.due<row.at||row.due>game.seconds+90.001)return false}
+    return true
   }
   const pledgedShop=(game,index)=>game.loans?.live?.district===game.district&&game.loans.live.shop===index;
   const insolvent=game=>game.loans?.marks===3;
@@ -2952,7 +3083,7 @@ const Market=(()=>{
     if(line===0)return base+game.sold;
     return game.streetStates.reduce((total,street)=>{
       const {book,civic,brand}=street.lane;
-      if(line===1)return total+book.filter(guest=>guest.met===2).length;
+      if(line===1)return total+book.filter(guest=>guest.met===2).length+(game.journal.transferCarry?.[1]??0);
       if(line===2)return total+civic.stage;
       if(line===3)return street.shops.reduce((count,shop,index)=>count+shop.lab.notes.filter((note,node)=>learned(shop.lab,index,node)).length,total);
       return total+brand.books.reduce((count,item)=>count+item.signed-item.lost,0)-brand.live.length
@@ -3230,7 +3361,9 @@ const Market=(()=>{
     if(!game.lane.brand)return 1;
     const local=scandal(game,game.seconds),across=game.branch&&scandal(game.streetStates[1-game.district],game.seconds);
     const order=game.lane.watch&&game.lane.watch.night===nightIndex(game)?watchInfo(game).rate:0;
-    return (1-(local?.12:0)-(across?.04:0))*(1+Math.max(-3,order)/500)*(game.loans?.live?.late?.94:1)
+    const transfer=game.transferMarket?.brandShare??1;
+    const handoff=game.transferMarket?.guestLossUntil>game.seconds?1-(game.transferMarket.guestLoss??0):1;
+    return (1-(local?.12:0)-(across?.04:0))*(1+Math.max(-3,order)/500)*(game.loans?.live?.late?.94:1)*(.92+.08*transfer)*handoff
   }
   const volunteers=[['阿禾','掌勺','热饭 +4'],['小满','吆喝','义卖 +4'],['石伯','引路','秩序 +3']];
   const aidProjects=['社区食堂','义卖夜'],aidSpan=60;
@@ -5459,7 +5592,7 @@ const Market=(()=>{
   }
   const defaultLevels=[72,52,48,54,80];
   function fresh(){
-    const game={coins:80,earned:0,merchRevenue:0,merchSpent:0,sold:0,perfect:0,manual:0,autoFloor:0,seconds:0,...newStreet(),streetStates:null,branch:0,district:0,auto:false,goal:0,events:0,nextEvent:64,buff:'',until:0,double:0,adFree:false,muted:true,adjusted:false,switched:false,
+    const game={coins:80,earned:0,merchRevenue:0,merchSpent:0,sold:0,perfect:0,manual:0,autoFloor:0,seconds:0,...newStreet(),streetStates:null,branch:0,district:0,auto:false,goal:0,events:0,nextEvent:64,buff:'',until:0,double:0,adFree:false,muted:true,adjusted:false,switched:false,transferMarket:transferState(),
       board:newBoard(),legacy:newLegacy(),soundLevels:defaultLevels.slice(),bids:[0,0],bidNight:0,deal:null,fees:0,savings:0,trade:suppliers.map(tradeState),invoice:null,stampNight:0,specialSold:0,stamps:0,relay:newRelay()};
     initStreetStates(game);game.accounts=accounts(game);game.openingLog=[];game.journal=newJournal();game.tour=tourState();game.finance=newFinance(game);game.course=newCourse(false);return game
   }
@@ -6009,6 +6142,7 @@ const Market=(()=>{
     }
     if(nightIndex(game)!==game.finance.pages.at(-1).night)rollFinance(game);
     if(game.loans)advanceLoan(game);
+    if(game.transferMarket)advanceTransfers(game);
     advanceFutures(game);
     if(game.branch)across(game,()=>advanceFutures(game));
     if(game.lane.walk.run)advanceWalk(game);
@@ -6531,6 +6665,8 @@ const Market=(()=>{
       !postcards.every((card,index)=>card===null||card?.index===index&&validPostcard(game,card))))return false;
     const {carry,seals,title,pages}=game.journal;
     const count=value=>integer(value,0,Number.MAX_SAFE_INTEGER);
+    const transferCarry=game.journal.transferCarry??collections.map(()=>0);
+    if(!Array.isArray(transferCarry)||transferCarry.length!==collections.length||!transferCarry.every(count))return false;
     const dateOK=(branch,night)=>integer(branch,0,game.branch)&&count(night)&&(branch<game.branch||night<=nightIndex(game));
     const timeOK=(branch,night,at)=>integer(at,0,branch===game.branch&&night===nightIndex(game)?secondInNight(game):nightLength-1);
     if(!Array.isArray(carry)||carry.length!==collections.length||!carry.every((value,line)=>count(value)&&
@@ -7360,7 +7496,9 @@ const Market=(()=>{
         if(page.merchCost===undefined)page.merchCost=0;
         if(page.workshop===undefined)page.workshop=0;
         if(page.workshopCost===undefined)page.workshopCost=0;
-        if(page.workshopTraining===undefined)page.workshopTraining=0
+        if(page.workshopTraining===undefined)page.workshopTraining=0;
+        if(page.transferIn===undefined)page.transferIn=0;
+        if(page.transferOut===undefined)page.transferOut=0
       }
       if(!validFinance(game)||!validOfficeBooks(game))return empty;
       if(!validCourse(game))return empty;
@@ -7403,10 +7541,11 @@ const Market=(()=>{
       const normalized=serialize(saved.game,saved.stamp);
       if(normalized!==raw){
         const legacy=JSON.parse(normalized).game;
-        const source=JSON.parse(raw).game,preserveArtisan=source.roster?.some(worker=>Object.hasOwn(worker,'artisan'))||source.streetStates?.some(street=>street?.roster?.some(worker=>Object.hasOwn(worker,'artisan'))),preserveWorkshop=!!source.lane?.workshop||source.streetStates?.some(street=>!!street?.lane?.workshop),preserveWorkshopBooks=source.finance?.pages?.some(page=>Object.hasOwn(page,'workshop')||Object.hasOwn(page,'workshopCost')||Object.hasOwn(page,'workshopTraining'));
+        const source=JSON.parse(raw).game,preserveArtisan=source.roster?.some(worker=>Object.hasOwn(worker,'artisan'))||source.streetStates?.some(street=>street?.roster?.some(worker=>Object.hasOwn(worker,'artisan'))),preserveWorkshop=!!source.lane?.workshop||source.streetStates?.some(street=>!!street?.lane?.workshop),preserveWorkshopBooks=source.finance?.pages?.some(page=>Object.hasOwn(page,'workshop')||Object.hasOwn(page,'workshopCost')||Object.hasOwn(page,'workshopTraining')),preserveTransfer=Object.hasOwn(source,'transferMarket'),preserveTransferBooks=source.finance?.pages?.some(page=>Object.hasOwn(page,'transferIn')||Object.hasOwn(page,'transferOut'));
         delete legacy.merchRevenue;delete legacy.merchSpent;
         for(const street of [legacy,...legacy.streetStates]){delete street.lane.merch;if(!preserveWorkshop)delete street.lane.workshop;if(!preserveArtisan)for(const worker of street.roster)delete worker.artisan}
-        for(const page of legacy.finance.pages){delete page.merch;delete page.merchCost;if(!preserveWorkshopBooks){delete page.workshop;delete page.workshopCost;delete page.workshopTraining}}
+        for(const page of legacy.finance.pages){delete page.merch;delete page.merchCost;if(!preserveWorkshopBooks){delete page.workshop;delete page.workshopCost;delete page.workshopTraining}if(!preserveTransferBooks){delete page.transferIn;delete page.transferOut}}
+        if(!preserveTransfer)delete legacy.transferMarket;
         if(source.streetStates?.[legacy.district]===null)legacy.streetStates[legacy.district]=null;
         if(serialize(legacy,saved.stamp)!==raw)return null
       }
@@ -7440,7 +7579,9 @@ const Market=(()=>{
       if(btoa(binary)!==payload)return null;
       const raw=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(binary,letter=>letter.charCodeAt(0)));
       const data=JSON.parse(raw),{game}=data;
-      if(!safeFields(data)||!integer(game.district,0,1)||game.streetStates[game.district]!==null||serialize(game,data.stamp)!==raw)return null;
+      const legacyTransfer=!Object.hasOwn(game,'transferMarket');
+      if(!safeFields(data)||!integer(game.district,0,1)||game.streetStates[game.district]!==null||!legacyTransfer&&serialize(game,data.stamp)!==raw)return null;
+      game.transferMarket??=transferState();
       game.streetStates[game.district]=currentStreet(game);
       return checkedSnapshot(serialize(game,data.stamp))
     }catch{return null}
@@ -7621,6 +7762,7 @@ const Market=(()=>{
     qualityNames,tasteScores,originSizes,checkDelay,recallWindow,sourceName,originOffer,orderOrigin,traceAct,traceRisk,recallBill,choiceFree,plainHeld,plainFree,
     gardenCrops,gardenPlotCost,gardenState,gardenInfo,gardenSetWorker,gardenSow,gardenCare,gardenHarvest,gardenBuild,gardenBusyAt,validGarden,
     lenders,loanProfile,loanOffer,loanPlan,loanBill,borrow,repayLoan,pledgedShop,insolvent,loanWarning,
+    transferBuyers,transferAi,transferValuation,transferRisk,transferAiListings,transferOffers,transferInfo,transferList,transferInspect,transferTalk,transferAccept,transferCancel,transferAcquire,advanceTransfers,validTransfer,
     storm,stormWindow,prepareStorm,stormLoss,stormRate,returnRate,stormBatch,
     position,focusTime,opposite,termFans,timetable,audienceSource,audience,patience,affinityFor,campaignFlow,branchBonus,branchLimit,
     newFinance,financeLimit,financeReport,insightReport,cashOutlook,validFinance,tourStops,tourGap,tourOffer,tourResult,dispatchTour,styles,slots,setPerks,ensemble,fitting,furnish,seatTime,photoStatus,photoGap,exposure,reachTime,
@@ -9294,6 +9436,8 @@ const button=(label,action,index=0,disabled=false,kind='primary')=>`<button clas
 const note=content=>`<div class="note">${content}</div>`;
 const cash=amount=>icon('coin')+short(amount);
 let panel='',focusIndex=0,returnFocus;
+let transferBrandPick='split',transferStaffPick='handoff',transferBuyerPick=-1;
+titles.transfer=['摊位估值与转让','shop'];
 titles.outing=['夜市街区','map'];titles.fair=['星河灯会','lamp'];
 titles.calendar=['四时食单','moon'];
 titles.fairs=['四季大集','moon'];
@@ -14336,6 +14480,27 @@ function loanPage(){
     ${history.length?`<details><summary>结清存根 · 近 ${history.length} 笔</summary>${history.map(row=>`<p>${Market.lenders[row.bank].name} · ${pretty(row.amount)} 金 · ${row.early?'手动结清':'到期扣清'}<br>利息 ${row.interest} · 罚息 ${row.fines} · 漏还 ${row.misses} 次</p>`).join('')}</details>`:''}</section>
     <small>仅限游戏金币 · 不涉及真实借贷、征信或支付。</small></div>`
 }
+function transferPage(){
+  const info=Market.transferInfo(game),listing=info.listing,deal=info.deal;
+  const rows=game.shops.filter(shop=>shop.level).map((shop,index)=>({index,value:Market.transferValuation(game,index)}));
+  const choice=listing?.staff??transferStaffPick,brand=listing?.brand??transferBrandPick;
+  let sale='';
+  if(listing){
+    sale+=`<section class="entry transferCard"><div class="spread"><h3>挂牌中 · ${Market.shops[listing.index][0]}</h3><b>${listing.status==='closing'?'交割倒计时':'待议价'}</b></div><p>估值 ${pretty(listing.valuation.total)} 金 · 要价 ${pretty(Math.round(listing.valuation.total*1.1))} 金<br>${listing.inspected?'已做尽调 · 买家可见压价':'未尽调 · 先查隐藏负债与卫生记录'}</p>`;
+    sale+=`<div class="duo">${listing.inspected?note('尽调已揭示：卫生与合同风险会反映到买家报价。'):button('做一次尽调 · 不收费','transferInspect',listing.id,false,'soft')}${listing.status!=='closing'?button('撤下挂牌','transferCancel',0,false,'soft'):''}</div>`;
+    if(listing.status==='closing')sale+=`<small>交割将在 ${Math.max(0,Math.ceil(deal.due-game.seconds))} 营业秒后完成。交割前仍由你经营，卖方员工${choice==='keep'?'留任并付 120 金':'随摊离开'}，品牌${brand==='whole'?'整体转移':'拆分保留一半客流资产'}。</small>`;
+    else{
+      sale+=`<div class="duo"><button class="soft" data-do="transferBrand" data-index="0" aria-pressed="${brand==='split'}">拆分品牌 · 留一半客流</button><button class="soft" data-do="transferBrand" data-index="1" aria-pressed="${brand==='whole'}" ${game.lane.brand?.live?.length?'disabled':''}>整包品牌 · 不能有在营加盟</button></div>`;
+      sale+=`<div class="duo"><button class="soft" data-do="transferStaff" data-index="0" aria-pressed="${choice==='handoff'}">员工随摊走</button><button class="soft" data-do="transferStaff" data-index="1" aria-pressed="${choice==='keep'}" ${game.coins<120?'disabled':''}>留住员工 · 120 金</button></div>`;
+      sale+=listing.status==='listed'?note('先尽调，再邀请 AI 买家报价。报价会看品牌拆分、员工留任、租约剩余和卫生风险。'):info.offers.map((offer,index)=>`<section class="transferOffer"><div class="spread"><strong>${offer.name}</strong><b>${pretty(offer.amount)} 金</b></div><small>${offer.tag} · 尽调压价 ${offer.risk}%</small>${listing.buyer===index?button('接受这口价 · 进入 90 秒交割','transferAccept',index,false,'primary'):button('让他出价','transferTalk',index,false,'soft')}</section>`).join('');
+    }
+    sale+='</section>';
+  }
+  const ai=info.ai.map(item=>{const aiIndex=Market.transferAi.findIndex(row=>row.id===item.id),inspected=info.book.inspect===item.id;return `<section class="transferOffer"><div class="spread"><h3>${item.name}</h3><b>${pretty(item.ask)} 金</b></div><p>位置 ${item.lease} 秒租约 · 口碑 ${item.rep.toFixed(1)}★ · 设备 ${item.equipment} 级<br><span class="warning">潜在欠账 ${pretty(item.liability)} 金 · 卫生 ${item.hygiene} 分</span></p><small>${inspected?'已尽调 · 只承担 35% 已知隐藏欠账':'未尽调 · 低价可能藏着卫生/债务问题'}</small><div class="duo">${inspected?button('收购并入经营 · '+pretty(item.ask)+' 金','transferAcquire',aiIndex,game.coins<item.ask):button('先做尽调','transferAiInspect',aiIndex,false,'soft')}</div></section>`}).join('');
+  const valuation=`<section class="entry"><div class="spread"><h3>本街估值</h3><small>流水 · 口碑 · 位置 · 设备 · 剩余租约 · 竞对记录</small></div>${rows.map(row=>`<div class="transferRow"><span>${Market.shops[row.index][0]} · ${pretty(row.value.total)} 金</span><small>流 ${pretty(row.value.flow)} · 口碑 ${row.value.rating.toFixed(2)}★ · 位 ${pretty(row.value.location)}（竞对 ${row.value.competition>=0?'+':''}${row.value.competition}） · 设 ${pretty(row.value.equipment)} · 租 ${Math.ceil(row.value.remaining)} 秒</small>${!listing&&!deal?button(row.index===info.target-1?'挂牌出售':'只能挂牌最高摊','transferList',row.index,row.index!==info.target-1||info.target<2,'soft'):''}</div>`).join('')}</section>`;
+  const progress=deal?`<section class="entry transferCard"><h3>交割中 · ${deal.kind==='buy'?'AI 摊主转让':'你的摊位转让'}</h3><p>${deal.kind==='buy'?'已付买价，交割时再核对隐藏卫生/债务。':'买家已签交割，剩余营业时间仍归你。'}</p><b>${Math.max(0,Math.ceil(deal.due-game.seconds))} 秒</b></section>`:'';
+  return `<section class="transferHero"><div><small>本地模拟 · 不涉及真实交易</small><h3>把一摊的未来折成今天的钱</h3><b>卖掉赚钱摊套现，还是留下每日现金流？</b></div><svg viewBox="0 0 160 100" aria-hidden="true"><path d="M14 78h132M25 68V25h37v43m36 0V12h37v56" fill="none" stroke="#ffcf70" stroke-width="7"/><circle cx="43" cy="42" r="9" fill="#39b7a0"/><circle cx="117" cy="30" r="9" fill="#ef724d"/></svg></section>${valuation}${progress}${sale}<section class="entry"><div class="spread"><h3>AI 摊主转让</h3><small>尽调可把隐藏欠账压到 35%</small></div>${ai||note('当前没有可接手的 AI 摊位。先开到下一档再来看看。')}</section>${note('转让会断开原摊位的熟客与设备所有权；拆分品牌只留下部分品牌资产，员工随摊走会造成短期客流流失。管理处租约会在卖方交割时终止，抵押摊不能挂牌；在营加盟不能整包出售。所有报价、欠账和卫生问题均为本地模拟。')}${button('返回经营账本','ledger',0,false,'soft')}`
+}
 function financeLink(){
   const sheet=Market.financeReport(game);
   return `<div class="financeGate"><button class="soft financeLink" data-do="finance"><span>${icon('book')} 每夜财报</span><span id="financeHint">${financeHint(sheet)}</span></button>
@@ -14397,7 +14562,7 @@ function cashView(sheet){
     <div class="finAdvice">未付息费 ${pretty(end.accrued??0)} · 本息负债共 ${pretty((end.loan??0)+(end.accrued??0))} 金</div>
     <small>本金进出只调现金；息费在到期或提前结清时计入损益。下笔应还 ${pretty(end.installment??0)} 金。</small></section>`:'';
   return loan+club+(page.closing?'':forecastView(sheet))+`<section class="finPaper"><div class="finHeadline"><h3>钱包核对</h3><span>期初 ${pretty(start.cash)}</span></div>`+
-    financeRow('经营损益',profit)+financeRow('奖励、理赔与分红',page.rewards,page.aidBack||page.streamBack?[['义卖返还',page.aidBack??0],['带货与模拟打赏',page.streamBack??0],['其他奖励',page.rewards-(page.aidBack??0)-(page.streamBack??0)]]:[])+
+    financeRow('经营损益',profit)+financeRow('奖励、理赔与分红',page.rewards,page.aidBack||page.streamBack?[['义卖返还',page.aidBack??0],['带货与模拟打赏',page.streamBack??0],['其他奖励',page.rewards-(page.aidBack??0)-(page.streamBack??0)]]:[])+financeRow('摊位转让现金',page.transferIn-page.transferOut,[['卖出入账',page.transferIn],['收购付款',-page.transferOut]])+
     financeRow('开摊与建设',-capital,[['开摊升级',-page.stalls],['冷藏扩仓',-page.equipment+(page.hubCapital??0)],['中央厨房与车队',-(page.hubCapital??0)],['摊位改建',-page.siteWork],['装修',-page.decor],['地标',-page.building]])+
     (loan?financeRow('扩张贷款调整',sheet.principal+sheet.unpaid,[['本金',sheet.principal],['未付息费',sheet.unpaid]]):'')+
     financeRow('赊款调整',payable,[['新增未付',page.borrowed],['已还',-page.repaid]])+
@@ -14534,7 +14699,7 @@ function ledgerPage(){
   return debtCard()+(game.branch?`<section class="entry" id="bankBooks">${bankBooks()}</section>`:'')+`<section class="entry" id="stats">${stats.map(([label,value])=>`<div><p>${label}</p><b>${short(value)}</b></div>`).join('')}</section>`+
     (!game.branch?`<section class="entry" id="paceCard" data-count="${game.openingLog.length}">${paceCard()}</section>`:'')+
     note(`<b>${game.branch?'两街合计 · ':''}货费含签约费、试菜配料与未付赊款</b><span id="contractNet">${supplierSummary()}</span><small>赊购当时记成本，还款不重记。扩仓另列。</small>${game.autoFloor?`<small>营业额含托管补贴 +${pretty(game.autoFloor)} 金</small>`:''}<small>${Market.districts[game.district]} · 本街摊位明细</small>`)+
-    game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button(game.branch===Market.branchLimit?'分店已达上限':'开分店 · 下家总加成 +'+Market.branchBonus(game.branch+1)+'%','branch',0,false,'soft')
+    game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button('摊位估值 · 转让市场','transfer',active,false,'soft')+button(game.branch===Market.branchLimit?'分店已达上限':'开分店 · 下家总加成 +'+Market.branchBonus(game.branch+1)+'%','branch',0,false,'soft')
 }
 function livePanel(){
   if(panel==='loans'){
@@ -14948,6 +15113,7 @@ function offlinePage(){
 }
 function show(name,index=active){
   if(name==='loans'&&panel!==name){loanBank=0;loanAsset=-1;loanAmount=600;loanUse=panel==='hub'?1:['stock','warehouse'].includes(panel)?2:0;loanConfirm=''}
+  if(name==='transfer'&&panel!==name){transferBrandPick='split';transferStaffPick='handoff';transferBuyerPick=-1}
   if(name==='council'&&panel!==name){
     const cal=Market.councilCalendar(game);
     motionPick=cal.desk?.id??cal.agenda;councilShop=cal.desk?.shop??active;councilSeat=-1
@@ -15022,6 +15188,7 @@ function show(name,index=active){
   if(name==='finance'&&financeTab===3)find('#heading').textContent='数据洞察';
   const pages={civic:civicPage,calendar:calendarPage,activity:activityPage,study:studyPage,academy:academyPage,supply:supplyPage,outing:outingPage,fair:fairPage,recipes:recipePage,fit:fitPage,traffic:trafficPage,hygiene:hygienePage,stock:stockPage,shops:shopPage,price:pricePage,crew:crewPage,goals:goalsPage,ledger:ledgerPage,settings:settingsPage,offline:offlinePage,branch:branchPage,event:eventPage,gift:giftPage,collab:collabPage};
   pages.loans=loanPage;
+  pages.transfer=transferPage;
   pages.warehouse=warehousePage;
   pages.course=coursePage;
   pages.guild=guildPage;
@@ -15172,6 +15339,36 @@ function show(name,index=active){
 function act(action,index){
   if(action==='loans')return show('loans');
   if(panel==='loans'&&action.startsWith('loan'))return loanAct(action,index);
+  if(action==='transfer')return show('transfer',game.shops[index]?.level?index:active);
+  if(panel==='transfer'){
+    if(action==='transferBrand'){transferBrandPick=index?'whole':'split';return show('transfer',focusIndex)}
+    if(action==='transferStaff'){transferStaffPick=index?'keep':'handoff';return show('transfer',focusIndex)}
+    if(action==='transferList'){
+      if(!Market.transferList(game,index,transferBrandPick,transferStaffPick))return toast('只能挂牌最高摊，且抵押/加盟状态不允许');
+      toast('已挂牌 · 等待 AI 买家尽调');return show('transfer',focusIndex)
+    }
+    if(action==='transferInspect'){
+      if(!Market.transferInspect(game,index))return toast('尽调对象已变化');
+      toast('尽调完成 · 风险已进入买家报价');return show('transfer',focusIndex)
+    }
+    if(action==='transferTalk'){
+      if(!Market.transferTalk(game,index))return toast('买家报价已变');
+      toast('买家出价 · 可接受进入交割');return show('transfer',focusIndex)
+    }
+    if(action==='transferAccept'){
+      if(!Market.transferAccept(game,index))return toast('报价已变，或留任补偿不足');
+      toast('已签交割 · 90 秒后转让完成');return show('transfer',focusIndex)
+    }
+    if(action==='transferCancel'){if(!Market.transferCancel(game))return toast('交割中不能撤单');toast('已撤下挂牌');return show('transfer',focusIndex)}
+    if(action==='transferAiInspect'){
+      const item=Market.transferAi[index];if(!item||!Market.transferInspect(game,item.id))return toast('AI 摊位已变化');
+      toast('尽调完成 · 只承担 35% 已知隐藏欠账');return show('transfer',focusIndex)
+    }
+    if(action==='transferAcquire'){
+      const item=Market.transferAi[index];if(!item||!Market.transferAcquire(game,item.id))return toast('余额、空位或报价已变');
+      toast('已付收购款 · 90 秒后并入经营');return show('transfer',focusIndex)
+    }
+  }
   if(action==='hub'){
     hubTab=hubRoute=0;hubTemp=hubSize=1;
     const base=game.streetStates[game.commissary?.home??game.district];hubItem=base.shops[index]?.level?index:0;
