@@ -1117,6 +1117,140 @@
     }
     @media (max-width: 1250px) { #stockTop { gap: 10px; padding-inline: 8px; } #stockTop .stock-label { display: none; } }
     @media (max-width: 980px), (max-height: 540px) { #stockTop { display: none; } }
+    .story {
+      --gutter: 34px; display: flex; flex-direction: column; width: min(1040px,100%); max-height: 100%; margin: auto; overflow: hidden;
+      outline: none; border: 1px solid #ac925f; border-radius: 17px; box-shadow: 0 28px 100px #000c, 0 0 0 4px #0b1927;
+      background: radial-gradient(ellipse at 50% 38%,#203954,transparent 70%),linear-gradient(160deg,#132439,#0b1423 75%); color: #edf4f9;
+    }
+    .story-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #516782 #0a1624; }
+    .story-hero {
+      position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; padding: 24px var(--gutter);
+      min-height: clamp(216px,26vw,270px); border-bottom: 1px solid #a48f62; background: #0a172a;
+    }
+    #storyArt, .story-hero::after { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
+    .story-hero::after { content: ''; z-index: -1; background: linear-gradient(90deg,#081526 3%,#0a1829eb 25%,#0a192d9c 41%,transparent 59%),linear-gradient(0deg,#0712208c,transparent 23%); }
+    .story-kicker, .story-bar, .story-bar h3, #storyFunds, #storyReceipt { display: flex; align-items: center; }
+    .story-kicker { color: #ffd585; font-size: 14px; font-weight: 700; letter-spacing: .12em; gap: 9px; }
+    .story-kicker .symbol { width: 21px; height: 21px; }
+    #storyLocation { margin-left: 5px; padding-left: 15px; border-left: 1px solid #8297a57a; color: #c3d5e5; font-size: 12px; letter-spacing: .07em; font-weight: 500; }
+    .story-hero h2 { margin: 12px 0 8px; font: 900 40px/1.4 'Noto Serif CJK SC','Songti SC',serif; color: #fff1cf; letter-spacing: .1em; text-shadow: 0 3px 18px #faca791f; }
+    .story-hero p { margin: 0; max-width: 44%; text-wrap: balance; text-shadow: 0 1px 4px #020916; }
+    #storyQuote { font-size: 17px; line-height: 1.7; color: #ffe2ae; font-weight: 600; margin-left: -.48em; }
+    #storyText { color: #c3d6e5; font-size: 15px; line-height: 1.8; margin-top: 7px; }
+    .story-bar { justify-content: space-between; padding: 22px var(--gutter) 16px; }
+    .story-bar h3 { gap: 12px; margin: 0; font-size: 18px; letter-spacing: .09em; }
+    .story-bar small { color: #becfdc; font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 4px; border: 1px solid #53637a; }
+    #storyFunds { gap: 23px; font-size: 13px; }
+    #storyFunds strong { margin-left: 2px; font-size: 18px; }
+    .story-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 4px var(--gutter) 10px; gap: 18px; }
+    .story-options button {
+      position: relative; min-width: 0; padding: 16px 14px 15px; display: flex; flex-direction: column; align-items: center; color: #f2f6fb; cursor: pointer;
+      background: radial-gradient(ellipse at 50% 12%,rgba(var(--hue),.14),transparent 64%),linear-gradient(180deg,#132135,#0d1829);
+      border: 1px solid rgba(var(--hue),.42); border-radius: 12px; box-shadow: 0 6px 12px #03071740; transition: border-color .15s,box-shadow .15s;
+    }
+    .story-options button:disabled { opacity: .55; cursor: not-allowed; }
+    .story-options button:enabled:hover { border-color: var(--accent); }
+    .story-options button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--hue),.42),0 0 24px rgba(var(--hue),.16),inset 0 0 48px rgba(var(--hue),.11); }
+    .story-options button:focus-visible, #confirmStory:focus-visible { outline: 2px solid #fff6d7; outline-offset: 4px; }
+    .story-key, .story-check { position: absolute; top: 15px; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 5px; color: var(--accent); }
+    .story-key { left: 15px; font: 700 14px var(--mono); background: #0e1a2c; border: 1px solid rgba(var(--hue),.45); }
+    .story-check { display: none; right: 15px; border-radius: 50%; font: 900 16px var(--sans); background: var(--accent); color: #0a1728; }
+    [aria-pressed="true"] .story-check { display: grid; }
+    .story-emblem { width: 126px; height: 105px; color: var(--accent); }
+    .story-options b { font: 900 22px/1.5 'Noto Serif CJK SC','Songti SC',serif; letter-spacing: .08em; margin: 5px 0; }
+    .story-detail { font-size: 14px; line-height: 1.6; color: #bbcede; margin-bottom: 17px; }
+    .story-terms { width: 94%; margin-top: auto; padding-top: 12px; display: grid; gap: 6px; font-size: 12px; color: #b4c5d6; border-top: 1px solid rgba(var(--hue),.24); }
+    .story-terms strong { color: var(--accent); font-size: 15px; }
+    .story-footer { text-align: center; padding: 17px var(--gutter) 22px; }
+    #confirmStory { min-width: min(300px,100%); }
+    #storyReceipt { flex-wrap: wrap; gap: 4px 14px; margin-top: 14px; padding: 10px 14px; border-radius: 6px; background: #1b3144; font-size: 13px; color: #d1deec; }
+    #storyReceipt b { color: #ffe1a3; }
+    #storyReceipt strong { color: #89e3c4; margin-left: auto; }
+    @media (max-width: 940px), (max-height: 810px) {
+      .story { --gutter: 22px; }
+      .story-hero { min-height: 210px; padding-block: 17px; }
+      .story-hero h2 { font-size: 32px; margin: 7px 0; }
+      .story-hero p { max-width: 48%; }
+      #storyQuote { font-size: 15px; }
+      #storyText { font-size: 13px; }
+      .story-bar { padding-block: 14px 10px; }
+      .story-options { gap: 12px; }
+      .story-options button { padding: 10px 8px 14px; }
+      .story-options b { font-size: 19px; }
+      .story-emblem { width: 102px; height: 85px; }
+      .story-detail, .story-terms strong { font-size: 13px; }
+      .story-detail { margin-bottom: 10px; }
+      .story-terms { padding-top: 8px; gap: 4px; }
+      .story-footer { padding-block: 9px 16px; }
+      .story-footer p { margin-top: 8px; }
+    }
+    @media (max-width: 700px) and (min-height: 421px), (max-width: 509px) {
+      .story { --gutter: 14px; border-radius: 12px; }
+      .story-hero { min-height: 0; padding-block: 15px; }
+      .story-hero::after { background: linear-gradient(90deg,#081726d9,transparent 80%),linear-gradient(0deg,#081524 5%,#081524ac 43%,transparent 75%); }
+      #storyArt { width: 127%; height: 66%; left: -27%; }
+      .story-kicker { font-size: 12px; gap: 5px; letter-spacing: .05em; }
+      #storyLocation { font-size: 10px; padding-left: 8px; letter-spacing: 0; }
+      .story-hero h2 { margin: 22px 0 28px; font-size: clamp(22px,6.6vw,30px); letter-spacing: .06em; }
+      .story-hero p { max-width: 100%; }
+      #storyQuote { font-size: 14px; }
+      #storyText { font-size: 12px; line-height: 1.65; margin-top: 4px; }
+      .story-bar h3 { font-size: 15px; gap: 6px; }
+      .story-bar small { font-size: 10px; padding: 1px 4px; }
+      #storyFunds { gap: 10px; }
+      #storyFunds .stock-label, .story-key, .story-footer p { display: none; }
+      #storyFunds strong { margin: 0; font-size: 15px; }
+      .story-options { grid-template-columns: 1fr; gap: 10px; }
+      .story-options button { display: grid; grid-template-columns: 24% minmax(0,1fr); text-align: left; padding: 10px 9px 10px 0; }
+      .story-emblem { grid-row: 1/4; width: 100%; height: auto; max-height: 92px; }
+      .story-check { top: 8px; right: 9px; width: 19px; height: 19px; font-size: 13px; }
+      .story-options b { font-size: 17px; margin: 0; }
+      .story-detail { margin: 2px 0 5px; font-size: 12px; }
+      .story-terms { width: 100%; font-size: 11px; padding-top: 4px; gap: 2px; }
+      #confirmStory { width: 100%; min-height: 44px; }
+      #storyReceipt { padding: 8px 10px; font-size: 12px; }
+      #storyReceipt strong { margin-left: 0; }
+    }
+    @media (max-height: 650px) {
+      .story { --gutter: 12px; }
+      .story-bar { padding-block: 9px 6px; }
+      .story-footer { padding-block: 6px 10px; }
+      .story-footer p { display: none; }
+      .story-hero { min-height: 0; padding-block: 9px; }
+      .story-hero h2 { margin-block: 5px; font-size: 22px; }
+      #storyQuote, #storyText { font-size: 12px; line-height: 1.5; }
+      .story-options { gap: 8px; padding-bottom: 6px; }
+      .story-options button { padding-block: 5px; }
+      .story-detail { font-size: 11px; margin-block: 0 3px; }
+      .story-terms { font-size: 10px; padding-top: 3px; gap: 1px; }
+      .story-terms strong { font-size: 12px; }
+    }
+    @media (max-height: 540px) and (min-width: 701px), (max-height: 420px) and (min-width: 510px) {
+      .story-hero p { max-width: 65%; }
+      .story-hero h2 { display: inline; margin: 0; }
+      .story-bar { padding-block: 5px 2px; }
+      .story-options b { font-size: 16px; margin: 0; }
+      .story-emblem { width: 48px; height: 40px; }
+      .story-key, .story-check { top: 8px; }
+    }
+    @media (max-height: 365px) and (min-width: 510px), (max-height: 420px) and (min-width: 510px) and (max-width: 700px) {
+      .story { --gutter: 10px; }
+      .story-hero { padding-block: 6px; }
+      .story-hero h2 { font-size: 19px; }
+      .story-kicker { font-size: 11px; }
+      .story-kicker .symbol { width: 15px; height: 15px; }
+      #storyLocation { font-size: 10px; }
+      .story-hero p { max-width: 76%; }
+      #storyQuote, #storyText { font-size: 11px; margin-top: 0; }
+      .story-bar h3, #storyFunds strong { font-size: 14px; }
+      .story-bar small, .story-emblem { display: none; }
+      .story-options button { padding: 4px; }
+      .story-options b { font-size: 14px; }
+      .story-key, .story-check { top: 5px; width: 16px; height: 16px; font-size: 11px; }
+      .story-key { left: 6px; }
+      .story-check { right: 6px; }
+      .story-footer { padding-block: 3px 6px; }
+    }
     .shop {
       --gutter: 30px; --gap: 16px;
       display: flex; flex-direction: column; margin: auto; width: min(1030px, 100%); max-height: 100%; overflow: hidden;
@@ -2549,6 +2683,30 @@
       </div>
       <p class="choice-foot" id="choiceFoot"></p>
     </section>
+    <section class="story" id="storyDialog" role="dialog" aria-modal="true" aria-labelledby="storyTitle" aria-describedby="storyQuote storyText" tabindex="-1" hidden>
+      <div class="story-scroll">
+        <header class="story-hero">
+          <svg id="storyArt" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use id="storyView"/></svg>
+          <div class="story-kicker"><svg class="symbol" aria-hidden="true"><use href="#bookOpen"/></svg>波间事件<span id="storyLocation"></span></div>
+          <h2 id="storyTitle"></h2>
+          <p id="storyQuote"></p>
+          <p id="storyText"></p>
+        </header>
+        <div class="story-bar">
+          <h3 id="storyPrompt">选择行动<small>三选一</small></h3>
+          <div id="storyFunds" aria-label="可用物资"></div>
+        </div>
+        <div class="story-options" role="group" aria-labelledby="storyPrompt">
+          <button id="storyChoice0" data-school="wall" aria-keyshortcuts="1"></button>
+          <button id="storyChoice1" data-school="bow" aria-keyshortcuts="2"></button>
+          <button id="storyChoice2" data-school="spell" aria-keyshortcuts="3"></button>
+        </div>
+      </div>
+      <footer class="story-footer">
+        <button id="confirmStory" class="confirm-reward" aria-keyshortcuts="Enter" disabled></button>
+        <p class="choice-foot">按 1 / 2 / 3 预选　 · 　Enter 确认后前往安全屋</p>
+      </footer>
+    </section>
     <section class="shop" id="shop" role="dialog" aria-modal="true" aria-labelledby="shopTitle" tabindex="-1" hidden>
       <header class="shop-head">
         <svg viewBox="0 0 500 100" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><use id="shopView" href="#harborView"/><use href="#lodge"/></svg>
@@ -2558,6 +2716,7 @@
       </header>
       <div id="shopFunds" aria-label="当前余额与本波收入"></div>
       <div class="shop-body" id="shopBody">
+        <div id="storyReceipt" hidden></div>
         <h3>设施升级<small>每波每项限升 1 级 · 本局持续生效</small></h3>
         <div class="facility-grid">
           <button class="facility-upgrade" id="upgradeTurret" data-module="turret"></button>
@@ -2910,6 +3069,7 @@
       <symbol id="ticket" viewBox="0 0 24 24"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6ZM15 5v2m0 4v2m0 4v2"/></symbol>
       <symbol id="dice" viewBox="0 0 20 20"><rect x="1.5" y="1.5" width="17" height="17" rx="4"/><g fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="14" cy="14" r="1.7"/></g></symbol>
       <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12ZM16 3v6m-3-3h6"/></symbol>
+      <symbol id="bookOpen" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v14q6-1 10 2 4-3 10-2V4q-6-1-10 2Zm0 0v14M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></symbol>
       <symbol id="undertow" viewBox="0 0 24 24"><path d="M2 12q3-3 6 0t6 0 8 0M2 17q3-3 6 0t6 0 8 0M2 8q4 0 6-3 4-5 10 1-5-1-5 3"/></symbol>
       <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.5 2.2Q12 12.3 12 13.5m0 3h.1"/></symbol>
       <symbol id="video" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path fill="currentColor" stroke="none" d="M10 8.2v7.6l6-3.8z"/></symbol>
@@ -3309,6 +3469,90 @@
         <use href="#compass" transform="translate(405 34) scale(.67)" color="#ffe2a2"/>
         <path fill="#0c1c35" d="m519 73 7 1 6 3q6-4 14-3-7 1-14 6Zm15-8q6-1 9 2l10-2-10 5zm-32 18 8 2 7-1-7 4Z"/>
       </g>
+      <linearGradient id="ferrySky" x2="0" y2="1">
+        <stop stop-color="#0a1736"/><stop offset=".46" stop-color="#224c76"/><stop offset=".84" stop-color="#5eb1bf"/><stop offset="1" stop-color="#9cd5cb"/>
+      </linearGradient>
+      <linearGradient id="ferrySea" x2="0" y2="1"><stop stop-color="#45869b"/><stop offset=".36" stop-color="#235174"/><stop offset="1" stop-color="#08172f"/></linearGradient>
+      <linearGradient id="ferryBeam"><stop stop-color="#ffda84" stop-opacity=".7"/><stop offset="1" stop-color="#ffedbd" stop-opacity="0"/></linearGradient>
+      <radialGradient id="ferryGold"><stop stop-color="#ffffd9"/><stop offset=".15" stop-color="#ffda82"/><stop offset=".4" stop-color="#ffa52b" stop-opacity=".54"/><stop offset="1" stop-color="#fc7c2c" stop-opacity="0"/></radialGradient>
+      <g id="campView"><use href="#harborView"/><use href="#lodge"/></g>
+      <g id="ferryView">
+        <path fill="url(#ferrySky)" d="M0 0h1000v160H0Z"/>
+        <path fill="url(#watchStars)" d="M0 0h1000v136H0Z"/>
+        <path fill="url(#watchAurora)" d="M208 0h395q85 73 261 5Q711 123 475 21q-40-17-267-21ZM638 0q163 67 362-5v26Q772 68 638 0Z" opacity=".55"/>
+        <circle cx="742" cy="87" r="173" fill="url(#watchGlow)"/>
+        <g fill="none" stroke="#b7fbfc" opacity=".42"><circle cx="742" cy="87" r="58"/><circle cx="742" cy="87" r="73" stroke-dasharray="1 5"/></g>
+        <circle cx="742" cy="87" r="48" fill="url(#watchMoon)"/>
+        <path fill="#b6dadc" opacity=".5" d="M703 78q5-22 32-35l12 3-12 11-13-1 1 8-13 4zm41 52 20-21 6-9 11-1 7-14q-1 41-44 45Z"/>
+        <g fill="#d4fbf4"><path opacity=".42" d="m564 74 65-5 28-9 30 3 16 6 47 3Zm160 31 89-8 30-8 43 2 54 9zm51-45 88-5 29-9 25 5 50 3Z"/>
+          <path d="m521 40 59-26-52 25zm311-9 64-30-57 30zM652 22l2 7 7 2-7 2-2 7-2-7-7-2 7-2zm235 25 1 4 5 1-5 1-1 5-1-5-5-1 5-1Z"/></g>
+        <path fill="#437d95" d="m277 153 182-96 83 69 33-26 28 5 41-28 43 34 8-3 39 24 46-28 27 2 48-34 32 18 23-20 17 2 73-41v129H277Z"/>
+        <path fill="#a7d9dc" opacity=".8" d="m588 116 56-39 43 34-41-24-11 13 1-9-19 14 2-5zm219-10 48-34 32 18-27-6-10 6 5-12zm76-11 27-25 17 2 73-41v17l-10-5-40 26-11-1-10 9-19-3Z"/>
+        <path fill="#285675" d="m350 126 129-45 48 44 48-6 27 10 36-13 51 19 24-7 59 5 24-13 44-3 79-28 24 5 57-31v98H350Z"/>
+        <path fill="#93cbd0" opacity=".6" d="m405 145 139-13 52 6 88 1 66-5 108 6-26 5 131 3-558 11Z"/>
+        <path fill="#143451" d="M0 109h420l95 22 38 1 25 9 48 4 26 13h119l36-10 22-1 55-26 34-2 82-34v77H0Z"/>
+        <g fill="#102942"><use href="#watchFir" transform="translate(493 134) scale(.8)"/><use href="#watchFir" transform="translate(507 132) scale(.5)"/><use href="#watchFir" transform="translate(891 126) scale(.5)"/><use href="#watchFir" transform="translate(910 126) scale(.75)"/><use href="#watchFir" transform="translate(938 121) scale(1.2)"/><use href="#watchFir" transform="translate(957 120) scale(.74)"/></g>
+        <path d="M555 134v-6l10-9 12 9v7l13 2v-7l9-5 9 6v9l9 1 6 4-70-5ZM836 148v-11l11-9 13 9v4l19-10v-8l6-5 9 6v16Z" fill="#0c243e"/>
+        <path stroke="#ffdf91" stroke-width="3" stroke-dasharray="3 5 4 10" d="M558 131h14m20 4h17m-22 5h-30m281 0h16m12-5h30m21-18h30"/>
+        <g transform="translate(538 65)">
+          <path fill="#10233b" d="M-18 75-8 9h17l10 66Zm-26 4V59l19-13 18 13v20ZM-14 12V7h28v5l-4 5h-20Zm2-5V-8h24V7ZM-16-8l14-11 2-10 2 10L16-8Z"/>
+          <path fill="#64879a" d="M3 18h5l8 54H5Z"/><path fill="#ffe19d" d="M-9-5H9V6H-9Zm10 30h4v9H1Zm1 19h5v10H2Zm-34 18h5v6h-5Zm10 0h5v6h-5Z"/>
+          <path fill="url(#ferryBeam)" d="M6-4 359 12v98L6 5Z"/><circle r="45" fill="url(#ferryGold)"/>
+          <path d="M-14-7h28M1-6V7m-16 1h30" stroke="#ffe2a5" stroke-width="1.6"/>
+        </g>
+        <path fill="url(#ferrySea)" d="M0 158h1000v102H0Z"/>
+        <path fill="#afebe2" opacity=".8" d="m605 158 222 1-110 4zm85 9 110-4-58 7zm-49 7 120-3-47 5zm46 7 101-5-45 8zm-43 8 112-4-64 6zm29 5 152-4-96 9zm-65 10 84-5-37 7zm72 9 122-3-68 7zm13 10 90-2-31 5zm-29 10 130-5-78 10zm16 11 63-5-20 6z"/>
+        <path fill="#85c4d5" opacity=".58" d="m403 168 191-7-43 7zm0 15 76-6 118 2-41 5zm159 11 91-5-31 5zm-51 10 108-4-67 6zm-5 15 147-8-27 5zm-79 19 185-12-94 10zm367-63 168-10-47 8zm46 15 151-14-46 11zm39 15 103-11-14 8Z"/>
+        <path fill="#f5bf7e" opacity=".78" d="m498 162 90-2-50 5zm9 9 60-4-29 6zm17 7 47-2-26 4zm-23 8 48-5-10 6zm15 8 44-3-20 4zm-14 7 52-3-32 6z"/>
+        <path fill="#08192e" d="M400 148h115l56 11-47 3-28 7-96 7ZM832 158l42-12 53-6 73-35v57l-72-2-38 4Z"/>
+        <g transform="translate(758 211)">
+          <ellipse cx="5" cy="6" rx="126" ry="5" fill="#0c1527" opacity=".7"/>
+          <path d="M-120-29q58 20 136 14l102-13-22 31Q0 13-88 3Z" fill="#0b1326"/>
+          <path d="M-116-27q67 22 227 1M-102-16q67 20 207-2" stroke="#d89151" fill="none" stroke-width="2"/>
+          <path fill="#352235" stroke="#0a1628" stroke-width="4" d="M-51-19v-30q40-49 94 0v33Z"/>
+          <path fill="#ffbc63" d="M-42-22v-23h18v23Zm24 0v-23H1v23Zm26 0v-23h23v23Z"/>
+          <path fill="#0a172a" d="M-65-44q17-26 29-28h58q22 4 35 28Z"/><path d="M-59-48q64-18 110-1m-97-13 17-8 59 3" fill="none" stroke="#6893a9" stroke-width="3"/>
+          <path d="M-32-22v-25M-8-47v25m26 0v-24M-80-18v-64m0 9q37-9 94-31m-1 37v-55M13-111q21 51 87 86" fill="none" stroke="#111a2c" stroke-width="3"/>
+          <path fill="#de6950" d="M15-118q19 3 34-4l-7 8 10 4q-20 7-37 2Z"/>
+          <path fill="#081424" d="M63-16q3-18 9-23l-2-9 4-9 8-4 7 12-5 8 1 9 8 16ZM65-45l14-19 16 15Z"/>
+          <path stroke="#09182a" stroke-width="4" d="m47-65 75 79M67-32l15-6"/>
+          <path d="m-121-30 16 2 5-9m-7 8v-24m-5 1h18M93-22v-41m-8 5h20" stroke="#0b1326" stroke-width="3" fill="none"/>
+          <g fill="url(#ferryGold)"><circle cx="-97" cy="-42" r="32"/><circle cx="101" cy="-48" r="28"/><ellipse cx="-2" cy="-33" rx="78" ry="41" opacity=".62"/></g>
+          <path fill="#fff2b3" d="M-101-48h8v13h-8Zm198-5h8v11h-8Z"/>
+          <path fill="#ffbf75" d="m-88 11 142-2-49 6zm66 9 52-4-11 6zm-23 7 85-4-36 7zm-10 13 63-8-5 5zm-61-20 35-4-11 5zm187 7 46-6-25 7Z"/>
+        </g>
+        <path fill="#081221" d="m828 260 49-22 55-10 68-20v52ZM920 234v-59h14v60Zm54-13v-71h18v71Z"/>
+        <path stroke="#081221" stroke-width="4" d="M926 183q33 19 56-20m-56 19q-12 36-43 47" fill="none"/>
+        <path fill="#b47d55" d="M919 175h15v4h-15zm54-25h19v4h-19zm-54 35h15v3h-15zm53-20h20v4h-20Z"/>
+      </g>
+      <g id="storyHalo" fill="none" stroke="currentColor">
+        <circle cx="60" cy="50" r="45" opacity=".36" stroke-dasharray="1 4"/><circle cx="60" cy="50" r="39" opacity=".48"/>
+        <path opacity=".45" d="M4 50h23m66 0h23M60 2v12m0 72v12m-37-85 10 10m54 54 10 10m0-74L87 23M33 77 23 87"/>
+        <path fill="currentColor" stroke="none" d="m15 44 2 5 5 1-5 1-2 5-2-5-5-1 5-1Zm90 0 2 5 5 1-5 1-2 5-2-5-5-1 5-1ZM32 13l2 5 5 1-5 1-2 5-1-5-5-1 5-1Zm56 59 2 5 5 1-5 1-2 5-1-5-5-1 5-1Z"/>
+      </g>
+      <g id="storyIcon0" stroke-linejoin="round">
+        <circle cx="60" cy="52" r="45" fill="url(#ferryGold)" opacity=".65"/>
+        <path d="M53 27c-10-19 24-19 14 0M42 39l4 36h28l4-36" stroke="#ffdc91" stroke-width="3.5" fill="none"/>
+        <path fill="#553429" stroke="#ffc56a" stroke-width="2" d="m38 38 13-9 2-5h14l2 5 13 9v4H38Zm4 39 5-7h26l5 7v3H42Z"/>
+        <path fill="#ffe79a" d="m42 38 15-9-5 9zm4 39 6-5h7l-1 5Z"/>
+        <path fill="#ffab3c" d="M48 44h24l-3 24H51Z"/><path fill="#fffaab" d="M55 66q-7-8 2-17l1 6q6-6 3-12 14 15 3 23Z"/>
+        <path fill="#fffde5" d="M60 51l3 6 6 2-6 2-3 7-3-7-6-2 6-2Z"/>
+      </g>
+      <g id="storyIcon1" stroke-linejoin="round" stroke-width="2">
+        <path fill="#12343c" stroke="#72e6ce" d="m28 37 27-13 36 8v36L64 80 28 69Z"/>
+        <path fill="#23665e" stroke="#96f8d5" d="m28 37 27-13 36 8-29 15Z"/>
+        <path fill="#174751" stroke="#56aea8" d="m31 42 29 8 1 25-30-9Z"/>
+        <path fill="none" stroke="#9df7d8" d="m28 49 35 10 28-14M63 47v32M38 41l27-14m13 1L51 44"/>
+        <path fill="#61b9ab" d="M34 40l6 1v29l-6-1Zm18 5 5 1 1 30-6-2Zm30-7 5-2v32l-5 2Z"/>
+        <path fill="#12353e" stroke="#b4ffe9" d="m76 46 8 8-8 12-8-8Z"/>
+        <path fill="#d4fff3" d="m76 50 3 5-4 6-3-5ZM61 9l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/>
+      </g>
+      <g id="storyIcon2" stroke-linejoin="round">
+        <path fill="#332856" stroke="#a68cd9" stroke-width="1.7" d="m60 16 9 24 22 11-22 10-9 24-9-24-22-10 22-11Z"/>
+        <path fill="#211d41" stroke="#d2bdff" stroke-width="2" d="M25 51q35-43 70 0-35 43-70 0Z"/>
+        <circle cx="60" cy="51" r="17" fill="#9983e5"/><circle cx="60" cy="51" r="12" fill="#372559"/>
+        <path fill="#f0e1ff" d="m60 36 4 11 9 4-9 3-4 12-4-12-10-3 10-4Zm19-16 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+      </g>
       <g id="harborView">
         <path fill="url(#blueDawn)" d="M0 0h500v100H0z"/>
         <g fill="#d5f6ff"><circle cx="223" cy="33" r="1"/><circle cx="154" cy="44" r="1.2"/><circle cx="286" cy="13" r="1.1"/><circle cx="327" cy="29" r=".85"/><circle cx="74" cy="25" r="1"/><circle cx="355" cy="9" r="1"/><circle cx="381" cy="41" r="1.2"/><circle cx="188" cy="12" r=".7"/><circle cx="248" cy="19" r=".8"/></g>
@@ -3557,6 +3801,9 @@
       const choiceDialog = document.querySelector('#choiceDialog');
       const choiceBody = document.querySelector('#choiceBody');
       const confirmReward = document.querySelector('#confirmReward');
+      const storyDialog = document.querySelector('#storyDialog');
+      const storyButtons = [0, 1, 2].map(index => document.querySelector(`#storyChoice${index}`));
+      const confirmStory = document.querySelector('#confirmStory');
       const continueEndless = document.querySelector('#continueEndless');
       const endlessDepthPanel = document.querySelector('#endlessDepth');
       const waveDetails = document.querySelector('#waveDetails');
@@ -3806,8 +4053,9 @@
       const acquired = [];
       let offers = [];
       let picked = -1;
-      const randomFor = (channel, index = waveIndex, atNight = night) => {
-        let value = seed;
+      let story;
+      const randomFor = (channel, index = waveIndex, atNight = night, source = seed) => {
+        let value = source;
         for (const symbol of `${stage}:${atNight}:${index}:${channel}`) value = Math.imul(value ^ symbol.charCodeAt(0), 16777619);
         return () => {
           value = (value + 0x6d2b79f5) | 0;
@@ -5504,6 +5752,7 @@
         app.inert = true;
         choiceLayer.hidden = false;
         choiceDialog.hidden = dialog !== choiceDialog;
+        storyDialog.hidden = dialog !== storyDialog;
         shop.hidden = dialog !== shop;
         if (!finishing) dialog.focus({ preventScroll: true });
       };
@@ -5618,7 +5867,7 @@
         confirmReward.textContent = '请先选择一项强化';
         phaseText.textContent = `夜 ${pad(night)} · 波次结算`;
         openLayer(`${city ? `战役 · ${stageName}　/　` : ''}第 ${pad(waveIndex + 1)} 波 · ${waves[waveIndex].name}已肃清`, '选择一项强化',
-          `清场入账 · ${stockText(economy.income, '+')}`, '按 1 / 2 / 3 选择　 · 　Enter 确认强化后前往安全屋');
+          `清场入账 · ${stockText(economy.income, '+')}`, '按 1 / 2 / 3 选择　 · 　Enter 确认强化后进入波间事件');
         if (picked >= 0) pickReward(picked);
         else saveGame();
       };
@@ -5634,7 +5883,7 @@
         picked = index;
         [...choiceBody.children].forEach((button, position) => button.setAttribute('aria-pressed', String(position === picked)));
         confirmReward.disabled = false;
-        confirmReward.textContent = '确认强化 · 前往安全屋 →';
+        confirmReward.textContent = '确认强化 · 波间事件 →';
         saveGame();
       };
       const applyReward = (reward) => {
@@ -5674,6 +5923,136 @@
         if (school === 'spell' && ranks.spell === 4) maxCp += 1;
       };
 
+      const stories = {
+        harbor: {
+          title: '雾中的摆渡人', art: 'ferryView',
+          quote: '“灯塔，能再亮一次吗？船上还有七个人。”',
+          text: '渡船在暗礁间打转，离防波堤只剩几十步。船尾的风灯连闪三次，那是旧港的求救暗号。',
+          choices: [
+            { name: '点亮引航灯', text: '重启灯塔，为渡船照亮归途。', cost: { battery: 2 }, bonus: 'rally', result: '七个人都上了岸。守军为最后一个孩子欢呼。' },
+            { name: '抛出缆绳', text: '用绞盘拖船靠岸，换取备用电芯。', cost: { parts: 1 }, gain: { battery: 2 }, result: '船身稳稳贴上栈桥。摆渡人把仅剩的电芯塞给了你。' },
+            { name: '登高示警', text: '打旗语引船避礁，顺势侦察敌踪。', bonus: 'scout', result: '风灯闪了两次，表示平安。船后却多了一道逆流的浪。' }
+          ]
+        },
+        fjord: {
+          title: '冰下的钟声', art: 'fjordView',
+          quote: '“听，桥下还有人在敲钟！”',
+          text: '浮冰卡住了巡桥队的雪橇。冰面正在开裂，两座吊桥之间只剩一条绳索。',
+          choices: [
+            { name: '融冰开路', text: '接通桥灯热管，救回巡桥队。', cost: { battery: 2 }, bonus: 'rally', result: '巡桥队全员归队，钟声从冰下转到了城头。' },
+            { name: '拆下滑轨', text: '指引队员攀绳，拆回雪橇滑轨。', cost: { intel: 1 }, gain: { parts: 2 }, result: '钢轨递上桥面时，最后一名队员也翻过了围栏。' },
+            { name: '循声探路', text: '听钟辨位，找出冰层下的异动。', bonus: 'scout', result: '队员顺着哨声脱险，桥墩下还留着一道爪痕。' }
+          ]
+        },
+        forge: {
+          title: '尚温的炉心', art: 'forgeView',
+          quote: '“师傅走前说，这炉火还够用一次。”',
+          text: '学徒从灰烬里挖出了风箱。铁水即将凝固，他在等你决定最后一炉的用途。',
+          choices: [
+            { name: '浇铸照明弹', text: '让熔火照出夜潮的全貌。', cost: { parts: 2 }, bonus: 'flare', result: '照明弹装上城头，学徒用煤灰写下了师傅的名字。' },
+            { name: '重锻废钢', text: '给风箱供电，铸成通用配件。', cost: { battery: 2 }, gain: { parts: 2 }, result: '一排新配件出模，炉火终于熄了。' },
+            { name: '沿烟追踪', text: '把余热送进地道，观察烟迹。', bonus: 'scout', result: '黑烟从地缝涌出，勾勒出先锋的轮廓。' }
+          ]
+        },
+        citadel: {
+          title: '消失的呼号', art: 'citadelView',
+          quote: '“这里是北哨。你们还记得我们的呼号吗？”',
+          text: '失联三夜的电台突然复响。信号里夹着陌生的脉冲，天线只能再转向一次。',
+          choices: [
+            { name: '全城转播', text: '让每个哨位都听到同伴的声音。', cost: { battery: 2 }, bonus: 'rally', result: '从北哨到城门，守军依次报出了自己的名字。' },
+            { name: '修复收报机', text: '换掉烧毁的线圈，接收密文。', cost: { parts: 2 }, gain: { intel: 2 }, result: '北哨传来的两页密文终于完整了。' },
+            { name: '监听杂波', text: '从陌生脉冲中追踪干扰源。', bonus: 'scout', result: '杂波每隔三秒出现一次，越来越近。' }
+          ]
+        },
+        courier: {
+          title: '最后一封家书', art: 'nightWatch',
+          quote: '“收信人？信封上只写着，今夜守城的人。”',
+          text: '信差赶在城门落锁前送来一只邮袋。里面有一封家书，还有几张手绘的旧地图。',
+          choices: [
+            { name: '灯下读信', text: '接通广播，念给所有守军听。', cost: { battery: 2 }, bonus: 'rally', result: '信里只写了一句话：天亮了，一起回家吃饭。' },
+            { name: '拓印地图', text: '修好印刷机，分发旧城地图。', cost: { parts: 1 }, gain: { intel: 1 }, result: '有个老兵认出了图上废弃的地下通道。' },
+            { name: '询问来路', text: '请信差标出路上的可疑足迹。', bonus: 'scout', result: '信差指向背后，那条路上的脚印都朝着城门。' }
+          ]
+        },
+        caravan: {
+          title: '不熄的篝火', art: 'campView',
+          quote: '“别紧张，这一锅汤，够你们也分一碗。”',
+          text: '流动商队在哨所扎营，拿出一锅热汤和几箱旧货。远处已传来第二声警哨。',
+          choices: [
+            { name: '添柴分汤', text: '架起便携炉，让前线也喝上热汤。', cost: { battery: 1 }, bonus: 'rally', result: '空碗从前线逐个传回，每只碗里都放着一朵野花。' },
+            { name: '以物易物', text: '用安全路线换取一箱物资。', cost: { intel: 1 }, gain: { parts: 1, battery: 1 }, result: '商队抄近路离开，留下了装满零件和电池的木箱。' },
+            { name: '共守夜哨', text: '跟随商队斥候摸清前方动静。', bonus: 'scout', result: '斥候在地图上画了一根箭头，正指向防线。' }
+          ]
+        },
+        signal: {
+          title: '天边的第二颗星', art: 'nightWatch',
+          quote: '“那颗星星，刚才还在山的另一边。”',
+          text: '观测员递来一支旧镜筒。星光正沿山脊移动，镜片边缘浮现出一串数字。',
+          choices: [
+            { name: '发射信号弹', text: '对准山脊打出一片照明火幕。', cost: { parts: 2 }, bonus: 'flare', result: '群山亮如白昼，埋伏的敌军纷纷现形。' },
+            { name: '破译星图', text: '启动旧终端，读出数字的含义。', cost: { battery: 2 }, gain: { intel: 2 }, result: '那是失踪观测站传回的行军坐标。' },
+            { name: '追踪星轨', text: '保持静默，记下最前方的光点。', bonus: 'scout', result: '光点停下的地方，草丛正逆风摇动。' }
+          ]
+        }
+      };
+      const storyId = (index, atNight, source) => index === 0 ? stage
+        : shuffle(['courier', 'caravan', 'signal'], randomFor('stories', 0, atNight, source))[index - 1];
+      const storyEffect = choice => choice.gain ? stockText(choice.gain, '+') : {
+        rally: `全队鼓舞 · 普攻 +${cardCatalog.rally.power}`, flare: `全敌照明 · 受伤 +${lightBonus()}`,
+        scout: `多照亮 1 敌 · 受伤 +${lightBonus()}`
+      }[choice.bonus];
+      const storyTiming = choice => choice.gain ? '立即获得' : '下波首回合';
+      const storyCost = choice => choice.cost ? stockText(choice.cost, '−') : '免费';
+      const storyAffordable = (choice, wallet) => !choice.cost || Object.entries(choice.cost).every(([type, amount]) => wallet[type] >= amount);
+      const pendingStory = () => story && !economy.shop;
+      const renderStoryPick = () => {
+        storyButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === story.picked)));
+        confirmStory.disabled = story.picked < 0;
+        confirmStory.textContent = story.picked < 0 ? '请先选择一项行动' : `确认${stories[story.id].choices[story.picked].name} →`;
+      };
+      const showStory = () => {
+        const event = stories[story.id];
+        phaseText.textContent = `夜 ${pad(night)} · 波间事件`;
+        document.querySelector('#storyLocation').textContent = `${stageName}　·　夜 ${pad(night)}　·　第 ${pad(waveIndex + 1)} 波后`;
+        document.querySelector('#storyTitle').textContent = event.title;
+        document.querySelector('#storyQuote').textContent = event.quote;
+        document.querySelector('#storyText').textContent = event.text;
+        const views = { ferryView: '0 0 1000 260', nightWatch: '0 0 860 230', campView: '100 0 400 100' };
+        document.querySelector('#storyArt').setAttribute('viewBox', views[event.art] || '0 0 385 100');
+        document.querySelector('#storyView').setAttribute('href', `#${event.art}`);
+        document.querySelector('#storyFunds').innerHTML = stockIcons(economy.wallet);
+        storyButtons.forEach((button, index) => {
+          const choice = event.choices[index];
+          button.disabled = !storyAffordable(choice, economy.wallet);
+          button.innerHTML = `<span class="story-key" aria-hidden="true">${index + 1}</span><span class="story-check" aria-hidden="true">✓</span>
+            <svg class="story-emblem" viewBox="0 0 120 100" aria-hidden="true"><use href="#storyHalo"/><use href="#storyIcon${index}"/></svg>
+            <b>${choice.name}</b><span class="story-detail">${choice.text}</span>
+            <span class="story-terms"><span>${storyCost(choice)}${button.disabled ? '（不足）' : ''}　·　${storyTiming(choice)}</span><strong>${storyEffect(choice)}</strong></span>`;
+        });
+        renderStoryPick();
+        storyDialog.querySelector('.story-scroll').scrollTop = 0;
+        showDialog(storyDialog);
+        saveGame();
+      };
+      const pickStory = index => {
+        if (!pendingStory() || storyButtons[index].disabled) return;
+        story.picked = index;
+        renderStoryPick();
+        saveGame();
+      };
+      const resolveStory = () => {
+        if (!pendingStory() || story.picked < 0) return;
+        const choice = stories[story.id].choices[story.picked];
+        if (!storyAffordable(choice, economy.wallet)) return;
+        for (const [type, amount] of Object.entries(choice.cost || {})) economy.wallet[type] -= amount;
+        for (const [type, amount] of Object.entries(choice.gain || {})) economy.wallet[type] += amount;
+        economy.shop = { sold: [] };
+        updateWallet();
+        openShop();
+      };
+      storyButtons.forEach((button, index) => button.addEventListener('click', () => pickStory(index)));
+      confirmStory.addEventListener('click', resolveStory);
+
       const renderPhase = () => {
         const locked = !!enemyPhase;
         phaseText.textContent = `夜 ${pad(night)} · ${locked ? '敌军' : '玩家'}回合 ${pad(turn)}`;
@@ -5684,7 +6063,7 @@
         updateEnemyStatus();
         syncBoardState();
       };
-      const startTurn = (first) => {
+      const startTurn = (first, bonus) => {
         ap = difficulties[difficulty].ap + Number(first && relics.has('compass'));
         cp = maxCp;
         facilityHp = wallAtTurnStart(waves[waveIndex]);
@@ -5697,8 +6076,10 @@
         if (teamHeal) units.filter(unit => unit.alive).forEach(unit => { unit.hp = Math.min(unit.hp + teamHeal, unit.maxHp); });
         const guard = beaconGuard();
         if (guard && relics.has('lighthouse')) guard.hp = Math.min(guard.hp + 3, guard.maxHp);
-        if (ranks.rift >= 4) {
-          const front = enemies.filter(enemy => enemy.alive).sort((first, second) => second.col - first.col).slice(0, 2);
+        if (bonus === 'rally') units.filter(unit => unit.alive).forEach(unit => { unit.inspired = true; });
+        const lit = bonus === 'flare' ? enemies.length : (ranks.rift >= 4 ? 2 : 0) + Number(bonus === 'scout');
+        if (lit) {
+          const front = enemies.filter(enemy => enemy.alive).sort((first, second) => second.col - first.col).slice(0, lit);
           front.forEach(enemy => illuminated.add(getCellIndex(enemy.col, enemy.row)));
         }
         const drawSummary = drawCards((first ? 5 : 2) + Number(relics.has('tome')));
@@ -5715,6 +6096,8 @@
         units.forEach((unit) => { unit.inspired = false; });
       };
       const startWave = (reward) => {
+        const decision = story && stories[story.id].choices[story.picked];
+        story = undefined;
         beginCityWave();
         reshuffles = 0;
         economy.wallHit = false;
@@ -5729,6 +6112,7 @@
           const priority = drawPile.indexOf(reward.type);
           if (priority >= 0) drawPile.push(...drawPile.splice(priority, 1));
           readout.textContent = `获得「${reward.name}」 · ${schools[reward.school].name} ${ranks[reward.school]} 阶`;
+          if (decision?.bonus) readout.textContent += ` · ${decision.name}：${storyEffect(decision)}`;
         }
         turn = 1;
         supplyUsed = false;
@@ -5739,10 +6123,10 @@
         spawnWave();
         renderWave();
         updateBuild();
-        startTurn(true);
+        startTurn(true, decision?.bonus);
       };
       const confirmChoice = () => {
-        if (choiceLayer.hidden || economy.shop) return;
+        if (choiceLayer.hidden || economy.shop || story) return;
         if (outcome) return openBriefing();
         if (!offers.length) return closeLayer();
         const reward = offers[picked];
@@ -5750,8 +6134,8 @@
         offers = [];
         picked = -1;
         applyReward(reward);
-        economy.shop = { sold: [] };
-        openShop();
+        story = { id: storyId(waveIndex, night, seed), picked: -1 };
+        showStory();
       };
       const cardShopButtons = ['buyCard0', 'buyCard1', 'buyCard2'];
       const moduleButtonTypes = { upgradeTurret: 'turret', upgradeFurnace: 'furnace', upgradeMedbay: 'medbay', upgradeIntel: 'intel' };
@@ -5885,6 +6269,12 @@
       };
       const openShop = () => {
         const reward = acquired.at(-1);
+        const receipt = document.querySelector('#storyReceipt');
+        receipt.hidden = !story;
+        if (story) {
+          const choice = stories[story.id].choices[story.picked];
+          receipt.innerHTML = `<b>✦ ${choice.name}</b><span>${choice.result}</span><strong>${storyCost(choice)} · ${storyTiming(choice)}：${storyEffect(choice)}</strong>`;
+        }
         phaseText.textContent = `夜 ${pad(night)} · 安全屋`;
         document.querySelector('#shopLocation').textContent = `${stageName} · 夜 ${pad(night)} · 第 ${pad(waveIndex + 1)} 波已清`;
         document.querySelector('#shopReward').textContent = `已获得「${reward.name}」 · ${schools[reward.school].name} ${ranks[reward.school]} 阶` + (city ? `　压力 ${city.pressure} · 稳定 ${city.stability}` : '');
@@ -6298,8 +6688,8 @@
           return [tip + terrainRule, getCell(enemy.col, enemy.row)];
         }
         const beacon = beaconState();
-        if (!beacon) return ['清场后免费选 1 项强化。安全屋可购物或直接出发，下波守 ◆ 挡潮击。'];
-        return [`${beacon.held ? '已守住 ◆，可挡潮击。' : '派友军站上 ◆，挡住潮击。'}清场后选强化，去安全屋整备。`, cells[beacon.index]];
+        if (!beacon) return ['清场后选强化、处理波间事件，再去安全屋整备。下波守 ◆ 挡潮击。'];
+        return [`${beacon.held ? '已守住 ◆，可挡潮击。' : '派友军站上 ◆，挡住潮击。'}清场后选强化、处理事件，再去安全屋。`, cells[beacon.index]];
       };
       let guideTarget;
       const renderGuide = () => {
@@ -6348,7 +6738,7 @@
           seed, reshuffles, surge, difficulty, challengeCode: challenge?.code,
           night, waveIndex, endless, rankedAt, outcome, turn, ap, cp, facilityHp, units, enemies, reinforcementCount, selectedUnitId, selectedType,
           hand, drawPile, discardPile, illuminated: [...illuminated], enemyPhase, speed, guideIndex, supplyUsed,
-          acquired: acquired.map((item) => item.type), preferredSchool, offers: offers.map((item) => item.type), picked, economy,
+          acquired: acquired.map((item) => item.type), preferredSchool, offers: offers.map((item) => item.type), picked, story, economy,
           trail: campaign ? trail : undefined, city
         };
         try {
@@ -6402,6 +6792,15 @@
           if (!state) return null;
           if (challenge && (state.challengeCode !== challenge.code || state.seed !== challenge.seed || state.difficulty !== challenge.difficulty || state.endless)) throw new Error('Invalid challenge');
           const validInt = (value, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value >= 0 && value <= max;
+          if (state.story !== undefined) {
+            const { id, picked } = state.story;
+            const { income, shop, wallet } = state.economy;
+            if (state.entry || !validSeed(state.seed) || !income || state.enemyPhase || state.offers.length || state.picked !== -1 ||
+                !state.acquired.length || runOutcome(state) || !Object.hasOwn(stories, id) || id !== storyId(state.waveIndex, state.night, state.seed) ||
+                (picked === -1 ? shop !== null : !validInt(picked, 2) || (!shop && !storyAffordable(stories[id].choices[picked], wallet)))) {
+              throw new Error('Invalid story');
+            }
+          }
           if (campaign && state.city !== undefined) {
             const { pressure, stability, wave } = state.city;
             if (!validInt(pressure, collapseAt - 1) || !validInt(stability, cityLimit) || (state.entry && !stability) ||
@@ -6490,7 +6889,7 @@
           readout.textContent = `抵达${stageName} · 携带 ${drawPile.length} 张牌、${acquired.length} 项强化 · ${stockText(economy.wallet, '')}`;
           return startWave();
         }
-        ({ night, waveIndex, endless, rankedAt, turn, ap, cp, reinforcementCount, selectedType, selectedUnitId, speed, supplyUsed, enemyPhase, picked } = state);
+        ({ night, waveIndex, endless, rankedAt, turn, ap, cp, reinforcementCount, selectedType, selectedUnitId, speed, supplyUsed, enemyPhase, picked, story } = state);
         facilityHp = Math.min(maxFacilityHp, state.facilityHp);
         units.splice(0, units.length, ...state.units);
         enemies.push(...state.enemies);
@@ -6507,6 +6906,7 @@
         if (!enemies.some(enemy => enemy.alive)) {
           enemyPhase = null;
           if (economy.shop) return openShop();
+          if (story) return showStory();
           return showRewards();
         }
         if (enemyPhase) {
@@ -7279,6 +7679,19 @@
         if (!choiceLayer.hidden) {
           if (choiceLayer.classList.contains('finishing')) return;
           if (outcome) return;
+          if (pendingStory()) {
+            if (['1', '2', '3'].includes(event.key)) {
+              const index = Number(event.key) - 1;
+              if (!storyButtons[index].disabled) {
+                pickStory(index);
+                storyButtons[index].focus();
+              }
+            } else if (event.key === 'Enter' && (!storyButtons.includes(event.target) || event.target === storyButtons[story.picked])) {
+              event.preventDefault();
+              resolveStory();
+            }
+            return;
+          }
           if (economy.shop) {
             if (event.key === 'Escape' && pendingTrade) cancelTrade.click();
             return;
