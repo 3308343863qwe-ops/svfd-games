@@ -2484,6 +2484,133 @@
     }
     @media (max-width: 355px) { .pack-card em { display: none; } .pack { --gutter: 9px; } }
     @media (max-height: 460px) { .pack-footer { padding-block: 6px; } }
+    #resultReport { color: #95ebf7; font-weight: 700; }
+    #resultReport:hover { color: white; }
+    #reportDialog {
+      --print: min(580px, 53vw, max(340px, 80dvh - 96px));
+      --gold: #f2ce8b;
+      width: min(96vw, var(--print) + 484px); max-width: none; max-height: calc(100dvh - 24px);
+      padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid #927e5b; border-radius: 18px;
+      background: linear-gradient(145deg, #1c344a, #112234 58%, #0a1421); color: var(--text);
+      box-shadow: 0 32px 105px #000c, 0 0 0 4px #091420aa; scrollbar-width: thin;
+    }
+    #reportDialog::backdrop { background: #030913b0; backdrop-filter: blur(5px); }
+    #reportDialog[open] ~ .choice-layer { visibility: hidden; }
+    #reportDialog[open] { display: grid; grid-template-columns: minmax(0, var(--print)) minmax(310px, 1fr); padding: 30px; gap: 0 28px; }
+    #reportDialog button { cursor: pointer; padding: 0; border: 0; background: none; color: inherit; }
+    #reportDialog button:disabled { cursor: default; }
+    .report-sheet {
+      position: relative; grid-row: 1/4; width: 100%; align-self: center; aspect-ratio: 4/5; background: #081629;
+      border-radius: 5px; box-shadow: 0 12px 36px #02070f99, 0 0 0 1px #b09a70a8; overflow: hidden;
+    }
+    #reportPreview { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+    #reportBusy { position: absolute; inset: 0; display: grid; place-content: center; gap: 15px; text-align: center; color: var(--gold); background: #081629a6; }
+    #reportDialog #retryReport { min-height: 44px; color: var(--cyan); text-decoration: underline; }
+    .report-head, .report-options, .report-footer { padding-inline: 10px; min-width: 0; }
+    .report-head { align-self: end; position: relative; isolation: isolate; padding-block: 20px 26px; border-bottom: 1px solid #92b2c438; }
+    .report-head > svg { position: absolute; right: 0; bottom: 10px; color: #b8d6e8; opacity: .08; width: 142px; z-index: -1; }
+    .report-head small { display: flex; align-items: center; gap: 12px; color: var(--gold); font: 700 12px var(--mono); letter-spacing: .21em; }
+    .report-head small::before { content: ''; width: 30px; height: 1px; background: currentColor; }
+    .report-head h2 { font: 900 36px/1.4 'Noto Serif CJK SC','Songti SC',serif; margin: 10px 0 0; letter-spacing: .11em; color: #fff0d3; }
+    #reportDialog #closeReport { position: absolute; top: 19px; right: 19px; width: 42px; height: 42px; display: grid; place-content: center; color: #c4d8e6; }
+    #closeReport .symbol { width: 24px; height: 24px; }
+    #reportDialog #closeReport:hover, #reportDialog #copyReportCode:hover { color: white; }
+    .report-options { display: grid; align-content: center; gap: 13px; }
+    .report-options h3, .report-options label { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: .06em; }
+    .report-styles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; margin-bottom: 16px; }
+    #reportDialog .report-styles button {
+      position: relative; height: clamp(90px,12dvh,128px); overflow: hidden; border-radius: 9px;
+      border: 2px solid #64778799; background: #091827; color: #fff9e9; font-weight: 700; font-size: 14px; letter-spacing: .08em;
+    }
+    #reportDialog .report-styles button:hover { border-color: #ffe6b6a6; }
+    #reportDialog .report-styles [aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 3px #eec88522; }
+    .report-styles svg { width: 100%; height: 100%; display: block; }
+    .report-styles span { position: absolute; inset: auto 0 0; padding: 22px 0 10px; background: linear-gradient(transparent,#040c1bef); text-shadow: 0 1px 4px #03070d; }
+    .report-styles [aria-pressed="true"]::after {
+      content: '✓'; position: absolute; right: 7px; top: 7px; border-radius: 50%; width: 22px; background: var(--gold);
+      color: #202634; font: 900 15px/22px var(--sans); letter-spacing: normal; box-shadow: 0 1px 5px #060a17a6;
+    }
+    .report-options label { display: flex; justify-content: space-between; align-items: center; cursor: pointer; min-height: 36px; }
+    #includeReportCode { margin: 0; appearance: none; cursor: pointer; padding: 3px; border: 1px solid #7994a8; background: #223245; width: 44px; border-radius: 16px; }
+    #includeReportCode::before { content: ''; display: block; width: 17px; height: 17px; border-radius: 50%; background: #e9f4fd; }
+    #includeReportCode:checked { background: var(--gold); border-color: var(--gold); }
+    #includeReportCode:checked::before { margin-left: auto; background: #162337; }
+    .report-code { display: flex; align-items: center; min-width: 0; padding: 3px 5px 3px 14px; background: #071424aa; border: 1px solid #395269; border-radius: 8px; }
+    #reportLoadout { display: flex; align-items: center; gap: 10px; min-height: 40px; color: #deedf5; font-size: 14px; }
+    #reportLoadout .symbol { color: var(--gold); }
+    #reportCode { min-width: 0; flex: 1; font: 700 16px var(--mono); color: #deedf5; letter-spacing: .04em; background: none; border: none; padding: 0; }
+    #reportDialog #copyReportCode { flex: none; display: flex; gap: 7px; align-items: center; font-size: 14px; color: #92e4fa; min-height: 40px; padding: 0 10px; }
+    #reportHint, #reportStatus { margin: 0; color: #a6bbce; font-size: 13px; line-height: 1.6; }
+    .report-footer { align-self: start; text-align: center; }
+    .report-actions { display: flex; gap: 10px; }
+    #saveReport, #reportDialog .report-actions button {
+      display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; border-radius: 9px; font-size: 16px; font-weight: 800;
+      flex: 1; border: 1px solid #ffe3a8; color: #342612; background: linear-gradient(#ffe6af, #e3b565); text-decoration: none; letter-spacing: .08em;
+      box-shadow: 0 4px 20px #e9ac4730;
+    }
+    #saveReport:not([href]) { opacity: .5; pointer-events: none; }
+    #reportDialog .report-actions button { color: #d2eafa; background: #1a3146; border-color: #496782; box-shadow: none; }
+    .report-actions > :hover { filter: brightness(1.1); }
+    .report-actions .symbol { width: 21px; height: 21px; }
+    #reportStatus { margin-top: 14px; font-family: var(--mono); letter-spacing: .05em; }
+    @media (max-height: 790px), (max-width: 930px) {
+      #reportDialog[open] { padding: 18px; column-gap: 16px; }
+      .report-head { padding-block: 12px 15px; }
+      .report-head h2 { font-size: 28px; margin-top: 4px; }
+      .report-head > svg { width: 98px; }
+      .report-options { gap: 7px; padding-block: 12px; }
+      .report-styles { margin-bottom: 5px; }
+      .report-options h3, .report-options label { font-size: 14px; }
+      #reportStatus { margin-top: 7px; }
+      #saveReport, #reportDialog .report-actions button { min-height: 45px; }
+    }
+    @media (max-width: 720px) and (orientation: portrait) {
+      #reportDialog[open] { width: min(96vw, 490px); padding: 0 16px 13px; grid-template-columns: 100%; border-radius: 13px; }
+      .report-head, .report-options, .report-footer { padding-inline: 0; }
+      .report-head { grid-row: 1; padding-block: 12px; border: 0; }
+      .report-head h2 { margin: 0; font-size: 22px; }
+      .report-head small, .report-head > svg, .report-options h3 { display: none; }
+      #reportDialog #closeReport { top: 6px; right: 7px; }
+      .report-sheet { grid-row: 2; width: min(100%, max(260px, 80dvh - 294px)); justify-self: center; }
+      .report-options { gap: 5px; padding-block: 12px; }
+      #reportDialog .report-styles button { height: 62px; }
+      .report-styles { gap: 10px; margin-bottom: 0; }
+      .report-styles span { padding-bottom: 5px; }
+      .report-styles [aria-pressed="true"]::after { width: 18px; font-size: 12px; line-height: 18px; top: 4px; right: 4px; }
+      #reportHint, #reportStatus { font-size: 12px; }
+      #reportCode { font-size: 14px; }
+      .report-code { padding-block: 0; }
+    }
+    @media (orientation: portrait) and (max-height: 700px) {
+      #reportDialog[open] { padding: 0 12px 8px; }
+      .report-head { padding-block: 7px; }
+      .report-sheet { width: min(100%, max(200px, 80dvh - 260px)); }
+      .report-options { gap: 3px; padding-block: 6px; }
+      #reportDialog .report-styles button { height: 48px; }
+      #reportStatus { margin-top: 3px; }
+    }
+    @media (orientation: landscape) and (max-height: 540px) {
+      #reportDialog[open] { grid-template-columns: minmax(0, calc(80dvh - 40px)) minmax(260px, 1fr); padding: 10px; gap: 0 10px; }
+      .report-head { padding-block: 2px 6px; }
+      .report-head h2 { font-size: 20px; }
+      .report-head small, .report-head > svg, .report-options h3 { display: none; }
+      .report-options { padding-block: 6px; gap: 4px; }
+      #reportDialog .report-styles button { height: 60px; }
+      .report-styles { margin: 0; }
+      .report-styles span { padding-bottom: 4px; }
+      #reportDialog #closeReport { top: 4px; right: 7px; }
+      #reportHint, #reportStatus { font-size: 11px; }
+      #reportCode { font-size: 13px; }
+    }
+    @media (orientation: landscape) and (max-height: 355px) {
+      #reportDialog[open] { padding-block: 4px; }
+      #reportDialog .report-styles button { height: 47px; }
+      .report-options { gap: 2px; padding-block: 3px; }
+    }
+    @media (max-width: 370px) {
+      .result-links { gap: 7px; }
+      .result-links button { font-size: 11px; }
+    }
   </style>
 </head>
 <body>
@@ -2977,6 +3104,40 @@
       <p class="rank-rule">仅计无尽：每清一波 +100 分，失守当波每击破一敌 +5 分。同分先达者在前。</p>
     </div>
   </dialog>
+  <dialog id="reportDialog" aria-labelledby="reportTitle">
+    <div class="report-sheet">
+      <img id="reportPreview" alt="" hidden>
+      <div id="reportBusy"><span id="reportMessage" role="status"></span><button id="retryReport" hidden>重新生成</button></div>
+    </div>
+    <header class="report-head">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#compass"/></svg>
+      <small>BATTLE REPORT</small>
+      <h2 id="reportTitle">分享战报</h2>
+    </header>
+    <button id="closeReport" aria-label="关闭分享战报，返回结算" autofocus><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    <div class="report-options">
+      <h3>海报风格</h3>
+      <div class="report-styles" role="group" aria-label="海报风格">
+        <button id="nightStyle" aria-pressed="true"><svg viewBox="0 275 1080 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#reportNight"/></svg><span>月下守望</span></button>
+        <button id="emberStyle" aria-pressed="false"><svg viewBox="0 275 1080 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#reportEmber"/></svg><span>赤霞余晖</span></button>
+      </div>
+      <label>附上分享码<input type="checkbox" role="switch" id="includeReportCode" checked></label>
+      <div class="report-code">
+        <input id="reportCode" aria-label="开局分享码" readonly spellcheck="false">
+        <button id="copyReportCode" aria-label="复制分享码"><svg class="symbol" aria-hidden="true"><use href="#copySheets"/></svg>复制</button>
+        <span id="reportLoadout" hidden><svg class="symbol" aria-hidden="true"><use href="#trophy"/></svg><span id="reportBuild"></span></span>
+      </div>
+      <p id="reportHint" role="status"></p>
+    </div>
+    <footer class="report-footer">
+      <div class="report-actions">
+        <a id="saveReport" download><svg viewBox="0 0 24 24" class="symbol" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>保存图片</a>
+        <button id="sendReport" hidden><svg class="symbol" aria-hidden="true"><use href="#shareNodes"/></svg>分享图片</button>
+        <button id="copyReportImage" hidden><svg class="symbol" aria-hidden="true"><use href="#copySheets"/></svg>复制图片</button>
+      </div>
+      <p id="reportStatus" role="status"></p>
+    </footer>
+  </dialog>
   <div id="medalNotice" role="status" hidden></div>
   <div class="choice-layer" id="choiceLayer" hidden>
     <section class="choice-shell" id="choiceDialog" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" aria-describedby="choiceSub" tabindex="-1">
@@ -2986,6 +3147,7 @@
       <section id="cityReport" aria-label="本波城市结算" hidden></section>
       <div id="choiceBody"></div>
       <div class="result-links">
+        <button id="resultReport" class="archive-link" aria-haspopup="dialog" hidden><svg class="symbol" aria-hidden="true"><use href="#picture"/></svg>分享战报</button>
         <button id="resultArchive" class="archive-link" hidden><svg class="symbol" aria-hidden="true"><use href="#trophy"/></svg>成就与图鉴</button>
         <button id="resultChallenge" class="archive-link" hidden><svg class="symbol" aria-hidden="true"><use href="#shareNodes"/></svg>分享码</button>
         <button id="resultLeaderboard" class="archive-link" hidden><svg class="symbol" aria-hidden="true"><use href="#trophy"/></svg>无尽排行榜</button>
@@ -3414,6 +3576,7 @@
       <symbol id="fast" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 5l10 7-10 7zm10 0 10 7-10 7z"/></symbol>
       <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h2m3 0h2m3 0h.1M7 18h2"/></symbol>
       <symbol id="shareNodes" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol>
+      <symbol id="picture" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-6 6 7"/></symbol>
       <symbol id="copySheets" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5Q16 3 14 3H5Q3 3 3 5V14Q3 16 5 16"/></symbol>
       <symbol id="ticket" viewBox="0 0 24 24"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6ZM15 5v2m0 4v2m0 4v2"/></symbol>
       <symbol id="dice" viewBox="0 0 20 20"><rect x="1.5" y="1.5" width="17" height="17" rx="4"/><g fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="14" cy="14" r="1.7"/></g></symbol>
@@ -4264,6 +4427,100 @@
       <g id="frost"><use href="#emblem-spell" transform="translate(53 -6) scale(.45)"/></g>
       <g id="cannon"><use href="#emblem-wall" transform="translate(53 -6) scale(.45)"/></g>
     </defs>
+    <defs id="reportArt">
+      <linearGradient id="reportBlue" x2="0" y2="1">
+        <stop stop-color="#050e21"/><stop offset=".32" stop-color="#102d52"/><stop offset=".54" stop-color="#1d658b"/>
+        <stop offset=".71" stop-color="#68caca"/><stop offset=".83" stop-color="#ffdf96"/><stop offset="1" stop-color="#194663"/>
+      </linearGradient>
+      <linearGradient id="reportRed" x2="0" y2="1">
+        <stop stop-color="#150f24"/><stop offset=".32" stop-color="#432341"/><stop offset=".54" stop-color="#aa4751"/>
+        <stop offset=".7" stop-color="#fa8955"/><stop offset=".83" stop-color="#ffed9d"/><stop offset="1" stop-color="#703456"/>
+      </linearGradient>
+      <linearGradient id="reportGold" x2="0" y2="1">
+        <stop stop-color="#fffce2"/><stop offset=".52" stop-color="#ffeab4"/><stop offset="1" stop-color="#e9ad56"/>
+      </linearGradient>
+      <linearGradient id="reportSea" x2="0" y2="1">
+        <stop stop-color="#ffc978"/><stop offset=".09" stop-color="#ffde9a" stop-opacity=".4"/><stop offset=".33" stop-color="#255677" stop-opacity=".13"/><stop offset="1" stop-color="#061326"/>
+      </linearGradient>
+      <linearGradient id="reportCape" x1=".4" y1="0" x2=".6" y2=".9">
+        <stop stop-color="#ff9953"/><stop offset=".22" stop-color="#d9412c"/><stop offset=".6" stop-color="#951831"/><stop offset="1" stop-color="#451432"/>
+      </linearGradient>
+      <linearGradient id="reportFade" x2="0" y2="1"><stop stop-color="#091728" stop-opacity="0"/><stop offset="1" stop-color="#091728"/></linearGradient>
+      <radialGradient id="reportHalo"><stop stop-color="#fffddd"/><stop offset=".39" stop-color="#ffffce" stop-opacity=".66"/><stop offset=".62" stop-color="#ffefaa" stop-opacity=".17"/><stop offset="1" stop-color="#fcf4d3" stop-opacity="0"/></radialGradient>
+      <radialGradient id="reportPaper" cy="0" r="1"><stop stop-color="#15314a"/><stop offset="1" stop-color="#081322"/></radialGradient>
+      <path id="reportStar" d="M0-16 3-3 13 0 3 3 0 16-3 3-13 0-3-3Z"/>
+      <g id="reportPines">
+        <use href="#watchFir" transform="scale(1.6 2.2)"/><use href="#watchFir" transform="translate(27 6) scale(1 1.5)"/>
+        <use href="#watchFir" transform="translate(55 15) scale(1.2 2)"/><use href="#watchFir" transform="translate(79 18) scale(.77 1.2)"/>
+        <use href="#watchFir" transform="translate(101 23) scale(.6 .9)"/>
+      </g>
+      <g id="reportSentinel">
+        <path fill="#061326" d="M-46 95-7 83 38 114 53 177 39 166 51 199 24 190-3 156-30 190-90 190Z"/>
+        <path fill="#071426" d="m-41 130 77-5 2 40 12 36 2 34 18 10 1 6H29l-6-39-8-19-18-33-21 47-11 38 10 8h-49l5-12 17-43Z"/>
+        <path fill="#2e4658" d="m-39 151 26 5-19 35-10-6Zm48 1 22-12 7 38-12 9Zm32 43 4 32-10-14-7-18Zm-92 1 13 8-22 29Z"/>
+        <path fill="#f3ad59" d="m34 139 6 30 9 15-8 11 11 39-16-41 6-10-7-9-7-33Z"/>
+        <path fill="#0a1528" d="M-31 43-9 29 18 26 48 51 35 98 41 141 7 158-50 133Z"/>
+        <path fill="#31445b" d="m14 68 22-5-12 38-16 8Zm-40 36 48 10 13-7-1 11-13 8-45-11Z"/>
+        <path fill="#d89748" d="m-20 116 43 11 12-7 3 8-17 9-46-10Z"/>
+        <path fill="#102033" d="M-26 34-33 8l9-21 23-12 21 10 8 25-5 25-18 11Z"/>
+        <path fill="#355575" d="m-26 4 9-15L4-18l-14 19-1 19Z"/>
+        <path fill="#f6c57b" d="m-19-13 18-12 21 10 10 25-5-3-11-19L0-19Zm26 24L32 3l-6 10-3 22-6-4 4-17Z"/>
+        <path fill="#080f20" d="M-8 10 30 6 17 20 3 23Z"/><path fill="#ffb547" d="m13 13 14-4-6 5Z"/>
+        <path fill="url(#reportCape)" d="M7-21Q-5-54-46-43q-47 17-81 1 22 20 53 16l-29 10Q-70-7-37-23q26-11 34 8Z"/>
+        <path fill="#ffb768" d="M5-26q-16-24-55-13t-64 1q23 14 64 4t55 8Z"/>
+        <path fill="#0a1528" d="m24 61 27-6 3 37 16 30-8 18-14-2-4-21-12-17Z"/>
+        <path fill="#314b63" d="m32 71 22-1-2 16-17 6Zm9 29 14-8 11 27-14 5Z"/>
+        <path fill="#f7c478" d="m52 73 5 16-3 3 13 20-2 6-14-26 3-7Zm0 47 15-6 2 4-17 6Z"/>
+        <path fill="#152f43" stroke="#081522" stroke-width="4" d="M9 49Q40 22 53 48l9 17-28 12Z"/>
+        <path fill="#ffda8d" d="M20 42q19-16 33 6l12 18-26 9 19-13-10-13q-8-11-28-7Z"/>
+        <path fill="#507a88" d="M23 48q17-9 24 3l-13 15Z"/>
+        <path fill="#ffe99b" d="m68 147 12-9 73 98-19-11Z"/><path fill="#6a98a8" d="m68 147 5-4 80 93-19-11Z"/>
+        <path fill="#f2af50" d="m53 156 33-29 7 3-36 33Z"/><path stroke="#1c2030" stroke-width="8" d="m45 110 24 30"/>
+        <path fill="#581729" d="M19 48q-47 29-52 95l-125 28-87-37 43-50Z"/>
+        <path fill="url(#reportCape)" d="M15 40Q-19 21-52 45c-87 60-129-22-227 24 66-13 81 23 101 25q-62-7-112 28 66-17 109 9l-21 4q41 8 61 31l-32 13q66 9 107-20l-17 25Q-6 153-9 89q2-30 24-49Z"/>
+        <path fill="#ed5130" d="M-23 53Q-82 116-150 86q62 11 127-33m-43 53q-19 47-73 68 64-13 73-68m-110-37q-32-6-56-1 34 0 63 16Z"/>
+        <path fill="#5c1530" d="M-30 71q-80 83-202 41 84 47 162 4l-17 22q38-19 57-67Z"/>
+        <path fill="#ffb056" d="M-8 32q-26-4-54 17-40 29-110 11 57 23 97 2 37-22 67-30Z"/>
+        <path fill="#bc3527" d="m-37 24 29 7 28-4 8 15-43 14-25-10Z"/><path fill="#ffbc6f" d="m-34 24 25 6 30-5 7 15-10-9-28 4Z"/>
+      </g>
+      <g id="reportLandscape">
+        <path fill="url(#watchStars)" opacity=".72" transform="scale(1.8)" d="M0 0h600v317H0Z"/>
+        <g fill="#fff6cd"><use href="#reportStar" x="148" y="311"/><use href="#reportStar" x="952" y="186"/><use href="#reportStar" x="775" y="367"/></g>
+          <path fill="#fff2cd" opacity=".76" d="m66 421 153-78-140 77zm65-37 69-42-59 41zm743-67 109-69-100 69Z"/>
+        <circle cx="540" cy="533" r="272" fill="url(#reportHalo)"/>
+        <g fill="none" stroke="#fff6c5"><circle cx="540" cy="533" r="160" stroke-dasharray="2 8" stroke-width="3" opacity=".54"/><circle cx="540" cy="533" r="143" opacity=".7"/></g>
+        <circle cx="540" cy="533" r="117" fill="#fff9d8"/>
+        <path fill="#fffce0" opacity=".51" d="m0 460 89-13 63-4 62-21 40 7 34-2 30 8 155 15-224-3-56 12zm338 44 174-14 24 6 154-19 73 12 150-3-142 14-62-3-81 11zm297-86 60-8 121-4 75-23 67 8 122-39v40l-191 13-30 8Z"/>
+        <path fill="#17263d" d="M632 432q19-2 31 9 12-16 36-18-24 9-35 26-15-13-32-17m73 12q12-1 20 5 5-8 19-8-13 5-18 13Zm-75 25q14-2 24 5 11-11 24-10-14 5-23 16Z"/>
+        <path fill="currentColor" opacity=".58" d="M0 429 47 400 96 422 144 390 212 467 271 442 362 529 409 504 468 560 492 552 571 610 709 505 757 533 845 445 911 489 1012 384 1080 437V675H0Z"/>
+        <path fill="#fff1cd" opacity=".68" d="m110 414 34-24 68 77-63-50-4 11-6-22zm202 71 50 44 47-25 59 56-60-37 4 23-20-22-27 15ZM624 571l85-66 49 28-49-9-21 28 4-19zm303-96 85-91 68 53-68-29-18 40-4-26Z"/>
+        <path fill="currentColor" d="M0 394 112 445 174 501 225 490 272 535 347 525 425 577 453 570 533 633 595 612 629 620 732 551 781 568 861 522 926 536 1080 420V676H0Z"/>
+        <path fill="#0f2544" opacity=".65" d="m0 486 153 23 82 68 83-8 47 33 49 6 105 56h50l58-24 39-3 83-52 92-3 52-60 79-9 108-81v253H0Z"/>
+        <path fill="currentColor" d="M0 661h1080v202H0Z"/><path fill="url(#reportSea)" d="M0 661h1080v202H0Z"/>
+        <g fill="#ffedb0"><path d="m452 665 203 1-127 5zm37 14 111-7-23 7zm-23 8 99-3-18 6zm33 9 89-6-10 6zm-48 11 113-6-44 7zm47 12 94-14-25 11zm-20 11 73-6-35 10zm31 11 69-11-23 10zm0 15 43-9-18 10Z"/>
+          <path stroke="#ffe7ae" stroke-width="3" d="M414 683h33m-9 35h40m104 3h32m-7-35h24m-70 62h46m-135 11h21"/></g>
+        <path fill="#182d49" d="M629 665l51-27 41-4 21-50 84-8 30 7 30-16 63 14 131-66v184l-332-9 33-15Z"/>
+        <path fill="#344f67" d="m663 647 55-14 24-49 64-6-59 22-13 30-8 14-48 5zm138-29 54-37 31-14 36 9-45 1 10 12-20-4Z"/>
+        <use href="#watchKeep" transform="translate(836 584) scale(1.8)"/>
+        <use href="#watchTurret" transform="translate(725 616) scale(.92)"/><use href="#watchTurret" transform="translate(930 606) scale(1.35)"/>
+        <path fill="#0a1b31" d="M641 637h132v34h-8q-2-41-44-19l-5 18h-5q0-35-29-19l-3 18h-5q0-23-33-22ZM0 524l153 6 117 62 68-4 44 45 113 29-105 14-390-5Z"/>
+        <path stroke="#ffd577" stroke-width="5" stroke-dasharray="5 16" d="M644 636h126m-9-66h125m-7 39h64m-625 29h70"/>
+        <g fill="#10243a"><use href="#reportPines" transform="translate(16 582) scale(1.4)"/><use href="#reportPines" transform="translate(1031 621) scale(-1.25 1.25)"/><use href="#reportPines" transform="translate(916 690) scale(-.73 .73)"/></g>
+        <path fill="#081629" d="M0 633 113 645 179 695 298 702 387 725 452 736 469 758 419 770 521 815 709 757 673 739 780 712 825 685 946 640 1080 628V864H0Z"/>
+        <path fill="#34495b" d="m92 740 87-45 119 7 89 23 65 11-82-1-106-20-46 13 57 8-127 20Zm599 11 117-50 86-19-86 36 33 7-107 14Z"/>
+        <path fill="#d79253" d="m156 699 84-8 75 11 93 28-106-20-44-10Zm629 17 77-47 54-9-53 15Z"/>
+        <use href="#reportSentinel" transform="translate(301 453) scale(1.03)"/>
+        <g fill="#071424"><use href="#reportPines" transform="translate(-5 696) scale(1.14)"/><use href="#reportPines" transform="translate(1062 659) scale(-1.83 1.83)"/><use href="#reportPines" transform="translate(978 749) scale(-1.2 1.2)"/></g>
+        <path fill="url(#reportFade)" d="M0 742h1080v124H0Z"/>
+        <path fill="#ffbb56" d="m102 638 8-14-2 11zm72 54 11-21-3 17zm44 51 7-14-1 11zm-146 19 14-25-6 21zm274 6 11-13-4 12zm44-89 7-11-2 9zm409 45 15-24-8 20zm128 19 8-16-1 11zm53-88 10-15-4 13zm-292 95 6-11-1 8zm191-70 9-22-2 16Z"/>
+      </g>
+      <g id="reportNight"><path fill="url(#reportBlue)" d="M0 0h1080v840H0Z"/><use href="#reportLandscape" color="#34708a"/></g>
+      <g id="reportEmber"><path fill="url(#reportRed)" d="M0 0h1080v840H0Z"/><use href="#reportLandscape" color="#984458"/></g>
+      <g id="reportCorner" fill="none" stroke="#f6cd7f" stroke-width="2">
+        <path d="M26 125V26h99M41 100V70Q70 70 70 41h30M41 52V41h11"/>
+        <use href="#reportStar" fill="#f6cd7f" transform="translate(75 75) scale(.66)"/>
+      </g>
+    </defs>
   </svg>
 
   <script>
@@ -4340,6 +4597,8 @@
       const cursorInfo = document.querySelector('#cursorInfo');
       const challengeDialog = document.querySelector('#challengeDialog');
       const resultChallenge = document.querySelector('#resultChallenge');
+      const resultReport = document.querySelector('#resultReport');
+      const reportDialog = document.querySelector('#reportDialog');
       const archiveDialog = document.querySelector('#archiveDialog');
       const leaderboardDialog = document.querySelector('#leaderboardDialog');
       const resultArchive = document.querySelector('#resultArchive');
@@ -7005,6 +7264,7 @@
         otherStage.hidden = true;
         resultArchive.hidden = true;
         resultChallenge.hidden = true;
+        resultReport.hidden = true;
         resultLeaderboard.hidden = true;
         showRewards();
       });
@@ -7173,6 +7433,16 @@
         playSound('blast', !facilityHp || splash.some(unit => !unit.alive));
         return loss;
       };
+      const settlementTitle = () => outcome === 'defeat' ? '防线失守' : campaign && endStage ? '战役胜利' : '防守胜利';
+      const settlementStats = () => {
+        const cleared = (night - firstNight + trail.length - 1) * waves.length + waveIndex + Number(outcome === 'victory');
+        return [
+          [endless ? '无尽清场' : '击退波数', endless ? endlessCleared() : cleared, 'blades'],
+          ['城墙耐久', `${facilityHp}/${maxFacilityHp}`, 'castle'],
+          ['小队存活', `${units.filter(unit => unit.alive).length}/${units.length}`, 'recruit'],
+          [endless ? '无尽积分' : '获得强化', endless ? endlessScore() : acquired.length, 'trophy']
+        ];
+      };
       const finishRun = () => {
         const state = { units, enemies, facilityHp, waveIndex, endless, city };
         if (!enemies.some(enemy => enemy.alive) && runOutcome(state) !== 'defeat') settleWave();
@@ -7180,10 +7450,9 @@
         if (!outcome) return false;
         const won = outcome === 'victory';
         if (endless && !won) recordEndlessScore();
-        const title = won ? (campaign && endStage ? '战役胜利' : '防守胜利') : '防线失守';
+        const title = settlementTitle();
         const reason = won ? (citadel ? '中继塔重启，暮光中继站迎来黎明。' : forge ? '炉心重燃，赤烬熔城迎来黎明。' : fjord ? '双桥仍在，霜潮峡湾迎来黎明。' : '四波夜潮尽退，灯塔迎来黎明。')
           : city?.stability === 0 ? '城市稳定度归零，远征终止。' : !facilityHp ? '城墙炮台已被摧毁' : '防线小队全员阵亡';
-        const cleared = (night - firstNight + trail.length - 1) * waves.length + waveIndex + Number(won);
         enemyPhase = null;
         if (won) {
           recordArchive({ won });
@@ -7197,16 +7466,12 @@
         phaseText.textContent = `夜 ${pad(night)} · ${title}`;
         choiceBody.className = `settlement ${outcome}`;
         choiceBody.innerHTML = `<svg viewBox="60 0 380 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#${won && stage === 'harbor' ? 'dawn' : stage}View"/></svg>
-          <div class="run-stats">
-            <span>${endless ? '无尽清场' : '击退波数'}<b>${endless ? endlessCleared() : cleared}</b></span>
-            <span>城墙耐久<b>${facilityHp}/${maxFacilityHp}</b></span>
-            <span>小队存活<b>${units.filter(unit => unit.alive).length}/${units.length}</b></span>
-            <span>${endless ? '无尽积分' : '获得强化'}<b>${endless ? endlessScore() : acquired.length}</b></span>
-          </div>`;
+          <div class="run-stats">${settlementStats().map(([label, value]) => `<span>${label}<b>${value}</b></span>`).join('')}</div>`;
         continueEndless.hidden = !!challenge || !won || (campaign && !endStage);
         otherStage.hidden = false;
         resultArchive.hidden = false;
         resultChallenge.hidden = false;
+        resultReport.hidden = false;
         resultLeaderboard.hidden = !endless && continueEndless.hidden;
         otherStage.classList.toggle('advance', canAdvance());
         otherStage.textContent = canAdvance() ? (forge ? '继续远征 · 暮光中继站 →' : '携带构筑与物资 · 选择下一站 →') : '战役地图 · 选择关卡';
@@ -7889,12 +8154,13 @@
         } catch {}
         return null;
       };
+      const runShareCode = level => challenge?.code ?? openingCode(trail[0], level, seed);
       const showCode = current => {
         sharingRun = current;
         shareToday.setAttribute('aria-pressed', String(!current));
         shareRun.setAttribute('aria-pressed', String(current));
         const level = awaitingStart ? pendingDifficulty : difficulty;
-        shareCode.value = current ? challenge?.code ?? openingCode(trail[0], level, seed) : daily.code;
+        shareCode.value = current ? runShareCode(level) : daily.code;
         shareHint.textContent = current ? `${campaign ? '战役首站' : '本局开局'} · ${stages[trail[0]].name} · ${difficulties[level].name} · 种子 ${seed}`
           : '好友可用此码复现今天的起手和敌阵。';
       };
@@ -7961,25 +8227,190 @@
       });
       shareToday.addEventListener('click', () => showCode(false));
       shareRun.addEventListener('click', () => showCode(true));
-      shareCode.addEventListener('click', () => shareCode.select());
-      document.querySelector('#copyCode').addEventListener('click', async () => {
-        const code = shareCode.value;
-        try {
-          await navigator.clipboard.writeText(code);
-          if (shareCode.value === code) shareHint.textContent = '分享码已复制，发给好友即可挑战。';
-        } catch {
-          if (!challengeDialog.open || shareCode.value !== code) return;
-          shareCode.focus();
-          shareCode.select();
-          shareHint.textContent = '请按 Ctrl / ⌘ + C 或长按复制分享码。';
-        }
-      });
+      const bindCodeCopy = (dialog, input, button, hint) => {
+        input.addEventListener('click', () => input.select());
+        button.addEventListener('click', async () => {
+          const code = input.value;
+          if (!code) return;
+          try {
+            await navigator.clipboard.writeText(code);
+            if (dialog.open && input.value === code) hint.textContent = '分享码已复制，发给好友即可挑战。';
+          } catch {
+            if (!dialog.open || input.value !== code) return;
+            input.focus();
+            input.select();
+            hint.textContent = '请按 Ctrl / ⌘ + C 或长按复制分享码。';
+          }
+        });
+      };
+      bindCodeCopy(challengeDialog, shareCode, document.querySelector('#copyCode'), shareHint);
       joinCode.addEventListener('input', previewCode);
       joinCode.addEventListener('keydown', event => {
         if (event.key === 'Enter' && !event.isComposing) joinChallenge.click();
       });
       joinChallenge.addEventListener('click', () => launchChallenge(decodeChallenge(joinCode.value)));
       if (challenge) document.querySelector('#restartBtn').textContent = '重试挑战 · 相同种子';
+
+      const reportPreview = document.querySelector('#reportPreview');
+      const reportBusy = document.querySelector('#reportBusy');
+      const reportMessage = document.querySelector('#reportMessage');
+      const retryReport = document.querySelector('#retryReport');
+      const reportStatus = document.querySelector('#reportStatus');
+      const reportCode = document.querySelector('#reportCode');
+      const copyReportCode = document.querySelector('#copyReportCode');
+      const reportHint = document.querySelector('#reportHint');
+      const includeReportCode = document.querySelector('#includeReportCode');
+      const saveReport = document.querySelector('#saveReport');
+      const sendReport = document.querySelector('#sendReport');
+      const copyReportImage = document.querySelector('#copyReportImage');
+      const nightStyle = document.querySelector('#nightStyle');
+      const emberStyle = document.querySelector('#emberStyle');
+      const reportWidth = 1080;
+      const reportHeight = 1350;
+      let reportEmber = false;
+      let reportVersion = 0;
+      let reportUrl;
+      let reportFile;
+
+      const reportSvg = (caption, footer) => {
+        const stats = settlementStats();
+        const title = settlementTitle();
+        const mode = endless ? '无尽防守' : challenge ? challengeName : campaign ? '战役远征' : '单关防守';
+        const location = `${stageName}　·　${difficulties[difficulty].name}　·　${mode}`;
+        const progress = `${endless ? `第 ${pad(depthAt())} 层` : `第 ${pad(night)} 夜`}　/　第 ${pad(waveIndex + 1)} 波　/　回合 ${pad(turn)}`;
+        reportPreview.alt = [title, location, progress, ...stats.map(([label, value]) => `${label} ${value}`), `${caption} ${footer}`].join('，');
+        const assets = ['compass', 'watchStars', 'watchFir', 'watchTurret', 'watchKeep', ...stats.map(([, , icon]) => icon)];
+        return `<svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" width="${reportWidth}" height="${reportHeight}" viewBox="0 0 1080 1350"
+            font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle" fill="#ffe3a8">
+          <defs>${assets.map(id => document.querySelector('#' + id).outerHTML).join('')}${document.querySelector('#reportArt').innerHTML}</defs>
+          <path fill="url(#reportPaper)" d="M0 0h1080v1350H0Z"/>
+          <use href="#${reportEmber ? 'reportEmber' : 'reportNight'}"/>
+          <g fill="none" stroke="#f6cd7f"><rect x="26" y="26" width="1028" height="1298" stroke-width="2" opacity=".76"/>
+            <path opacity=".55" d="M41 101V1249M1039 101V1249M101 41H979M101 1309H979"/></g>
+          <use href="#reportCorner"/><use href="#reportCorner" transform="translate(1080 0) scale(-1 1)"/>
+          <use href="#reportCorner" transform="translate(0 1350) scale(1 -1)"/><use href="#reportCorner" transform="translate(1080 1350) scale(-1)"/>
+          <use href="#compass" transform="translate(105 77) scale(1.45)" color="#ffda89"/>
+          <g text-anchor="start" fill="#ffedc5"><text x="191" y="111" font-size="33" font-weight="bold" letter-spacing="7">夜幕防线</text>
+            <text x="191" y="138" font-size="15" font-family="sans-serif" letter-spacing="2.4">NIGHTFALL FRONT</text></g>
+          <text x="969" y="121" font-size="${Math.min(28, 680 / progress.length)}" text-anchor="end" fill="#fbe9c3" letter-spacing="2">${progress}</text>
+          <g font-family="Noto Serif CJK SC, Songti SC, SimSun, serif" font-weight="900" font-size="119" letter-spacing="15">
+            <text x="548" y="270" fill="#071122" opacity=".5">${title}</text>
+            <text x="548" y="264" fill="${outcome === 'victory' ? 'url(#reportGold)' : '#ffb49b'}">${title}</text>
+          </g>
+          <path stroke="#eece8a" stroke-width="2" d="M113 219h107m640 0h107"/><use href="#reportStar" x="224" y="219"/><use href="#reportStar" x="856" y="219"/>
+          <text x="540" y="343" fill="#fff8e1" font-size="35" font-weight="bold" letter-spacing="3">${location}</text>
+          <g stroke="#d8b572" stroke-width="2" fill="none"><path d="M101 844H475l15 6h18m64 0h18l15-6h374M101 1120H979"/>
+            <path d="M101 852H467M613 852H979" opacity=".45"/></g>
+          <use href="#compass" color="#ffd681" transform="translate(507 817) scale(1.38)"/>
+          <path stroke="#c8deed" stroke-width="2" opacity=".23" d="M307 923v138m233-138v138m233-138v138"/>
+          ${stats.map(([label, value, icon], index) => `<g transform="translate(${190.5 + index * 233} 0)">
+            <use href="#${icon}" x="-24" y="900" width="48" height="48" stroke="#efca85" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <text y="1021" fill="#fff3d4" font-size="${Math.min(68, 320 / String(value).length)}" font-weight="bold" font-family="Georgia, Times New Roman, serif">${value}</text>
+            <text y="1078" font-size="31" letter-spacing="3" fill="#bdd2e0">${label}</text></g>`).join('')}
+          <path fill="#f1ce87" d="m540 1111 9 9-9 9-9-9Zm-137 65 6 6-6 6-6-6Zm274 0 6 6-6 6-6-6Z"/>
+          <text x="543" y="1193" font-size="30" letter-spacing="6" fill="#e4c890">${caption}</text>
+          <text x="540" y="1262" font-size="52" font-weight="bold" letter-spacing="4" font-family="Consolas, Liberation Mono, Noto Sans CJK SC, monospace" fill="#fff3d8">${footer}</text>
+        </svg>`;
+      };
+      const clearReport = () => {
+        reportVersion += 1;
+        if (reportUrl) {
+          saveReport.removeAttribute('href');
+          reportPreview.removeAttribute('src');
+          URL.revokeObjectURL(reportUrl);
+          reportUrl = null;
+        }
+        reportFile = null;
+        sendReport.hidden = true;
+        copyReportImage.hidden = true;
+        reportPreview.hidden = true;
+      };
+      const generateReport = async () => {
+        if (!outcome || !reportDialog.open) return;
+        clearReport();
+        const version = reportVersion;
+        const withCode = includeReportCode.checked;
+        const caption = withCode ? (campaign ? '首站分享码' : '开局分享码') : '本局构筑';
+        const footer = withCode ? runShareCode(difficulty) : `牌组 ${deckCards().length} 张　·　遗物 ${relics.size} 件`;
+        reportCode.value = withCode ? footer : '';
+        reportCode.hidden = copyReportCode.hidden = !withCode;
+        document.querySelector('#reportLoadout').hidden = withCode;
+        document.querySelector('#reportBuild').textContent = withCode ? '' : footer;
+        reportHint.textContent = withCode ? `在「每日挑战」输入此码，可复现${campaign ? '战役首站' : '本局'}开局。` : '图片底部仅展示构筑，不含分享码。';
+        reportStatus.textContent = `PNG  ·  ${reportWidth} × ${reportHeight}`;
+        reportBusy.hidden = false;
+        retryReport.hidden = true;
+        reportMessage.textContent = '正在生成战报…';
+        nightStyle.setAttribute('aria-pressed', String(!reportEmber));
+        emberStyle.setAttribute('aria-pressed', String(reportEmber));
+        try {
+          const svg = reportSvg(caption, footer);
+          const image = new Image();
+          image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+          await image.decode();
+          if (version !== reportVersion) return;
+          const canvas = document.createElement('canvas');
+          canvas.width = reportWidth;
+          canvas.height = reportHeight;
+          canvas.getContext('2d').drawImage(image, 0, 0);
+          const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+          if (version !== reportVersion) return;
+          if (!png) throw new Error('PNG 编码失败');
+          reportUrl = URL.createObjectURL(png);
+          reportPreview.src = reportUrl;
+          await reportPreview.decode();
+          if (version !== reportVersion) return;
+          reportPreview.hidden = false;
+          reportBusy.hidden = true;
+          saveReport.download = `夜幕防线-${stageName}-${settlementTitle()}.png`;
+          saveReport.href = reportUrl;
+          reportFile = new File([png], saveReport.download, { type: png.type });
+          if (navigator.share && navigator.canShare?.({ files: [reportFile] })) sendReport.hidden = false;
+          else if (navigator.clipboard?.write && window.ClipboardItem && ClipboardItem.supports?.(png.type) !== false) copyReportImage.hidden = false;
+        } catch {
+          if (version !== reportVersion || !reportPreview.hidden) return;
+          reportMessage.textContent = withCode ? '生成失败，请重试或复制分享码。' : '生成失败，请重试。';
+          retryReport.hidden = false;
+        }
+      };
+      const closeReport = () => {
+        clearReport();
+        reportDialog.close();
+        resultReport.focus({ preventScroll: true });
+      };
+      resultReport.addEventListener('click', () => {
+        if (!outcome || reportDialog.open) return;
+        reportDialog.showModal();
+        reportDialog.scrollTop = 0;
+        generateReport();
+      });
+      bindCodeCopy(reportDialog, reportCode, copyReportCode, reportHint);
+      document.querySelector('#closeReport').addEventListener('click', closeReport);
+      reportDialog.addEventListener('cancel', event => { event.preventDefault(); closeReport(); });
+      for (const button of [nightStyle, emberStyle]) {
+        button.addEventListener('click', () => {
+          if (reportEmber === (button === emberStyle)) return;
+          reportEmber = button === emberStyle;
+          generateReport();
+        });
+      }
+      includeReportCode.addEventListener('change', generateReport);
+      retryReport.addEventListener('click', generateReport);
+      for (const button of [sendReport, copyReportImage]) {
+        button.addEventListener('click', async () => {
+          if (!reportFile || button.hidden) return;
+          const version = reportVersion;
+          try {
+            if (button === sendReport) return await navigator.share({ files: [reportFile] });
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': reportFile })]);
+            if (version === reportVersion) reportStatus.textContent = '图片已复制，可直接粘贴到聊天中。';
+          } catch (error) {
+            if (version !== reportVersion || error.name === 'AbortError') return;
+            reportStatus.textContent = button === sendReport ? '无法直接分享，请先保存图片。' : '无法复制图片，请先保存图片。';
+          }
+        });
+      }
+
       const speciesList = document.querySelector('#speciesList');
       const medalList = document.querySelector('#medalList');
       const medalsTab = document.querySelector('#medalsTab');
@@ -8466,6 +8897,13 @@
         }
         if (event.repeat && !event.key.startsWith('Arrow')) {
           if (event.key === 'Enter' && !event.target.matches?.('input, select')) event.preventDefault();
+          return;
+        }
+        if (reportDialog.open) {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            closeReport();
+          }
           return;
         }
         if (accessDialog.open) {
