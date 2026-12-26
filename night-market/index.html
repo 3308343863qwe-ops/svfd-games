@@ -1086,6 +1086,19 @@ html:not(.large):not(.contrast) #orderRead{clip-path:inset(50%);width:1px;height
 @media(min-width:780px){#veil #panel:has(.loanDesk){width:min(100%,870px);max-height:min(95dvh,860px)}.loanDesk{grid-template-columns:1fr 1fr;gap:13px}.loanHero,.loanDesk>small{grid-column:1/-1}.loanHero{padding:0 18px;grid-template-columns:1fr 43%}.loanHero b{font-size:18px}.loanHero small{font-size:14px}.loanSlip{padding:14px}}
 @media(max-width:360px){.loanSlip{padding:9px}.loanHero{padding-left:9px}.loanHero b{font-size:14px}#inside .loanDesk button{font-size:14px}.loanFigures b{font-size:15px}}
 .large #inside .loanDesk :is(button,small,span,p,td,th){font-size:16px}
+.reuseDesk,.reuseSheet{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}.reuseDesk .entry{margin:0;min-width:0;gap:9px}.reuseDesk .spread{flex-wrap:wrap;gap:6px}
+.reuseSign,.reuseHero{background:linear-gradient(115deg,#153f45,#1c625a);color:#fff2ca;border:2px solid #15373f;border-radius:16px;box-shadow:inset 0 2px #91dfc53b,0 3px #864539}
+.reuseHero{display:grid;grid-template-columns:1fr 116px;align-items:center;column-gap:4px;position:relative;overflow:hidden;padding:16px 12px 9px}
+.reuseHero:before{content:'';position:absolute;inset:0 0 auto;height:7px;background:repeating-linear-gradient(90deg,#f5ce7a 0 17px,#cf553e 17px 34px)}
+.reuseHero h3{font-size:21px;letter-spacing:1px;margin:4px 0}.reuseHero svg{width:100%;display:block}.reuseHero strong,.reuseHero small,#inside .reuseSign span{color:#ffdf8f}
+.reuseStats{display:flex;flex-wrap:wrap;gap:5px 12px;grid-column:1/-1;margin-top:6px;padding-top:7px;border-top:1px dashed #f5d7908a;font-size:13px}
+#inside .reuseSign{background:linear-gradient(115deg,#153f45,#1c625a);color:#fff2ca;justify-content:space-between;flex-wrap:wrap;gap:4px;border-color:#15373f}
+.reuseTabs,.reuseRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.reuseTabs{grid-template-columns:repeat(4,minmax(0,1fr))}.reuseChips{display:flex;flex-wrap:wrap;gap:6px}.reuseChips button{flex:1 1 75px}
+#inside .reuseDesk button{white-space:normal;min-width:0;min-height:44px;font-size:14px;line-height:1.35;padding:6px 4px}#inside .reuseDesk button[aria-pressed=true]{background:#24675c;color:#fff8dc;border-color:#163d43;box-shadow:inset 0 2px #64b098,0 2px #153b44}
+.reuseDesk .reuseTicket{background:#fff0c8;border:1px dashed #b07540;border-radius:10px;padding:9px;display:grid;gap:5px}.reuseTicket strong{color:#994026;font-size:18px}.reuseDesk .reuseWarn{color:#9a341f}.reuseDesk small{line-height:1.55}.reuseDesk .entry small{color:#76503b}.reuseDesk .reuseReceipt{border-top:1px dashed #d7ad7f;padding-top:7px}.reuseDesk .reuseHero small{color:#ffe3a2}
+.reuseRail,.reuseMain{display:grid;align-content:start;min-width:0;gap:10px}.reuseMain{padding-bottom:4px}.reuseRail>small{color:#725039}
+@media(min-width:780px){#veil #panel:has(.reuseDesk){width:min(100%,844px);max-height:min(92dvh,796px)}.reuseDesk{grid-template-columns:minmax(290px,4fr) minmax(0,5fr);gap:16px;align-items:start}.reuseRail{position:sticky;top:0}.reuseHero{grid-template-columns:1fr 42%;min-height:155px}.reuseHero h3{font-size:23px}.reuseHero strong{font-size:18px}.reuseStats{padding-top:10px}.reuseMain .entry{padding:15px;gap:12px}#inside .reuseMain button{font-size:15px;min-height:48px}}
+@media(max-width:380px){.reuseHero{grid-template-columns:1fr 80px;padding:14px 9px 8px}.reuseHero h3{font-size:18px}.reuseDesk .entry{padding:9px}#inside .reuseTabs button{font-size:13px}.reuseStats{gap:4px 8px}}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff578"/><stop offset="1" stop-color="#ff941c"/></linearGradient>
@@ -2858,6 +2871,9 @@ const Market=(()=>{
       const last=index===pages.length-1;
       if(!integer(page.night,0,night)||page.night!==night+index+1-pages.length||typeof page.partial!=='boolean'||page.partial&&index)return false;
       if(page.courier!==undefined&&!integer(page.courier,1,page.sales))return false;
+      for(const [key,field] of [['resaleIn','transferIn'],['resaleFee','equipment'],['resaleCost','stalls']]){
+        if(page[key]!==undefined&&!integer(page[key],0,page[field]))return false
+      }
       if(!financeFields.every(key=>amount(page[key]))||page.garden!==undefined&&!amount(page.garden)||page.redress>page.fines||!validEnd(page.opening)||(last?page.closing!==null:!validEnd(page.closing)))return false;
       if((page.loadUse??0)>page.sales||page.insight?.groups?.some(row=>row?.free)&&!page.cardCut)return false;
       if(index&&!['cash','gross','goods','due','held','brand','buffer','renewal','prepaid'].every(key=>page.opening[key]===pages[index-1].closing[key]))return false;
@@ -4197,6 +4213,7 @@ const Market=(()=>{
     const rank=prestige(street),state=street.lane.brand,crisis=scandal(street,now);
     if(street.lane.community)rank.score=Math.min(100,rank.score+aidTotals(street).brand);
     if(street.lane.stream)rank.score=Math.min(100,rank.score+streamBrand(street));
+    if(street.lane.resale)rank.score=clamp(rank.score+street.lane.resale.trust,0,100);
     if(street.lane.council&&!street.offHours)rank.score=Math.max(0,rank.score-councilDebt(street,now));
     let level=0;
     for(const gate of brandGates){
@@ -4523,10 +4540,15 @@ const Market=(()=>{
     const cost=item.cost*value;if(game.coins<cost)return false;
     pay(game,'merchCost',cost);game.merchSpent+=cost;
     Object.assign(record,{night,stock:value,sold:0,pace:0});
+    delete record.cleared;
     state.night=night;state.edition++;state.spent+=cost;state.history.push({night,index,edition:state.edition,amount:value,price:record.price,sold:0,revenue:0});
     if(state.history.length>merchLimit){
       const old=state.history.shift();
       state.archive[old.index][merchItems[old.index].prices.indexOf(old.price)]+=old.sold
+      if(old.cleared){
+        state.clearance??=merchItems.map(item=>item.prices.map(()=>0));
+        state.clearance[old.index][merchItems[old.index].prices.indexOf(old.price)]+=old.cleared
+      }
     }
     return true
   }
@@ -4560,20 +4582,23 @@ const Market=(()=>{
       state.history.length!==Math.min(merchLimit,state.edition)||state.night!==(state.history.at(-1)?.night??-1))return false;
     const counts=merchItems.map(()=>0),last=merchItems.map(()=>null),archived=state.edition-state.history.length;
     let revenue=0,spent=120,prior=state.designAt,minBatches=0,maxBatches=0;
+    if(state.clearance!==undefined&&!vector(state.clearance))return false;
     for(const [index,prices] of state.archive.entries()){
       const item=merchItems[index];
-      if(!Array.isArray(prices)||prices.length!==item.prices.length)return false;
+      if(!Array.isArray(prices)||prices.length!==item.prices.length||state.clearance&&!vector(state.clearance[index]))return false;
       for(const [tier,count] of prices.entries()){
-        if(!integer(count,0,archived*item.cap)||count%6)return false;
-        counts[index]+=count;spent+=count*item.cost;revenue+=count*item.prices[tier];
-        minBatches+=Math.ceil(count/item.cap);maxBatches+=count/6
+        const cleared=state.clearance?state.clearance[index][tier]:0,printed=count+cleared;
+        if(!integer(count,0,archived*item.cap)||!integer(cleared,0,archived*item.cap-count)||printed%6)return false;
+        counts[index]+=count;spent+=printed*item.cost;revenue+=count*item.prices[tier];
+        minBatches+=Math.ceil(printed/item.cap);maxBatches+=printed/6
       }
     }
     if(archived<minBatches||archived>maxBatches)return false;
     for(const [offset,batch] of state.history.entries()){
       if(!batch||!integer(batch.index,0,merchItems.length-1)||!integer(batch.night,prior,night)||batch.edition!==archived+offset+1)return false;
       const {index,price,amount,sold}=batch,item=merchItems[index],previous=last[index];
-      if(previous&&(previous.night===batch.night||previous.sold!==previous.amount)||!merchAmounts.includes(amount)||amount>item.cap||
+      if(previous&&(previous.night===batch.night||previous.sold+(previous.cleared??0)!==previous.amount)||!merchAmounts.includes(amount)||amount>item.cap||
+        batch.cleared!==undefined&&(!integer(batch.cleared,1,amount)||batch.cleared+sold!==amount)||
         !item.prices.includes(price)||!integer(sold,0,amount)||batch.revenue!==sold*price)return false;
       counts[index]+=sold;spent+=amount*item.cost;revenue+=batch.revenue;prior=batch.night;last[index]=batch
     }
@@ -4581,9 +4606,12 @@ const Market=(()=>{
     return state.items.every((record,index)=>{
       const item=merchItems[index],batch=last[index];
       if(!record||!item.prices.includes(record.price)||record.fans!==counts[index]||!nonnegative(record.pace)||record.pace>=1||!record.stock&&record.pace!==0)return false;
-      if(!batch)return record.stock===0&&(counts[index]===0?record.night===-1&&record.sold===0:
-        integer(record.night,state.designAt,state.history[0].night)&&merchAmounts.includes(record.sold)&&record.sold<=Math.min(item.cap,counts[index]));
-      return record.night===batch.night&&record.sold===batch.sold&&record.stock===batch.amount-batch.sold&&
+      if(!batch){
+        const cleared=state.clearance?.[index].reduce((sum,value)=>sum+value,0)??0;
+        return record.stock===0&&integer(record.cleared??0,0,cleared)&&(counts[index]+cleared===0?record.night===-1&&record.sold===0:
+          integer(record.night,state.designAt,state.history[0].night)&&merchAmounts.includes(record.sold+(record.cleared??0))&&record.sold<=counts[index]&&record.sold+(record.cleared??0)<=item.cap)
+      }
+      return record.night===batch.night&&record.sold===batch.sold&&record.cleared===batch.cleared&&record.stock===batch.amount-batch.sold-(batch.cleared??0)&&
         (!record.stock&&record.night<night||record.price===batch.price)
     })
   }
@@ -4990,7 +5018,7 @@ const Market=(()=>{
       for(let guest=0;guest<count;guest++){
         const kind=wave&&guest===count-1?lead:pair[(guest+round)%2];
         bid.visits++;sample.visits[hourSlot]++;shop.audience.seen[kind]++;
-        if(plainFree(shop)<=3){bid.short++;continue}
+        if(plainFree(shop)<=3||resaleStop(game,index)){bid.short++;continue}
         const roll=(desk.night*17+game.district*29+round*37+slot*13+guest*47)%100;
         if(roll>=chance(index,shop.price,kind,shop.audience.focus)){shop.turned++;continue}
         const coins=Math.round(price(game,index)*gratuity(game,kind)*boost(game));
@@ -5028,7 +5056,7 @@ const Market=(()=>{
       const offer={slot,index,kind,level,tier,prep,rush,rider,at,...(boxed?{boxed:true}:{})};
       const terms=deliveryTerms(offer,orders),free=boxed?hubCount(bin):plainFree(shop);
       const block=count<2?'开满两摊解锁':orders.some(item=>item.slot===slot)?'已接单':left<=0?'本轮已截单':
-        game.offHours||storm(game).closed?'歇业中':free<terms.amount?`缺 ${terms.amount-free} 份普通料`:'';
+        game.offHours||storm(game).closed?'歇业中':resaleStop(game,index)?'设备抢修中':free<terms.amount?`缺 ${terms.amount-free} 份普通料`:'';
       const token=[game.branch,game.district,night,slot,index,kind,level,tier,prep,+rush,rider,orders.length].join(':')+(boxed?':box':'');
       return {...offer,...terms,block,free,token}
     });
@@ -5637,7 +5665,7 @@ const Market=(()=>{
   function menu(game,index){
     const [name,side]=recipes[index],partner=game.shops[side],shop=game.shops[index];
     const open=!!(shop.level&&partner.level),sum=open?price(game,index)+price(game,side):0;
-    return {name,side,open,sum,quote:Math.round(sum*.9),ready:open&&plainFree(partner)>0&&available(shop)>0}
+    return {name,side,open,sum,quote:Math.round(sum*.9),ready:open&&!resaleStop(game,side)&&plainFree(partner)>0&&available(shop)>0}
   }
   function toggleBundle(game,index){
     if(!recipes[index]||!menu(game,index).open)return false;
@@ -5713,13 +5741,143 @@ const Market=(()=>{
     const shop=game.shops[index];if(!shop.level||![-1,1].includes(change))return;
     shop.price=clamp(shop.price+change,-2,6);game.adjusted=true;memberPrice(game,index)
   }
-  function cost(game,index){
-    const level=game.shops[index].level;
-    return level?Math.round(shops[index][2]*6*Math.pow(1.8,level-1)):shops[index][1]
+  const stallPrice=(index,level)=>level?Math.round(shops[index][2]*6*Math.pow(1.8,level-1)):shops[index][1];
+  const cost=(game,index)=>stallPrice(index,game.shops[index].level);
+  function resaleGoods(game,index){
+    const shop=game.shops[index],goods=[];
+    if(!shop?.level)return goods;
+    if(shop.level>1&&shop.retired!==shop.level&&!pledgedShop(game,index)){
+      const level=shop.level-1;
+      goods.push({kind:'tool',name:`旧${resaleTools[index]} · Lv.${level}`,qty:1,value:Math.ceil(stallPrice(index,level)*.26),condition:'七成新 · 炉面磨损'})
+    }
+    const qty=Math.min(8,plainFree(shop));
+    if(qty>0){
+      const seconds=Math.ceil(rawDeadline(shop)-game.seconds),fresh=seconds>60;
+      if(seconds>0)goods.push({kind:'stock',name:ingredients[index][0],qty,value:qty*ingredients[index][1],condition:`${fresh?'余料':'临期'} · 最短 ${seconds} 秒`,stale:!fresh})
+    }
+    game.lane.merch.items.forEach((item,slot)=>{
+      if(item.stock)goods.push({kind:'merch'+slot,name:merchItems[slot].name,qty:item.stock,value:item.stock*merchItems[slot].cost,condition:'过版尾货 · 整批'})
+    });
+    return goods
+  }
+  const resalePrices=['急出','街价','惜售'];
+  function resaleRoll(game,index,salt){
+    let seed=Math.imul(nightIndex(game)+1,2654435761)^Math.imul(index+game.district*7+1,1597334677)^Math.imul(salt+1,2246822519);
+    seed=Math.imul(seed^(seed>>>16),3266489917);return ((seed^(seed>>>15))>>>0)%100
+  }
+  function resaleQuote(game,index,kind,tier,inflate=false){
+    if(!integer(index,0,4)||!integer(tier,0,2)||typeof inflate!=='boolean')return null;
+    const lot=resaleGoods(game,index).find(row=>row.kind===kind);if(!lot)return null;
+    const visit=resaleVisit(game),trust=game.lane.resale?.trust??0;
+    const price=Math.max(1,Math.floor(lot.value*([.5,.73,.94][tier]+(inflate?.18:0))*(lot.stale?.65:1)));
+    const chance=tier?clamp([100,78,44][tier]+trust*2-(lot.stale?10:0),15,98):100;
+    const risk=inflate?40+tier*12+(lot.stale?20:0):0;
+    const block=!resaleClock(game).open?'还没开市':visit.attempts>=3?'今夜买家已散':'';
+    return {...lot,tier,inflate,price,chance,risk,block}
+  }
+  function resaleReceipt(game,index,result,amount,kind='tool',qty=1){
+    const book=resaleDesk(game),row={night:nightIndex(game),index,result,kind,qty,amount};
+    book.history.unshift(row);book.history.length=Math.min(8,book.history.length);return row
+  }
+  function resaleSell(game,index,kind,tier,inflate=false){
+    const quote=resaleQuote(game,index,kind,tier,inflate);
+    if(!quote||quote.block)return false;
+    const book=resaleDesk(game),attempt=book.visit.attempts++;
+    const record=(result,amount)=>Object.assign(resaleReceipt(game,index,result,amount,kind,quote.qty),{tier,asked:quote.price});
+    if(resaleRoll(game,index,10+attempt)>=quote.chance)return record('pass',0);
+    resaleRemove(game,index,quote);book.trades++;
+    const dispute=resaleRoll(game,index,20+attempt)<quote.risk;
+    if(dispute)book.disputes++;
+    book.trust=clamp(book.trust+(dispute?-5:inflate?0:1),-12,6);
+    const income=dispute?Math.floor(quote.price*.2):quote.price;
+    receiveCash(game,'transferIn',income);post(game,'resaleIn',income);return record(dispute?'claim':inflate?'inflate':'sell',income)
+  }
+  function resaleSwapQuote(game,index,kind,target){
+    if(!integer(index,0,4)||!integer(target,0,4))return null;
+    const lot=resaleGoods(game,index).find(row=>row.kind===kind),shop=game.shops[target];
+    if(!lot||!shop.level)return null;
+    const space=room(shop)-shop.stock+(index===target&&kind==='stock'?lot.qty:0);
+    const qty=Math.floor(lot.value*(lot.stale?.52:.82)/ingredients[target][1]);
+    const block=!resaleClock(game).open?'还没开市':resaleVisit(game).swapped?'本夜已换过':!qty?'不够换一份':qty>space?'接货仓位不足':'';
+    return {lot,target,qty,block}
+  }
+  function resaleSwap(game,index,kind,target){
+    const quote=resaleSwapQuote(game,index,kind,target);
+    if(!quote||quote.block)return false;
+    const {lot,qty}=quote,shop=game.shops[target],book=resaleDesk(game);
+    resaleRemove(game,index,lot);receive(shop,qty,game.seconds+life(shop,target),-2);
+    book.visit.swapped=true;book.trades++;
+    return Object.assign(resaleReceipt(game,index,'swap',0,kind,lot.qty),{target,received:qty})
+  }
+  function resaleRemove(game,index,lot){
+    const shop=game.shops[index];
+    if(lot.kind==='tool')shop.retired=shop.level;
+    else if(lot.kind==='stock')take(shop,lot.qty,plainHeld(shop));
+    else{
+      const slot=Number(lot.kind.slice(5)),state=game.lane.merch,record=state.items[slot];
+      const batch=state.history.findLast(item=>item.index===slot);
+      batch.cleared=record.cleared=record.stock;record.stock=record.pace=0
+    }
+  }
+  const resaleTools=['翻串炉','煮糖锅','快炒灶','炸锅','双层烤台'];
+  const resaleBook=()=>({checks:0,trust:0,trades:0,disputes:0,history:[],visit:null});
+  function resaleVisit(game){
+    const night=nightIndex(game),visit=game.lane.resale?.visit;
+    return visit?.night===night?visit:{night,checks:0,bought:false,attempts:0,swapped:false}
+  }
+  const resaleSkill=game=>Math.min(3,Math.floor((game.lane.resale?.checks??0)/2));
+  const resaleStop=(game,index)=>Math.max(0,Math.ceil((game.shops[index]?.repairUntil??0)-game.seconds));
+  function resaleOffer(game,index,slot){
+    if(!integer(index,0,4)||!integer(slot,0,2))return null;
+    const shop=game.shops[index];if(!shop.level)return null;
+    const visit=resaleVisit(game),watch=watchInfo(game),skill=resaleSkill(game),list=cost(game,index);
+    const used=slot!==2,bit=1<<(index*2+slot),checked=used&&!!(visit.checks&bit);
+    const trace=used?resaleRoll(game,index,30+slot):99;
+    const dubious=used&&trace<(slot?24:58),danger=!used?0:dubious?32:5;
+    const stolen=resaleRoll(game,index,40+slot)<danger;
+    const verified=used&&(checked||watch.score>=70||skill>=3);
+    const wear=used?resaleRoll(game,index,50+slot)%16:0;
+    const risk=used?Math.max(3,(slot?14:37)+wear-4*skill-(checked?15:0)):0;
+    const bill=Math.ceil(list*[.42,.66,.81][slot]),fee=Math.ceil(list*.06);
+    const lock=!resaleClock(game).open?'还没开市':visit.bought?'本夜已换机':shop.level>=12?'已满级':pledgedShop(game,index)?'设备抵押中':resaleStop(game,index)?'抢修中':'';
+    return {slot,index,list,bill,fee,used,checked,bit,skill,verified,dubious,risk,danger,flagged:verified&&stolen,
+      inspectBlock:lock||(!used?'原厂新机':checked?'已验货':game.coins<fee?'验货费不足':''),
+      block:lock||(verified&&stolen?'疑似赃物 · 拒收':game.coins<bill?'余额不足':'')}
+  }
+  function resaleInspect(game,index,slot){
+    const offer=resaleOffer(game,index,slot);if(!offer||offer.inspectBlock)return false;
+    const book=resaleDesk(game);pay(game,'equipment',offer.fee);post(game,'resaleFee',offer.fee);
+    book.visit.checks|=offer.bit;book.checks++;
+    return resaleReceipt(game,index,slot?'checkB':'checkA',-offer.fee)
+  }
+  function resaleBuy(game,index,slot){
+    const offer=resaleOffer(game,index,slot);if(!offer||offer.block)return false;
+    const shop=game.shops[index],book=resaleDesk(game);
+    const seized=resaleRoll(game,index,40+slot)<offer.danger;
+    const fault=!seized&&resaleRoll(game,index,60+slot)<offer.risk;
+    pay(game,'stalls',offer.bill);post(game,'resaleCost',offer.bill);book.visit.bought=true;book.trades++;
+    if(seized){book.trust=Math.max(-12,book.trust-6);book.disputes++}
+    else{
+      shop.level++;
+      if(!offer.used)shop.retired=shop.level
+    }
+    const downtime=seized?90:fault?60:0;
+    if(downtime)shop.repairUntil=game.seconds+downtime;
+    const result=seized?'seized':fault?'fault':offer.used?'buy':'renew';
+    return Object.assign(resaleReceipt(game,index,result,-offer.bill),{slot,downtime})
+  }
+  function resaleDesk(game){
+    const book=game.lane.resale??=resaleBook();
+    book.visit=resaleVisit(game);return book
+  }
+  function resaleClock(game){
+    const night=nightIndex(game),start=night*nightLength+90,end=start+300,open=game.seconds>=start&&game.seconds<end;
+    const next=open?end:game.seconds<start?start:start+nightLength;
+    return {night,start,end,open,left:Math.ceil(next-game.seconds)}
   }
   function upgrade(game,index){
     const shop=game.shops[index],bill=cost(game,index);
-    if(index>openCount(game)||shop.level>=12||game.coins<bill||pledgedShop(game,index))return false;
+    if(index>openCount(game)||shop.level>=12||game.coins<bill||pledgedShop(game,index)||resaleStop(game,index))return false;
     pay(game,'stalls',bill);shop.level++;
     if(shop.level===1){
       highlight(game,'open',index);
@@ -6140,7 +6298,7 @@ const Market=(()=>{
   }
   const warmup=game=>!game.branch&&!game.auto&&!game.crew[0]&&game.active===0&&game.seconds<90&&game.manual<8;
   function tap(game){
-    if(storm(game).closed)return null;
+    if(storm(game).closed||resaleStop(game,game.active))return null;
     const index=game.active,shop=game.shops[index];
     const parcel=packing(game,index);
     if(parcel?.rush)return null;
@@ -6345,7 +6503,9 @@ const Market=(()=>{
         if(!position)shop.progress=0;
         onLeave?.(index,position)
       }
-      shop.wait+=elapsed;
+      if(shop.repairUntil>game.seconds) return;
+      const service=shop.repairUntil?Math.min(elapsed,game.seconds-shop.repairUntil):elapsed;
+      shop.wait+=service;
       const profile=audience(game,index),gap=interval(game,index,undefined,undefined,profile);
       if(shop.wait>=gap){
         const sample=observations(game),slot=hour(game)%8;
@@ -6389,10 +6549,10 @@ const Market=(()=>{
         }
       }
       if(shop.queue.length&&(managed||automatic(game))){
-        const start=game.seconds-elapsed;
+        const start=game.seconds-service;
         const parcel=game.lane.dispatch?.orders.findLast(order=>order.index===index&&order.ready>start);
-        const free=parcel?clamp(game.seconds-parcel.ready,0,elapsed):elapsed;
-        shop.progress+=(parcel&&!parcel.rush?(elapsed+free)/2:free)/counterTime(game,index);
+        const free=parcel?clamp(game.seconds-parcel.ready,0,service):service;
+        shop.progress+=(parcel&&!parcel.rush?(service+free)/2:free)/counterTime(game,index);
         if(shop.progress>=1)onSale(sell(game,index,false,false,managed))
       }
     });
@@ -6421,7 +6581,7 @@ const Market=(()=>{
     game.shops.forEach((shop,index)=>{
       if(!shop.level)return;
       const {unit,income}=forecast(base,index),cost=Math.ceil(ingredients[index][1]*1.2);
-      const demand=Math.floor(income*time*(managed||game.auto?.62:.18)/(60*unit));
+      const demand=Math.floor(income*Math.max(0,time-resaleStop(game,index))*(managed||game.auto?.62:.18)/(60*unit));
       const held=Math.min(demand,plainFree(shop));
       const supply=shop.restock&&unit>cost&&game.coins+held*unit>=cost?demand-held:0;
       const sold=held+supply;
@@ -7425,6 +7585,30 @@ const Market=(()=>{
       integer(offer.wage,1,Number.MAX_SAFE_INTEGER)&&integer(offer.risk,55,95)&&integer(offer.deadline,now+1,now+210)&&integer(offer.penalty,0,school.contracts[index]?.penalty??0)&&
       nightSchoolCertificates(game.roster[index])[offer.subject]>=offer.tier)
   }
+  function validResale(street,seconds){
+    const book=street.lane.resale,night=Math.floor(seconds/nightLength);
+    if(!street.shops.every(shop=>(shop.retired===undefined||book&&integer(shop.retired,2,shop.level))&&
+      (shop.repairUntil===undefined||book&&shop.level&&nonnegative(shop.repairUntil)&&shop.repairUntil<=seconds+90)))return false;
+    if(book===undefined)return !street.lane.merch?.clearance&&!street.lane.merch?.history.some(row=>row.cleared);
+    const visit=book?.visit;
+    if(!visit||!integer(visit.night,0,night)||seconds<visit.night*nightLength+90||!integer(visit.checks,0,1023)||
+      !integer(visit.attempts,0,3)||typeof visit.bought!=='boolean'||typeof visit.swapped!=='boolean')return false;
+    const checks=visit.checks.toString(2).split('1').length-1;
+    if(!integer(book.checks,checks,visit.night*10+checks)||!integer(book.trades,+visit.bought+Number(visit.swapped),visit.night*5+visit.attempts+Number(visit.bought)+Number(visit.swapped))||
+      !integer(book.disputes,0,book.trades)||!integer(book.trust,Math.max(-12,-6*book.disputes),Math.min(6,book.trades))||
+      !Array.isArray(book.history)||!integer(book.history.length,1,8)||book.history[0].night!==visit.night)return false;
+    return book.history.every((row,offset)=>{
+      if(!row||!integer(row.index,0,4)||!integer(row.night,0,offset?book.history[offset-1].night:visit.night)||
+        !['tool','stock','merch0','merch1','merch2'].includes(row.kind)||!integer(row.qty,1,row.kind==='tool'?1:row.kind==='stock'?8:merchItems[+row.kind.at(-1)].cap))return false;
+      if(row.result==='swap')return row.amount===0&&integer(row.target,0,4)&&integer(row.received,1,240);
+      if(['pass','sell','inflate','claim'].includes(row.result))return integer(row.tier,0,2)&&integer(row.asked,1,Number.MAX_SAFE_INTEGER)&&
+        row.amount===(row.result==='pass'?0:row.result==='claim'?Math.floor(row.asked*.2):row.asked);
+      if(row.kind!=='tool'||!integer(row.amount,-Number.MAX_SAFE_INTEGER,-1))return false;
+      if(['checkA','checkB'].includes(row.result))return true;
+      return ['renew','buy','fault','seized'].includes(row.result)&&(row.result==='renew'?row.slot===2:integer(row.slot,0,1))&&
+        row.downtime===(row.result==='fault'?60:row.result==='seized'?90:0)
+    })
+  }
   function validStreet(game,seconds=game.seconds){
     const book=game.lane.book;
     if(!validMembers(game,seconds))return false;
@@ -7454,7 +7638,7 @@ const Market=(()=>{
       if(course<1||start>seconds||end<=seconds||end!==start+academyHours[tier]||game.crew[student]<levels[tier]||
         worker.skill!==parents[course]||(worker.certificate??0)<tier-1)return false
     }
-    if(!validNightSchool(game,seconds))return false;
+    if(!validNightSchool(game,seconds)||!validResale(game,seconds))return false;
     if(!Array.isArray(game.roster)||game.roster.length!==3||!game.roster.every(({mode,strain,pause,practice=0,skill=0,certificate=0,nightCertificates=[0,0,0,0],artisan=[0,0,0]},index)=>
       integer(mode,0,shifts.length-1)&&typeof pause==='boolean'&&nonnegative(strain)&&strain<=360&&(pause?strain>216:strain<360)&&
       integer(skill,0,5)&&integer(certificate,0,3)&&game.crew[index]>=levels[rank(skill)]&&nonnegative(practice)&&practice<=thresholds[3]&&practice>=thresholds[rank(skill)]&&Array.isArray(nightCertificates)&&nightCertificates.length===4&&nightCertificates.every(level=>integer(level,0,3))&&Array.isArray(artisan)&&artisan.length===3&&artisan.every(level=>integer(level,0,3))))return false;
@@ -7554,6 +7738,8 @@ const Market=(()=>{
       if(data.game.streetStates){
         const mirror=game.streetStates[game.district]?.lane?.merch,gardenMirror=game.streetStates[game.district]?.lane?.garden,collabMirror=game.streetStates[game.district]?.lane?.collab,nightSchoolMirror=game.streetStates[game.district]?.lane?.nightSchool;
         if(game.streetStates[game.district]?.shops?.some((shop,index)=>shop.streamUsed!==game.shops[index]?.streamUsed)||
+          game.streetStates[game.district]?.shops?.some((shop,index)=>shop.retired!==game.shops[index]?.retired||shop.repairUntil!==game.shops[index]?.repairUntil)||
+          JSON.stringify(game.streetStates[game.district]?.lane?.resale)!==JSON.stringify(data.game.lane?.resale)||
           JSON.stringify(mirror)!==JSON.stringify(data.game.lane?.merch)||
           JSON.stringify(game.streetStates[game.district]?.lane?.community)!==JSON.stringify(data.game.lane?.community)||
           JSON.stringify(game.streetStates[game.district]?.lane?.stream)!==JSON.stringify(data.game.lane?.stream)||
@@ -7611,8 +7797,8 @@ const Market=(()=>{
         if(lane.merch===undefined)lane.merch=merchState();
         if(lane.workshop===undefined)lane.workshop=workshopState();
         street.lane={bonds:lane.bonds,duo:lane.duo,staff:lane.staff,book:lane.book,hygiene:lane.hygiene,calendar:lane.calendar,contest:lane.contest,civic:lane.civic,brand:lane.brand,activity:lane.activity,hiring:data.streetVersion>=16?lane.hiring:hiringDesk(),academy:lane.academy,nightSchool:lane.nightSchool,storm:data.streetVersion>=18?lane.storm:stormRecord(),guild:data.streetVersion>=19?lane.guild:guildState(),office:data.streetVersion>=20?lane.office:tenancy(),walk:data.streetVersion>=22?lane.walk:walkBook(),futures:lane.futures,merch:lane.merch,workshop:lane.workshop};
-        if(lane.collab)street.lane.collab=lane.collab;
-        for(const key of Object.keys(lane))if(['radio','tide','watch','bazaar','dispatch','community','stream','auction','garden','members','council','study','care'].includes(key))street.lane[key]=lane[key];
+        if(lane.collab&&lane.resale===undefined)street.lane.collab=lane.collab;
+        for(const key of Object.keys(lane))if(['radio','tide','watch','bazaar','dispatch','community','stream','auction','garden','members','council','study','care','resale'].includes(key)||key==='collab'&&lane.resale!==undefined&&lane.collab)street.lane[key]=lane[key];
         if(street===game.streetStates[game.district])game.lane=street.lane
       }
       if(data.game.accounts===undefined)game.accounts=accounts(game);
@@ -7939,6 +8125,8 @@ const Market=(()=>{
     tides,tidePrep,tideSpan,tideLimit,tideGoal,tideInfo,tideAt,tideBook,tidePreview,
     dispatchInfo,dispatchAccept,packing,courierNames,courierStops,dispatchWindow,
     bazaarInfo,bazaarBid,bazaarCrowd,bazaarStart,bazaarEnd,bazaarGap,bazaarRounds,bazaarCutoff,
+    resaleClock,resaleTools,resaleVisit,resaleGoods,resalePrices,resaleQuote,resaleSell,resaleSwapQuote,resaleSwap,
+    resaleSkill,resaleStop,resaleOffer,resaleInspect,resaleBuy,
     pets,petHearts,petPurses,petInfo,petAct,
     fairs,fairLinks,fairRates,fairBase,fairInfo,fairYear,startFair,sendSoup,
     calendar,seasons,terms,seasonFlow,listDish,dress,sealGoal,termLength,patrons,prepare,links,pairing,partner,affinity,stayCost,retain,milestones,crewSteps,ranks,paths,rank,lesson,train,ability,warmup,statement,relay,relayGoal,relayReward,relayCargo,relayFlow,claimRelay,rivals,rival,competition,specials,festival,feature,specialQuote,festivalGoal,festivalFlow,suppliers,contract,bids,bargain,signDeal,lockedCost,spot,nightIndex,activityTypes,activityChannels,activityCost,activityCurrent,activityFlow,planActivity,
@@ -9580,6 +9768,20 @@ function refresh(){
 const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const titles={shops:['摊位管理','shop'],price:['调整售价','coin'],crew:['伙计排班','team'],ledger:['经营账本','book'],goals:['夜市目标','list'],gift:['灯下福利','gift'],settings:['夜市设置','gear']};
 titles.nightSchool=['员工夜校','lamp'];
+titles.resale=['街尾二手市集','basket'];
+function resaleArt(){
+  return `<svg viewBox="0 0 124 88" aria-hidden="true" fill="none" stroke="#362b32" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="61" cy="79" rx="57" ry="6" fill="#113539" stroke="none"/>
+    <path d="M20 64V16h81v48" stroke="#e5ab67" stroke-width="5"/><path fill="#f7bc5d" d="M12 22 24 6h74l14 16z"/>
+    <path fill="#dc563b" d="M12 22 24 6h11l-6 16zm33 0 3-16h14v16zm34 0L76 6h13l6 16z"/>
+    <path fill="#ffe4a0" d="M12 22v4q8 11 17 0 8 11 16 0 8 11 17 0 8 11 17 0 8 11 16 0 9 11 17 0v-4z"/>
+    <path fill="#e47d49" d="M12 57h99v20H12z"/><path fill="#f7d38e" d="M8 55h106v7H8z"/>
+    <g transform="rotate(-9 29 52)"><rect x="14" y="39" width="28" height="17" rx="3" fill="#68b59a"/><circle cx="23" cy="47" r="5" fill="#ffe6a2"/><path d="M32 45h5m-5 5h4M19 39l-6-10"/></g>
+    <path fill="#f6b84e" d="M48 44h31l-4 11H52z"/><path d="M45 44h37m-28-4h19M61 37h5" stroke="#fff0ac"/>
+    <path fill="#efd39a" d="M87 40h21v15H87z"/><path d="M96 40v9h4v-9" fill="#d46945"/>
+    <path d="M25 69h12m50 0h10" stroke="#8d4334"/><path fill="#ffedb2" d="M46 62h33v19H46z"/><path d="M55 69h14l-4-3m4 9H55l4 3" stroke="#287562"/>
+    <path d="M6 6v8m-4-4h8m106 23v9m-4-5h8" stroke="#ffdc83"/></svg>`
+}
 titles.merch=['文创周边','gift'];
 titles.collab=['IP 快闪联名','gift'];
 titles.loans=['钱庄 · 扩张融资','coin'];
@@ -10390,6 +10592,99 @@ function orderLabel(){
   if(row)return `${row.entry.kind?'失物招领':'纠纷调解'} · ${row.left}s`;
   return state.used?`${state.grade} · 客流 ${state.rate>=0?'+':''}${state.rate}%`:'今夜未排班'
 }
+let reuseTab=0,reuseTier=1,reuseInflate=false,reuseKind='',reuseTarget=0,reuseFrame='';
+const reuseTime=clock=>`${clock.open?'距收市':'距开市'} ${countdown(clock.left)}`;
+function resaleLink(){
+  return button(`<b>街尾二手市集</b><span>${reuseTime(Market.resaleClock(game))}　›</span>`,'resale',active,false,'soft reuseSign')
+}
+function reuseChoice(action,labels,pick,layout='reuseRow'){
+  return `<div class="${layout}">${labels.map((label,index)=>`<button class="soft" data-do="${action}" data-index="${index}" aria-pressed="${pick===index}">${label}</button>`).join('')}</div>`
+}
+const reuseKinds=['tool','stock','merch0','merch1','merch2'];
+function reuseLots(index){
+  const lots=Market.resaleGoods(game,index);
+  if(!lots.length)return `<section class="entry"><h3>摊边空空</h3><p>升级会留下上一台设备。普通余料扣除锁单后才可卖，文创可整批清尾货。</p>${button('去摊位升级','shops',index,false,'soft')}${button('查看进货','stock',index,false,'soft')}</section>`;
+  const lot=lots.find(item=>item.kind===reuseKind)??lots[0];reuseKind=lot.kind;
+  const choices=lots.map(item=>`<button class="soft" data-do="reuseKind" data-index="${reuseKinds.indexOf(item.kind)}" aria-pressed="${lot===item}">${item.name} ×${item.qty}</button>`).join('');
+  const caution=lot.kind==='stock'?'优先拿最早到期的普通余料，最多 8 份，不动锁单。':lot.kind==='tool'?'每摊只留上一台。再次升级会顶掉它，抵押中不能卖。':'清掉本批全部尾货，不计粉丝和零售收入；换夜才能再印。';
+  const head=`<div class="reuseChips">${choices}</div><div class="spread"><b id="reuseCondition">${lot.condition}</b><small>估值 ${pretty(lot.value)} 金</small></div>`;
+  if(reuseTab===2){
+    const targets=game.shops.flatMap((shop,slot)=>shop.level?[Market.ingredients[slot][0]]:[]);
+    const quote=Market.resaleSwapQuote(game,index,reuseKind,reuseTarget);
+    return `<section class="entry"><h3>拿什么换？</h3>${head}<small>${caution}</small></section>
+      <section class="entry"><h3>换回新鲜食材</h3>${reuseChoice('reuseTarget',targets,reuseTarget,'reuseChips')}
+      <div class="reuseTicket"><b>${lot.name} ×${lot.qty}　→　${targets[reuseTarget]} ×${quote.qty}</b><small>不付金币 · 按估值 ${lot.stale?52:82}% 折算，向下取整。每街每夜一次。</small></div>
+      ${button(quote.block||`成交 · 换回 ${quote.qty} 份`,'reuseSwap',0,!!quote.block)}</section>`
+  }
+  const quote=Market.resaleQuote(game,index,reuseKind,reuseTier,reuseInflate);
+  const label=lot.kind==='stock'?'当日鲜采':lot.kind==='tool'?'九成新':'首发新品';
+  return `<section class="entry">${head}${reuseChoice('reuseTier',Market.resalePrices,reuseTier)}
+    ${reuseChoice('reuseInflate',['如实描述','夸成「'+label+'」'],Number(reuseInflate),'duo')}
+    <div class="reuseTicket"><div class="spread"><strong>${pretty(quote.price)} 金</strong><b>成交 ${quote.chance}% · 纠纷 ${quote.risk}%</b></div>
+      <small>${reuseInflate?'成交后若被追赔，只留两成货款，诚信 −5。':'如实成交，品牌诚信 +1。'} 流拍不扣货，但少一位买家。</small></div>
+    ${button(quote.block||`叫卖 · ${lot.name} ×${lot.qty}`,'reuseSell',0,!!quote.block)}<small>${caution}</small></section>`
+}
+function reuseMachines(index){
+  const shop=game.shops[index],watch=Market.watchInfo(game),book=game.lane.resale;
+  const cards=[0,1,2].map(slot=>{
+    const offer=Market.resaleOffer(game,index,slot),name=['散摊 · 六成新','修理铺 · 八成新','以旧换新 · 原厂机'][slot];
+    const trace=offer.flagged?'疑似赃物 · 已拦截':offer.verified?'来路核验通过':`${offer.dubious?'铭牌磨损':'附旧票据'} · 涉赃 ${offer.danger}%`;
+    const detail=offer.used?`<div class="reuseTicket"><b class="${offer.flagged||!offer.verified&&offer.dubious?'reuseWarn':''}">${trace}</b>
+      <small>故障率 ${offer.risk}% · 故障停摊 60 秒${offer.checked?' · 已调试': ''}</small></div>`:
+      `<p>交出在用机，抵 ${pretty(offer.list-offer.bill)} 金。零故障，不再留下这台旧机。</p>`;
+    const inspect=offer.used?button(offer.checked?'已验货':`验货 −${offer.fee} 金`,'reuseCheck',slot,!!offer.inspectBlock,'soft'):'';
+    return `<section class="entry"><div class="spread"><h3>${name}</h3><b>${pretty(offer.bill)} 金</b></div>${detail}
+      <div class="${offer.used?'duo':'reuseSheet'}">${inspect}${button(offer.block||`${offer.used?'装机':'换新'} −${pretty(offer.bill)} 金`,'reuseBuy',slot,!!offer.block)}</div></section>`
+  }).join('');
+  return `<section class="entry"><div class="spread"><h3>${Market.resaleTools[index]} · Lv.${shop.level}${shop.level<12?' → '+(shop.level+1):''}</h3><b>${shop.level<12?'新机 '+pretty(Market.cost(game,index))+' 金':'已满级'}</b></div>
+    <small>每夜换机一次。验货查来源、故障率 −15 点；每验两台升一级，每级 −4 点，最多三级。已验 ${book?.checks??0} 台。</small>
+    <small>治安 ${watch.score} · ${watch.grade}。治安 ≥70 或验货三级自动识赃。买中赃物没收、不升级、不退款，停摊 90 秒、诚信 −6。</small></section>
+    ${cards}${button('去排巡逻 · 提升治安','order',index,false,'soft')}`
+}
+const reuseLabels={pass:'流拍 · 未扣货',sell:'如实成交',inflate:'夸大成交',claim:'纠纷追赔',swap:'换物',checkA:'散摊验货',checkB:'修理铺验货',seized:'赃物没收',fault:'装机故障',buy:'二手装机',renew:'以旧换新'};
+function reuseReceipts(){
+  const book=game.lane.resale,rows=book?.history??[];
+  const list=rows.map(row=>{
+    const name=row.kind==='tool'?Market.resaleTools[row.index]:row.kind==='stock'?Market.ingredients[row.index][0]:Market.merchItems[+row.kind.at(-1)].name;
+    const extra=row.received?` → ${Market.ingredients[row.target][0]} ×${row.received}`:row.asked?` · ${Market.resalePrices[row.tier]} ${pretty(row.asked)} 金`:row.downtime?` · 停业 ${row.downtime} 秒`:'';
+    return `<div class="reuseReceipt"><div class="spread"><b>第 ${row.night+1} 夜 · ${reuseLabels[row.result]}</b><b>${row.amount>0?'+':''}${pretty(row.amount)} 金</b></div><small>${name} ×${row.qty}${extra}</small></div>`
+  }).join('');
+  return `<section class="entry"><div class="spread"><h3>最近八笔</h3><b>成交 ${book?.trades??0} · 纠纷 ${book?.disputes??0}</b></div>${list||'<p>还没开张。先看看仓里有没有临期余料吧。</p>'}</section>
+    <section class="entry"><h3>街坊规矩</h3><p>每街每夜三位买家、一次换物、一次换机。成交回款计资产转让，不算营业额。验货费和装机款计投入。</p><p>品牌诚信 −12 至 +6，直接调整品牌评分；每点让街价、惜售的成交率变化 2 个百分点。</p>
+    <div class="duo">${button('品牌评级','brand',0,false,'soft')}${button('查看财报','finance',0,false,'soft')}</div></section>`
+}
+function reuseKey(){
+  const index=focusIndex,clock=Market.resaleClock(game),shop=game.shops[index];
+  const key=[game.district,clock.night,clock.open,shop.level,!!Market.resaleStop(game,index),Market.pledgedShop(game,index)];
+  if(reuseTab===1){
+    key.push(Market.watchInfo(game).score);
+    for(const slot of [0,1,2]){const offer=Market.resaleOffer(game,index,slot);key.push(offer.block,offer.inspectBlock)}
+  }else if(reuseTab!==3){
+    for(const lot of Market.resaleGoods(game,index))key.push(lot.kind,lot.qty,lot.stale);
+    if(reuseTab===2)key.push(game.shops[reuseTarget].stock)
+  }
+  return key.join(':')
+}
+function updateResale(){
+  if(!game.shops[focusIndex]?.level||!game.shops[reuseTarget]?.level){reuseTarget=active;return show('resale',active)}
+  if(reuseFrame!==reuseKey()&&!find('.reuseDesk button:active'))return show('resale',focusIndex);
+  find('#reuseTime').textContent=reuseTime(Market.resaleClock(game));
+  if(find('#reuseStop'))find('#reuseStop').textContent=Market.resaleStop(game,focusIndex);
+  if(find('#reuseCondition'))find('#reuseCondition').textContent=Market.resaleGoods(game,focusIndex).find(lot=>lot.kind===reuseKind)?.condition??''
+}
+function resalePage(){
+  const index=focusIndex,clock=Market.resaleClock(game),book=game.lane.resale,visit=Market.resaleVisit(game),trust=book?.trust??0;
+  const stalls=game.shops.flatMap((shop,slot)=>shop.level?[`${Market.shops[slot][0]} · ${shop.level}级`]:[]);
+  const tabs=['出闲置','淘设备','换物','小票'];
+  const heading=`<div class="reuseHero"><div><small>${Market.districts[game.district]} · 第 ${clock.night+1} 夜</small><h3>${clock.open?'街尾开摊啦':'街尾等开市'}</h3><strong id="reuseTime">${reuseTime(clock)}</strong></div>${resaleArt()}
+    <div class="reuseStats"><span>品牌诚信 ${trust>0?'+':''}${trust}</span><span>验货 Lv.${Market.resaleSkill(game)}</span><span>买家 ${3-visit.attempts}/3</span></div></div>`;
+  reuseFrame=reuseKey();
+  const stop=Market.resaleStop(game,index);
+  const status=(clock.open?'':`<small>每夜第 90–390 秒开市，先看货不扣钱。收市后不能成交。</small>`)+
+    (stop?`<b class="reuseWarn">${Market.shops[index][0]} 停业抢修 · 余 <span id="reuseStop">${stop}</span> 秒</b>`:'');
+  const content=reuseTab===1?reuseMachines(index):reuseTab===3?reuseReceipts():reuseLots(index);
+  return `<div class="reuseDesk"><div class="reuseRail">${heading}${status}${reuseChoice('reuseTab',tabs,reuseTab,'reuseTabs')}${stalls.length>1&&reuseTab!==3?reuseChoice('reuseShop',stalls,index,'reuseChips'):''}<small>街坊交易均为本地模拟 · 不涉及真钱或实物</small></div><div class="reuseMain">${content}</div></div>`
+}
 function orderLink(){
   const state=Market.watchInfo(game);
   return `<button class="soft watchLink" data-do="order" data-index="${active}" data-key="${state.token}"><span>巡逻与秩序</span><span>${orderLabel()}　›</span></button>`
@@ -10911,6 +11206,7 @@ function brandPage(){
   const incident=archive.find(deal=>deal.failed);
   const headline=`<section id="brandHead" data-batch="${batch}" data-district="${district}" class="brandHead">${guildArt(level)}<small>${here}　字号 ${level} / 3</small><h3>${Market.brandRanks[level]}</h3><b>在营 ${live.length} / ${level}　${peer?Market.districts[1-district]+' '+peer.level+' 级':'分店后开第二街'}</b></section>
     <div class="brandLine"><div class="spread"><strong id="brandScore"></strong><span>${rank.stalls} 摊 · ${stage} 期${Market.lit(game)?'亮灯':'未亮'}</span></div>
+    ${game.lane.resale?`<small>二手市集 · 诚信 ${game.lane.resale.trust>0?'+':''}${game.lane.resale.trust} 分已计入声望</small>`:''}
     ${crisis||peer?.crisis?`<section class="entry brandAlert"><h3>${Market.refundDue(game)||game.lane.members?.storm>game.seconds?'储值退款':'品牌'}风波 · 本街客流 −${Math.round((1-Market.brandFlow(game))*100)}%</h3>
       ${incident&&incident.end+Market.crisisTime>game.seconds?`<p>${Market.signName(district,incident.batch,incident.id)}食安出事，保证金已赔付。本街卫生 −10，各摊记 2 星。</p>`:''}
       ${crisis?`<p>暂停签约 · <b id="crisisTime"></b></p>${Market.refundDue(game)||game.lane.members?.storm>game.seconds?button('查会员退款 · 待付 '+Market.refundDue(game)+' 金','members',0,false,'soft'):''}`:''}
@@ -11065,6 +11361,7 @@ function streetGroups(){
       ['calendar','节气 季节 换装 上新',seasonLink],['race','挑战 比赛 排行'],['finale','收官 结局 回放']
     ]],
     ['摊位','摊位与进货','shop',[
+      ['resale','街尾 二手 市集 闲置 设备 赃物 以旧换新 验货 清仓 库存 尾货 以物易物',resaleLink],
       ['shops','开摊 解锁 升级 切换'],['price','调价 定价 价格 涨价'],['fit','装饰 换装 招牌 晒照'],['recipes','搭配 联卖'],
       ['lab','菜谱 研究 实验 菜单'],['craft','专精 师傅 评委'],['stock','库存 补货 调拨 冷藏 缺料'],['warehouse','仓库 囤货 批发'],
       ['hub','中央厨房 预制 半成品 配比 冷链 车队 路线 加盟供货',hubLink],
@@ -13063,6 +13360,7 @@ function shopPage(){
   }).join('')+note('升级提高基础售价、出餐速度和客流。点「调价 → 客群定位」可为每摊挑主打客群，先看看哪群人会被挤走。')
 }
 function queueLabel(index){
+  if(Market.resaleStop(game,index))return `设备抢修 ${Market.resaleStop(game,index)} 秒`;
   const shop=game.shops[index],order=shop.tickets[0];
   if(order?.boxed)return `预制 · ${Market.guests[order.kind].name} ${Math.ceil(order.left)} 秒`;
   if(!order&&Market.hubAvailable(game,index))return '预制就绪 · 等待客人';
@@ -14293,7 +14591,7 @@ function merchPage(){
     return `<article class="merchCard ${item.unlocked?'':'locked'}"><div class="merchName">${merchArt(style,item.index)}<div><h3>${item.name}</h3><small>${item.tag}</small></div><b class="badge">${status}</b></div>
       ${item.unlocked?`<div class="merchStats"><span>库存<b>${item.stock}</b></span><span>本批售出<b>${item.sold}</b></span><span>累计收藏<b>${item.fans}</b></span></div>
       <small>${source} · 约每 ${Math.round(1/item.rate)} 秒售 1 件</small>
-      ${item.locked?`<p class="merchLock">第 ${item.night+1} 夜 · ${item.stock+item.sold} 件限量 · 锁价 ${item.price} 金<br>${item.stock?'余货跨夜续售，售清且换夜后可再发。':'本夜不再补发，下夜可重新定价。'}</p>`:
+      ${item.locked?`<p class="merchLock">第 ${item.night+1} 夜 · ${item.stock+item.sold+(game.lane.merch.items[item.index].cleared??0)} 件限量 · 锁价 ${item.price} 金<br>${item.stock?'余货跨夜续售，售清且换夜后可再发。':(game.lane.merch.items[item.index].cleared?'尾货已流转。':'')+'本夜不再补发，下夜可重新定价。'}</p>`:
       `<div class="merchPrices"><small>定价 · 每件成本 ${item.cost} 金，毛利 ${item.price-item.cost} 金</small>${priceButtons}</div><div class="merchMint"><small>限量发售 · 选择数量即扣款</small>${mintButtons}</div>`}`:
       `<p class="merchLock">${unlockText[item.index]}</p>${item.index===2?button('去拍明信片','camera',active,false,'soft'):''}`}</article>`
   }).join('');
@@ -14769,8 +15067,8 @@ function cashView(sheet){
     <div class="finAdvice">未付息费 ${pretty(end.accrued??0)} · 本息负债共 ${pretty((end.loan??0)+(end.accrued??0))} 金</div>
     <small>本金进出只调现金；息费在到期或提前结清时计入损益。下笔应还 ${pretty(end.installment??0)} 金。</small></section>`:'';
   return loan+club+(page.closing?'':forecastView(sheet))+`<section class="finPaper"><div class="finHeadline"><h3>钱包核对</h3><span>期初 ${pretty(start.cash)}</span></div>`+
-    financeRow('经营损益',profit)+financeRow('奖励、理赔与分红',page.rewards,page.aidBack||page.streamBack?[['义卖返还',page.aidBack??0],['带货与模拟打赏',page.streamBack??0],['其他奖励',page.rewards-(page.aidBack??0)-(page.streamBack??0)]]:[])+financeRow('摊位转让现金',page.transferIn-page.transferOut,[['卖出入账',page.transferIn],['收购付款',-page.transferOut]])+
-    financeRow('开摊与建设',-capital,[['开摊升级',-page.stalls],['冷藏扩仓',-page.equipment+(page.hubCapital??0)],['中央厨房与车队',-(page.hubCapital??0)],['摊位改建',-page.siteWork],['装修',-page.decor],['地标',-page.building]])+
+    financeRow('经营损益',profit)+financeRow('奖励、理赔与分红',page.rewards,page.aidBack||page.streamBack?[['义卖返还',page.aidBack??0],['带货与模拟打赏',page.streamBack??0],['其他奖励',page.rewards-(page.aidBack??0)-(page.streamBack??0)]]:[])+financeRow('资产转让现金',page.transferIn-page.transferOut,[['卖摊入账',page.transferIn-(page.resaleIn??0)],['市集净回款',page.resaleIn??0],['收购付款',-page.transferOut]])+
+    financeRow('开摊与建设',-capital,[['开摊升级',-page.stalls+(page.resaleCost??0)],['市集换机',-(page.resaleCost??0)],['验货调试',-(page.resaleFee??0)],['冷藏扩仓',-page.equipment+(page.hubCapital??0)+(page.resaleFee??0)],['中央厨房与车队',-(page.hubCapital??0)],['摊位改建',-page.siteWork],['装修',-page.decor],['地标',-page.building]])+
     (loan?financeRow('扩张贷款调整',sheet.principal+sheet.unpaid,[['本金',sheet.principal],['未付息费',sheet.unpaid]]):'')+
     financeRow('赊款调整',payable,[['新增未付',page.borrowed],['已还',-page.repaid]])+
     financeRow('押金调整',-pledge,[['冻结',-page.pledged],['退回',page.released],['失押冲回',page.loss]])+
@@ -14909,6 +15207,9 @@ function ledgerPage(){
     game.shops.filter(shop=>shop.level).map((shop,index)=>`<section class="note ledgerLine"><div class="spread"><strong>${Market.shops[index][0]} · ${short(shop.sales)} 份</strong><small data-line="${index}">${queueLabel(index)}</small></div><p data-loss="${index}">${salesLine(shop)}</p></section>`).join('')+button('查看阶段目标','goals')+button('摊位估值 · 转让市场','transfer',active,false,'soft')+button(game.branch===Market.branchLimit?'分店已达上限':'开分店 · 下家总加成 +'+Market.branchBonus(game.branch+1)+'%','branch',0,false,'soft')
 }
 function livePanel(){
+  if(panel==='resale')return updateResale();
+  const sign=find('.reuseSign span');
+  if(sign)sign.textContent=reuseTime(Market.resaleClock(game))+'　›';
   if(panel==='loans'){
     if(loanFrame!==loanKey()&&!find('.loanDesk button:active')&&!find('.loanDesk details[open]'))show('loans');
     return
@@ -15320,6 +15621,7 @@ function offlinePage(){
   return `<section class="entry receipt"><h3>留灯 ${Math.floor(away.time/60)} 分 ${away.time%60} 秒</h3><b class="cash">+ ${cash(away.coins)}</b>${split}<p>售出 ${short(away.portions)} 份 · 已扣配送 ${short(away.expense)} 金</p><small>金币已入账 · 本街${game.auto?'托管 62%':'未托管 18%'}${game.branch?' · 对岸 62%':''}</small></section>`+note('按晴天开市的普通单估算，最多 4 小时。先用余料，自动补货按常价配送。沿用离开时的在岗加成和口碑，不计临时效果。排队、排班和夜市时钟暂停，无隔夜损耗。翻倍仅为本地演示，关闭即取消。')+button('继续营业','close')+button(label,'watch',0,adRemaining>0,'soft')
 }
 function show(name,index=active){
+  if(name==='resale'&&panel!==name){reuseTab=0;reuseKind='';reuseTarget=active;reuseInflate=false;reuseTier=1}
   if(name==='loans'&&panel!==name){loanBank=0;loanAsset=-1;loanAmount=600;loanUse=panel==='hub'?1:['stock','warehouse'].includes(panel)?2:0;loanConfirm=''}
   if(name==='transfer'&&panel!==name){transferBrandPick='split';transferStaffPick='handoff';transferBuyerPick=-1}
   if(name==='council'&&panel!==name){
@@ -15397,6 +15699,7 @@ function show(name,index=active){
   const pages={civic:civicPage,calendar:calendarPage,activity:activityPage,study:studyPage,academy:academyPage,nightSchool:nightSchoolPage,supply:supplyPage,outing:outingPage,fair:fairPage,recipes:recipePage,fit:fitPage,traffic:trafficPage,hygiene:hygienePage,stock:stockPage,shops:shopPage,price:pricePage,crew:crewPage,goals:goalsPage,ledger:ledgerPage,settings:settingsPage,offline:offlinePage,branch:branchPage,event:eventPage,gift:giftPage,collab:collabPage};
   pages.loans=loanPage;
   pages.transfer=transferPage;
+  pages.resale=resalePage;
   pages.warehouse=warehousePage;
   pages.course=coursePage;
   pages.guild=guildPage;
@@ -15497,6 +15800,7 @@ function show(name,index=active){
   }
   if(['ledger','journal','branch'].includes(name))find('#inside').insertAdjacentHTML('afterbegin',galaLink());
   if(name==='settings'){find('#inside').insertAdjacentHTML('afterbegin',accessDesk()+vaultLink());syncAccess()}
+  if(['stock','shops','merch'].includes(name))find('#inside').insertAdjacentHTML('afterbegin',resaleLink());
   if(name==='vault')mountVault();
   if(name==='finance')updateFinance(true);
   if(name==='brand')updateBrand();
@@ -15545,6 +15849,28 @@ function show(name,index=active){
   (replacement||find('#panel')).focus({preventScroll:true})
 }
 function act(action,index){
+  if(action==='resale')return show('resale',game.shops[index]?.level?index:active);
+  if(panel==='resale'&&action==='reuseTab'){reuseTab=index;show('resale',focusIndex);find('#inside').scrollTop=0;return}
+  if(panel==='resale'&&action==='reuseShop'){reuseKind='';return show('resale',index)}
+  if(panel==='resale'&&action.startsWith('reuse')){
+    if(reuseFrame!==reuseKey()){toast('货况刚变，请按新报价确认');return show('resale',focusIndex)}
+    if(action==='reuseKind')reuseKind=reuseKinds[index];
+    if(action==='reuseTier')reuseTier=index;
+    if(action==='reuseInflate')reuseInflate=!!index;
+    if(action==='reuseTarget')reuseTarget=index;
+    if(action==='reuseCheck'||action==='reuseBuy'){
+      const row=action==='reuseCheck'?Market.resaleInspect(game,focusIndex,index):Market.resaleBuy(game,focusIndex,index);
+      const result=row&&Market.resaleOffer(game,focusIndex,index);
+      toast(!row?'货况已变，请重看报价':action==='reuseCheck'?result.flagged?'查到疑似赃物 · 已拦截':`验货完成 · 故障率 ${result.risk}%`:row.result==='seized'?'赃物被没收 · 停业 90 秒':row.result==='fault'?'升级后故障 · 停业 60 秒':'装机完成 · 摊位升一级');
+      if(row){sound('open');refresh()}
+    }
+    if(action==='reuseSell'||action==='reuseSwap'){
+      const row=action==='reuseSell'?Market.resaleSell(game,focusIndex,reuseKind,reuseTier,reuseInflate):Market.resaleSwap(game,focusIndex,reuseKind,reuseTarget);
+      toast(!row?'货况有变，请重看报价':row.result==='swap'?`换回 ${row.received} 份${Market.ingredients[row.target][0]}`:row.result==='pass'?'买家没看中，货还在':`${row.result==='claim'?'纠纷追赔后':'已卖出'} · +${row.amount} 金`);
+      if(row){reuseInflate=false;refresh()}
+    }
+    return show('resale',focusIndex)
+  }
   if(action==='loans')return show('loans');
   if(panel==='loans'&&action.startsWith('loan'))return loanAct(action,index);
   if(action==='transfer')return show('transfer',game.shops[index]?.level?index:active);
@@ -16135,6 +16461,7 @@ function act(action,index){
   }
   if(action==='select'){if(index!==game.active)game.switched=true;selectShop(index);return show('')}
   if(action==='upgrade'){
+    if(Market.resaleStop(game,index))return toast('抢修结束后才能升级');
     if(Market.pledgedShop(game,index))return toast('抵押中，结清借款后可升级');
     const opening=!game.shops[index].level;
     if(!Market.upgrade(game,index))return toast('还差 '+pretty(Market.cost(game,index)-game.coins)+' 金币');
@@ -16201,6 +16528,7 @@ function cook(){
   if(gestureHandled){gestureHandled=false;return}
   if(panel)return;
   if(Market.storm(game).closed)return show('storm');
+  if(Market.resaleStop(game,active))return toast(`设备抢修 · 还需 ${Market.resaleStop(game,active)} 秒`);
   if(Market.packing(game,active)?.rush)return show('dispatch');
   if(needsStock(game.shops[active]))return show('stock');
   hitAt=seconds;const order=Market.tap(game);if(!order)sound('tap',active);sale(order);
@@ -16519,7 +16847,8 @@ function update(now){
     const head=game.shops[active].tickets[0];
     const label=Market.storm(game).closed?'临时歇业':Market.packing(game,active)?.rush?'查看外卖':needsStock(game.shops[active])?'进货复售':!game.shops[active].queue.length?'吆喝揽客':game.chain>1&&seconds-hitAt<.62?'连击 ×'+game.chain:head?.feast?Market.fairs[head.feast[0]%4].dish:head?.term!==undefined?Market.terms[head.term][2]:head?.special?Market.specials[active]:head?.side!==undefined?'套餐出餐':'点击出餐';
     find('#serve').classList.toggle('feastTicket',!!head?.feast);
-    if(find('#serveText').textContent!==label)find('#serveText').textContent=label;
+    const stop=Market.resaleStop(game,active),service=stop?`抢修 ${stop} 秒`:label;
+    if(find('#serveText').textContent!==service)find('#serveText').textContent=service;
     lastUi=game.seconds
   }
 }
