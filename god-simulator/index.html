@@ -37,7 +37,7 @@ h1{margin:0;font:700 26px/1.25 var(--serif);letter-spacing:5px;color:#ffe1a1;whi
 .controls{gap:3px;padding:3px;background:#0b263585;border:1px solid #040f1e26;border-radius:12px}
 .controls button{width:39px;height:33px;color:#b6cfcc;font-weight:650;font-size:15px;border-radius:9px}
 .controls button.on{background:linear-gradient(#ffe3a1,#edbc69);color:#213f43;box-shadow:0 2px 5px #0002}
-.controls svg{width:17px;height:17px}
+.controls svg{width:17px;height:17px;fill:currentColor}
 #help{top:calc(var(--top) + 8px);right:var(--edge);width:46px;height:46px;border-radius:50%;font:600 24px Georgia,serif;color:#ffe19d}
 #view{right:var(--edge);bottom:var(--base);display:flex;flex-direction:column;gap:6px;padding:5px;border-radius:24px}
 #view button{width:38px;height:38px;border-radius:50%}
@@ -58,7 +58,11 @@ h1{margin:0;font:700 26px/1.25 var(--serif);letter-spacing:5px;color:#ffe1a1;whi
 #events.open{width:min(332px,calc(100vw - 28px));z-index:5;background:#123746fa}
 #events.open #log span{white-space:normal;overflow:visible}
 #log div::before{content:'';align-self:flex-start;background:var(--dot);border-radius:50%;width:5px;height:5px;flex:none;margin-top:6px}
-#census{border-top:1px solid #b6dcd335;padding-top:9px;margin-top:12px;color:#ffdc98;font-size:12px;letter-spacing:.3px}
+#census{border-bottom:1px solid #b6dcd335;padding:0 0 10px;margin-bottom:12px;color:#d3e9e3;font-size:12px;line-height:1.85;font-variant-numeric:tabular-nums}
+#census b{color:#ffdc98;font-size:14px}#supply{float:right;color:#97e4bc}#census .warn,#faith.warn:after{color:#ffa77e}
+#faith:after{content:attr(data-state);font-size:11px;color:#ffdc98;margin-left:4px;vertical-align:middle}
+#events.open{max-height:65dvh;overflow:auto}
+@media(max-width:365px){header .stat svg{display:none}}
 #events:not(.open) #census{display:none}
 #instructions{position:fixed;right:calc(var(--edge) + 68px);bottom:calc(var(--base) + 12px);font-size:12px;color:#e3f6f2;letter-spacing:.6px;text-shadow:0 1px 4px #16496c;pointer-events:none}
 #events:not(.open) #log div:nth-child(n+4){display:none}
@@ -112,7 +116,7 @@ dialog button{background:#f9d48a;color:#183643;padding:11px 16px;font-weight:600
   #events{bottom:calc(var(--base) + 189px);width:auto;right:var(--edge);border-radius:12px;padding:0 10px;max-width:500px;margin:auto;display:flex;align-items:center;gap:12px}
   #events button{width:auto;flex:none;font-size:12px;gap:6px;height:38px;letter-spacing:0}#events svg{width:16px;height:16px}
   #events:not(.open) #log div:nth-child(n+2),#events:not(.open) #log time,#events:not(.open) #log div:before{display:none}
-  #events.open{display:block;padding:4px 14px 14px}#events.open button{width:100%}#events.open #log{max-height:35dvh}
+  #events.open{display:block;padding:2px 14px 10px;max-height:calc(100dvh - 330px)}#events.open button{width:100%}#events.open #log{max-height:9dvh}
   #toast{top:calc(var(--top) + 132px)}
 }
 @media(max-width:370px){.identity svg{width:30px}.stat{gap:3px}.stat svg{width:16px}.stat strong{font-size:15px}h1{font-size:18px}.identity{gap:2px}header{padding:6px 8px}.controls button{width:32px}}
@@ -158,7 +162,8 @@ dialog button{background:#f9d48a;color:#183643;padding:11px 16px;font-weight:600
   <p><b>施放神力</b>　选择下方神力，轻点岛屿。升地可以填海，降雨能浇灭山火，丰收可让粮仓更充裕。</p>
   <p class="desktop"><b>调整视角</b>　左键拖动平移，右键或中键拖动旋转，滚轮缩放。点指南针回到全岛视角。</p>
   <p class="mobile"><b>调整视角</b>　单指拖动平移，双指捏合缩放、转动旋转。点指南针回到全岛视角。</p>
-  <p><b>观察小镇</b>　居民日出工作，日落归家。保护房屋和田地，让居民有饭吃、有家住。点开纪事查看最近的变化。</p>
+  <p><b>粮仓与渡口</b>　17 时收粮，21 时每人吃一份，断粮会有人离岛。在村边平缓空地升地可开田。正午有空床、接纳后余粮够两天且信仰达 50 才能迁入，达 75 可来两人。点开纪事查看缺什么。</p>
+  <p><b>守护岛民</b>　灾害折损信仰，降雨灭火、造林与丰收能挽回人心。断路的居民会在岸边等救援船。</p>
   <p class="desktop"><b>快捷键</b>　1–8 选择神力 · 空格暂停或继续 · R 重置视角</p>
   <button id="closeGuide">回到浮屿</button>
   <button id="restart">重新开始</button>
@@ -426,7 +431,11 @@ function paintGround(){
   }
   for(const site of sites){
     if(site.kind!=='farm'||site.ruin||site.submerged)continue;
-    const corner=(east,south)=>project(relative(site,site.rotation,east,south));
+    const corner=(east,south)=>{
+      const pos=relative(site,site.rotation,east*site.unit,south*site.unit);
+      if(site.unit<1)pos.z=max(.05,ground(pos.x,pos.y));
+      return project(pos);
+    };
     path([corner(-1.02,-.79),corner(1.02,-.79),corner(1.02,.79),corner(-1.02,.79)],'#a7773e','#e6b562',size*.07);
     for(let row=-.88;row<1;row+=.222){
       const grain=site.crop>.68;
@@ -642,10 +651,11 @@ function drawWorld(){
   }
   const ordered=sites.filter(site=>(site.kind!=='farm'||site.ruin)&&!site.submerged&&!site.occluded);
   for(const site of ordered)shadow(site,site.kind==='tree'?.49*site.age:.72,.273);
-  for(const person of people)if(!person.inside)ordered.push(person);
+  for(const person of people)if(!person.inside&&!person.aboard)ordered.push(person);
   for(const sheep of animals)if(!sheep.submerged)ordered.push(sheep);
   ordered.sort((first,last)=>depth(first)-depth(last));
   for(const site of ordered)drawSite(site);
+  for(const vessel of ferries)drawFerry(vessel);
   atmosphere();
   const night=darkness();
   if(night){
@@ -674,7 +684,9 @@ const powers=[
   ['洪水','淹没低地，潮退后可重建',3,'#78e7f9',`<path fill="#3784c1" d="M1 35C16 31 7 8 28 5q16-2 17 13-8-5-14 0-8 11 14 17-18 10-44 0Z"/><path fill="#66c9e8" d="M1 35C16 31 7 8 28 5q16-2 17 13-14-14-24 4-5 10-20 13Z"/><path fill="#e3feff" d="M6 31C13 26 9 17 16 11Q35-6 45 17l-7-3-2 4q-2-9-10-4l-6 6v-5Q14 29 6 31Z"/><path fill="#9be9ef" d="M7 36q11 0 17-14 1 9 19 13-10 1-18-5-7 7-18 6Z"/><circle cx="7" cy="16" r="2.5" fill="#d7faff"/><circle cx="13" cy="5" r="2" fill="#fff"/>`],
   ['雷击','精准落雷，可引燃相邻林木',.85,'#fff6ad',`<path fill="#8894b3" d="M9 24C-2 24 0 10 10 10 14-3 32 0 34 10 48 8 49 25 37 25Z"/><path fill="#c0c9db" d="M3 17q1-7 9-6C16-3 31 2 33 10q-10-4-13 5-9-5-17 2Z"/><path fill="#5c668a" d="M3 20q6 3 12-2 7 0 9 2 3-7 13-3l7-1q1 9-10 9H9Z"/><path fill="#f5a62f" d="m22 12 13-1-8 12h8L14 41l5-13-8 1Z"/><path fill="#ffec70" d="m22 12 10-1-9 13 9-1-16 15 6-12-10 1Z"/>`]
 ];
-let selected=1,happiness=86,belief=62,food=48,weather=0,lastSpeed=1,noticeTimer,skyState='';
+let selected=1,happiness=86,belief=62,food=64,lastHarvest=null,weather=0,lastSpeed=1,noticeTimer,skyState='';
+$('#events button').after($('#census'));
+$('#census').innerHTML='<b id="stock"></b><strong id="supply"></strong><div id="yield"></div><div id="beds"></div><div id="gate"></div>';
 const logs=[],guide=$('#guide');
 function stamp(){return [floor(hours)%24,floor(hours*60)%60].map(part=>String(part).padStart(2,'0')).join(':')}
 function log(text,color='#83dfad'){
@@ -691,9 +703,18 @@ function notice(text){
 }
 function showStats(){
   const update=(id,value)=>{const node=$(id);if(node.textContent!==String(value))node.textContent=value};
-  update('#pop',people.length);update('#happy',round(happiness)+'%');update('#faith',round(belief));
+  update('#pop',people.length);update('#happy',round(happiness)+'%');update('#faith',floor(belief));
+  const state=belief<50?'动荡':belief>=75?'虔诚':'安居';
+  if($('#faith').dataset.state!==state){$('#faith').dataset.state=state;$('#faith').classList.toggle('warn',belief<50)}
   update('#date',`第 ${floor(hours/24)+1} 日`);update('#time',stamp());
-  if($('#events').classList.contains('open'))update('#census',`粮食 ${round(food)} 份　·　农田 ${fields().length} 块　·　床位 ${homes().length*4} 个`);
+  if($('#events').classList.contains('open')){
+    const {free,count,reason}=admission();
+    update('#stock',`粮仓  ${food} / 150 份`);update('#supply',people.length?`可撑 ${(floor(food*10/people.length)/10).toFixed(1)} 天`:'暂无消耗');
+    $('#supply').classList.toggle('warn',food<people.length);
+    update('#yield',`农田 ${fields().length} 块　${lastHarvest===null?'日满产 +'+round(fields().length*3.4):'上次收粮 +'+lastHarvest}　口粮 −${people.length} / 日`);
+    update('#beds',`空床 ${max(0,free)}　·　迁入后余粮 ≥ 2 天　·　信仰 ≥ 50`);
+    update('#gate',`正午渡船　${reason||`可接纳 ${count} 人（信仰 75 可来两人）`}`);
+  }
   const sky=weather>0?'阵雨':darkness()>.45?'夜晚':'晴朗';
   if(sky!==skyState){
     skyState=sky;$('#sky').title=sky;
@@ -781,6 +802,103 @@ function route(start,target){
   }
   return [];
 }
+const mainland=new Set(),ferries=[];
+function chartVillage(){
+  mainland.clear();const center=nearest(town(0,0));if(!center)return;
+  mainland.add(center);
+  for(const node of mainland)for(const next of node.neighbors){
+    if(walkable(next)&&(onBridge(node)||onBridge(next)||abs(node.z-next.z)<=.62))mainland.add(next);
+  }
+}
+chartVillage();
+function harbor(){
+  let best,limit=Infinity;
+  for(const node of mainland){
+    const length=dist(node,point(1,10));
+    if(length<limit&&node.neighbors.some(next=>next.z<=.18)){best=node;limit=length}
+  }
+  return best||mainland.values().next().value;
+}
+function admission(){
+  const free=homes().length*4-people.length,extra=floor(food/2)-people.length;
+  const reason=free<1?'床位已满':extra<1?'余粮不足':belief<50?'信仰不足':!mainland.size?'无安全岸线':'';
+  return {free,reason,count:reason?0:min(free,extra,belief>=75?2:1)};
+}
+function launch(start,path,label,cargo=[]){
+  const vessel={...point(start.x,start.y),path,label,cargo};ferries.push(vessel);return vessel;
+}
+function visit(){
+  const {reason,count}=admission(),shore=harbor()||point(1,10),sea=point(6,12);
+  if(reason){log(`拒绝迁入 · ${reason}`,'#ffbd89');launch(shore,[sea],'返航');return}
+  launch(sea,[shore],'迁入',Array(count).fill(null));
+}
+function depart(){
+  const person=people.find(person=>!person.aboard&&!person.rescue);if(!person)return;
+  people.splice(people.indexOf(person),1);launch(harbor()||point(1,10),[point(6,12)],'离岛',[person]);
+  log('断粮，1 位居民乘船离岛','#ffae72');
+}
+function rescue(person,start){
+  const queue=[start],parent=new Map([[start,null]]);
+  for(const node of queue){
+    if(mainland.has(node)){
+      const path=[];for(let stop=node;stop!==start;stop=parent.get(stop))path.unshift(stop);
+      person.path=[];while(path.length>1&&walkable(path[0]))person.path.push(path.shift());
+      person.rescue=path;person.wait=0;person.target=null;person.inside=false;person.delay=2;
+      log('岛民受困，岸边待渡','#ffcf82');return;
+    }
+    for(const next of node.neighbors){
+      if(parent.has(next))continue;
+      if(!mainland.has(next)&&next.z>.18&&(!walkable(node)||!walkable(next)||abs(node.z-next.z)>.62))continue;
+      parent.set(next,node);queue.push(next);
+    }
+  }
+  const safe=harbor();if(safe){Object.assign(person,point(safe.x,safe.y,safe.z));log('山路封闭，岛民转移至渡口')}
+}
+function sail(delta){
+  for(let index=ferries.length-1;index>=0;index--){
+    const vessel=ferries[index],next=vessel.path[0],amount=min(1,delta*1.05/max(.001,dist(vessel,next)));
+    vessel.left=project(next)[0]<project(vessel)[0];
+    vessel.x=mix(vessel.x,next.x,amount);vessel.y=mix(vessel.y,next.y,amount);
+    for(const passenger of vessel.cargo)if(passenger)Object.assign(passenger,point(vessel.x,vessel.y));
+    if(amount<1)continue;
+    vessel.path.shift();if(vessel.path.length)continue;
+    ferries.splice(index,1);
+    const shore=mainland.has(next)?next:harbor();
+    if(vessel.label==='迁入'){
+      const {reason,count}=admission();let arrived=0;
+      while(arrived<min(count,vessel.cargo.length)&&spawn()){
+        Object.assign(people.at(-1),point(shore.x,shore.y,shore.z));arrived++;
+      }
+      if(arrived)log(`渡船靠岸，${arrived} 人迁入`);
+      else{log(`拒绝迁入 · ${reason||'无法靠岸'}`);launch(vessel,[point(6,12)],'返航')}
+    }else if(vessel.label==='接渡'){
+      const person=vessel.cargo[0];person.aboard=false;
+      if(shore){Object.assign(person,point(shore.x,shore.y,shore.z));log('渡船靠岸，岛民平安返回')}
+    }
+  }
+}
+function drawFerry(vessel){
+  local(vessel,()=>{
+    if(vessel.left)ctx.scale(-1,1);ctx.translate(0,.035*sin(now*3));
+    oval(0,.04,.72,.14,'#14597488');line([[-1,-.06],[-.52,.1],[.36,.12]],'#dcfff4',.045);
+    path([[-.63,-.24],[.71,-.26],[.38,.05],[-.43,.035]],'#954d33');
+    path([[-.62,-.24],[.7,-.26],[.45,-.12],[-.54,-.1]],'#ffcb78');
+    line([[-.43,-.2],[-.43,-.94]],'#714438',.046);pennant(-.43,-.84,1,.23);
+    vessel.cargo.forEach((person,index)=>{
+      const east=index*.28-.08;rect(east-.096,-.43,.19,.21,person?.color||'#24868b');oval(east,-.51,.126,.125,'#ffd399');oval(east,-.58,.14,.079,'#673c30');
+    });
+  },max(.84,22/size));
+}
+function markers(){
+  ctx.save();ctx.font='600 12px sans-serif';ctx.textAlign='center';
+  for(const item of [...ferries,...people.filter(person=>person.rescue)]){
+    const [east,south]=project(item),top=south-max(25,size)-12;
+    ctx.fillStyle='#123846ee';ctx.beginPath();ctx.roundRect(east-20,top-14,40,21,8);ctx.fill();
+    path([[east-4,top+6],[east+4,top+6],[east,top+11]],'#123846ee');
+    ctx.fillStyle=item.rescue?'#ffca84':'#fff1bf';ctx.fillText(item.label||'待渡',east,top+1);
+  }
+  ctx.restore();
+}
 let born=0;
 function spawn(){
   const houses=homes();if(!houses.length||people.length>=houses.length*4)return false;
@@ -802,9 +920,26 @@ function chooseJob(person){
     else{person.target=any(any(roads));person.job='walk'}
   }
   person.path=route(person,person.target);
-  if(!person.path.length&&dist(person,person.target)>1.15){person.job='wait';person.wait=1.5}
+  if(!person.path.length&&dist(person,person.target)>1.15){
+    const start=nearest(person);
+    if(start&&!mainland.has(start)){rescue(person,start);return}
+    const refuge=houses.find(house=>mainland.has(nearest(house)))||harbor();
+    if(refuge){
+      if(nighttime())person.base=refuge;
+      person.target=refuge;person.job=nighttime()?'sleep':'walk';person.path=route(person,refuge);
+    }else person.wait=1.5;
+  }
 }
 function moveWalker(person,delta){
+  if(person.aboard)return;
+  if(person.checkRoute){
+    person.checkRoute=false;const start=nearest(person);
+    if(start&&!mainland.has(start))rescue(person,start);
+  }
+  if(person.rescue&&!person.path.length){
+    if((person.delay-=delta)<=0){launch(person,person.rescue,'接渡',[person]);person.rescue=null;person.aboard=true}
+    return;
+  }
   if(person.inside&&nighttime()&&person.base&&working(person.base))return;
   person.inside=false;
   if(person.panic>0)person.panic=max(0,person.panic-delta);
@@ -812,7 +947,7 @@ function moveWalker(person,delta){
   if(!person.path.length){
     if(person.target&&dist(person,person.target)<1.2){
       if(person.job==='sleep'&&nighttime()&&working(person.target)){person.inside=true;return}
-      if(person.job==='farm'&&working(person.target)){food=min(150,food+.32);person.target.crop=min(1,person.target.crop+.032)}
+      if(person.job==='farm'&&working(person.target))person.target.crop=min(1,person.target.crop+.032);
       if(person.job==='repair'&&person.target.ruin)person.target.ruin=max(.05,person.target.ruin-3);
       person.wait=.65+random()*1.9;person.target=null;return;
     }
@@ -844,25 +979,25 @@ function drawWalker(person){
   },person.unit);
 }
 function wakeVillage(){
-  for(const person of people){person.path=[];person.wait=0;person.target=null;person.inside=false}
+  for(const person of people)if(!person.rescue&&!person.aboard){person.path=[];person.wait=0;person.target=null;person.inside=false}
 }
 function chime(hour){
   if(hour===6){wakeVillage();log('晨钟响起，村民出门劳作','#ffdf89')}
-  if(hour===12&&food>8&&happiness>52&&spawn()){food-=4;log('新居民乘船来到浮屿')}
+  if(hour===12)visit();
   if(hour===17){
-    const harvest=fields().reduce((sum,site)=>sum+site.crop,0);food=min(150,food+harvest*2.4);
+    const harvest=min(150-food,round(fields().reduce((sum,site)=>sum+site.crop*3.4,0)));food+=harvest;lastHarvest=harvest;
     for(const field of fields())field.crop*=.45;
-    if(harvest)log(`麦穗入仓，收获 ${round(harvest*2.4)} 份粮食`,'#ffda73');dirty=true;
+    log(`收粮 +${harvest} 份，库存 ${food}`,'#ffda73');dirty=true;
   }
   if(hour===19){wakeVillage();log('夜幕降临，家家点起灯火','#96caff')}
   if(hour===21){
-    const lack=food<people.length;food=max(0,food-people.length);
-    if(lack&&people.length){happiness=max(0,happiness-8);log('粮食告急，村民祈求丰收','#ffae72')}
+    const missing=max(0,people.length-food);food=max(0,food-people.length);
+    if(missing){impact(-12,-10);log(`缺 ${missing} 份口粮，信仰下降`,'#ffae72');depart()}
   }
   if(hour===15&&floor(hours/24)%3===1)startRain(town(3,1),true);
-  const fed=food>0,capacity=homes().length*4;
-  const target=people.length?clamp(69+(fed?12:-17)+(capacity>=people.length?5:-24)+fields().length*.36,0,95):0;
-  happiness=mix(happiness,target,.067);belief=mix(belief,people.length?56+happiness*.09:0,.018);
+  const scarce=food<people.length,plenty=food>=people.length*2;
+  const target=people.length?clamp((scarce?42:plenty?94:84)-(homes().length*4<people.length?24:0),0,95):0;
+  happiness=mix(happiness,target,.067);belief=mix(belief,scarce?30:plenty?70:59,.018);
   for(const field of fields())field.crop=min(1,field.crop+.024);
   if(hour%3===0)dirty=true;
 }
@@ -877,6 +1012,7 @@ log('晨光越过雪岭，浮屿苏醒','#fbd579');log('渔船出港，村民前
 function tick(delta){
   const previousHour=floor(hours);hours+=delta*.2;
   if(previousHour!==floor(hours))chime(floor(hours)%24);
+  sail(delta);
   for(const person of people)moveWalker(person,delta);
   for(const sheep of animals){
     const shift=now*.3+sheep.phase,east=sheep.home.x+.42*cos(shift),south=sheep.home.y+.31*sin(shift);
@@ -937,8 +1073,11 @@ function refreshTerrain(){
     if(height<-.48&&site.kind==='rock')site.dead=true;
   }
   cleanSites();
+  chartVillage();
   for(const sheep of animals)sheep.submerged=ground(sheep.home.x,sheep.home.y)<.21;
   for(const person of people){
+    if(person.aboard)continue;
+    person.checkRoute=true;person.rescue=null;
     if(ground(person.x,person.y)<.13&&!onBridge(person)){
       const safe=nearest(person);if(safe)Object.assign(person,point(safe.x,safe.y,safe.z));
     }
@@ -960,6 +1099,7 @@ function flee(pos,index){
   let lost=0;
   for(let number=people.length-1;number>=0;number--){
     const person=people[number],distance=dist(person,pos);
+    if(person.aboard||person.rescue)continue;
     if(distance>powers[index][2]+1.8)continue;
     if(distance<[0,0,0,0,.61,1.34,.68,.34][index]&&people.length>0){people.splice(number,1);lost++;continue}
     person.inside=false;person.panic=4;person.wait=0;person.job='escape';
@@ -995,6 +1135,10 @@ function cast(pos){
       vertex.bed=min(6.3,vertex.bed+weight*max(1.17,1.23-vertex.bed*1.28));
     }
     refreshTerrain();pos=surface(pos.x,pos.y);message='岩层隆起，海陆改换';faith=1;
+    const plot=[...mainland].filter(vertex=>dist(vertex,pos)<2.4&&vertex.z>.36&&vertex.z<1.23&&!vertex.road&&
+      vertex.neighbors.every(next=>abs(next.z-vertex.z)<.62)&&sites.every(site=>dist(site,vertex)>(site.kind==='farm'?1.8:1.14)))
+      .sort((first,last)=>dist(first,pos)-dist(last,pos))[0];
+    if(plot){addSite('farm',point(plot.x,plot.y,plot.z),heading,.72);message='新辟一块农田';faith=3}
   }else if(index===1){
     const planted=plant(pos);
     if(!planted){notice('这里没有空地，试试草地或先升地');return}
@@ -1007,7 +1151,6 @@ function cast(pos){
     for(const field of farm){field.crop=1;burst(field,3,18,.83)}
     const gift=min(150-food,5+farm.length*6);food+=gift;dirty=true;
     message=gift>.5?`粮仓添了 ${round(gift)} 份口粮`:'粮仓已满，村民欢庆';mood=4;faith=3;
-    if(people.length===0&&spawn())log('一户人家重返浮屿');
   }else{
     if(index===4||index===5){
       shake=index===4?1.26:.8;flash=index===5?.26:0;
@@ -1032,7 +1175,8 @@ function cast(pos){
       if(target){pos=point(target.x,target.y,target.z);ignite(target)}
       flash=.31;message=target?.fire?'雷火落下，快降雨灭火':'一道闪电划过浮屿';
     }
-    const casualties=flee(pos,index);mood=-(nearby.length?5:1)-casualties*2;faith=nearby.length?3:1;
+    const casualties=flee(pos,index);mood=-(nearby.length?5:1)-casualties*2;
+    faith=-(nearby.length?5:1)-casualties*3-nearby.filter(site=>buildings.includes(site.kind)&&!working(site)).length*2;
   }
   impact(mood,faith);log(`${name} · ${message}`,color);notice(message);
   effect(pos,index,index===2?5.8:index===6?2.6:1.5);burst(pos,index,index===2?12:index>=4?52:28,radius*.88);
@@ -1182,7 +1326,7 @@ function frame(stamp){
   for(let index=0;index<foam.length;index+=4){
     const [px,py]=project(foam[index]);oval(px+2*sin(now+index),py+sin(now*2+index),size*.097,size*.021,'#ffffffb0');
   }
-  drawWorld();powerFX();ctx.restore();showStats();requestAnimationFrame(frame);
+  drawWorld();powerFX();markers();ctx.restore();showStats();requestAnimationFrame(frame);
 }
 function resetView(){offsetX=offsetY=angle=0;zoom=1;hover=null;setupCamera();dirty=true}
 $('#reset').onclick=resetView;
